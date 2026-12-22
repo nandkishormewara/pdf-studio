@@ -5,7 +5,6 @@ import com.pdfstudio.sdk.GlyphStyle
 import com.pdfstudio.sdk.PageGeometry
 import com.pdfstudio.sdk.PageText
 import com.pdfstudio.sdk.PdfPoint
-import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -23,8 +22,8 @@ import java.io.Writer
  * converted with [PageGeometry] like every other coordinate in the SDK.
  */
 object TextExtractor {
-    fun extract(file: File): List<PageText> =
-        PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly()).use { extract(it) }
+    fun extract(file: File, password: String = ""): List<PageText> =
+        Documents.load(file, password).use { extract(it) }
 
     fun extract(doc: PDDocument): List<PageText> {
         val out = ArrayList<PageText>(doc.numberOfPages)

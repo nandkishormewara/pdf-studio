@@ -44,6 +44,8 @@ class MainActivity : ComponentActivity() {
                         Button(onClick = ::mergedFile, modifier = Modifier.fillMaxWidth()) { Text("mergeXfdf → file → viewer") }
                         OutlinedButton(onClick = ::editable, modifier = Modifier.fillMaxWidth()) { Text("Annotate (shapes, arrows, text, notes, comments)") }
                         OutlinedButton(onClick = ::form, modifier = Modifier.fillMaxWidth()) { Text("Fill a form") }
+                        OutlinedButton(onClick = { protectedPdf("aes-256") }, modifier = Modifier.fillMaxWidth()) { Text("Protected PDF (password: user)") }
+                        OutlinedButton(onClick = { protectedPdf("restricted-aes-256") }, modifier = Modifier.fillMaxWidth()) { Text("Restricted PDF (owner password: owner)") }
                         OutlinedButton(onClick = ::imagesToPdf, modifier = Modifier.fillMaxWidth()) { Text("Homework photos → PDF") }
                     }
                 }
@@ -86,6 +88,12 @@ class MainActivity : ComponentActivity() {
     private fun editable() = PdfStudioViewer.open(this, Uri.fromFile(samplePdf()), ViewerConfig(title = "Annotate", readOnly = false))
 
     private fun form() = PdfStudioViewer.open(this, Uri.fromFile(FormSample.write(File(cacheDir, "form.pdf"))), ViewerConfig(title = "Sample form", readOnly = false))
+
+    private fun protectedPdf(name: String) {
+        val f = File(cacheDir, "$name.pdf")
+        assets.open("encrypted/$name.pdf").use { i -> f.outputStream().use { i.copyTo(it) } }
+        PdfStudioViewer.open(this, Uri.fromFile(f), ViewerConfig(title = "Protected sample", readOnly = false))
+    }
 
     private fun imagesToPdf() {
         val photos = listOf(Color.rgb(30, 90, 200), Color.rgb(20, 140, 90)).mapIndexed { i, c ->

@@ -116,6 +116,9 @@ import com.pdfstudio.sdk.PageGeometry
 import com.pdfstudio.sdk.PageOp
 import com.pdfstudio.sdk.ScaleSetting
 import com.pdfstudio.sdk.pdf.PageWriter
+import com.pdfstudio.sdk.pdf.Documents
+import com.pdfstudio.sdk.PdfPasswordException
+import com.pdfstudio.sdk.PdfPermission
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.ui.text.input.KeyboardType
@@ -127,6 +130,10 @@ class PdfStudioViewerActivity : ComponentActivity() {
     /** PdfRenderer is not thread-safe: all rendering goes through one thread. */
     private val renderThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
 
+    /** Working copies, deleted when the viewer closes (for a protected PDF they are not encrypted). */
+    private val workDir by lazy { File(cacheDir, "pdfstudio/open-${java.util.UUID.randomUUID()}") }
+    private var fetched: File? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val uri = intentUri() ?: return finish()
@@ -136,14 +143,26 @@ class PdfStudioViewerActivity : ComponentActivity() {
         setContent {
             val dark = isSystemInDarkTheme()
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
-                val state by produceState<LoadState>(LoadState.Loading, uri) {
+                var password by remember { mutableStateOf(config.password.orEmpty()) }
+                var attempt by remember { mutableStateOf(0) }
+                val state by produceState<LoadState>(LoadState.Loading, uri, password, attempt) {
+                    val before = (value as? LoadState.Ready)?.doc
                     value = withContext(Dispatchers.IO) {
-                        runCatching { DocumentLoader.load(this@PdfStudioViewerActivity, uri, config) }
-                            .fold({ LoadState.Ready(it) }, { LoadState.Failed(it.message ?: "The document could not be opened.") })
+                        runCatching {
+                            val pdf = fetched ?: DocumentLoader.fetch(this@PdfStudioViewerActivity, uri, config, workDir).also { fetched = it }
+                            LoadState.Ready(DocumentLoader.open(pdf, config, workDir, password))
+                        }.getOrElse {
+                            when {
+                                // a wrong owner password leaves the document open as it was
+                                it is PdfPasswordException && before != null -> LoadState.Ready(before, wrongOwnerPassword = attempt)
+                                it is PdfPasswordException -> LoadState.NeedsPassword(it.wrong)
+                                else -> LoadState.Failed(it.message ?: "The document could not be opened.")
+                            }
+                        }
                     }
                 }
-                ViewerScreen(state, config, onBack = { finish() }, onRetry = { recreate() }, openRenderer = ::openRenderer,
-                    render = ::render, onSave = { file, anns -> save(file, anns) }, workDir = File(cacheDir, "pdfstudio"))
+                ViewerScreen(state, onPassword = { password = it; attempt++ }, config, onBack = { finish() }, onRetry = { recreate() }, openRenderer = ::openRenderer,
+                    render = ::render, onSave = { doc, file, anns -> save(doc, file, anns) }, workDir = workDir)
             }
         }
     }
@@ -176,22 +195,29 @@ class PdfStudioViewerActivity : ComponentActivity() {
         }
     }
 
-    /** Writes [annotations] onto [base] (the loaded file, or its form-filled copy). */
-    private suspend fun save(base: File, annotations: List<Annotation>) = withContext(Dispatchers.IO) {
+    /** Writes [annotations] onto [base] (the loaded file, or its form-filled copy), protected like the file that was opened. */
+    private suspend fun save(doc: LoadedDocument, base: File, annotations: List<Annotation>) = withContext(Dispatchers.IO) {
         val out = File(cacheDir, "pdfstudio/annotated-${System.currentTimeMillis()}.pdf").also { it.parentFile?.mkdirs() }
-        PdfStudio.writeAnnotations(base, annotations, out)
+        val plain = File(workDir, "save-${System.currentTimeMillis()}.pdf")
+        PdfStudio.writeAnnotations(base, annotations, plain)
+        Documents.protectLike(doc.original, doc.password, plain, out)
+        plain.delete()
         setResult(Activity.RESULT_OK, Intent().putExtra(PdfStudioViewer.RESULT_SAVED_URI, Uri.fromFile(out)))
     }
 
     override fun onDestroy() {
         super.onDestroy()
         renderer?.close(); descriptor?.close(); renderThread.close()
+        workDir.deleteRecursively()
     }
 }
 
 internal sealed interface LoadState {
     data object Loading : LoadState
-    data class Ready(val doc: LoadedDocument) : LoadState
+    data class Ready(val doc: LoadedDocument, 
+        /** which try at the owner password was wrong; 0 = none */
+        val wrongOwnerPassword: Int = 0) : LoadState
+    data class NeedsPassword(val wrong: Boolean) : LoadState
     data class Failed(val message: String) : LoadState
 }
 
@@ -233,12 +259,17 @@ private data class TextPrompt(val tool: Tool, val page: Int, val at: Pt)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ViewerScreen(
-    state: LoadState, config: ViewerConfig, onBack: () -> Unit, onRetry: () -> Unit,
-    openRenderer: suspend (File) -> Int, render: suspend (Int, Int) -> Bitmap?, onSave: suspend (File, List<Annotation>) -> Unit,
+    state: LoadState, onPassword: (String) -> Unit, config: ViewerConfig, onBack: () -> Unit, onRetry: () -> Unit,
+    openRenderer: suspend (File) -> Int, render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>) -> Unit,
     workDir: File,
 ) {
     val ui = remember { ViewerUi() }
     val doc = (state as? LoadState.Ready)?.doc
+    val asked = config
+    // What the owner of a protected PDF forbids is off until the owner password is given.
+    @Suppress("NAME_SHADOWING")
+    val config = if (doc == null || PdfPermission.FILL_FORMS in doc.permissions) asked else asked.copy(readOnly = true)
+    var askOwner by remember(state) { mutableStateOf(((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0) }
     val wantsText = config.searchEnabled || (!config.readOnly && config.textMarkupEnabled)
     // Read again after page edits (page numbers and text boxes move with the pages) and form fills.
     LaunchedEffect(doc, ui.filled) {
@@ -266,6 +297,7 @@ private fun ViewerScreen(
             title = { Text(config.title ?: "Document", maxLines = 1) },
             navigationIcon = { TextButton(onClick = onBack) { Text("‹ Back") } },
             actions = {
+                if (doc != null && !asked.readOnly && PdfPermission.ANNOTATE !in doc.permissions) TextButton(onClick = { askOwner = true }) { Text("Edit", maxLines = 1) }
                 if (doc != null && ui.formFields.any { !it.readOnly }) TextButton(onClick = { ui.formOpen = true }) { Text("Form", maxLines = 1) }
                 if (doc != null && config.searchEnabled) TextButton(onClick = { ui.searchOpen = true }) { Text("Search", maxLines = 1) }
                 if (doc != null && config.thumbnailsEnabled) TextButton(onClick = { ui.thumbsOpen = true }) { Text("Pages", maxLines = 1) }
@@ -282,8 +314,11 @@ private fun ViewerScreen(
                     Text(state.message, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp))
                     Button(onClick = onRetry) { Text("Retry") }
                 }
+                is LoadState.NeedsPassword -> PasswordDialog("This PDF is password-protected", state.wrong, onDismiss = onBack, onDone = onPassword)
                 is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir)
             }
+            if (askOwner) PasswordDialog("The owner of this PDF doesn't allow changes. Enter the owner password to edit it.",
+                ((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0, onDismiss = { askOwner = false }) { askOwner = false; onPassword(it) }
         }
     }
 }
@@ -292,7 +327,7 @@ private fun ViewerScreen(
 @Composable
 private fun DocumentPages(
     doc: LoadedDocument, config: ViewerConfig, ui: ViewerUi, openRenderer: suspend (File) -> Int,
-    render: suspend (Int, Int) -> Bitmap?, onSave: suspend (File, List<Annotation>) -> Unit, workDir: File,
+    render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>) -> Unit, workDir: File,
 ) {
     val file = ui.filled ?: doc.file
     val geometries = ui.geometries ?: doc.geometries
@@ -325,7 +360,9 @@ private fun DocumentPages(
     val density = LocalDensity.current
     val clipboard = LocalClipboardManager.current
     val hitsByPage = remember(ui.hits) { ui.hits.withIndex().groupBy { it.value.page } }
-    val canSelect = !config.readOnly && config.textMarkupEnabled
+    /** false when the owner of a protected PDF allows filling in the form but no marks */
+    val canMark = !config.readOnly && PdfPermission.ANNOTATE in doc.permissions
+    val canSelect = canMark && config.textMarkupEnabled
     val transform = rememberTransformableState { z, p, _ ->
         zoom = (zoom * z).coerceIn(1f, 5f)
         pan = if (zoom == 1f) androidx.compose.ui.geometry.Offset.Zero else pan + p
@@ -391,7 +428,7 @@ private fun DocumentPages(
                 var current by remember { mutableStateOf<List<Pt>>(emptyList()) }
                 fun toPage(o: androidx.compose.ui.geometry.Offset, w: Int) = Pt(o.x * g.width / w, o.y * g.width / w)
                 val gestures = when {
-                    tool.drag && !config.readOnly -> Modifier.pointerInput(tool, color, index) {
+                    tool.drag && canMark -> Modifier.pointerInput(tool, color, index) {
                         detectDragGestures(
                             onDragStart = { o -> current = listOf(toPage(o, size.width)) },
                             onDrag = { ch, _ -> current = current + toPage(ch.position, size.width) },
@@ -402,11 +439,11 @@ private fun DocumentPages(
                             onDragCancel = { current = emptyList() },
                         )
                     }
-                    tool.asksForText && !config.readOnly -> Modifier.pointerInput(tool, index) {
+                    tool.asksForText && canMark -> Modifier.pointerInput(tool, index) {
                         detectTapGestures(onTap = { o -> prompt = TextPrompt(tool, index, toPage(o, size.width)) })
                     }
                     // perimeter / area: each tap adds a point; tapping the first point again finishes
-                    tool.placesPoints && !config.readOnly -> Modifier.pointerInput(tool, index, color, scaleSetting) {
+                    tool.placesPoints && canMark -> Modifier.pointerInput(tool, index, color, scaleSetting) {
                         detectTapGestures(onTap = { o ->
                             val p = toPage(o, size.width)
                             val pts = poly?.takeIf { it.first == index }?.second ?: emptyList()
@@ -506,7 +543,7 @@ private fun DocumentPages(
             }
         }
 
-        if (!config.readOnly && tool.measures && selection == null) {
+        if (canMark && tool.measures && selection == null) {
             Surface(Modifier.align(Alignment.TopCenter).padding(8.dp), shape = RoundedCornerShape(50), tonalElevation = 3.dp, shadowElevation = 6.dp) {
                 Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val pts = poly?.second.orEmpty()
@@ -529,14 +566,14 @@ private fun DocumentPages(
         if (!config.readOnly) {
             Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), tonalElevation = 3.dp, shadowElevation = 6.dp) {
                 Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                    if (canMark) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                         Tool.entries.forEach { t ->
                             FilterChip(selected = tool == t, onClick = { tool = t; selectedId = null }, label = { Text(t.label, maxLines = 1) }, modifier = Modifier.padding(horizontal = 3.dp))
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            MARK_COLORS.forEach { c ->
+                            if (canMark) MARK_COLORS.forEach { c ->
                                 val on = c == color
                                 Box(Modifier.padding(horizontal = 4.dp).size(if (on) 30.dp else 26.dp).clip(CircleShape)
                                     .background(Color(android.graphics.Color.parseColor(c)))
@@ -551,7 +588,7 @@ private fun DocumentPages(
                                 undoCount--; saved = false; selectedId = null; poly = null
                             }
                         }) { Text("Undo", maxLines = 1) }
-                        Button(onClick = { scope.launch { onSave(file, annotations.toList()); saved = true } }) { Text(if (saved) "Saved" else "Save", maxLines = 1) }
+                        Button(onClick = { scope.launch { onSave(doc, file, annotations.toList()); saved = true } }) { Text(if (saved) "Saved" else "Save", maxLines = 1) }
                     }
                 }
             }
@@ -559,7 +596,7 @@ private fun DocumentPages(
 
         annotations.firstOrNull { it.id == selectedId }?.let { a ->
             ModalBottomSheet(onDismissRequest = { selectedId = null }) {
-                MarkDetails(a, editable = !config.readOnly,
+                MarkDetails(a, editable = canMark,
                     onDone = { comment, status ->
                         val updated = Editing.annotate(a, comment, status)
                         if (updated !== a) change { set(indexOfFirst { it.id == a.id }, updated) }
@@ -599,7 +636,7 @@ private fun DocumentPages(
         if (ui.thumbsOpen && pageCount > 0) {
             ModalBottomSheet(onDismissRequest = { ui.thumbsOpen = false }) {
                 Thumbnails(geometries, opened?.takeIf { it == file }, pageCount, listState.firstVisibleItemIndex, render,
-                    editable = !config.readOnly, busy = pageBusy, onEdit = { editPages(it) }) { page ->
+                    editable = !config.readOnly && PdfPermission.ASSEMBLE in doc.permissions, busy = pageBusy, onEdit = { editPages(it) }) { page ->
                     ui.thumbsOpen = false
                     scope.launch { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; listState.scrollToItem(page) }
                 }
@@ -644,6 +681,30 @@ private fun MarkDetails(a: Annotation, editable: Boolean, onDone: (String?, Revi
             if (a.status != ReviewStatus.NONE) Text("Status: ${a.status.json}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
         }
     }
+}
+
+@Composable
+private fun PasswordDialog(message: String, wrong: Boolean, onDismiss: () -> Unit, onDone: (String) -> Unit) {
+    var value by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Password") },
+        text = {
+            Column {
+                Text(message)
+                OutlinedTextField(value = value, onValueChange = { value = it }, singleLine = true, isError = wrong,
+                    label = { Text("Password") }, supportingText = { if (wrong) Text("That password is not correct.") },
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (value.isNotEmpty()) onDone(value) }),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).focusRequester(focus))
+            }
+        },
+        confirmButton = { Button(enabled = value.isNotEmpty(), onClick = { onDone(value) }) { Text("Open") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable

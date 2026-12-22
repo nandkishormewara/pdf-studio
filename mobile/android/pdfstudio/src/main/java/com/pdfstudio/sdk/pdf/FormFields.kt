@@ -2,7 +2,7 @@ package com.pdfstudio.sdk.pdf
 
 import com.pdfstudio.sdk.FormField
 import com.pdfstudio.sdk.FormFieldKind
-import com.tom_roush.pdfbox.io.MemoryUsageSetting
+import com.pdfstudio.sdk.PdfPermission
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.cos.COSDictionary
 import com.tom_roush.pdfbox.pdmodel.interactive.form.PDCheckBox
@@ -13,13 +13,12 @@ import com.tom_roush.pdfbox.pdmodel.interactive.form.PDRadioButton
 import com.tom_roush.pdfbox.pdmodel.interactive.form.PDSignatureField
 import com.tom_roush.pdfbox.pdmodel.interactive.form.PDTextField
 import java.io.File
-import java.io.FileOutputStream
 
 /** AcroForm fields: read them, fill them, keep the file's own widgets (PdfBox). Mirrors the web SDK's forms. */
 internal object FormFields {
 
-    fun read(file: File): List<FormField> =
-        PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly()).use { doc -> read(doc) }
+    fun read(file: File, password: String = ""): List<FormField> =
+        Documents.load(file, password).use { doc -> read(doc) }
 
     fun read(doc: PDDocument): List<FormField> {
         val form = doc.documentCatalog.acroForm ?: return emptyList()
@@ -32,9 +31,10 @@ internal object FormFields {
      * on-value), radio groups and choices take an option's export value. Unknown names and read-only fields are skipped.
      * Returns how many fields changed. With [flatten], the filled fields become page content.
      */
-    fun fill(source: File, values: Map<String, String>, output: File, flatten: Boolean = false): Int =
-        PDDocument.load(source, MemoryUsageSetting.setupTempFileOnly()).use { doc ->
-            val form = doc.documentCatalog.acroForm ?: return@use 0.also { FileOutputStream(output).use { doc.save(it) } }
+    fun fill(source: File, values: Map<String, String>, output: File, flatten: Boolean = false, password: String = ""): Int =
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, if (flatten) PdfPermission.MODIFY else PdfPermission.FILL_FORMS)
+            val form = doc.documentCatalog.acroForm ?: return@use 0.also { Documents.save(doc, output) }
             var changed = 0
             for ((name, value) in values) {
                 val f = form.getField(name) ?: continue
@@ -45,7 +45,7 @@ internal object FormFields {
             runCatching { form.refreshAppearances() }
             form.needAppearances = true
             if (flatten) runCatching { form.needAppearances = false; form.flatten() }
-            FileOutputStream(output).use { doc.save(it) }
+            Documents.save(doc, output)
             changed
         }
 
