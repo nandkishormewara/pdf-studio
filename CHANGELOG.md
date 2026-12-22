@@ -2,6 +2,15 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Web
+- **Edit the text of a PDF.** The new *Edit the text of the PDF* tool (E) outlines every line of a page. Click one, correct
+  it and save. The rest of the page stays where it is, the line keeps its font, size and colour, and undo brings the old
+  text back. When the PDF's font lacks a letter, the word is written in a standard font of the same kind and the app says
+  so. The old text is removed from the file. For code: `TextEditSession` in the web app's source
+  (`web/src/sdk/editText.ts`).
+
 ## 1.2.0 (2026-12-22)
 
 ### All platforms

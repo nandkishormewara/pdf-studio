@@ -38,6 +38,7 @@ import { ExtractDialog } from './components/ExtractDialog';
 import { CompareView } from './components/CompareView';
 import { applyByName, applyLayerState, layerState, readLayers, stateByName } from './sdk/layers';
 import type { Layers } from './sdk/layers';
+import type { EditableLine, EditTextError, TextEditSession } from './sdk/editText';
 import './App.css';
 import { LANGUAGES, useLanguage, useT } from './i18n';
 
@@ -59,6 +60,7 @@ const TOOLS: { id: Tool; label: string; key?: string }[] = [
   { id: 'perimeter', label: 'Measure perimeter (double-click to finish)' },
   { id: 'area', label: 'Measure area (double-click to finish)' },
   { id: 'redact', label: 'Mark area for redaction', key: 'x' },
+  { id: 'edittext', label: 'Edit the text of the PDF', key: 'e' },
 ];
 
 const MEASURE_TOOLS = new Set<Tool>(['distance', 'perimeter', 'area']);
@@ -372,6 +374,43 @@ export default function App() {
     }
   };
 
+  // ------------------------------------------------------------ editing the text of the PDF
+  const textSession = useRef<{ doc: LoadedDoc; session: Promise<TextEditSession> } | null>(null);
+  const openTextSession = useCallback((d: LoadedDoc) => {
+    if (textSession.current?.doc !== d) textSession.current = { doc: d, session: import('./sdk/editText').then((m) => m.TextEditSession.open(d.bytes)) };
+    return textSession.current.session;
+  }, []);
+  const textLines = useCallback(async (i: number) => (doc && !doc.partial ? (await openTextSession(doc)).lines(i) : []), [doc, openTextSession]);
+  const editMessage = (e: unknown): string => {
+    const { code, chars } = e as Partial<EditTextError>;
+    switch (code) {
+      case 'too-long': return t('This text is too long for the line. Shorten it, or put part of it on another line.');
+      case 'no-font': return t('These characters can\'t be written into this PDF: {chars}', { chars: chars ?? '' });
+      case 'line-break': return t('A line can\'t contain a line break.');
+      case 'changed': return t('The document has changed. Try again.');
+      default: return errMsg(e);
+    }
+  };
+  const writeText = async (i: number, line: EditableLine, text: string): Promise<string | null> => {
+    if (!doc || stillLoading()) return '';
+    if (doc.signature.signed && !window.confirm(t('This document is digitally signed. Changing its text makes the signature invalid. Continue?'))) return '';
+    if (!await allowed('modify')) return '';
+    try {
+      const res = await (await openTextSession(doc)).replace(i, line.id, line.text, text);
+      const loaded = { ...await loadPdf(res.bytes, doc.name, askPassword(doc.name)), security: doc.security };
+      showDoc(loaded, [...store.annotations, ...loaded.imported], true, true);
+      if (res.substitute) setNotice(t('The PDF\'s own font lacks some of these characters, so part of the line is in {font}.', { font: res.substitute }));
+      else if (res.narrowed < 1) setNotice(t('The line was made narrower to fit.'));
+      return null;
+    } catch (e) {
+      textSession.current = null; // a session is good for one change
+      return editMessage(e);
+    }
+  };
+  const writeTextRef = useRef(writeText);
+  useEffect(() => { writeTextRef.current = writeText; });
+  const saveText = useCallback((i: number, line: EditableLine, text: string) => writeTextRef.current(i, line, text), []);
+
   /** Undo or redo. A step across a page change opens that version of the file again. */
   const travelling = useRef(false);
   const travel = async (dir: 'undo' | 'redo') => {
@@ -466,13 +505,14 @@ export default function App() {
 
   // ------------------------------------------------------------ tools & styles
   const chooseTool = (t: Tool) => {
+    if (t === 'edittext' && stillLoading()) return;
     setTool(t);
     window.getSelection()?.removeAllRanges();
     if (t === 'signature' && !signature) setSigDialog(true);
     if (t === 'highlight') setStyle((s) => ({ ...s, color: '#ffd84d', opacity: 0.4 }));
     else if (t === 'underline' || t === 'strikeout') setStyle((s) => ({ ...s, color: '#e5484d', opacity: 1, strokeWidth: 1.5 }));
     else if (MEASURE_TOOLS.has(t)) setStyle((s) => ({ ...s, color: '#1f6feb', opacity: 1, strokeWidth: 1.5 }));
-    else if (t !== 'select') setStyle((s) => ({ ...s, color: s.color === '#ffd84d' ? '#e5484d' : s.color, opacity: s.opacity < 0.6 ? 1 : s.opacity }));
+    else if (t !== 'select' && t !== 'edittext') setStyle((s) => ({ ...s, color: s.color === '#ffd84d' ? '#e5484d' : s.color, opacity: s.opacity < 0.6 ? 1 : s.opacity }));
   };
 
   const selected = store.annotations.find((a) => a.id === store.selectedId) ?? null;
@@ -761,8 +801,8 @@ export default function App() {
     onNoteCreated: (id: string) => { setPanel('comments'); setFocusComment(id); },
     onToolDone: () => setTool('select'),
     measure, formValues, setFormValue, onLink, signedFields: doc.signedFields,
-    layerConfig: layers?.config ?? null, layerHash,
-  }, [doc, scale, tool, style, store, signature, author, editingId, measure, formValues, setFormValue, onLink, layers, layerHash]);
+    layerConfig: layers?.config ?? null, layerHash, textLines, saveText,
+  }, [textLines, saveText, doc, scale, tool, style, store, signature, author, editingId, measure, formValues, setFormValue, onLink, layers, layerHash]);
 
   const counts = useMemo(() => {
     const m = new Map<number, number>();
@@ -781,6 +821,7 @@ export default function App() {
         : tool === 'perimeter' || tool === 'area' ? t('Click to add points, double-click to finish, Esc to cancel.')
           : tool === 'distance' ? t('Drag between two points to measure.')
             : tool === 'redact' ? t('Drag over content to remove. Nothing is removed until Tools ▸ Apply redactions.')
+            : tool === 'edittext' ? t('Click a line to change its text.')
             : tool === 'select' ? '' : t('Click or drag on the page.');
 
   return (
@@ -959,7 +1000,7 @@ export default function App() {
         <div className="toolbar" role="toolbar" aria-label={t('Annotation tools')}>
           {TOOLS.map((tl, i) => (
             <span key={tl.id} className="tool-slot">
-              {(i === 13 || i === 16) && <span className="divider" />}
+              {(i === 13 || i === 16 || i === 17) && <span className="divider" />}
               <button className={`icon tool ${tool === tl.id ? 'on' : ''}`} title={`${t(tl.label)}${tl.key ? ` (${tl.key.toUpperCase()})` : ''}`}
                 aria-label={t(tl.label)} aria-pressed={tool === tl.id} onClick={() => chooseTool(tl.id)}>
                 <Icon name={tl.id} />
