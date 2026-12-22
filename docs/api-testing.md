@@ -130,7 +130,8 @@ Returns `{"signatures": [...]}`, one entry per signature:
 ```
 
 - **`intact`** is the tamper check: `false` means the signed bytes were changed. A tampered file can still report `valid: true`, which only describes the signature's cryptography and certificate, so always check `intact`.
-- `coverage` other than `ENTIRE_FILE` means something was added after signing. `modification_level` says whether that was harmless (form filling, another signature).
+- `coverage` other than `ENTIRE_FILE` means something was added after signing. `modification_level` says what: `LTA_UPDATES` (signature information), `FORM_FILLING` (form entries or another signature), `ANNOTATIONS` (comments and drawings) or `OTHER`.
+- `docmdp_ok: false` means the document was changed in a way the signature doesn't allow, such as edited pages, or comments on a certified document.
 - `trusted` is relative to this server: it trusts its own development certificate, Acrobat does not.
 
 ### `POST /optimize`

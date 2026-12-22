@@ -73,6 +73,22 @@ object PageEdits {
         return Result(pages, marks)
     }
 
+    /** Marks of a file whose pages are inserted at [index]. Ids in [used] (the same file inserted twice, say) are replaced. */
+    internal fun shifted(marks: List<Annotation>, index: Int, used: Set<String>): List<Annotation> =
+        marks.map { it.copy(page = it.page + index, id = if (it.id in used) java.util.UUID.randomUUID().toString() else it.id) }
+
+    /** Page numbers typed as "1-3, 5" as 0-based indexes in that order, each once; null when it isn't valid for [count] pages. */
+    fun parsePages(text: String, count: Int): List<Int>? {
+        val out = LinkedHashSet<Int>()
+        for (part in text.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }) {
+            val m = Regex("""(\d{1,6})(?:\s*[-–]\s*(\d{1,6}))?""").matchEntire(part) ?: return null
+            val a = m.groupValues[1].toInt(); val b = m.groupValues[2].ifEmpty { m.groupValues[1] }.toInt()
+            if (a !in 1..count || b !in 1..count) return null
+            if (a <= b) (a..b).forEach { out += it - 1 } else (a downTo b).forEach { out += it - 1 }
+        }
+        return out.toList().ifEmpty { null }
+    }
+
     /** A point on a page [width] × [height] (as displayed) after the page turns a quarter turn. */
     fun rotatePoint(p: Pt, width: Double, height: Double, clockwise: Boolean): Pt =
         if (clockwise) Pt(height - p.y, p.x) else Pt(p.y, width - p.x)
@@ -123,3 +139,6 @@ object PageEdits {
         return when (d.indexOf(d.min())) { 0 -> Pt(b.x, p.y); 1 -> Pt(b.maxX, p.y); 2 -> Pt(p.x, b.y); else -> Pt(p.x, b.maxY) }
     }
 }
+
+/** One line of a document's outline. [page] is 0-based and null when the entry doesn't lead to a page; [y] is where on it, in page units. */
+data class OutlineEntry(val title: String, val level: Int, val page: Int?, val y: Double? = null)

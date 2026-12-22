@@ -8,12 +8,29 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PDFDict, PDFDocument, PDFName, PDFRawStream, PDFRef } from 'pdf-lib';
 import type { PageViewport } from 'pdfjs-dist';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { harfBuzzShaper, type HarfBuzz } from '../../../web/src/sdk/hbShaper';
 import { writeAnnotations } from '../../../web/src/sdk/pdfAnnots';
 import type { Annotation } from '../../../web/src/sdk/types';
 import { subsetTrueType } from '../../../web/src/sdk/ttfSubset';
 import { bidiLevels, scriptRuns, setTextShaper } from '../../../web/src/sdk/unicodeText';
+
+// jsdom has no canvas: a 1×1 picture whose characters are one em wide stands in for the browser's drawing
+const drawn: string[] = [];
+vi.mock('../../../web/src/sdk/textImage', async (orig) => {
+  const real = await orig<typeof import('../../../web/src/sdk/textImage')>();
+  return {
+    ...real,
+    renderRunImage: async (text: string, size: number, _color: string, style: { rtl?: boolean }) => {
+      drawn.push(text);
+      const clusters = real.graphemes(text).map((t) => ({ text: t, width: size }));
+      return {
+        png: Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0)),
+        width: clusters.length * size, ascent: size, descent: size * 0.3, pad: 1, clusters: style.rtl ? clusters.reverse() : clusters,
+      };
+    },
+  };
+});
 
 const web = join(dirname(fileURLToPath(import.meta.url)), '../../../web');
 const req = createRequire(join(web, 'noop.js'));
@@ -234,9 +251,36 @@ describe('Hindi, Arabic and Hebrew text in saved marks', () => {
     expect(await pageText(bytes)).toContain('अच्छा');
   });
 
-  it('falls back to an image for scripts without a font', async () => {
-    const bytes = await save([box('你好')], 'flatten').catch((e) => e as Error);
-    // jsdom has no canvas: the image fallback can't render here, which shows the shaper declined Chinese
-    expect(bytes).toBeInstanceOf(Error);
+  const pictures = (doc: PDFDocument) => [...doc.context.enumerateIndirectObjects()]
+    .filter(([, o]) => o instanceof PDFRawStream && o.dict.get(PDFName.of('Subtype'))?.toString() === '/Image' && !o.dict.get(PDFName.of('ColorSpace'))?.toString().includes('Gray'));
+
+  it('draws scripts without a font as a picture, with the text behind it', async () => {
+    const lines = ['你好，世界', '日本語のテキスト', '한국어 텍스트', 'தமிழ் உரை'];
+    const bytes = await save(lines.map((l, i) => box(l, { id: `p${i}`, rect: { x: 40, y: 40 + i * 50, w: 500, h: 40 } })), 'flatten');
+    const items = (await pageItems(bytes)).join('');
+    for (const l of lines) expect(items).toContain(l);
+    const text = pdfiumText(bytes);
+    if (text !== null) for (const l of lines) expect(text).toContain(l);
+    expect(pictures((await fonts(bytes)).doc)).toHaveLength(4);
+  });
+
+  it('draws only the emoji of a line as a picture', async () => {
+    drawn.length = 0;
+    const lines = ['Great work 👍🏽 done', 'शाबाश ❤️‍🔥 अच्छा', 'مرحبا 👍 شكرا', 'Again 👍🏽'];
+    const bytes = await save(lines.map((l, i) => box(l, { id: `e${i}`, rect: { x: 40, y: 40 + i * 50, w: 500, h: 40 } })), 'flatten');
+    expect(drawn.map((d) => d.trim())).toEqual(['👍🏽', '❤️‍🔥', '👍', '👍🏽']);
+    const items = (await pageItems(bytes)).join('');
+    for (const w of ['Great work', '👍🏽', 'done', 'शाबाश', '🔥', 'अच्छा', 'مرحبا', 'شكرا']) expect(items).toContain(w);
+    // PDFium reverses right-to-left lines by UTF-16 unit, which breaks up the emoji inside the Arabic one
+    const text = pdfiumText(bytes);
+    if (text !== null) for (const w of ['Great work 👍🏽 done', 'शाबाश ❤️‍🔥 अच्छा', 'Again 👍🏽', 'مرحبا', 'شكرا']) expect(text).toContain(w);
+  });
+
+  it('writes any script without a shaper too', async () => {
+    setTextShaper(undefined);
+    const bytes = await save([box('अच्छा काम 2026')], 'editable');
+    const { doc, fonts: all } = await fonts(bytes);
+    expect(pictures(doc)).toHaveLength(1);
+    expect(all.some((d) => d.get(PDFName.of('BaseFont'))?.toString() === '/PDFStudioInvisible')).toBe(true);
   });
 });

@@ -41,7 +41,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 
 | Feature | Web | iOS | Android | Notes |
 |---|---|---|---|---|
-| Open PDF, password PDFs | ✅ | ✅ | ✅ | |
+| Open PDF, password PDFs | ✅ | ✅ | ✅ | Saved copies keep the passwords and permissions |
 | Images → PDF | ✅ | — | ✅ | |
 | Office files → PDF | ✅ server | ◐ server | ◐ server | Mobile apps call the server's `/convert` |
 | Open large files from a link, page by page | ✅ | — | — | Byte-range loading; see §5 |
@@ -58,15 +58,17 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | Comments, review status, author | ✅ | ✅ | ✅ | |
 | Measurement: distance, perimeter, area, scale, calibration | ✅ | ✅ | ◐ | Same JSON on every platform. Android: no calibrate-from-a-line, and the scale isn't remembered between sessions |
 | Forms: fill, JSON in / out, reset, flatten | ✅ | ◐ | ◐ | iOS: PDFKit form filling. Android: fill text, checkbox, radio and choice fields (viewer Form sheet or `PdfStudio.fillForm`), flatten from the API |
-| Pages: rotate, delete, reorder, insert, merge, extract | ✅ | — | ◐ | Android: rotate, delete and move in the Pages sheet (undoable) and `PdfStudio.editPages`; marks follow their page. On rotation Android also turns boxes, ovals and callouts, where the web keeps their size |
+| Pages: rotate, delete, reorder, insert, merge, extract | ✅ | ✅ | ✅ | Undoable on every platform; marks follow and turn with their page |
+| Outline (bookmarks) | ✅ | ✅ | ✅ | Shown and followed; it can't be edited |
 | Save editable (Acrobat-compatible) / flattened | ✅ | ✅ | ✅ | |
 | XFDF import / export (Apryse dialect incl. add / modify / delete) | ✅ | ✅ | ✅ | |
 | Print | ✅ | ✅ (system) | ✅ (system) | |
 | Autosave per document | ✅ | — | — | Browser storage; apps save through the host app |
 | Keyboard use and screen readers | ✅ | ◐ | ◐ | Web audited with axe-core; mobile relies on PDFKit / Compose defaults |
-| OCR (160+ languages) | ✅ server | — | — | |
+| OCR (160+ languages) | ✅ server | ✅ server | ✅ server | iOS: *Recognise text…* in the share menu. Android: *Read scans…* in the search bar |
 | True redaction | ✅ server | ✅ server | — | iOS: draw marks, then *Apply* through a configured PDF Studio server (`StudioDocument.applyRedactions`); the result opens as a new “…-redacted.pdf” |
 | Digital signatures (PAdES): sign, verify, tamper detection | ✅ server | — | — | |
+| Changes to a signed PDF keep the signature valid | ✅ | ✅ | ✅ | Marks and form values only, where the signature allows them |
 | Optimise for web (linearize, shrink images) | ✅ server | — | — | |
 | Extract text: plain, lines and words with positions and fonts (JSON), word table (CSV) | ✅ (+ server) | ✅ | ✅ | Same JSON on every platform; positions in page units |
 | Reading order: columns one after another, right-to-left pages, table rows as tab-separated lines | ✅ (+ server) | ✅ | ✅ | Same rules and order on every platform; mobile finds tables without ruling lines only |
@@ -78,7 +80,9 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 
 - **Annotations are real PDF annotations.** Saved files open with their marks in Acrobat, Chrome, Edge, Firefox and macOS Preview. PDF Studio also stores its own copy inside each annotation, so reopening in PDF Studio gives back exactly what was drawn.
 - **Annotations already in a file become editable** when it is opened, whether they were made in Acrobat, Chrome, Preview, Apryse or PDF Studio.
-- **Hindi, Arabic and Hebrew** are typed and shown correctly everywhere. When the web app saves a file, Hindi (Devanagari), Arabic and Hebrew text in marks is real PDF text in embedded, trimmed Noto Sans fonts (only the glyphs used, a few KB), written right-to-left where needed: it can be selected, searched and copied, and flattened copies are searchable. Chinese, Japanese, Korean, emoji and other scripts, and text saved by the mobile SDKs, are still stored as a sharp picture of the text: it prints and displays correctly but can't be selected (see §6).
+- **Every script** can be typed in marks and stays searchable in the saved file. On the web, Hindi (Devanagari), Arabic and Hebrew are written as real PDF text in embedded, trimmed Noto Sans fonts (only the glyphs used, a few KB), right-to-left where needed. Chinese, Japanese, Korean, emoji and other scripts are drawn as a sharp picture with the same text written invisibly behind it, so it can be selected, searched and copied. Only the words that need it become a picture. iOS and Android write every script as real text with the system's fonts.
+- **Signed PDFs:** marks and form values are added after the signed part of the file, which is left untouched, so the signature stays valid and readers list what was added. Page changes, and changes a certified document forbids, make a new version without a valid signature. The app says so.
+- **Password-protected PDFs** can be marked, filled in and saved. The copy keeps the same passwords and permissions. If the owner forbids a change, the owner password is asked for.
 - **Rich text** in text boxes is saved in the same format Acrobat and Apryse use (`/RC` in the PDF, `contents-richtext` in XFDF).
 - **Redaction removes content.** Every page with a redaction mark is rebuilt as an image with the marked area painted out. The page's text, fonts and drawings are deleted from the file. Annotations and form fields under a mark are removed. Hidden information (title, author, metadata, scripts, attachments) can also be removed. Remaining text can be recognised again so the page stays searchable.
 - **Digital signatures** are PAdES (the European / Adobe standard for PDF signatures), made with the server's certificate. Until the organisation's own certificate is installed, the server uses a *development certificate*, which other readers show as "not trusted" ([server and deployment](server-and-deployment.md#7-signing-certificates)).
@@ -121,22 +125,21 @@ Measured on test files (26 Oct 2026, Mac): text from the 300-page file in 0.5 s 
 
 | Area | Limitation | Possible fix |
 |---|---|---|
-| Non-Latin text in saved annotations | Web: Hindi, Arabic and Hebrew are real, searchable text (HarfBuzz, subset Noto Sans fonts). Right-to-left lines are left-aligned in their box; bidi control characters and bracket pairing are not handled; PDF.js may not find a search that crosses from Arabic into Latin on one line, and in vowelled Arabic it can show a stray space before a final mark (PDFium and Apple PDFKit read both correctly). CJK and emoji, and the iOS and Android SDKs, still save a picture | Fonts for more scripts; port to the mobile SDKs |
+| Non-Latin text in saved annotations | Web: right-to-left lines are left-aligned in their box; bidi control characters and bracket pairing are not handled; PDF.js may not find a search that crosses from Arabic into Latin on one line, and in vowelled Arabic it can show a stray space before a final mark (PDFium and Apple PDFKit read both correctly). Scripts other than Latin, Hindi, Arabic and Hebrew are a 4x picture with invisible text. Readers built on PDFium (Chrome) lose an emoji inside an Arabic or Hebrew line when the text is copied. Emoji drawn by the mobile SDKs are correct on the page but may be missing from copied text | Fonts for more scripts |
 | Non-Latin form values | Saved correctly but drawn by the reader (`NeedAppearances`); such forms can't be flattened | Same |
-| Encrypted PDFs | View, annotate and print only; no saving, redaction or signing | Decrypt on the server with the owner's password |
-| Editing a signed PDF | Saving rewrites the file and breaks earlier signatures (the app warns) | Incremental save of annotations |
+| Encrypted PDFs | Can't be signed or optimised for the web. Files where only some parts are encrypted, or that use another kind of protection than a password, can be viewed but not saved | Decrypt on the server with the owner's password |
+| Editing a signed PDF | Page changes, redaction and flattening break earlier signatures (the app warns). Certified documents allow only what the certificate allows | None: a signature covers the pages as signed |
 | Redacted pages | Become 200 dpi images (other pages untouched) | Vector-preserving glyph removal |
 | Signing certificate | Development certificate until an organisation one is configured | Install an AATL / eSign certificate ([server and deployment](server-and-deployment.md#7-signing-certificates)) |
 | Long-term signature validation | PAdES B-B (B-T with a timestamp server); no embedded revocation data | PAdES B-LT / LTA |
-| Page operations | Not part of undo / redo | Snapshot stack |
+| Page operations | Extracted pages leave out the outline; form fields with the same name in two joined files are renamed | Copy the matching outline entries |
 | Autosave | Browser storage only (about 5–10 MB per site) | Storage callback for host apps |
 | Layers | Layers nested in Acrobat's style (a layer followed by its sub-layers, without a heading) are listed flat; layers the file leaves out of its list are still shown; locked layers can be switched; search finds text on hidden layers | Read the layer list with pdf-lib instead of pdf.js |
 | Translations | Hindi, Arabic and Malay screens are first versions, not yet reviewed by native speakers | Native-speaker review (contributions welcome) |
 | Extraction | Reading order is worked out from positions: columns that share a row with a heading or table below them across the whole page, columns whose section breaks line up, and layouts like sidebars can still come out in an unexpected order (switch reading order off to get the file's own order). On iPhone and Android, tables drawn with lines are read column by column unless their text also lines up (PDFKit and PdfBox give no ruling lines; the server and the web read them). Word boxes inside a run are proportional in the browser (exact on the server, iOS and Android). Hindi and other Indic text from office-made PDFs depends on the file's character map: the browser can produce broken words where the server (PDFium) reads them correctly. Scanned pages need OCR first. Server images lose transparency (soft masks); browser PNGs keep it. Extracted font files are usually licensed. Tables: borderless tables need three or more rows with two or more columns; a cell whose text wraps onto a second line without lines around it becomes its own row; tables split across pages come out as one table per page; scanned tables need OCR first | Reading-order analysis; use the server for Indic text; join tables across pages |
 | SDK error messages | A few low-level messages (e.g. "This file is not valid XFDF.") are English only | Route them through translations |
 | Accessibility | Automated audit clean and keyboard tested; no full screen-reader session yet | VoiceOver / NVDA pass |
-| iOS | Page tools (rotate, delete, reorder) are web only | Port the page tools |
-| Android | No outline panel, no OCR, no drag handles to adjust a text selection; no insert / merge / extract pages; form fields only on a deleted page stay in the form | Port |
+| iOS and Android | No reading modes from the web's *Page layout*, no layer list, no embedded image or font export, no signing | Port, or call the server |
 
 ## 7. Not built
 

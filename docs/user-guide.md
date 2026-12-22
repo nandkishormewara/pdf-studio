@@ -8,7 +8,7 @@
 - **Word, Excel, PowerPoint, OpenDocument, RTF, HTML and text files** are converted to PDF on the
   PDF Studio server, and then opened. This needs the server; see *Tools* below.
 - Choosing **one or more images** (JPG, PNG, WebP, GIF, BMP…) converts them into a new PDF, one image per page.
-- Password-protected PDFs ask for the password when opened.
+- Password-protected PDFs ask for the password when opened. Saved copies keep the same protection.
 - **Try a sample document** opens a built-in four-page file with text, a floor-plan box, links and a form.
 - **Open from link…** opens a PDF from a web address. Large files show their first pages within seconds while the rest
   downloads; *Downloading N%* appears next to the file name until it is complete. You can read and draw meanwhile.
@@ -33,6 +33,7 @@ its annotations and form entries. Nothing is uploaded anywhere.
 | Screen language | The language list in the top bar: English, हिन्दी, العربية, Bahasa Melayu. Arabic mirrors the screen; pages are never mirrored |
 | Show or hide thumbnails | ☰ button at the top left |
 | Light / dark theme | Sun / moon button at the top right |
+| Outline (bookmarks) | When a document has an outline, a list button appears next to the comments button. Click an entry to jump to it |
 | Follow a link | Click it (Select tool). Internal links jump to their page; web links open in a new tab |
 
 ## Layers
@@ -148,7 +149,7 @@ Hover a thumbnail to reveal its page buttons:
 The **Insert** menu adds a blank page, all pages of another PDF, or images as new pages, after the
 page you are currently viewing.
 
-> Page changes can't be undone with Ctrl Z yet. To go back, reopen the original file.
+Page changes can be undone and redone like any other change (Ctrl/⌘ Z).
 
 ## Saving, printing and sharing
 
@@ -250,9 +251,10 @@ is signed.
 | Valid; changed after this signature | Something was added later, e.g. another signature or form filling. The details say what kind |
 | Altered after signing | **The signed content was modified.** Don't rely on this document |
 
-> Editing a signed document (annotations, forms, pages) and saving creates a new file, which breaks
-> the earlier signatures. To add another signature without breaking them, sign the document without
-> changing it. PDF Studio then appends the new signature to the original file.
+> **Editing a signed document:** comments, drawings and form entries are added after the signature, which stays valid.
+> *Verify signatures* then shows "changed after this signature" and says what was added. Page changes, redaction and a
+> flattened copy can't keep the signature; the app tells you when a saved copy no longer has a valid one. A certified
+> document allows only what its certificate allows, usually filling in the form.
 
 > While the server uses its **development certificate**, Acrobat and other readers will show
 > signatures as "not trusted". See [Server and deployment](server-and-deployment.md#7-signing-certificates).
@@ -282,7 +284,8 @@ Everything can be done without a mouse. Press **Tab** once on a new page to see 
 |---|---|
 | The whole screen is mirrored or in another language | Choose the language in the top bar's language list |
 | Only one page shows at a time | *Page layout ▸ Continuous scroll* |
-| "Saving changes to encrypted PDFs is not supported" | Use **Print**, or remove the password with the owner's permission first |
+| You are asked for the owner password | The PDF's owner doesn't allow this change. Enter the owner password, or ask the owner for a copy that allows it |
+| "Password-protected PDFs can't be signed yet." | Remove the password first, with the owner's permission |
 | A form field shows a warning about characters the built-in font can't draw | The value is saved; PDF viewers draw it themselves. Flattening is skipped for that document |
 | Annotations disappeared after clearing browser data | Autosave lives in the browser. Export JSON/XFDF or download the PDF to keep a copy |
 | Text can't be highlighted | The page is a scanned image without a text layer. Run *Tools ▸ Recognise text (OCR)* first |
@@ -297,19 +300,26 @@ Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's 
 - In apps that allow editing, the tool bar offers highlight, underline, strikeout (select text first), text, note, pen,
   rectangle, ellipse, line, arrow, stamp, signature and redaction marks, with colour, undo and redo. Tap an annotation
   with *Select* to move it, comment on it, set its review status or delete it.
-- Measurements made on the web are shown and kept, but can't be drawn on iOS yet.
+- Distance, perimeter and area can be measured, with a scale setting and calibration.
+- **Outline…** (share menu, when the document has one): tap an entry to jump to it.
+- **Edit pages…** (share menu): rotate, move, delete, extract and insert pages. Every step can be undone.
+- **Recognise text…** (share menu, when the app uses a PDF Studio server): makes scanned pages searchable.
+- **Share** gives an editable or flattened PDF, XFDF or JSON. The menu says whether a signed document stays valid.
 
 ## Android (apps using the pdfstudio library)
 
 Apps that embed PDF Studio's Android SDK use its viewer.
 
 - **Search** in the top bar: type, then ‹ › to step through results; the count shows how many.
-- **Pages** opens thumbnails; tap one to jump.
-- Where editing is allowed: long-press and drag over text to highlight, underline or strike it out. The toolbar has
+- **Pages** opens thumbnails and, when the file has one, its **Outline**; tap to jump. Where editing is allowed, pages
+  can be rotated, moved, deleted, inserted and extracted there.
+- Where editing is allowed: long-press and drag over text, adjust the selection with its two handles, then highlight,
+  underline or strike it out. The toolbar has
   pen, highlighter, box, oval, line and arrow (drag on the page), text and note (tap where it goes, then type), and a
   colour row. **Undo** steps back over any change; **Save** keeps a copy.
 - **Select**, then tap a mark to see who made it and when, add a comment, set its status (accepted, rejected,
   completed) or delete it.
 - **Form** (shown when the file has form fields): fill text boxes, tick boxes and pick options, then **Apply**; the
   values appear on the page and are saved with the copy.
-- Scanned pages can't be searched on Android; make them searchable on the web first (*Tools ▸ Recognise text*).
+- Scanned pages: when the app uses a PDF Studio server, **Read scans…** in the search bar makes them searchable.
+  Otherwise do it on the web (*Tools ▸ Recognise text (OCR)*).

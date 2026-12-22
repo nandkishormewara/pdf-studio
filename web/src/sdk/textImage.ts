@@ -1,6 +1,3 @@
-import { runsToLines } from './richtext';
-import type { TextRun } from './richtext';
-
 /** True when every character can be written with the standard Helvetica (WinAnsi) font. */
 export const isLatin = (s: string) => /^[\x20-\x7E\xA0-\xFF\n\r\t]*$/.test(s);
 
@@ -11,6 +8,7 @@ export interface TextImage {
   height: number;
 }
 
+const FAMILIES = '"Noto Sans", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", system-ui, sans-serif';
 const RES = 4; // pixels per point, keeps print output sharp
 
 /**
@@ -19,7 +17,7 @@ const RES = 4; // pixels per point, keeps print output sharp
  */
 export async function renderTextImage(text: string, fontSize: number, color: string, bold = false): Promise<TextImage> {
   const lines = text.split('\n');
-  const font = `${bold ? '700 ' : ''}${fontSize * RES}px "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", system-ui, sans-serif`;
+  const font = `${bold ? '700 ' : ''}${fontSize * RES}px ${FAMILIES}`;
   const probe = document.createElement('canvas').getContext('2d')!;
   probe.font = font;
   const widthPx = Math.ceil(Math.max(1, ...lines.map((l) => probe.measureText(l).width))) + 2;
@@ -36,33 +34,56 @@ export async function renderTextImage(text: string, fontSize: number, color: str
   return { png: new Uint8Array(await blob.arrayBuffer()), width: canvas.width / RES, height: canvas.height / RES };
 }
 
-/** Styled runs rendered by the browser (correct shaping for every script) into a PNG. */
-export async function renderRichTextImage(runs: TextRun[], fontSize: number, baseColor: string): Promise<TextImage> {
-  const lines = runsToLines(runs);
-  const fontFor = (r: TextRun) => `${r.italic ? 'italic ' : ''}${r.bold ? '700 ' : ''}${fontSize * RES}px "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", system-ui, sans-serif`;
-  const probe = document.createElement('canvas').getContext('2d')!;
-  const widthOf = (line: TextRun[]) => line.reduce((w, r) => { probe.font = fontFor(r); return w + probe.measureText(r.text).width; }, 0);
-  const widthPx = Math.ceil(Math.max(1, ...lines.map(widthOf))) + 2;
-  const lineH = fontSize * 1.25 * RES;
+/** User-perceived characters: a letter with its marks, a whole emoji sequence. */
+export function graphemes(text: string): string[] {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) return Array.from(new Intl.Segmenter().segment(text), (s) => s.segment);
+  return Array.from(text);
+}
+
+/** A run of text as a picture, with where each of its characters sits, so the text can be written behind it. */
+export interface RunImage {
+  png: Uint8Array;
+  /** in PDF points; the picture is [pad] wider than the text on both sides */
+  width: number;
+  ascent: number;
+  descent: number;
+  pad: number;
+  /** left to right */
+  clusters: { text: string; width: number }[];
+}
+
+/** One run of text in one style and direction, drawn by the browser: for scripts and emoji no embedded font covers. */
+export async function renderRunImage(
+  text: string, fontSize: number, color: string, style: { bold?: boolean; italic?: boolean; rtl?: boolean } = {},
+): Promise<RunImage> {
+  const font = `${style.italic ? 'italic ' : ''}${style.bold ? '700 ' : ''}${fontSize * RES}px ${FAMILIES}`;
   const canvas = document.createElement('canvas');
-  canvas.width = widthPx;
-  canvas.height = Math.ceil(lineH * lines.length);
   const ctx = canvas.getContext('2d')!;
-  ctx.textBaseline = 'top';
-  lines.forEach((line, i) => {
-    let x = 1;
-    const y = i * lineH + fontSize * 0.1 * RES;
-    for (const r of line) {
-      ctx.font = fontFor(r);
-      ctx.fillStyle = r.color ?? baseColor;
-      ctx.fillText(r.text, x, y);
-      const w = ctx.measureText(r.text).width;
-      if (r.underline) ctx.fillRect(x, y + fontSize * 1.05 * RES, w, Math.max(1, fontSize * 0.07 * RES));
-      x += w;
-    }
+  const setup = () => {
+    ctx.font = font;
+    ctx.direction = style.rtl ? 'rtl' : 'ltr';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = color;
+  };
+  setup();
+  let before = 0, prefix = '';
+  const clusters = graphemes(text).map((c) => {
+    prefix += c;
+    const end = Math.max(before, ctx.measureText(prefix).width);
+    const width = (end - before) / RES;
+    before = end;
+    return { text: c, width };
   });
+  if (style.rtl) clusters.reverse();
+  const pad = fontSize * 0.15, ascent = fontSize * 1.1, descent = fontSize * 0.4;
+  const width = before / RES;
+  canvas.width = Math.max(1, Math.ceil((width + 2 * pad) * RES));
+  canvas.height = Math.ceil((ascent + descent) * RES);
+  setup(); // resizing a canvas resets its state
+  ctx.fillText(text, pad * RES, ascent * RES);
   const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), 'image/png'));
-  return { png: new Uint8Array(await blob.arrayBuffer()), width: canvas.width / RES, height: canvas.height / RES };
+  return { png: new Uint8Array(await blob.arrayBuffer()), width, ascent, descent, pad, clusters };
 }
 
 export function dataUrlToBytes(url: string): Uint8Array {

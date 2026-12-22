@@ -18,8 +18,9 @@ struct AnnotationNames {
 
     private var pages: [Int: [Entry]] = [:]
 
-    init(data: Data) {
+    init(data: Data, password: String = "") {
         guard let provider = CGDataProvider(data: data as CFData), let doc = CGPDFDocument(provider) else { return }
+        if !doc.isUnlocked { _ = doc.unlockWithPassword(password) }
         for index in 0..<doc.numberOfPages {
             guard let dict = doc.page(at: index + 1)?.dictionary else { continue }
             var annots: CGPDFArrayRef?

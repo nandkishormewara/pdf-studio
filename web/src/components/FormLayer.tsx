@@ -74,7 +74,7 @@ export function FormLayer({ data, scale, values, interactive, onChange, onLink, 
             );
           case 'signature':
             if (signedFields.includes(w.name)) return null; // drawn by its own appearance
-            return <div key={w.id} className="field sig-field" style={style} title={t('Signature field — use the Signature tool to sign here')} />;
+            return <div key={w.id} className="field sig-field" style={style} title={t('Signature field: use the Signature tool to sign here')} />;
         }
       })}
     </div>

@@ -5,8 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.pdfstudio.sdk.pdf.AnnotationReader
 import com.pdfstudio.sdk.pdf.AnnotationWriter
+import com.pdfstudio.sdk.pdf.Documents
+import com.pdfstudio.sdk.pdf.Signatures
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
-import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
@@ -26,6 +27,14 @@ import kotlin.math.min
  * | `PDFDoc(path).initSecurityHandler() && pageCount > 0`              | `PdfStudio.isValidPdf(file)`       |
  * | `Image.create` + `ElementBuilder.createImage` + `pageCreate(A4)`   | `PdfStudio.imagesToPdf(imgs, out)` |
  * | `DocumentActivity.openDocument(ctx, uri, ViewerConfig)`            | `PdfStudioViewer.open(ctx, uri, config)` |
+ *
+ * Password-protected PDFs: pass `password` (the user or the owner password). Copies keep the passwords and permissions of
+ * the source. A missing or wrong password throws [PdfPasswordException]; a change the owner forbids throws
+ * [PdfPermissionException].
+ *
+ * Signed PDFs: marks and filled-in fields are added after the signed bytes, so the signatures stay valid. Flattening,
+ * page changes, and changes a certified document forbids write a new file whose signatures are no longer valid; see
+ * [keepsSignatures].
  */
 object PdfStudio {
     @Volatile private var initialised = false
@@ -50,15 +59,15 @@ object PdfStudio {
     }
 
     /** A readable, unencrypted-or-openable PDF with at least one page. */
-    fun isValidPdf(file: File): Boolean {
+    fun isValidPdf(file: File, password: String = ""): Boolean {
         if (!file.isFile || file.length() < 8) return false
         val header = file.inputStream().use { s -> ByteArray(1024).let { b -> val n = s.read(b); String(b, 0, max(0, n), Charsets.ISO_8859_1) } }
         if ("%PDF-" !in header) return false
-        return runCatching { PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly()).use { it.numberOfPages > 0 } }.getOrDefault(false)
+        return runCatching { Documents.load(file, password).use { it.numberOfPages > 0 } }.getOrDefault(false)
     }
 
     /** Each page's text with a box per character, in page units (what the viewer searches and selects). */
-    fun extractText(file: File): List<PageText> = com.pdfstudio.sdk.pdf.TextExtractor.extract(file)
+    fun extractText(file: File, password: String = ""): List<PageText> = com.pdfstudio.sdk.pdf.TextExtractor.extract(file, password)
 
     /**
      * The text as plain text, with "===== Page n =====" headings (same as the web SDK and the server).
@@ -82,29 +91,52 @@ object PdfStudio {
      * @return the number of annotations written. On a malformed XFDF this throws; callers that
      *         previously fell back to the plain PDF on failure can keep doing so.
      */
-    fun mergeXfdf(source: File, xfdf: String, output: File, flatten: Boolean = false): Int {
-        PDDocument.load(source, MemoryUsageSetting.setupTempFileOnly()).use { doc ->
+    fun mergeXfdf(source: File, xfdf: String, output: File, flatten: Boolean = false, password: String = ""): Int {
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, if (flatten) PdfPermission.MODIFY else PdfPermission.ANNOTATE)
             val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
             val imp = Xfdf.parse(xfdf) { geometries.getOrNull(it) }
+            if (!flatten && Signatures.state(source, doc).run { signed && annotate }) {
+                val inFile = AnnotationReader.extract(doc, remove = false)
+                val merged = Xfdf.merge(inFile, imp)
+                Signatures.append(doc, Signatures.revise(doc, inFile, merged), output)
+                return merged.size
+            }
             // Annotations already in the file that the XFDF modifies or deletes are replaced.
             val existing = AnnotationReader.extract(doc, remove = true)
             val merged = Xfdf.merge(existing, imp)
             AnnotationWriter.write(doc, merged, if (flatten) AnnotationWriter.Mode.FLATTEN else AnnotationWriter.Mode.EDITABLE)
-            output.parentFile?.mkdirs()
-            FileOutputStream(output).use { doc.save(it) }
+            Documents.save(doc, output)
             return merged.size
         }
     }
 
+    /** What the owner of a protected PDF allows. An unprotected file, or the owner password, allows everything. */
+    fun permissions(file: File, password: String = ""): Set<PdfPermission> = Documents.load(file, password).use { Documents.permissions(it) }
+
+    /**
+     * True when [file] is signed and adding marks ([annotations]) and filling in its form ([formValues]) would leave the
+     * signatures valid. False for a file without a signature.
+     */
+    fun keepsSignatures(file: File, annotations: Boolean = true, formValues: Boolean = false): Boolean =
+        Documents.load(file).use { doc -> Signatures.state(file, doc).run { signed && (!annotations || annotate) && (!formValues || fillForms) } }
+
     /** Annotations in a PDF (ours and other apps'), without modifying the file. */
-    fun readAnnotations(file: File): List<Annotation> =
-        PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly()).use { AnnotationReader.extract(it, remove = false) }
+    fun readAnnotations(file: File, password: String = ""): List<Annotation> =
+        Documents.load(file, password).use { AnnotationReader.extract(it, remove = false) }
 
     /** Writes a copy of `source` with `annotations` added (editable or flattened). */
-    fun writeAnnotations(source: File, annotations: List<Annotation>, output: File, flatten: Boolean = false) {
-        PDDocument.load(source, MemoryUsageSetting.setupTempFileOnly()).use { doc ->
+    fun writeAnnotations(source: File, annotations: List<Annotation>, output: File, flatten: Boolean = false, password: String = "") {
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, if (flatten) PdfPermission.MODIFY else PdfPermission.ANNOTATE)
+            if (!flatten && Signatures.state(source, doc).run { signed && annotate }) {
+                AnnotationWriter.write(doc, annotations, AnnotationWriter.Mode.EDITABLE)
+                val pages = annotations.map { it.page }.filter { it in 0 until doc.numberOfPages }.map { doc.getPage(it).cosObject }.toSet()
+                Signatures.append(doc, pages, output)
+                return
+            }
             AnnotationWriter.write(doc, annotations, if (flatten) AnnotationWriter.Mode.FLATTEN else AnnotationWriter.Mode.EDITABLE)
-            FileOutputStream(output).use { doc.save(it) }
+            Documents.save(doc, output)
         }
     }
 
@@ -117,32 +149,97 @@ object PdfStudio {
      *
      * @throws IllegalArgumentException for a page number out of range, or deleting every page.
      */
-    fun editPages(source: File, output: File, ops: List<PageOp>, annotations: List<Annotation>? = null): List<Annotation> {
-        PDDocument.load(source, MemoryUsageSetting.setupTempFileOnly()).use { doc ->
+    fun editPages(source: File, output: File, ops: List<PageOp>, annotations: List<Annotation>? = null, password: String = ""): List<Annotation> {
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, PdfPermission.ASSEMBLE)
             val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
             val inFile = AnnotationReader.extract(doc, remove = true)
             val result = PageEdits.apply(geometries, annotations ?: inFile, ops)
             com.pdfstudio.sdk.pdf.PageWriter.apply(doc, result.pages)
             AnnotationWriter.write(doc, result.annotations, AnnotationWriter.Mode.EDITABLE)
-            output.parentFile?.mkdirs()
-            FileOutputStream(output).use { doc.save(it) }
+            Documents.save(doc, output)
             return result.annotations
         }
     }
 
+    /** Writes a copy of `source` with an empty page added at [index] (0-based), the size of the page before it. */
+    fun insertBlankPage(source: File, output: File, index: Int, password: String = "") = insert(source, output, index, password) { doc, _ ->
+        com.pdfstudio.sdk.pdf.PageWriter.insertBlank(doc, index); emptyList<Annotation>() to 1
+    }
+
+    /**
+     * Writes a copy of `source` with every page of [other] added at [index] (0-based; the page count adds them at the end),
+     * with their marks, form fields and outline. Returns the number of pages added. Form fields whose name is already used
+     * are renamed.
+     */
+    fun insertPages(source: File, other: File, output: File, index: Int, password: String = "", otherPassword: String = ""): Int =
+        Documents.load(other, otherPassword).use { from ->
+            insert(source, output, index, password) { doc, used ->
+                val marks = AnnotationReader.extract(from, remove = true)
+                PageEdits.shifted(marks, index, used) to com.pdfstudio.sdk.pdf.PageWriter.insert(doc, from, index)
+            }
+        }
+
+    private fun insert(source: File, output: File, index: Int, password: String, add: (PDDocument, Set<String>) -> Pair<List<Annotation>, Int>): Int =
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, PdfPermission.ASSEMBLE)
+            require(index in 0..doc.numberOfPages) { "No page ${index + 1}" }
+            val marks = AnnotationReader.extract(doc, remove = true)
+            val (added, count) = add(doc, marks.map { it.id }.toSet())
+            AnnotationWriter.write(doc, marks.map { if (it.page >= index) it.copy(page = it.page + count) else it } + added, AnnotationWriter.Mode.EDITABLE)
+            Documents.save(doc, output)
+            count
+        }
+
+    /** Joins [files] into one PDF, in order, with their marks, form fields and outlines. */
+    fun mergePdfs(files: List<File>, output: File): File {
+        require(files.isNotEmpty()) { "No files" }
+        val part = File(output.absoluteFile.parentFile, "${output.name}.part")
+        output.absoluteFile.parentFile?.mkdirs()
+        files.first().copyTo(output, overwrite = true)
+        try {
+            for (f in files.drop(1)) {
+                insertPages(output, f, part, Documents.load(output).use { it.numberOfPages })
+                part.copyTo(output, overwrite = true)
+            }
+        } finally { part.delete() }
+        return output
+    }
+
+    /**
+     * Writes a new PDF with only [pages] of `source` (0-based, in the given order) and their marks. It keeps the passwords
+     * and permissions of `source`. The outline is left out.
+     */
+    fun extractPages(source: File, pages: List<Int>, output: File, password: String = "") {
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, PdfPermission.ASSEMBLE)
+            val order = pages.distinct()
+            require(order.isNotEmpty()) { "A document needs at least one page." }
+            order.forEach { require(it in 0 until doc.numberOfPages) { "No page ${it + 1}" } }
+            val marks = AnnotationReader.extract(doc, remove = true).filter { it.page in order }.map { it.copy(page = order.indexOf(it.page)) }
+            com.pdfstudio.sdk.pdf.PageWriter.keep(doc, order)
+            com.pdfstudio.sdk.pdf.Outlines.remove(doc)
+            AnnotationWriter.write(doc, marks, AnnotationWriter.Mode.EDITABLE)
+            Documents.save(doc, output)
+        }
+    }
+
+    /** The document's outline (bookmarks) in order, with nesting levels. Empty when it has none. */
+    fun readOutline(file: File, password: String = ""): List<OutlineEntry> = Documents.load(file, password).use { com.pdfstudio.sdk.pdf.Outlines.read(it) }
+
     /** The PDF's fillable form fields (text, checkbox, radio, dropdown, list) with their current values. */
-    fun readFormFields(file: File): List<FormField> = com.pdfstudio.sdk.pdf.FormFields.read(file)
+    fun readFormFields(file: File, password: String = ""): List<FormField> = com.pdfstudio.sdk.pdf.FormFields.read(file, password)
 
     /**
      * Writes a copy of `source` with form `values` (field name → value) filled in; see [FormField] for the value of each
      * kind. Read-only and unknown fields are skipped. Returns how many fields changed. With `flatten`, the filled fields
      * become page content and can no longer be edited.
      */
-    fun fillForm(source: File, values: Map<String, String>, output: File, flatten: Boolean = false): Int =
-        com.pdfstudio.sdk.pdf.FormFields.fill(source, values, output, flatten)
+    fun fillForm(source: File, values: Map<String, String>, output: File, flatten: Boolean = false, password: String = ""): Int =
+        com.pdfstudio.sdk.pdf.FormFields.fill(source, values, output, flatten, password)
 
     /** Exports a PDF's annotations as XFDF. */
-    fun exportXfdf(file: File): String = PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly()).use { doc ->
+    fun exportXfdf(file: File, password: String = ""): String = Documents.load(file, password).use { doc ->
         val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
         Xfdf.export(AnnotationReader.extract(doc, remove = false), { geometries.getOrNull(it) })
     }

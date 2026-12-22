@@ -1,10 +1,16 @@
 import { useCallback, useMemo, useReducer } from 'react';
+import type { LoadedDoc } from '../sdk/pdf';
 import type { Annotation } from '../sdk/types';
 
-interface State {
+/** A step in the history: the annotations, and the document they belong to (page changes make a new one). */
+export interface Step {
   annotations: Annotation[];
-  past: Annotation[][];
-  future: Annotation[][];
+  base: LoadedDoc | null;
+}
+
+interface State extends Step {
+  past: Step[];
+  future: Step[];
   selectedId: string | null;
 }
 
@@ -15,37 +21,61 @@ type Action =
   | { type: 'undo' }
   | { type: 'redo' }
   | { type: 'select'; id: string | null }
-  | { type: 'reset'; annotations: Annotation[] };
+  | { type: 'rebase'; annotations: Annotation[]; base: LoadedDoc } // undoable page change
+  | { type: 'reset'; annotations: Annotation[]; base: LoadedDoc | null };
 
 const LIMIT = 200;
+/** Page changes keep earlier versions of the file for undo, up to this many bytes in all. */
+const MAX_KEPT_BYTES = 400 * 1048576;
 
-function reducer(s: State, a: Action): State {
+const step = (s: State): Step => ({ annotations: s.annotations, base: s.base });
+
+/** The most recent steps whose document versions fit in memory. */
+export function trimHistory(past: Step[], current: LoadedDoc | null, maxBytes = MAX_KEPT_BYTES): Step[] {
+  const seen = new Set<LoadedDoc | null>([current, null]);
+  let kept = 0;
+  let from = past.length;
+  while (from > 0 && past.length - from < LIMIT) {
+    const { base } = past[from - 1];
+    if (!seen.has(base)) {
+      kept += base!.bytes.length;
+      if (kept > maxBytes) break;
+      seen.add(base);
+    }
+    from--;
+  }
+  return past.slice(from);
+}
+
+export function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'commit':
-      return { ...s, annotations: a.annotations, past: [...s.past, s.annotations].slice(-LIMIT), future: [] };
+      return { ...s, annotations: a.annotations, past: trimHistory([...s.past, step(s)], s.base), future: [] };
     case 'live':
       return { ...s, annotations: a.annotations };
     case 'checkpoint':
-      return { ...s, past: [...s.past, s.annotations].slice(-LIMIT), future: [] };
+      return { ...s, past: trimHistory([...s.past, step(s)], s.base), future: [] };
+    case 'rebase':
+      return { annotations: a.annotations, base: a.base, past: trimHistory([...s.past, step(s)], a.base), future: [], selectedId: null };
     case 'undo': {
       if (!s.past.length) return s;
       const prev = s.past[s.past.length - 1];
-      return { ...s, annotations: prev, past: s.past.slice(0, -1), future: [s.annotations, ...s.future] };
+      return { ...s, ...prev, past: s.past.slice(0, -1), future: [step(s), ...s.future] };
     }
     case 'redo': {
       if (!s.future.length) return s;
       const [next, ...rest] = s.future;
-      return { ...s, annotations: next, past: [...s.past, s.annotations], future: rest };
+      return { ...s, ...next, past: [...s.past, step(s)], future: rest };
     }
     case 'select':
       return { ...s, selectedId: a.id };
     case 'reset':
-      return { annotations: a.annotations, past: [], future: [], selectedId: null };
+      return { annotations: a.annotations, base: a.base, past: [], future: [], selectedId: null };
   }
 }
 
 export function useAnnotationStore() {
-  const [state, dispatch] = useReducer(reducer, { annotations: [], past: [], future: [], selectedId: null });
+  const [state, dispatch] = useReducer(reducer, { annotations: [], base: null, past: [], future: [], selectedId: null });
 
   const add = useCallback(
     (a: Annotation) => {
@@ -84,7 +114,8 @@ export function useAnnotationStore() {
       undo: () => dispatch({ type: 'undo' }),
       redo: () => dispatch({ type: 'redo' }),
       select: (id: string | null) => dispatch({ type: 'select', id }),
-      reset: (annotations: Annotation[]) => dispatch({ type: 'reset', annotations }),
+      reset: (annotations: Annotation[], base: LoadedDoc | null) => dispatch({ type: 'reset', annotations, base }),
+      rebase: (annotations: Annotation[], base: LoadedDoc) => dispatch({ type: 'rebase', annotations, base }),
       importMany: (list: Annotation[]) => dispatch({ type: 'commit', annotations: [...state.annotations, ...list] }),
       replaceAll: (list: Annotation[]) => dispatch({ type: 'commit', annotations: list }),
     }),
