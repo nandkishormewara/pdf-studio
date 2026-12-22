@@ -55,6 +55,27 @@ class PageText(
         return best
     }
 
+    /** Where the start ([first]) or end of characters `start until end` meets the bottom of its line; right-to-left text is mirrored. */
+    internal fun edge(start: Int, end: Int, first: Boolean): Pt? {
+        val range = max(0, start) until min(end, text.length)
+        val i = (if (first) range.firstOrNull { boxes[it] != null } else range.lastOrNull { boxes[it] != null }) ?: return null
+        val b = boxes[i]!!
+        return Pt(if (first != rightToLeft(i, i + 1)) b.x else b.maxX, b.maxY)
+    }
+
+    /** Whether the first letter in `start until end` is of a right-to-left script. */
+    internal fun rightToLeft(start: Int, end: Int): Boolean {
+        for (i in max(0, start) until min(end, text.length)) when (Character.getDirectionality(text[i])) {
+            Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return true
+            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
+        }
+        return false
+    }
+
+    /** The selection `start until end` with one end moved to character [to]; at least one character stays selected. */
+    internal fun withEdge(start: Int, end: Int, first: Boolean, to: Int): Pair<Int, Int> =
+        if (first) min(to, end - 1) to end else start to max(to + 1, start + 1)
+
     private fun overlaps(a0: Double, a1: Double, b0: Double, b1: Double): Boolean {
         val o = min(a1, b1) - max(a0, b0)
         return o > 0.3 * min(a1 - a0, b1 - b0)

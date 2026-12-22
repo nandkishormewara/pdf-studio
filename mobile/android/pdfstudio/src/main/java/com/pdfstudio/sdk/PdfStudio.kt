@@ -162,6 +162,71 @@ object PdfStudio {
         }
     }
 
+    /** Writes a copy of `source` with an empty page added at [index] (0-based), the size of the page before it. */
+    fun insertBlankPage(source: File, output: File, index: Int, password: String = "") = insert(source, output, index, password) { doc, _ ->
+        com.pdfstudio.sdk.pdf.PageWriter.insertBlank(doc, index); emptyList<Annotation>() to 1
+    }
+
+    /**
+     * Writes a copy of `source` with every page of [other] added at [index] (0-based; the page count adds them at the end),
+     * with their marks, form fields and outline. Returns the number of pages added. Form fields whose name is already used
+     * are renamed.
+     */
+    fun insertPages(source: File, other: File, output: File, index: Int, password: String = "", otherPassword: String = ""): Int =
+        Documents.load(other, otherPassword).use { from ->
+            insert(source, output, index, password) { doc, used ->
+                val marks = AnnotationReader.extract(from, remove = true)
+                PageEdits.shifted(marks, index, used) to com.pdfstudio.sdk.pdf.PageWriter.insert(doc, from, index)
+            }
+        }
+
+    private fun insert(source: File, output: File, index: Int, password: String, add: (PDDocument, Set<String>) -> Pair<List<Annotation>, Int>): Int =
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, PdfPermission.ASSEMBLE)
+            require(index in 0..doc.numberOfPages) { "No page ${index + 1}" }
+            val marks = AnnotationReader.extract(doc, remove = true)
+            val (added, count) = add(doc, marks.map { it.id }.toSet())
+            AnnotationWriter.write(doc, marks.map { if (it.page >= index) it.copy(page = it.page + count) else it } + added, AnnotationWriter.Mode.EDITABLE)
+            Documents.save(doc, output)
+            count
+        }
+
+    /** Joins [files] into one PDF, in order, with their marks, form fields and outlines. */
+    fun mergePdfs(files: List<File>, output: File): File {
+        require(files.isNotEmpty()) { "No files" }
+        val part = File(output.absoluteFile.parentFile, "${output.name}.part")
+        output.absoluteFile.parentFile?.mkdirs()
+        files.first().copyTo(output, overwrite = true)
+        try {
+            for (f in files.drop(1)) {
+                insertPages(output, f, part, Documents.load(output).use { it.numberOfPages })
+                part.copyTo(output, overwrite = true)
+            }
+        } finally { part.delete() }
+        return output
+    }
+
+    /**
+     * Writes a new PDF with only [pages] of `source` (0-based, in the given order) and their marks. It keeps the passwords
+     * and permissions of `source`. The outline is left out.
+     */
+    fun extractPages(source: File, pages: List<Int>, output: File, password: String = "") {
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, PdfPermission.ASSEMBLE)
+            val order = pages.distinct()
+            require(order.isNotEmpty()) { "A document needs at least one page." }
+            order.forEach { require(it in 0 until doc.numberOfPages) { "No page ${it + 1}" } }
+            val marks = AnnotationReader.extract(doc, remove = true).filter { it.page in order }.map { it.copy(page = order.indexOf(it.page)) }
+            com.pdfstudio.sdk.pdf.PageWriter.keep(doc, order)
+            com.pdfstudio.sdk.pdf.Outlines.remove(doc)
+            AnnotationWriter.write(doc, marks, AnnotationWriter.Mode.EDITABLE)
+            Documents.save(doc, output)
+        }
+    }
+
+    /** The document's outline (bookmarks) in order, with nesting levels. Empty when it has none. */
+    fun readOutline(file: File, password: String = ""): List<OutlineEntry> = Documents.load(file, password).use { com.pdfstudio.sdk.pdf.Outlines.read(it) }
+
     /** The PDF's fillable form fields (text, checkbox, radio, dropdown, list) with their current values. */
     fun readFormFields(file: File, password: String = ""): List<FormField> = com.pdfstudio.sdk.pdf.FormFields.read(file, password)
 
