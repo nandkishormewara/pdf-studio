@@ -547,4 +547,21 @@ public final class StudioDocument: ObservableObject {
         doc.protection = protection
         return (doc, result.report)
     }
+
+    /// True when some page has no text at all: a scan, or a page of pictures.
+    public var hasPagesWithoutText: Bool {
+        (0..<pdf.pageCount).contains { (pdf.page(at: $0)?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    /// Sends the document with its marks to a PDF Studio server's `/ocr`, and opens the result: scanned pages can then be
+    /// searched and copied from. This document is left unchanged. `languages` are Tesseract codes ("eng", "hin").
+    public func recognizeText(using server: PDFStudioServer, languages: [String] = ["eng"]) async throws -> (document: StudioDocument, report: PDFStudioServer.OcrReport) {
+        guard permissions.modify else { throw PDFStudioServerError(message: "The owner of this PDF doesn't allow changes. The owner password is needed.") }
+        guard let upload = openData(.editable, redactionMarks: true) else { throw PDFStudioServerError(message: "Couldn't write the document.") }
+        let result = try await server.recognizeText(pdf: upload, languages: languages)
+        guard let doc = StudioDocument(data: result.pdf, name: name) else { throw PDFStudioServerError(message: "The server returned a PDF that couldn't be opened.") }
+        doc.isProtected = isProtected
+        doc.protection = protection
+        return (doc, result.report)
+    }
 }

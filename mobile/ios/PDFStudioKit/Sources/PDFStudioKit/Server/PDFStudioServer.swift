@@ -62,13 +62,7 @@ public struct PDFStudioServer: Sendable {
     public func redact(pdf: Data, regions: [RedactRegion], sanitize: Bool = true, ocrLanguages: [String] = []) async throws -> (pdf: Data, report: RedactReport) {
         let request = try redactRequest(pdf: pdf, regions: regions, sanitize: sanitize, ocrLanguages: ocrLanguages)
         let (data, response) = try await send(request)
-        let report = (response.value(forHTTPHeaderField: "X-PDFStudio-Report"))
-            .flatMap { Data(base64Encoded: $0) }
-            .flatMap { try? JSONDecoder().decode(RedactReport.self, from: $0) } ?? RedactReport()
-        guard data.starts(with: Data("%PDF".utf8)) || data.prefix(1024).range(of: Data("%PDF".utf8)) != nil else {
-            throw PDFStudioServerError(message: "The server did not return a PDF.")
-        }
-        return (data, report)
+        return (try Self.pdf(data), Self.report(response) ?? RedactReport())
     }
 
     /// The multipart request `redact` sends (fields `file`, `regions`, `sanitize`, `ocr_languages`, as the web client).
@@ -81,6 +75,46 @@ public struct PDFStudioServer: Sendable {
         form.field("sanitize", sanitize ? "true" : "false")
         if !ocrLanguages.isEmpty { form.field("ocr_languages", ocrLanguages.joined(separator: "+")) }
         return form.request(url: baseURL.appendingPathComponent("redact"))
+    }
+
+    // MARK: - Text recognition
+
+    /// The server's `X-PDFStudio-Report` for `/ocr`: pages (0-based) that got a text layer, and pages left as they were.
+    public struct OcrReport: Codable, Equatable, Sendable {
+        public var ocrPages: [Int]
+        public var skippedPages: [Int]
+        public init(ocrPages: [Int] = [], skippedPages: [Int] = []) { self.ocrPages = ocrPages; self.skippedPages = skippedPages }
+    }
+
+    /// Languages offered first, by Tesseract code, with their names.
+    public static let languageNames: [(code: String, name: String)] = [
+        ("eng", "English"), ("hin", "Hindi"), ("mar", "Marathi"), ("guj", "Gujarati"), ("ben", "Bengali"), ("tam", "Tamil"),
+        ("tel", "Telugu"), ("kan", "Kannada"), ("mal", "Malayalam"), ("pan", "Punjabi"), ("urd", "Urdu"), ("san", "Sanskrit"),
+        ("ori", "Odia"), ("asm", "Assamese"), ("nep", "Nepali"), ("ara", "Arabic"), ("msa", "Malay"), ("fra", "French"),
+        ("deu", "German"), ("spa", "Spanish"), ("chi_sim", "Chinese (Simplified)"), ("jpn", "Japanese"), ("kor", "Korean"), ("rus", "Russian"),
+    ]
+
+    /// Sends `pdf` to `POST /ocr`: scanned pages get a hidden text layer, so they can be searched and copied from.
+    /// `languages` are Tesseract codes; pages that have text are left alone unless `force`.
+    public func recognizeText(pdf: Data, languages: [String] = ["eng"], pages: [Int]? = nil, force: Bool = false) async throws -> (pdf: Data, report: OcrReport) {
+        var form = MultipartForm()
+        form.file("file", filename: "doc.pdf", type: "application/pdf", data: pdf)
+        form.field("languages", languages.joined(separator: "+"))
+        if let pages { form.field("pages", String(decoding: try JSONEncoder().encode(pages), as: UTF8.self)) }
+        if force { form.field("force", "true") }
+        var request = form.request(url: baseURL.appendingPathComponent("ocr"))
+        request.timeoutInterval = 600 // a few seconds a page
+        let (data, response) = try await send(request)
+        return (try Self.pdf(data), Self.report(response) ?? OcrReport())
+    }
+
+    private static func report<T: Decodable>(_ response: HTTPURLResponse) -> T? {
+        response.value(forHTTPHeaderField: "X-PDFStudio-Report").flatMap { Data(base64Encoded: $0) }.flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+
+    private static func pdf(_ data: Data) throws -> Data {
+        guard data.prefix(1024).range(of: Data("%PDF".utf8)) != nil else { throw PDFStudioServerError(message: "The server did not return a PDF.") }
+        return data
     }
 
     // MARK: - Health

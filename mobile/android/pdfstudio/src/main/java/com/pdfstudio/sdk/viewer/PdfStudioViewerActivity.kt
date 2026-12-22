@@ -122,16 +122,20 @@ import com.pdfstudio.sdk.pdf.Outlines
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import com.pdfstudio.sdk.ScaleSetting
 import com.pdfstudio.sdk.pdf.PageWriter
 import com.pdfstudio.sdk.PdfPasswordException
 import com.pdfstudio.sdk.PdfPermission
+import com.pdfstudio.sdk.PdfStudioServer
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.ui.text.input.KeyboardType
@@ -247,6 +251,9 @@ private class ViewerUi {
     /** Bumped to make the page list scroll to `hits[current]`. */
     var jump by mutableStateOf(0)
     var thumbsOpen by mutableStateOf(false)
+    /** Search offers text recognition: there is a server, and pages without text. */
+    var canRecognize by mutableStateOf(false)
+    var recognizeOpen by mutableStateOf(false)
     var outline by mutableStateOf<List<OutlineEntry>>(emptyList())
     /** The file's form fields; empty when it has none (or forms are off). */
     var formFields by mutableStateOf<List<FormField>>(emptyList())
@@ -377,6 +384,7 @@ private fun DocumentPages(
     /** A short message over the page, gone after a few seconds. */
     var note by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(note) { if (note != null) { delay(5000); note = null } }
+    var working by remember { mutableStateOf<String?>(null) }
     /** A protected PDF picked to insert, waiting for its password: the file, where to insert it, and whether a try was wrong. */
     var locked by remember { mutableStateOf<Triple<File, Int, Boolean>?>(null) }
     var insertAt by remember { mutableStateOf(0) }
@@ -645,7 +653,7 @@ private fun DocumentPages(
                     if (!config.secure && text != null) TextButton(onClick = {
                         clipboard.setText(AnnotatedString(text.text.substring(sel.start, sel.end))); selection = null
                     }) { Text("Copy", maxLines = 1) }
-                    TextButton(onClick = { selection = null }) { Text("✕") }
+                    TextButton(onClick = { selection = null }) { Text("✕", Modifier.semantics { contentDescription = "Close" }) }
                 }
             }
         }
@@ -662,7 +670,7 @@ private fun DocumentPages(
                     TextButton(onClick = { scaleOpen = true }) { Text(scaleSetting.describe(), maxLines = 1) }
                     if (poly != null) {
                         TextButton(enabled = pts.size >= (if (tool == Tool.AREA) 3 else 2), onClick = { finishPoly() }) { Text("Done", maxLines = 1) }
-                        TextButton(onClick = { poly = null }) { Text("✕") }
+                        TextButton(onClick = { poly = null }) { Text("✕", Modifier.semantics { contentDescription = "Close" }) }
                     }
                 }
             }
@@ -677,6 +685,31 @@ private fun DocumentPages(
 
         locked?.let { (pdf, index, wrong) ->
             PasswordDialog("The PDF you are inserting is password-protected.", wrong, onDismiss = { locked = null }) { locked = null; insertFile(pdf, index, it) }
+        }
+
+        ui.canRecognize = config.conversionServer != null && PdfPermission.MODIFY in doc.permissions && ui.pageText?.any { it.text.isBlank() } == true
+        if (ui.recognizeOpen && config.conversionServer != null) RecognizeDialog(config.conversionServer, onDismiss = { ui.recognizeOpen = false }) { languages ->
+            ui.recognizeOpen = false
+            if (!pageBusy) {
+                pageBusy = true; working = "Reading the scanned pages…"
+                scope.launch {
+                    val out = File(workDir, "text-${System.currentTimeMillis()}.pdf")
+                    withContext(Dispatchers.IO) { runCatching { PdfStudioServer(config.conversionServer).recognizeText(file, out, languages) } }.onSuccess { report ->
+                        if (report.ocrPages.isNotEmpty()) {
+                            history.record(snapshot()); undoCount++
+                            ui.filled = out; ui.geometries = geometries; saved = false; selection = null
+                        }
+                        note = if (report.ocrPages.isEmpty()) "Every page already has text."
+                            else "Text recognised on ${report.ocrPages.size} page${if (report.ocrPages.size == 1) "" else "s"}. You can search it now."
+                    }.onFailure { note = it.message ?: "The text could not be recognised." }
+                    pageBusy = false; working = null
+                }
+            }
+        }
+        working?.let {
+            Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(12.dp), tonalElevation = 6.dp, shadowElevation = 6.dp) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(24.dp)); Text(it, Modifier.padding(start = 12.dp)) }
+            }
         }
 
         askPages?.let { page ->
@@ -703,7 +736,8 @@ private fun DocumentPages(
                                 Box(Modifier.padding(horizontal = 4.dp).size(if (on) 30.dp else 26.dp).clip(CircleShape)
                                     .background(Color(android.graphics.Color.parseColor(c)))
                                     .border(if (on) 3.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else Color(0x33000000), CircleShape)
-                                    .clickable { color = c })
+                                    .clickable(role = Role.RadioButton) { color = c }
+                                    .semantics { contentDescription = MARK_COLOR_NAMES[c] ?: c; selected = on })
                             }
                         }
                         TextButton(enabled = undoCount > 0 && history.canUndo, onClick = {
@@ -916,7 +950,7 @@ private fun SearchBar(ui: ViewerUi) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     TopAppBar(
-        navigationIcon = { TextButton(onClick = { ui.searchOpen = false; ui.query = "" }) { Text("✕") } },
+        navigationIcon = { TextButton(onClick = { ui.searchOpen = false; ui.query = "" }) { Text("✕", Modifier.semantics { contentDescription = "Close" }) } },
         title = {
             TextField(
                 value = ui.query, onValueChange = { ui.query = it }, singleLine = true,
@@ -938,8 +972,9 @@ private fun SearchBar(ui: ViewerUi) {
                 else -> "${ui.current + 1} / ${ui.hits.size}"
             }
             Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-            TextButton(enabled = ui.hits.isNotEmpty(), onClick = { ui.step(-1) }) { Text("‹") }
-            TextButton(enabled = ui.hits.isNotEmpty(), onClick = { ui.step(1) }) { Text("›") }
+            if (ui.canRecognize && ui.hits.isEmpty()) TextButton(onClick = { ui.recognizeOpen = true }) { Text("Read scans…", maxLines = 1) }
+            TextButton(enabled = ui.hits.isNotEmpty(), onClick = { ui.step(-1) }) { Text("‹", Modifier.semantics { contentDescription = "Previous result" }) }
+            TextButton(enabled = ui.hits.isNotEmpty(), onClick = { ui.step(1) }) { Text("›", Modifier.semantics { contentDescription = "Next result" }) }
         },
     )
 }
@@ -1012,6 +1047,46 @@ private fun OutlineList(entries: List<OutlineEntry>, onPick: (OutlineEntry) -> U
             }
         }
     }
+}
+
+/** Asks for the document's languages before it is sent to the server for text recognition. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecognizeDialog(server: String, onDismiss: () -> Unit, onDone: (List<String>) -> Unit) {
+    var problem by remember { mutableStateOf<String?>(null) }
+    var languages by remember { mutableStateOf<List<String>?>(null) }
+    var chosen by remember { mutableStateOf(setOf<String>()) }
+    var all by remember { mutableStateOf(false) }
+    LaunchedEffect(server) {
+        withContext(Dispatchers.IO) { runCatching { PdfStudioServer(server).health() } }.onSuccess { h ->
+            if (!h.ocr) { problem = "This server has no text recognition installed."; return@onSuccess }
+            val device = runCatching { java.util.Locale.getDefault().isO3Language }.getOrDefault("")
+            languages = h.ocrLanguages.filter { it != "osd" }.sortedBy { l -> PdfStudioServer.LANGUAGE_NAMES.keys.indexOf(l).let { if (it < 0) 999 else it } }
+            chosen = setOf("eng", device).filter { it in h.ocrLanguages }.toSet()
+        }.onFailure { problem = it.message }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Read scanned pages") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(problem ?: "The document is sent to the PDF Studio server. Scanned pages get text you can search. Pages that already have text stay as they are.")
+                if (problem == null) {
+                    Text("Document languages", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
+                    val list = languages
+                    if (list == null) CircularProgressIndicator(Modifier.padding(12.dp)) else {
+                        val shown = list.filter { all || it in PdfStudioServer.LANGUAGE_NAMES || it in chosen }
+                        FlowRow { shown.forEach { l ->
+                            FilterChip(l in chosen, { chosen = if (l in chosen) chosen - l else chosen + l }, { Text(PdfStudioServer.LANGUAGE_NAMES[l] ?: l) }, Modifier.padding(end = 6.dp))
+                        } }
+                        if (shown.size < list.size) TextButton(onClick = { all = true }) { Text("Show all ${list.size} languages") }
+                    }
+                }
+            }
+        },
+        confirmButton = { if (problem == null) Button(enabled = chosen.isNotEmpty(), onClick = { onDone(chosen.toList()) }) { Text("Start") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(if (problem == null) "Cancel" else "Close") } },
+    )
 }
 
 /** Asks which pages go in a new PDF. */

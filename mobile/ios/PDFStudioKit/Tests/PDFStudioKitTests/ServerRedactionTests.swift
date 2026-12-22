@@ -196,4 +196,44 @@ final class ServerRedactionTests: XCTestCase {
         XCTAssertEqual(out.pdf.page(at: 0)!.rotation, 90)
         XCTAssertEqual(out.annotations.map(\.kind), [.rect], "other annotations kept, marks gone")
     }
+
+    func testRecognizeTextSendsTheLanguagesAndOpensTheResult() async throws {
+        let doc = try document()
+        XCTAssertFalse(doc.hasPagesWithoutText)
+        let made = try XCTUnwrap(doc.pdfData())
+        StubProtocol.reply = .init(status: 200, headers: ["X-PDFStudio-Report": Data(#"{"ocrPages":[1],"skippedPages":[0]}"#.utf8).base64EncodedString()], body: made)
+        let server = PDFStudioServer(baseURL: URL(string: "https://pdf.example.test")!, session: StubProtocol.session())
+        let (result, r) = try await doc.recognizeText(using: server, languages: ["eng", "hin"])
+        XCTAssertEqual(r, .init(ocrPages: [1], skippedPages: [0]))
+        XCTAssertEqual(result.annotations.count, doc.annotations.count, "every mark comes back, redaction marks too")
+        let (req, body) = try XCTUnwrap(StubProtocol.requests.first)
+        XCTAssertEqual(req.url?.path, "/ocr")
+        let parts = formParts(body, contentType: req.value(forHTTPHeaderField: "Content-Type")!)
+        XCTAssertEqual(String(decoding: parts["languages"]!.data, as: UTF8.self), "eng+hin")
+        XCTAssertEqual(Set(parts.keys), ["file", "languages"])
+        StubProtocol.reply = .init(status: 200, body: Data("<html>".utf8))
+        do { _ = try await doc.recognizeText(using: server); XCTFail("not a PDF") } catch { XCTAssertTrue(error is PDFStudioServerError) }
+    }
+
+    /// Needs a running server: PDFSTUDIO_SERVER_URL=http://localhost:8787 swift test
+    func testARunningServerReadsAScan() async throws {
+        guard let address = ProcessInfo.processInfo.environment["PDFSTUDIO_SERVER_URL"], let server = PDFStudioServer(string: address) else { throw XCTSkip("no server given") }
+        let made = NSMutableData()
+        var box = CGRect(x: 0, y: 0, width: 612, height: 792)
+        let picture = CGContext(data: nil, width: 1224, height: 1584, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        picture.setFillColor(CGColor(gray: 1, alpha: 1)); picture.fill(CGRect(x: 0, y: 0, width: 1224, height: 1584))
+        picture.textPosition = CGPoint(x: 120, y: 1300)
+        CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: "Student answer sheet", attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica" as CFString, 60, nil)])), picture)
+        let ctx = CGContext(consumer: CGDataConsumer(data: made)!, mediaBox: &box, nil)!
+        ctx.beginPDFPage(nil); ctx.draw(picture.makeImage()!, in: box); ctx.endPDFPage(); ctx.closePDF()
+        let doc = try XCTUnwrap(StudioDocument(data: made as Data, name: "scan.pdf"))
+        doc.add(Annotation(id: "box", page: 0, kind: .rect, color: "#1f6feb", rect: Box(x: 300, y: 300, w: 50, h: 50), author: "User 1"))
+        XCTAssertTrue(doc.hasPagesWithoutText)
+        let (result, report) = try await doc.recognizeText(using: server)
+        XCTAssertEqual(report.ocrPages, [0])
+        XCTAssertEqual(result.pdf.findString("answer sheet", withOptions: .caseInsensitive).count, 1)
+        XCTAssertEqual(result.annotations.map(\.id), ["box"])
+        XCTAssertFalse(result.hasPagesWithoutText)
+    }
 }

@@ -7,6 +7,8 @@ import com.pdfstudio.sdk.PageGeometry
 import com.pdfstudio.sdk.PdfPasswordException
 import com.pdfstudio.sdk.PdfPermission
 import com.pdfstudio.sdk.PdfStudio
+import com.pdfstudio.sdk.PdfStudioServer
+import com.pdfstudio.sdk.PdfStudioServerException
 import com.pdfstudio.sdk.Xfdf
 import com.pdfstudio.sdk.pdf.AnnotationReader
 import com.pdfstudio.sdk.pdf.AnnotationWriter
@@ -157,21 +159,10 @@ internal object DocumentLoader {
     private fun convertOffice(file: File, ext: String, config: ViewerConfig, dir: File): File {
         val server = config.conversionServer
             ?: throw DocumentLoadException("Office documents need conversion. Configure ViewerConfig.conversionServer (PDF Studio server).")
-        val boundary = "pdfstudio-${UUID.randomUUID()}"
-        val conn = (URL(server.trimEnd('/') + "/convert").openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"; doOutput = true; connectTimeout = 20_000; readTimeout = 180_000
-            setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+        val pdf = File(dir, "conv-${file.name}.pdf")
+        try { PdfStudioServer(server).convert(file, ext, pdf) } catch (e: PdfStudioServerException) {
+            throw DocumentLoadException("The document could not be converted: ${e.message}")
         }
-        try {
-            conn.outputStream.use { out ->
-                out.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"document.$ext\"\r\nContent-Type: application/octet-stream\r\n\r\n".toByteArray())
-                file.inputStream().use { it.copyTo(out) }
-                out.write("\r\n--$boundary--\r\n".toByteArray())
-            }
-            if (conn.responseCode !in 200..299) throw DocumentLoadException("The document could not be converted (HTTP ${conn.responseCode}).")
-            val pdf = File(dir, "conv-${file.name}.pdf")
-            conn.inputStream.use { input -> FileOutputStream(pdf).use { input.copyTo(it) } }
-            return pdf
-        } finally { conn.disconnect() }
+        return pdf
     }
 }

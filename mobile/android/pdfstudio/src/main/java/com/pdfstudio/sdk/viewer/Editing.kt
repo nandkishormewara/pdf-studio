@@ -22,6 +22,7 @@ internal enum class Tool(val label: String, val drag: Boolean = true) {
 }
 
 /** The colours offered for new marks, as on the web toolbar. */
+internal val MARK_COLOR_NAMES = mapOf("#e5484d" to "Red", "#1f6feb" to "Blue", "#2f9e44" to "Green", "#7c3aed" to "Purple", "#111111" to "Black", "#ffd84d" to "Yellow")
 internal val MARK_COLORS = listOf("#e5484d", "#1f6feb", "#2f9e44", "#7c3aed", "#111111", "#ffd84d")
 
 /** Pure editing rules for the Android viewer: what each tool makes, which mark a tap picks, undo. */

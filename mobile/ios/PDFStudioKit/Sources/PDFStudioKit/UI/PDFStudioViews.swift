@@ -129,7 +129,8 @@ struct StudioCanvas: UIViewRepresentable {
 /// search, comments, thumbnails, signatures and export (editable PDF, flattened PDF, XFDF, JSON).
 ///
 /// With a `server`, redaction marks can be applied: the document goes to the PDF Studio server's `/redact` and the
-/// editor switches to the redacted copy (also passed to `onDocumentChange`, e.g. to save it).
+/// editor switches to the redacted copy (also passed to `onDocumentChange`, e.g. to save it). "Recognise text…" does the
+/// same with `/ocr` for scanned pages.
 public struct PDFStudioEditor: View {
     @ObservedObject var document: StudioDocument
     let author: String
@@ -173,12 +174,14 @@ struct EditorContent: View {
     @State private var measureScale = EditorContent.savedScale()
     @State private var showScale = false
     @State private var confirmRedaction = false
+    @State private var showOcr = false
     @State private var busy: String?
     @State private var notice: String?
     @State private var failure: String?
     @State private var askOwner = false
 
     static let colors = ["#ffd84d", "#7ee081", "#5ab0ff", "#ff7aa8", "#e5484d", "#1f6feb", "#111111", "#7c3aed"]
+    static let colorNames = ["#ffd84d": "Yellow", "#7ee081": "Light green", "#5ab0ff": "Light blue", "#ff7aa8": "Pink", "#e5484d": "Red", "#1f6feb": "Blue", "#111111": "Black", "#7c3aed": "Purple"]
     static let stamps = ["APPROVED", "REJECTED", "DRAFT", "CONFIDENTIAL", "REVIEWED", "स्वीकृत"]
 
     static func savedScale() -> MeasureScaleSetting {
@@ -250,6 +253,7 @@ struct EditorContent: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { exportData(data, suffix: "pages") }
             }
         }
+        .sheet(isPresented: $showOcr) { if let server { OcrSheet(server: server) { recognize($0) } } }
         .sheet(item: $share) { item in ActivityView(items: [item.url]) }
         .sheet(isPresented: $showScale) {
             ScaleSheet(scale: $measureScale, selected: document.selectedID.flatMap(document.annotation(id:))) { next, factor in
@@ -284,11 +288,11 @@ struct EditorContent: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button { document.undo() } label: { Image(systemName: "arrow.uturn.backward") }.disabled(!document.canUndo)
-            Button { document.redo() } label: { Image(systemName: "arrow.uturn.forward") }.disabled(!document.canRedo)
-            Button { showSearch = true } label: { Image(systemName: "magnifyingglass") }
-            Button { showComments = true } label: { Image(systemName: "text.bubble") }
-            Button { showThumbnails.toggle() } label: { Image(systemName: "square.grid.2x2") }
+            Button { document.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }.disabled(!document.canUndo)
+            Button { document.redo() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }.disabled(!document.canRedo)
+            Button { showSearch = true } label: { Label("Search", systemImage: "magnifyingglass") }
+            Button { showComments = true } label: { Label("Comments", systemImage: "text.bubble") }
+            Button { showThumbnails.toggle() } label: { Label("Pages", systemImage: "square.grid.2x2") }
             Menu {
                 // shown only with a server and marks to apply (in this menu so it stays reachable on narrow screens)
                 if server != nil, !document.redactionMarks.isEmpty {
@@ -297,6 +301,9 @@ struct EditorContent: View {
                     Divider()
                 }
                 Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble)
+                if server != nil {
+                    Button("Recognise text…", systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify)
+                }
                 Divider()
                 if document.isSigned {
                     Text(document.keepsSignatures ? "Signed. Your changes are added after the signature, which stays valid." : "Signed. A copy with these changes has no valid signature.")
@@ -307,7 +314,7 @@ struct EditorContent: View {
                 Button("Export JSON", systemImage: "curlybraces") {
                     if let d = try? document.exportJSON() { exportText(String(decoding: d, as: UTF8.self), ext: "json") }
                 }
-            } label: { Image(systemName: "square.and.arrow.up") }.disabled(document.isLocked)
+            } label: { Label("Share and more", systemImage: "square.and.arrow.up") }.disabled(document.isLocked)
         }
     }
 
@@ -335,6 +342,7 @@ struct EditorContent: View {
                                 .background(tool == t ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 8))
                         }
                         .accessibilityLabel(t.title)
+                        .accessibilityAddTraits(tool == t ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal, 12)
@@ -345,7 +353,8 @@ struct EditorContent: View {
                         .frame(width: 24, height: 24)
                         .overlay(Circle().stroke(Color.primary, lineWidth: style.color == c ? 2 : 0).padding(-3))
                         .onTapGesture { setColor(c) }
-                        .accessibilityLabel("Colour \(c)")
+                        .accessibilityLabel(Self.colorNames[c] ?? "Colour \(c)")
+                        .accessibilityAddTraits(style.color == c ? [.isButton, .isSelected] : .isButton)
                 }
                 Spacer(minLength: 12)
                 if tool == .stamp {
@@ -382,7 +391,7 @@ struct EditorContent: View {
                     document.update(a.id) { $0.comment = t.isEmpty ? nil : t }
                 }
             }
-            Button(role: .destructive) { document.remove(a.id) } label: { Image(systemName: "trash") }
+            Button(role: .destructive) { document.remove(a.id) } label: { Image(systemName: "trash") }.accessibilityLabel("Delete")
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
         .background(.thinMaterial)
@@ -435,6 +444,23 @@ struct EditorContent: View {
                 onRedacted(doc)
                 let cleaned = r.sanitized.isEmpty ? "—" : r.sanitized.joined(separator: ", ")
                 notice = "Redacted \(r.regions) area(s) on \(r.pages.count) page(s); removed \(r.annotationsRemoved) overlapping annotation(s); hidden information cleaned: \(cleaned). Share to save the redacted file."
+            } catch {
+                failure = error.localizedDescription
+            }
+        }
+    }
+
+    private func recognize(_ languages: [String]) {
+        guard let server else { return }
+        busy = "Recognising text…"
+        Task {
+            defer { busy = nil }
+            do {
+                let (doc, r) = try await document.recognizeText(using: server, languages: languages)
+                guard !r.ocrPages.isEmpty else { notice = "Every page already has text."; return }
+                tool = .select
+                onRedacted(doc)
+                notice = "Text recognised on \(r.ocrPages.count) page(s). You can search and copy it now."
             } catch {
                 failure = error.localizedDescription
             }
@@ -636,7 +662,7 @@ struct CommentsSheet: View {
                             Text(a.kind.rawValue.capitalized).bold()
                             Text("p.\(a.page + 1) · \(a.author)").font(.caption).foregroundStyle(.secondary)
                             Spacer()
-                            Button { go(a) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.borderless)
+                            Button { go(a) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.borderless).accessibilityLabel("Go to page \(a.page + 1)")
                         }
                         if let t = a.text, a.kind == .freetext { Text(t).font(.callout).foregroundStyle(.secondary) }
                         if a.kind.isMeasurement { Text(Measure.label(a)).font(.callout).foregroundStyle(.secondary) }
