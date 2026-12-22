@@ -17,9 +17,24 @@ public final class StudioDocument: ObservableObject {
     @Published public var selectedID: String?
     /// Number of annotations found in the file when it was opened.
     public private(set) var importedCount = 0
+    /// Goes up whenever pages are added, removed, moved or turned (including undo), so viewers can lay out again.
+    @Published public private(set) var pagesVersion = 0
 
-    private var past: [[Annotation]] = []
-    private var future: [[Annotation]] = []
+    /// Pages in order, with how far each is turned. PDFKit's page objects are kept, so undo puts back the same page
+    /// with its text, links and form fields.
+    private struct PageState: Equatable {
+        let page: PDFPage
+        let rotation: Int
+        static func == (a: PageState, b: PageState) -> Bool { a.page === b.page && a.rotation == b.rotation }
+    }
+    private struct Snapshot {
+        let annotations: [Annotation]
+        let pages: [PageState]
+    }
+    private var past: [Snapshot] = []
+    private var future: [Snapshot] = []
+    /// Files whose pages were inserted here: a PDFPage needs its document alive.
+    private var sources: [PDFDocument] = []
     private var live: [String: PDFAnnotation] = [:]
     private static let historyLimit = 200
 
@@ -76,22 +91,119 @@ public final class StudioDocument: ObservableObject {
 
     /// Call before a series of `update(..., live: true)` calls (e.g. a drag) so it undoes in one step.
     public func checkpoint() {
-        past.append(annotations)
+        past.append(snapshot)
         if past.count > Self.historyLimit { past.removeFirst() }
         future.removeAll()
     }
 
     public func undo() {
         guard let prev = past.popLast() else { return }
-        future.insert(annotations, at: 0)
-        apply(prev)
+        future.insert(snapshot, at: 0)
+        restore(prev)
     }
 
     public func redo() {
         guard !future.isEmpty else { return }
         let next = future.removeFirst()
-        past.append(annotations)
-        apply(next)
+        past.append(snapshot)
+        restore(next)
+    }
+
+    private var snapshot: Snapshot { Snapshot(annotations: annotations, pages: pageStates) }
+
+    private var pageStates: [PageState] {
+        (0..<pdf.pageCount).compactMap { pdf.page(at: $0) }.map { PageState(page: $0, rotation: $0.rotation) }
+    }
+
+    private func restore(_ s: Snapshot) {
+        if s.pages != pageStates { setPages(s.pages) }
+        apply(s.annotations)
+    }
+
+    /// Makes the document's pages match `target`. Marks are taken off first; `apply` puts them back.
+    private func setPages(_ target: [PageState]) {
+        for (_, annot) in live { annot.page?.removeAnnotation(annot) }
+        live.removeAll()
+        // Insert before removing, so the document is never empty.
+        for (i, state) in target.enumerated() {
+            if state.page.rotation != state.rotation { state.page.rotation = state.rotation }
+            if pdf.page(at: i) === state.page { continue }
+            let at = (0..<pdf.pageCount).first { pdf.page(at: $0) === state.page }
+            if let at { pdf.removePage(at: at) }
+            pdf.insert(state.page, at: i)
+        }
+        while pdf.pageCount > target.count { pdf.removePage(at: pdf.pageCount - 1) }
+        pagesVersion += 1
+    }
+
+    // MARK: - Pages
+
+    /// Rotates, deletes and moves pages in one undoable step. Marks follow their page.
+    public func editPages(_ ops: [PageOp]) throws {
+        let current = pageStates
+        let result = try PageEdits.apply(ops, geometries: current.indices.map { geometry(page: $0) }, annotations: annotations)
+        let target = result.pages.map { PageState(page: current[$0.source].page, rotation: $0.geometry.rotation) }
+        guard target != current else { return }
+        checkpoint()
+        setPages(target)
+        apply(result.annotations)
+    }
+
+    /// Adds an empty page at `index` (the size of the page before it, or of the first page). Undoable.
+    public func insertBlankPage(at index: Int) throws {
+        guard (0...pdf.pageCount).contains(index) else { throw PageEditError.noSuchPage(index) }
+        let size = geometry(page: max(0, index - 1)).size
+        let page = PDFPage()
+        page.setBounds(CGRect(origin: .zero, size: size), for: .mediaBox)
+        page.setBounds(CGRect(origin: .zero, size: size), for: .cropBox)
+        insert([page], marks: [], at: index)
+    }
+
+    /// Inserts every page of another PDF at `index`, with its editable marks. Undoable. Returns the number of pages.
+    @discardableResult
+    public func insertPages(from data: Data, at index: Int) throws -> Int {
+        guard (0...pdf.pageCount).contains(index) else { throw PageEditError.noSuchPage(index) }
+        guard let other = StudioDocument(data: data, name: "insert.pdf"), !other.pdf.isLocked, other.pageCount > 0 else {
+            throw PageEditError.unreadable
+        }
+        let marks = other.annotations
+        for (_, annot) in other.live { annot.page?.removeAnnotation(annot) }
+        sources.append(other.pdf)
+        // the same file can be inserted twice: its marks then need ids of their own
+        let used = Set(annotations.map(\.id))
+        insert((0..<other.pageCount).compactMap { other.pdf.page(at: $0)?.copy() as? PDFPage }, marks: marks.map { a in
+            var a = a
+            if used.contains(a.id) { a.id = Annotation.newID() }
+            return a
+        }, at: index)
+        return other.pageCount
+    }
+
+    private func insert(_ pages: [PDFPage], marks: [Annotation], at index: Int) {
+        var target = pageStates
+        target.insert(contentsOf: pages.map { PageState(page: $0, rotation: $0.rotation) }, at: index)
+        let shifted = annotations.map { a in var a = a; if a.page >= index { a.page += pages.count }; return a }
+        let added = marks.map { a in var a = a; a.page += index; return a }
+        checkpoint()
+        setPages(target)
+        apply(shifted + added)
+    }
+
+    /// A new PDF with only `pages` (0-based, in the given order) and their marks. This document is not changed.
+    public func extractPages(_ pages: [Int]) throws -> Data {
+        guard !pages.isEmpty else { throw PageEditError.lastPage }
+        for p in pages where !(0..<pdf.pageCount).contains(p) { throw PageEditError.noSuchPage(p) }
+        guard let data = pdfData(), let copy = StudioDocument(data: data, name: name) else { throw PageEditError.unreadable }
+        let all = copy.pageStates
+        var seen = Set<Int>()
+        let order = pages.filter { seen.insert($0).inserted }
+        let marks = order.enumerated().flatMap { new, old in
+            copy.annotations.filter { $0.page == old }.map { a in var a = a; a.page = new; return a }
+        }
+        copy.setPages(order.map { all[$0] })
+        copy.apply(marks)
+        guard let out = copy.pdfData() else { throw PageEditError.unreadable }
+        return out
     }
 
     private func commit(_ next: [Annotation]) {
