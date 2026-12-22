@@ -86,7 +86,7 @@ In Xcode choose **File → Add Package Dependencies…** and enter
 `https://github.com/nandkishormewara/pdf-studio`, or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/nandkishormewara/pdf-studio", from: "1.1.0")
+.package(url: "https://github.com/nandkishormewara/pdf-studio", from: "1.2.0")
 // target dependency: .product(name: "PDFStudioKit", package: "pdf-studio")
 ```
 
