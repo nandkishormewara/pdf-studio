@@ -41,6 +41,20 @@ enum Samples {
         StudioDocument(data: pdfData(title: "Sample document"), name: "sample.pdf")!
     }
 
+    /// A page that is only a picture of text.
+    @MainActor static func scan() -> StudioDocument {
+        let page = CGRect(x: 0, y: 0, width: 612, height: 792)
+        let format = UIGraphicsImageRendererFormat(); format.scale = 2; format.opaque = true
+        let picture = UIGraphicsImageRenderer(size: page.size, format: format).image { ctx in
+            UIColor.white.setFill(); ctx.fill(page)
+            for (i, line) in ["Student answer sheet", "Question 1: The answer is forty two.", "Question 2: Water boils at 100 degrees."].enumerated() {
+                (line as NSString).draw(at: CGPoint(x: 60, y: 80 + i * 50), withAttributes: [.font: UIFont(name: "Helvetica", size: 22)!, .foregroundColor: UIColor.black])
+            }
+        }
+        let data = UIGraphicsPDFRenderer(bounds: page).pdfData { ctx in ctx.beginPage(); picture.draw(in: page) }
+        return StudioDocument(data: data, name: "Scan.pdf")!
+    }
+
     /// Password-protected samples (copies of mobile/shared/encrypted).
     static func protected(_ name: String) -> StudioDocument {
         StudioDocument(url: Bundle.main.url(forResource: name, withExtension: "pdf")!)!

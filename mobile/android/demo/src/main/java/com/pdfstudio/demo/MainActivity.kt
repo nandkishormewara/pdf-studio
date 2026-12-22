@@ -33,6 +33,9 @@ import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDoc
 import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import java.io.File
 
+/** The computer running the emulator (server/run.sh): text recognition is offered when a scan is searched. */
+private const val SERVER = "http://10.0.2.2:8787"
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -117,6 +120,6 @@ class MainActivity : ComponentActivity() {
             }
         }
         val pdf = PdfStudio.imagesToPdf(photos, File(cacheDir, "submission.pdf"))
-        PdfStudioViewer.open(this, Uri.fromFile(pdf), ViewerConfig(title = "Submission preview"))
+        PdfStudioViewer.open(this, Uri.fromFile(pdf), ViewerConfig(title = "Submission preview", conversionServer = SERVER))
     }
 }
