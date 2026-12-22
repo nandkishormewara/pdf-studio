@@ -114,6 +114,20 @@ import com.pdfstudio.sdk.Measure
 import com.pdfstudio.sdk.PageEdits
 import com.pdfstudio.sdk.PageGeometry
 import com.pdfstudio.sdk.PageOp
+import com.pdfstudio.sdk.OutlineEntry
+import com.pdfstudio.sdk.pdf.AnnotationReader
+import com.pdfstudio.sdk.pdf.AnnotationWriter
+import com.pdfstudio.sdk.pdf.Documents
+import com.pdfstudio.sdk.pdf.Outlines
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import com.pdfstudio.sdk.ScaleSetting
 import com.pdfstudio.sdk.pdf.PageWriter
 import com.pdfstudio.sdk.PdfPasswordException
@@ -194,11 +208,15 @@ class PdfStudioViewerActivity : ComponentActivity() {
         }
     }
 
-    /** Writes [annotations] onto [base] (the loaded file, or its form-filled copy), protected like the file that was opened. */
-    private suspend fun save(doc: LoadedDocument, base: File, annotations: List<Annotation>, pagesEdited: Boolean) = withContext(Dispatchers.IO) {
+    /**
+     * Writes [annotations] onto [base] (the loaded file, or its form-filled copy), protected like the file that was opened.
+     * Returns true when that file was signed and the copy's signatures are still valid.
+     */
+    private suspend fun save(doc: LoadedDocument, base: File, annotations: List<Annotation>, pagesEdited: Boolean): Boolean = withContext(Dispatchers.IO) {
         val out = File(cacheDir, "pdfstudio/annotated-${System.currentTimeMillis()}.pdf").also { it.parentFile?.mkdirs() }
-        DocumentLoader.save(doc, base, annotations, out, pagesEdited, workDir)
+        val signed = DocumentLoader.save(doc, base, annotations, out, pagesEdited, workDir)
         setResult(Activity.RESULT_OK, Intent().putExtra(PdfStudioViewer.RESULT_SAVED_URI, Uri.fromFile(out)))
+        signed
     }
 
     override fun onDestroy() {
@@ -229,6 +247,7 @@ private class ViewerUi {
     /** Bumped to make the page list scroll to `hits[current]`. */
     var jump by mutableStateOf(0)
     var thumbsOpen by mutableStateOf(false)
+    var outline by mutableStateOf<List<OutlineEntry>>(emptyList())
     /** The file's form fields; empty when it has none (or forms are off). */
     var formFields by mutableStateOf<List<FormField>>(emptyList())
     var formOpen by mutableStateOf(false)
@@ -256,7 +275,7 @@ private data class TextPrompt(val tool: Tool, val page: Int, val at: Pt)
 @Composable
 private fun ViewerScreen(
     state: LoadState, onPassword: (String) -> Unit, config: ViewerConfig, onBack: () -> Unit, onRetry: () -> Unit,
-    openRenderer: suspend (File) -> Int, render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Unit,
+    openRenderer: suspend (File) -> Int, render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean,
     workDir: File,
 ) {
     val ui = remember { ViewerUi() }
@@ -279,6 +298,11 @@ private fun ViewerScreen(
         val f = ui.filled ?: doc?.file
         if (doc != null && !config.readOnly && config.formsEnabled && f != null)
             ui.formFields = withContext(Dispatchers.IO) { runCatching { PdfStudio.readFormFields(f) }.getOrDefault(emptyList()) }
+    }
+    LaunchedEffect(doc, ui.filled) {
+        val f = ui.filled ?: doc?.file
+        if (doc != null && config.thumbnailsEnabled && f != null)
+            ui.outline = withContext(Dispatchers.IO) { runCatching { Documents.load(f).use { Outlines.read(it) } }.getOrDefault(emptyList()) }
     }
     LaunchedEffect(ui.query, ui.pageText) {
         val pages = ui.pageText ?: return@LaunchedEffect
@@ -323,7 +347,7 @@ private fun ViewerScreen(
 @Composable
 private fun DocumentPages(
     doc: LoadedDocument, config: ViewerConfig, ui: ViewerUi, openRenderer: suspend (File) -> Int,
-    render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Unit, workDir: File,
+    render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean, workDir: File,
 ) {
     val file = ui.filled ?: doc.file
     val geometries = ui.geometries ?: doc.geometries
@@ -350,6 +374,15 @@ private fun DocumentPages(
     /** Perimeter / area points tapped so far: the page and the points. */
     var poly by remember { mutableStateOf<Pair<Int, List<Pt>>?>(null) }
     var pageBusy by remember { mutableStateOf(false) }
+    /** A short message over the page, gone after a few seconds. */
+    var note by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(note) { if (note != null) { delay(5000); note = null } }
+    /** A protected PDF picked to insert, waiting for its password: the file, where to insert it, and whether a try was wrong. */
+    var locked by remember { mutableStateOf<Triple<File, Int, Boolean>?>(null) }
+    var insertAt by remember { mutableStateOf(0) }
+    var extracting by remember { mutableStateOf<List<Int>>(emptyList()) }
+    var askPages by remember { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val painter = remember { AnnotationPainter() }
@@ -387,6 +420,76 @@ private fun DocumentPages(
                 saved = false; selectedId = null; selection = null; poly = null
             }
             pageBusy = false
+        }
+    }
+
+    /** Adds pages at [index]: a new copy of the file made by [write], which returns the added marks and how many pages; undoable. */
+    fun addPages(index: Int, write: (File) -> Pair<List<Annotation>, Int>) {
+        if (pageBusy) return
+        pageBusy = true
+        scope.launch {
+            val out = File(workDir, "pages-${System.currentTimeMillis()}.pdf")
+            val before = annotations.toList()
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    val added = write(out)
+                    added to Documents.load(out).use { d -> (0 until d.numberOfPages).map { AnnotationWriter.geometry(d.getPage(it)) } }
+                }
+            }.onSuccess { (added, sizes) ->
+                history.record(snapshot()); undoCount++
+                ui.filled = out; ui.geometries = sizes
+                annotations.clear()
+                annotations.addAll(before.map { if (it.page >= index) it.copy(page = it.page + added.second) else it } + added.first)
+                saved = false; selectedId = null; selection = null; poly = null
+            }.onFailure { note = "The pages could not be added." }
+            pageBusy = false
+        }
+    }
+
+    /** Inserts all pages of [pdf] at [index]; asks for its password when it needs one. */
+    fun insertFile(pdf: File, index: Int, password: String = "") {
+        scope.launch {
+            val problem = withContext(Dispatchers.IO) { runCatching { Documents.load(pdf, password).close() }.exceptionOrNull() }
+            when {
+                problem is PdfPasswordException -> locked = Triple(pdf, index, problem.wrong)
+                problem != null -> note = "That file could not be read."
+                else -> addPages(index) { out ->
+                    val used = annotations.map { it.id }.toSet()
+                    Documents.load(pdf, password).use { other ->
+                        val marks = PageEdits.shifted(AnnotationReader.extract(other, remove = true), index, used)
+                        var count = 0
+                        PageWriter.edit(file, out) { count = PageWriter.insert(it, other, index) }
+                        marks to count
+                    }
+                }
+            }
+        }
+    }
+
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            val at = insertAt
+            withContext(Dispatchers.IO) { runCatching { DocumentLoader.fetch(context, uri, ViewerConfig(maxDownloadBytes = config.maxDownloadBytes), workDir) } }
+                .onSuccess { insertFile(it, at) }.onFailure { note = it.message ?: "That file could not be read." }
+        }
+    }
+    val savePages = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        val pages = extracting
+        val marks = annotations.toList()
+        if (uri != null && pages.isNotEmpty()) scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val part = File(workDir, "part-${System.currentTimeMillis()}.pdf"); val done = File(workDir, "extract-${System.currentTimeMillis()}.pdf")
+                    PageWriter.edit(file, part) { d ->
+                        PageWriter.keep(d, pages); Outlines.remove(d)
+                        AnnotationWriter.write(d, marks.filter { it.page in pages }.map { it.copy(page = pages.indexOf(it.page)) }, AnnotationWriter.Mode.EDITABLE)
+                    }
+                    Documents.protectLike(doc.original, doc.password, part, done)
+                    context.contentResolver.openOutputStream(uri, "wt")!!.use { o -> done.inputStream().use { it.copyTo(o) } }
+                    part.delete(); done.delete()
+                }.isSuccess
+            }
+            note = if (!ok) "The pages could not be saved." else if (pages.size == 1) "1 page saved as a new PDF." else "${pages.size} pages saved as a new PDF."
         }
     }
 
@@ -510,6 +613,14 @@ private fun DocumentPages(
                             text!!.lineRects(sel.start, sel.end).forEach { b -> val (o, s) = rect(b); drawRect(Color(0x553B82F6), o, s) }
                         }
                     }
+                    if (canSelect && text != null) selection?.takeIf { it.page == index }?.let { sel ->
+                        val px = (widthPx - with(density) { 24.dp.toPx() }) / g.width
+                        for (first in listOf(true, false)) SelectionHandle(text, sel.start, sel.end, first, px) { p ->
+                            val now = selection?.takeIf { it.page == index } ?: return@SelectionHandle
+                            val i = text.charAt(p)
+                            if (i >= 0) selection = text.withEdge(now.start, now.end, first, i).let { (a, b) -> TextSel(index, a, b, a, b) }
+                        }
+                    }
                 }
             }
         }
@@ -557,6 +668,24 @@ private fun DocumentPages(
             }
         }
 
+        note?.let {
+            Surface(Modifier.align(Alignment.TopCenter).padding(horizontal = 16.dp, vertical = 64.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.inverseSurface, shadowElevation = 6.dp) {
+                Text(it, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        locked?.let { (pdf, index, wrong) ->
+            PasswordDialog("The PDF you are inserting is password-protected.", wrong, onDismiss = { locked = null }) { locked = null; insertFile(pdf, index, it) }
+        }
+
+        askPages?.let { page ->
+            ExtractDialog(page, pageCount, onDismiss = { askPages = null }) { pages ->
+                askPages = null; extracting = pages
+                savePages.launch((config.title ?: "Document").removeSuffix(".pdf").replace('/', '-') + "-pages.pdf")
+            }
+        }
+
         if (scaleOpen) ScaleDialog(scaleSetting, onDismiss = { scaleOpen = false }) { scaleSetting = it; scaleOpen = false }
 
         if (!config.readOnly) {
@@ -584,7 +713,13 @@ private fun DocumentPages(
                                 undoCount--; saved = false; selectedId = null; poly = null
                             }
                         }) { Text("Undo", maxLines = 1) }
-                        Button(onClick = { scope.launch { onSave(doc, file, annotations.toList(), ui.geometries != null); saved = true } }) { Text(if (saved) "Saved" else "Save", maxLines = 1) }
+                        Button(onClick = {
+                            scope.launch {
+                                val valid = onSave(doc, file, annotations.toList(), ui.geometries != null)
+                                saved = true
+                                if (doc.signatures.signed) note = if (valid) "Saved. The signature is still valid." else "Saved. This copy no longer has a valid signature."
+                            }
+                        }) { Text(if (saved) "Saved" else "Save", maxLines = 1) }
                     }
                 }
             }
@@ -631,11 +766,22 @@ private fun DocumentPages(
 
         if (ui.thumbsOpen && pageCount > 0) {
             ModalBottomSheet(onDismissRequest = { ui.thumbsOpen = false }) {
-                Thumbnails(geometries, opened?.takeIf { it == file }, pageCount, listState.firstVisibleItemIndex, render,
-                    editable = !config.readOnly && PdfPermission.ASSEMBLE in doc.permissions, busy = pageBusy, onEdit = { editPages(it) }) { page ->
+                var showOutline by remember { mutableStateOf(false) }
+                fun go(page: Int, y: Double = 0.0) {
                     ui.thumbsOpen = false
-                    scope.launch { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; listState.scrollToItem(page) }
+                    val px = (y * (widthPx - with(density) { 24.dp.toPx() }) / geometries[page].width).toInt()
+                    scope.launch { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; listState.scrollToItem(page, px) }
                 }
+                if (ui.outline.isNotEmpty()) Row(Modifier.padding(horizontal = 16.dp)) {
+                    FilterChip(!showOutline, { showOutline = false }, { Text("Pages") }, Modifier.padding(end = 8.dp))
+                    FilterChip(showOutline, { showOutline = true }, { Text("Outline") })
+                }
+                if (showOutline && ui.outline.isNotEmpty()) OutlineList(ui.outline) { go(it.page!!, it.y ?: 0.0) }
+                else Thumbnails(geometries, opened?.takeIf { it == file }, pageCount, listState.firstVisibleItemIndex, render,
+                    editable = !config.readOnly && PdfPermission.ASSEMBLE in doc.permissions, busy = pageBusy, onEdit = { editPages(it) },
+                    onBlank = { after -> addPages(after + 1) { out -> PageWriter.edit(file, out) { PageWriter.insertBlank(it, after + 1) }; emptyList<Annotation>() to 1 } },
+                    onInsert = { after -> insertAt = after + 1; pickFile.launch(arrayOf("application/pdf", "image/*")) },
+                    onExtract = if (config.secure) null else { page -> askPages = page }) { go(it) }
             }
         }
         LaunchedEffect(tool) { poly = null; if (tool != Tool.VIEW) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; selection = null } }
@@ -800,12 +946,13 @@ private fun SearchBar(ui: ViewerUi) {
 
 /**
  * Page thumbnails; bitmaps are rendered once per file and kept in a small LRU cache. Read-only: tap to jump. Editable:
- * tap to pick a page, then Go to, Rotate, Delete, Move up or Move down.
+ * tap to pick a page, then Go to, Rotate, Move up, Move down, Delete, add a blank page or a file after it, or Extract.
  */
 @Composable
 private fun Thumbnails(
     geometries: List<PageGeometry>, file: File?, pageCount: Int, currentPage: Int, render: suspend (Int, Int) -> Bitmap?,
-    editable: Boolean, busy: Boolean, onEdit: (PageOp) -> Unit, onPick: (Int) -> Unit,
+    editable: Boolean, busy: Boolean, onEdit: (PageOp) -> Unit, onBlank: (Int) -> Unit, onInsert: (Int) -> Unit, onExtract: ((Int) -> Unit)?,
+    onPick: (Int) -> Unit,
 ) {
     val cache = remember(file, geometries) { LruCache<Int, Bitmap>(48) }
     val widthPx = with(LocalDensity.current) { 104.dp.roundToPx() }
@@ -823,6 +970,11 @@ private fun Thumbnails(
                     Text("Delete", color = if (pageCount > 1) MaterialTheme.colorScheme.error else Color.Unspecified, maxLines = 1)
                 }
             }
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(enabled = !busy, onClick = { onBlank(sel) }) { Text("Blank page after", maxLines = 1) }
+                TextButton(enabled = !busy, onClick = { onInsert(sel) }) { Text("Insert file after…", maxLines = 1) }
+                if (onExtract != null) TextButton(enabled = !busy, onClick = { onExtract(sel) }) { Text("Extract…", maxLines = 1) }
+            }
         }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(104.dp), state = rememberLazyGridState(initialFirstVisibleItemIndex = currentPage),
@@ -831,7 +983,8 @@ private fun Thumbnails(
             items(pageCount) { index ->
                 val g = geometries[index]
                 val bitmap by produceState(cache.get(index), index, file, cache) {
-                    if (value == null && file != null) value = render(index, widthPx)?.also { cache.put(index, it) }
+                    // after a page change the old picture stays until the new file is open, then this runs again
+                    if (file != null) value = cache.get(index) ?: render(index, widthPx)?.also { cache.put(index, it) }
                 }
                 val marked = if (editable) index == sel else index == currentPage
                 Column(Modifier.padding(6.dp).clickable { if (editable) picked = index else onPick(index) }, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -842,6 +995,73 @@ private fun Thumbnails(
                     Text("${index + 1}", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp))
                 }
             }
+        }
+    }
+}
+
+/** The document's outline; an entry that leads to a page can be tapped. */
+@Composable
+private fun OutlineList(entries: List<OutlineEntry>, onPick: (OutlineEntry) -> Unit) {
+    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp).padding(vertical = 8.dp)) {
+        items(entries.size) { i ->
+            val e = entries[i]
+            Row(Modifier.fillMaxWidth().then(if (e.page != null) Modifier.clickable { onPick(e) } else Modifier)
+                .padding(start = (20 + 16 * minOf(e.level, 6)).dp, end = 20.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(e.title, Modifier.weight(1f), style = if (e.level == 0) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium)
+                if (e.page != null) Text("${e.page + 1}", Modifier.padding(start = 12.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** Asks which pages go in a new PDF. */
+@Composable
+private fun ExtractDialog(page: Int, pageCount: Int, onDismiss: () -> Unit, onDone: (List<Int>) -> Unit) {
+    var value by remember { mutableStateOf("${page + 1}") }
+    val pages = PageEdits.parsePages(value, pageCount)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Extract pages") },
+        text = {
+            Column {
+                Text("The pages are saved as a new PDF with their marks. This document stays as it is.")
+                OutlinedTextField(value, { value = it }, singleLine = true, isError = pages == null, label = { Text("Pages") },
+                    supportingText = { Text("For example 1-3, 5. This document has $pageCount.") }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+            }
+        },
+        confirmButton = { Button(enabled = pages != null, onClick = { onDone(pages!!) }) { Text("Save as…") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/** The round handle under one end of a text selection; dragging it moves that end. [px] is pixels per page unit. */
+@Composable
+private fun SelectionHandle(text: PageText, start: Int, end: Int, first: Boolean, px: Double, onDrag: (Pt) -> Unit) {
+    val at = text.edge(start, end, first) ?: return
+    val density = LocalDensity.current
+    val size = 44.dp
+    val wide = with(density) { size.toPx() }
+    // the two handles hang outwards, so they stay apart under a short word
+    val left = first != text.rightToLeft(start, end)
+    val color = MaterialTheme.colorScheme.primary
+    val now = androidx.compose.runtime.rememberUpdatedState(at)
+    val drag = androidx.compose.runtime.rememberUpdatedState(onDrag)
+    // the touch area is larger than the dot, and its top is at the text's bottom so the finger doesn't cover the line
+    Box(Modifier.offset { IntOffset((at.x * px - if (left) wide else 0f).toInt(), (at.y * px).toInt()) }.size(size)
+        .semantics { contentDescription = if (first) "Start of the selection" else "End of the selection" }
+        .pointerInput(text, first, px) {
+            var from = Pt(0.0, 0.0); var moved = androidx.compose.ui.geometry.Offset.Zero
+            detectDragGestures(onDragStart = { from = now.value; moved = androidx.compose.ui.geometry.Offset.Zero }) { change, by ->
+                change.consume(); moved += by
+                // aim inside the line above the handle, not at its bottom edge
+                drag.value(Pt(from.x + moved.x / px, from.y - 5 + moved.y / px))
+            }
+        }) {
+        Canvas(Modifier.fillMaxSize()) { 
+            val r = 9.dp.toPx()
+            val x = if (left) wide - r else r
+            drawCircle(color, r, androidx.compose.ui.geometry.Offset(x, r))
+            drawRect(color, androidx.compose.ui.geometry.Offset(if (left) x else 0f, 0f), androidx.compose.ui.geometry.Size(r, r)) // the corner at the text
         }
     }
 }

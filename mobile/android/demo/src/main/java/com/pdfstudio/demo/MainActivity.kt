@@ -28,6 +28,9 @@ import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
+import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageXYZDestination
+import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline
+import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import java.io.File
 
 class MainActivity : ComponentActivity() {
@@ -44,8 +47,9 @@ class MainActivity : ComponentActivity() {
                         Button(onClick = ::mergedFile, modifier = Modifier.fillMaxWidth()) { Text("mergeXfdf → file → viewer") }
                         OutlinedButton(onClick = ::editable, modifier = Modifier.fillMaxWidth()) { Text("Annotate (shapes, arrows, text, notes, comments)") }
                         OutlinedButton(onClick = ::form, modifier = Modifier.fillMaxWidth()) { Text("Fill a form") }
-                        OutlinedButton(onClick = { protectedPdf("aes-256") }, modifier = Modifier.fillMaxWidth()) { Text("Protected PDF (password: user)") }
-                        OutlinedButton(onClick = { protectedPdf("restricted-aes-256") }, modifier = Modifier.fillMaxWidth()) { Text("Restricted PDF (owner password: owner)") }
+                        OutlinedButton(onClick = { shared("encrypted/aes-256") }, modifier = Modifier.fillMaxWidth()) { Text("Protected PDF (password: user)") }
+                        OutlinedButton(onClick = { shared("encrypted/restricted-aes-256") }, modifier = Modifier.fillMaxWidth()) { Text("Restricted PDF (owner password: owner)") }
+                        OutlinedButton(onClick = { shared("signed/signed") }, modifier = Modifier.fillMaxWidth()) { Text("Signed PDF") }
                         OutlinedButton(onClick = ::imagesToPdf, modifier = Modifier.fillMaxWidth()) { Text("Homework photos → PDF") }
                     }
                 }
@@ -58,8 +62,13 @@ class MainActivity : ComponentActivity() {
     private fun samplePdf(): File {
         val f = File(cacheDir, "homework.pdf")
         PDDocument().use { doc ->
+            val outline = PDDocumentOutline().also { doc.documentCatalog.documentOutline = it }
             repeat(6) { i ->
                 val p = PDPage(PDRectangle(612f, 792f)); doc.addPage(p)
+                outline.addLast(PDOutlineItem().apply {
+                    title = "Page ${i + 1}"; setDestination(p)
+                    addLast(PDOutlineItem().apply { title = "Drawing area"; destination = PDPageXYZDestination().apply { page = p; left = 0; top = 350 } })
+                })
                 PDPageContentStream(doc, p).use { cs ->
                     cs.beginText(); cs.setFont(PDType1Font.HELVETICA_BOLD, 22f); cs.newLineAtOffset(56f, 730f)
                     cs.showText("Homework - checked copy - page ${i + 1}"); cs.endText()
@@ -89,10 +98,10 @@ class MainActivity : ComponentActivity() {
 
     private fun form() = PdfStudioViewer.open(this, Uri.fromFile(FormSample.write(File(cacheDir, "form.pdf"))), ViewerConfig(title = "Sample form", readOnly = false))
 
-    private fun protectedPdf(name: String) {
-        val f = File(cacheDir, "$name.pdf")
-        assets.open("encrypted/$name.pdf").use { i -> f.outputStream().use { i.copyTo(it) } }
-        PdfStudioViewer.open(this, Uri.fromFile(f), ViewerConfig(title = "Protected sample", readOnly = false))
+    private fun shared(name: String) {
+        val f = File(cacheDir, name.substringAfter('/') + ".pdf")
+        assets.open("$name.pdf").use { i -> f.outputStream().use { i.copyTo(it) } }
+        PdfStudioViewer.open(this, Uri.fromFile(f), ViewerConfig(title = name.substringBefore('/').replaceFirstChar { it.uppercase() } + " sample", readOnly = false))
     }
 
     private fun imagesToPdf() {

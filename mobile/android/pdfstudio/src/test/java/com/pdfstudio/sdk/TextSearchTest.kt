@@ -44,4 +44,18 @@ class TextSearchTest {
         assertEquals(0, p.charAt(Pt(0.0, 0.0)))
         assertEquals("a", p.text[p.charAt(Pt(115.0, 126.0))].toString())
     }
+
+    @Test fun selectionEndsMoveAndNeverCross() {
+        val p = page()
+        assertEquals(Pt(50.0, 112.0), p.edge(0, 5, first = true))
+        assertEquals(Pt(100.0, 112.0), p.edge(0, 5, first = false))
+        assertEquals("a line break has no box", Pt(50.0, 132.0), p.edge(11, 14, first = true))
+        assertEquals(3 to 5, p.withEdge(0, 5, first = true, to = 3))
+        assertEquals(4 to 5, p.withEdge(0, 5, first = true, to = 9))
+        assertEquals(0 to 13, p.withEdge(0, 5, first = false, to = 12))
+        assertEquals(3 to 4, p.withEdge(3, 5, first = false, to = 0))
+        val arabic = PageText(0, "\u0628\u0629", listOf(Box(60.0, 100.0, 10.0, 12.0), Box(50.0, 100.0, 10.0, 12.0)))
+        assertEquals("right-to-left text starts on the right", Pt(70.0, 112.0), arabic.edge(0, 2, first = true))
+        assertEquals(Pt(50.0, 112.0), arabic.edge(0, 2, first = false))
+    }
 }
