@@ -41,6 +41,11 @@ enum Samples {
         StudioDocument(data: pdfData(title: "Sample document"), name: "sample.pdf")!
     }
 
+    /// Password-protected samples (copies of mobile/shared/encrypted).
+    static func protected(_ name: String) -> StudioDocument {
+        StudioDocument(url: Bundle.main.url(forResource: name, withExtension: "pdf")!)!
+    }
+
     static func webAnnotationsDocument() -> StudioDocument {
         let doc = StudioDocument(data: pdfData(title: "Shared annotations"), name: "shared.pdf")!
         if let url = Bundle.main.url(forResource: "web-annotations", withExtension: "json"), let data = try? Data(contentsOf: url) {

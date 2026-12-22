@@ -22,6 +22,8 @@ struct ContentView: View {
                     NavigationLink("Sample document") { EditorScreen(document: Samples.editorDocument()) }
                     NavigationLink("Annotations from the web app (JSON)") { EditorScreen(document: Samples.webAnnotationsDocument()) }
                     NavigationLink("Rotated pages") { EditorScreen(document: Samples.rotatedDocument()) }
+                    NavigationLink("Protected PDF (password: user)") { EditorScreen(document: Samples.protected("aes-256")) }
+                    NavigationLink("Restricted PDF (owner password: owner)") { EditorScreen(document: Samples.protected("restricted-aes-256")) }
                     Button("Open a PDF…") { importing = true }
                 } header: {
                     Text("Editor")

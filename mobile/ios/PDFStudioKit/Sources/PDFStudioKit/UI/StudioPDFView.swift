@@ -191,9 +191,20 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         guard doc !== document else { return }
         document = doc
         measureDraft = nil
-        pdfView.document = doc?.pdf
+        // PDFView shows its own password field for a locked document, which would go past `unlock`
+        pdfView.document = doc?.isLocked == true ? nil : doc?.pdf
         bag.removeAll()
         doc?.$selectedID.sink { [weak self] _ in DispatchQueue.main.async { self?.updateOverlays() } }.store(in: &bag)
+        // a protected document was unlocked: show its pages
+        doc?.$isLocked.dropFirst().removeDuplicates().sink { [weak self, weak doc] _ in
+            DispatchQueue.main.async {
+                guard let self, let doc, self.document === doc else { return }
+                self.pdfView.document = doc.pdf
+                self.applyTextSelectionPolicy()
+                self.updateOverlays()
+            }
+        }.store(in: &bag)
+        doc?.$permissions.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.applyTextSelectionPolicy() } }.store(in: &bag)
         // pages added, removed, moved or turned: lay out again
         doc?.$pagesVersion.dropFirst().sink { [weak self] _ in
             DispatchQueue.main.async {
@@ -238,12 +249,13 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         overlay.isUserInteractionEnabled = t.drawsOnPage
         pointTap.isEnabled = t.placesPoints
         pdfView.markupEnabled = !isReadOnly
-        if isReadOnly { document?.selectedID = nil }
+        // only when set: assigning publishes, and hosts set this from SwiftUI updates
+        if isReadOnly, document?.selectedID != nil { document?.selectedID = nil }
         overlay.resetPreview()
     }
 
     private func applyTextSelectionPolicy() {
-        pdfView.copyEnabled = allowsTextSelection
+        pdfView.copyEnabled = allowsTextSelection && document?.permissions.copy != false
         pdfView.setLongPressEnabled(allowsTextSelection)
         if !allowsTextSelection { pdfView.clearSelection() }
     }
