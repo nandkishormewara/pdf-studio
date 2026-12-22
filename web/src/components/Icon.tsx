@@ -12,6 +12,7 @@ const PATHS: Record<string, string> = {
   arrow: 'M5 19L19 5M10 5h9v9',
   ink: 'M3 17c3-5 5-9 7-9s0 8 3 8 3-6 5-6 2 3 3 4',
   freetext: 'M5 6V4h14v2M12 4v16M9 20h6',
+  edittext: 'M4 6V4h11v2M9.5 4v13M7 17h5M14 20l1-3.5 5-5 2.5 2.5-5 5z',
   note: 'M5 4h14v11l-5 5H5zM14 20v-5h5',
   stamp: 'M9 4h6l-1 7h4l1 4H5l1-4h4zM5 19h14',
   signature: 'M3 17c2-1 3-6 5-6s0 6 2 6 3-4 4-4 1 3 3 3M15 20h6M17 5l2 2-7 7-3 1 1-3z',

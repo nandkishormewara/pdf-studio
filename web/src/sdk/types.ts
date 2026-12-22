@@ -77,7 +77,8 @@ export interface Annotation {
   modifiedAt: string;
 }
 
-export type Tool = 'select' | AnnotationKind;
+/** `edittext` changes the text of the PDF itself, not an annotation */
+export type Tool = 'select' | 'edittext' | AnnotationKind;
 
 export interface ToolStyle {
   color: string;

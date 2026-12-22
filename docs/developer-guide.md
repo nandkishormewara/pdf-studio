@@ -71,6 +71,7 @@ pdf-studio/
         │   ├── SearchPanel.tsx    Search UI
         │   ├── CommentsPanel.tsx  Annotation list, comments, review status
         │   ├── ExtractDialog.tsx  Extract text / tables / images / fonts: options, progress, single file or ZIP
+        │   ├── TextEditLayer.tsx  Edit the text of the PDF: outlined lines and the text field
         │   ├── CompareView.tsx    Compare with another PDF: change list, both documents with marks, overlay
         │   ├── LayersPanel.tsx    Layer list (optional content) with show / hide, headings, radio groups
         │   ├── RichTextEditor.tsx In-place text-box editor with B / I / U / colour
@@ -90,6 +91,9 @@ pdf-studio/
             ├── measure.ts         Scale maths, labels, calibration
             ├── geometry.ts        Rect/point helpers, arrow heads, ellipse polygons
             ├── extract.ts         Text (lines, words, boxes, fonts), ruling lines, tables, images (decoded, placement), fonts (pdf-lib), page ranges
+            ├── editText.ts        Change a line of existing text; no pdf.js
+            ├── contentStream.ts   Content stream operators with their byte ranges
+            ├── pdfFonts.ts        Fonts in the file: code to text, widths, text to code
             ├── compare.ts         Word-by-word text comparison of two documents; no pdf.js
             ├── tables.ts          Table detection from words and ruling lines (lattice and stream); no pdf.js
             ├── readingOrder.ts    Reading order: split lines at column gaps and rows, sections, Breuel order, table rows
@@ -183,6 +187,17 @@ extractPages(bytes, [0], annotations)
 ```ts
 const hits = await searchDocument(doc.pdf, doc.viewports, 'invoice', { caseSensitive: false, wholeWord: true, regex: false }, { cancelled: false });
 // hits[i] = { page, rects: Rect[] (page units), context }
+```
+
+### Edit existing text
+
+```ts
+import { TextEditSession, EditTextError } from './sdk/editText';
+
+const session = await TextEditSession.open(doc.bytes);
+const lines = session.lines(0);   // [{ id, text, quad, size, font, bold, italic, color, locked }]; quad is in PDF user space
+const { bytes, substitute, narrowed } = await session.replace(0, lines[3].id, lines[3].text, 'The corrected line');
+// throws EditTextError with code 'too-long' | 'no-font' | 'line-break' | 'not-editable' | 'changed'; open a new session after replace()
 ```
 
 ### Compare
@@ -478,6 +493,22 @@ headings (labelled nested arrays) and radio-group membership. The same `Optional
 - **Server and mobile:** `server/app/extract.py` (PDFium per-character boxes; same `_Geometry` mapping as pdf.js's
   viewport), Android `TextLines.kt` / `TextExport`, iOS `TextExtraction.swift`. All write the same
   `pages → lines → words` JSON with `{x, y, w, h}` boxes. The rotated-page cases are checked in each test suite.
+
+### Editing existing text
+
+`TextEditSession` reads a page's content streams, including forms, into glyphs with their positions and joins them into
+lines. `replace` keeps the glyphs that are the same at both ends of the old and new text. Each affected text operator is
+replaced by a `TJ` that draws its remaining glyphs at their new places and then moves to where the original ended, so
+positions that follow are unchanged. Every other byte stays the same. Points to know when changing it:
+
+- A subset font has only the glyphs the document uses. `codeFor` therefore accepts a character only if some page draws it,
+  unless the font is complete.
+- Resources, content streams and forms can be shared, so changed ones are written as copies. The originals are deleted
+  when nothing uses them, so the old text does not stay in the file.
+- Text drawn twice for a bold look counts as one line, and both copies are changed.
+- The app opens the new bytes the same way as after a page change, which gives undo and redo.
+
+Tests: `packages/react-viewer/test/edit-text.test.ts`.
 
 ### Comparing
 
