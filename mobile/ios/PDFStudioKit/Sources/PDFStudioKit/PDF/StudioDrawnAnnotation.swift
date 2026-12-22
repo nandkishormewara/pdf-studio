@@ -212,8 +212,10 @@ final class StudioDrawnAnnotation: PDFAnnotation {
         let m = context.ctm
         guard m.b == 0, m.c == 0, m.tx == 0, m.ty == 0, m.a > 0, m.d > 0 else { return false }
         let clip = context.boundingBoxOfClipPath
-        return abs(clip.minX) < 0.5 && abs(clip.minY) < 0.5
-            && abs(clip.width - g.size.width) < 1 && abs(clip.height - g.size.height) < 1
+        // The bitmap has whole pixels: in a small thumbnail one pixel is many points.
+        let dx = 1 + 2 / m.a, dy = 1 + 2 / m.d
+        return abs(clip.minX) < dx && abs(clip.minY) < dy
+            && abs(clip.width - g.size.width) < dx && abs(clip.height - g.size.height) < dy
     }
 
     private func arrowHead(from a: Pt, to b: Pt, width: Double) -> [Pt] {

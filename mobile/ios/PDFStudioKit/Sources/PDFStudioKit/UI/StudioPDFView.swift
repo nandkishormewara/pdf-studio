@@ -194,6 +194,15 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         pdfView.document = doc?.pdf
         bag.removeAll()
         doc?.$selectedID.sink { [weak self] _ in DispatchQueue.main.async { self?.updateOverlays() } }.store(in: &bag)
+        // pages added, removed, moved or turned: lay out again
+        doc?.$pagesVersion.dropFirst().sink { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.measureDraft = nil
+                self.pdfView.layoutDocumentView()
+                self.updateOverlays()
+            }
+        }.store(in: &bag)
         doc?.$annotations.sink { [weak self] _ in DispatchQueue.main.async { self?.updateOverlays() } }.store(in: &bag)
         NotificationCenter.default.publisher(for: .PDFViewScaleChanged, object: pdfView)
             .merge(with: NotificationCenter.default.publisher(for: .PDFViewPageChanged, object: pdfView))

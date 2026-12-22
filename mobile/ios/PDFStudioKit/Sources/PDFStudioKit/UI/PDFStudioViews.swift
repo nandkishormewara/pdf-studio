@@ -121,6 +121,7 @@ struct EditorContent: View {
     @State private var showSearch = false
     @State private var showComments = false
     @State private var showThumbnails = false
+    @State private var showPages = false
     @State private var textPrompt: TextPrompt?
     @State private var share: ShareItem?
     @State private var measureScale = EditorContent.savedScale()
@@ -166,7 +167,14 @@ struct EditorContent: View {
                     notePill(notice).onTapGesture { self.notice = nil }
                 }
             }
-            if showThumbnails { ThumbnailStrip(pdfView: controller.view?.pdfView).frame(height: 96) }
+            if showThumbnails {
+                HStack(spacing: 0) {
+                    ThumbnailStrip(pdfView: controller.view?.pdfView)
+                    Button { showPages = true } label: { Label("Edit", systemImage: "rectangle.stack").labelStyle(.titleAndIcon) }
+                        .font(.footnote).padding(.horizontal, 12).accessibilityLabel("Edit pages")
+                }
+                .frame(height: 96).background(Color(uiColor: .secondarySystemBackground))
+            }
             if let id = document.selectedID, let a = document.annotation(id: id) { selectionBar(a) }
             toolPalette
         }
@@ -180,6 +188,14 @@ struct EditorContent: View {
         }
         .sheet(isPresented: $showSearch) { SearchSheet(document: document, pdfView: controller.view?.pdfView) }
         .sheet(isPresented: $showComments) { CommentsSheet(document: document, pdfView: controller.view?.pdfView) }
+        .sheet(isPresented: $showPages) {
+            PagesSheet(document: document) { index in
+                if let page = document.pdf.page(at: index) { controller.view?.pdfView.go(to: page) }
+            } onExtract: { data in
+                // after the Pages sheet has closed, or the share sheet can't open
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { exportData(data, suffix: "pages") }
+            }
+        }
         .sheet(item: $share) { item in ActivityView(items: [item.url]) }
         .sheet(isPresented: $showScale) {
             ScaleSheet(scale: $measureScale, selected: document.selectedID.flatMap(document.annotation(id:))) { next, factor in
@@ -226,6 +242,8 @@ struct EditorContent: View {
                         .disabled(busy != nil)
                     Divider()
                 }
+                Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }
+                Divider()
                 Button("Share PDF (editable annotations)", systemImage: "square.and.arrow.up") { export(.editable) }
                 Button("Share flattened PDF", systemImage: "doc.richtext") { export(.flattened) }
                 Button("Export XFDF", systemImage: "chevron.left.forwardslash.chevron.right") { exportText(document.exportXFDF(), ext: "xfdf") }
@@ -374,8 +392,12 @@ struct EditorContent: View {
 
     private func export(_ mode: StudioDocument.SaveMode) {
         guard let data = document.pdfData(mode) else { return }
+        exportData(data, suffix: mode == .editable ? "annotated" : "flattened")
+    }
+
+    private func exportData(_ data: Data, suffix: String) {
         let base = (document.name as NSString).deletingPathExtension
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(base)-\(mode == .editable ? "annotated" : "flattened").pdf")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(base)-\(suffix).pdf")
         try? data.write(to: url)
         share = ShareItem(url: url)
     }
