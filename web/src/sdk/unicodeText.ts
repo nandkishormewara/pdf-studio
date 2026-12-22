@@ -5,10 +5,11 @@
 // ToUnicode map so readers can select, search and copy it. Each line is laid out with a small bidi algorithm, so
 // right-to-left runs (Arabic, Hebrew) and the Latin words and numbers inside them land in the right visual order.
 // The embedded fonts are subset (ttfSubset.ts) to the glyphs the file uses. Without a shaper, or when a font lacks a
-// character (CJK, emoji, other Indic scripts...), callers fall back to drawing the text as an image, as before.
+// character (CJK, emoji, other Indic scripts...), callers draw that run as a picture with its text written invisibly
+// behind it (EmbeddedFonts.useInvisible), so it can still be selected, searched and copied.
 import { PDFContext, PDFHexString, PDFName, PDFRef } from 'pdf-lib';
-import { isLatin } from './textImage';
-import { subsetTrueType } from './ttfSubset';
+import { graphemes, isLatin } from './textImage';
+import { blankTrueType, subsetTrueType } from './ttfSubset';
 
 export interface ShapedGlyph {
   gid: number;
@@ -49,7 +50,7 @@ export interface ScriptFonts {
   bold: ShapingFont;
 }
 
-/** Scripts a shaper can provide fonts for. Anything else is drawn as an image. */
+/** Scripts a shaper can provide fonts for. Anything else is drawn as a picture with invisible text. */
 export type ShapedScript = 'devanagari' | 'arabic' | 'hebrew';
 
 export interface TextShaper {
@@ -63,8 +64,9 @@ let loader: (() => Promise<TextShaper>) | undefined;
 let loaded: Promise<TextShaper | null> | undefined;
 
 /**
- * Plugs in the shaper used for non-Latin annotation text in saved PDFs. Without one, such text is saved as an image.
- * The loader runs once, on first use; if it fails, text is saved as an image.
+ * Plugs in the shaper used for non-Latin annotation text in saved PDFs. Without one, such text is saved as a picture
+ * with invisible text behind it.
+ * The loader runs once, on first use; if it fails, it is as if there was none.
  */
 export function setTextShaper(load: (() => Promise<TextShaper>) | undefined) {
   loader = load;
@@ -74,7 +76,7 @@ export function setTextShaper(load: (() => Promise<TextShaper>) | undefined) {
 export function getTextShaper(): Promise<TextShaper | null> {
   if (!loader) return Promise.resolve(null);
   loaded ??= loader().catch((e) => {
-    console.warn('PDF Studio: text shaper unavailable, non-Latin text will be saved as images.', e);
+    console.warn('PDF Studio: text shaper unavailable, non-Latin text will be saved as pictures.', e);
     return null;
   });
   return loaded;
@@ -92,19 +94,14 @@ const isShaped = (s: CharScript): s is ShapedScript => s === 'arabic' || s === '
 export async function loadShapingFonts(shaper: TextShaper | null, texts: string[]): Promise<ShapingFonts | null> {
   if (!shaper) return null;
   const want = new Set<ShapedScript>();
-  for (const t of texts) {
-    if (isLatin(t)) continue;
-    let any = false;
-    for (const ch of t) {
-      const s = scriptOf(ch.codePointAt(0)!);
-      if (isShaped(s)) { want.add(s); any = true; }
-    }
-    if (!any) want.add(shaper.defaultScript);
+  for (const line of texts.flatMap((t) => t.split('\n'))) {
+    if (isLatin(line)) continue;
+    for (const r of bidiRuns([line], shaper.defaultScript)) if (isShaped(r.script)) want.add(r.script);
   }
   const fonts = new Map<ShapedScript, ScriptFonts>();
   await Promise.all([...want].map(async (s) => {
     const f = await shaper.fonts(s).catch((e) => {
-      console.warn(`PDF Studio: no ${s} font, such text will be saved as images.`, e);
+      console.warn(`PDF Studio: no ${s} font, such text will be saved as pictures.`, e);
       return null;
     });
     if (f) fonts.set(s, f);
@@ -142,6 +139,14 @@ export function scriptOf(cp: number): CharScript {
   return 'other';
 }
 
+/** For each character (code point) of [text], whether it belongs to an emoji: those are drawn whole, in colour. */
+function emojiChars(text: string): boolean[] {
+  return graphemes(text).flatMap((g) => {
+    const emoji = /[\u{1f000}-\u{1faff}\ufe0f\u20e3]|\p{Emoji_Presentation}/u.test(g);
+    return Array.from(g, () => emoji);
+  });
+}
+
 type BidiType = 'L' | 'R' | 'AL' | 'EN' | 'AN' | 'ES' | 'ET' | 'CS' | 'NSM' | 'WS' | 'ON';
 
 /** Unicode bidi class of a character, for the ranges this module writes (everything else counts as L). */
@@ -173,6 +178,7 @@ export function bidiType(cp: number): BidiType {
     return 'AL';
   }
   if (cp >= 0x2010 && cp <= 0x2bff) return 'ON';
+  if (cp >= 0x1f000 && cp <= 0x1faff && !(cp >= 0x1f1e6 && cp <= 0x1f1ff)) return 'ON'; // emoji
   return 'L';
 }
 
@@ -245,7 +251,7 @@ export interface ScriptRun {
   text: string;
   /** written in Helvetica */
   latin: boolean;
-  /** the script whose font writes it; 'latin' for Helvetica, 'other' when no font covers it (draw as an image) */
+  /** the script whose font writes it; 'latin' for Helvetica, 'other' when no font covers it (draw as a picture) */
   script: CharScript;
   /** drawn right to left: shaped with RTL direction, or a Helvetica run of neutrals reversed */
   rtl: boolean;
@@ -265,7 +271,8 @@ export function bidiRuns(pieces: string[], defaultScript: ShapedScript = 'devana
   pieces.forEach((p, piece) => { for (const ch of p) chars.push({ ch, cp: ch.codePointAt(0)!, piece }); });
   if (!chars.length) return [];
   const { levels } = bidiLevels(chars.map((c) => c.cp));
-  const scripts = chars.map((c) => scriptOf(c.cp));
+  const emoji = emojiChars(pieces.join(''));
+  const scripts = chars.map((c, i): CharScript => (emoji[i] ? 'other' : scriptOf(c.cp)));
   const lineScript = scripts.find(isShaped);
   // Common characters join the run they're in, or at the start of a level run the run they lead into.
   for (let i = 0; i < chars.length;) {
@@ -402,6 +409,7 @@ function clusterParts(shaped: ShapedGlyph[], text: string, rtl: boolean, carrier
  */
 export class EmbeddedFonts {
   private used = new Map<ShapingFont, { ref: PDFRef; name: string; codes: Map<string, number>; gids: number[]; texts: string[] }>();
+  private invisible: { ref: PDFRef; codes: Map<string, number>; widths: number[]; texts: string[] } | undefined;
   private ctx: PDFContext;
   private subset: boolean;
 
@@ -432,34 +440,75 @@ export class EmbeddedFonts {
     return { name: e.name, ref: e.ref, codes };
   }
 
+  /**
+   * The font and character codes for writing [parts] invisibly (text rendering mode 3) behind a picture of them. Each
+   * part's width is in thousandths of the font size, so the text covers the picture character by character.
+   */
+  useInvisible(parts: { text: string; width: number }[]): { name: string; ref: PDFRef; codes: number[] } {
+    const e = this.invisible ??= { ref: this.ctx.nextRef(), codes: new Map(), widths: [0], texts: [''] };
+    const code = (text: string, width: number) => {
+      const key = `${width}\u0000${text}`;
+      let c = e.codes.get(key);
+      if (c === undefined) {
+        c = e.widths.length;
+        e.widths.push(width); e.texts.push(text); e.codes.set(key, c);
+      }
+      return c;
+    };
+    const codes = parts.flatMap(({ text, width }) => {
+      // marks go on a zero-width character of their own, see placeGlyphs
+      const m = /^(\P{Mn}+)(\p{Mn}.*)$/su.exec(text);
+      return m ? [code(m[1], Math.round(width)), code(m[2], 0)] : [code(text, Math.round(width))];
+    });
+    return { name: 'PSUI', ref: e.ref, codes };
+  }
+
   finish() {
+    if (this.invisible) {
+      const { ref, widths, texts } = this.invisible;
+      this.ctx.assign(ref, this.type0({
+        name: 'PDFStudioInvisible', bytes: blankTrueType(), bbox: [0, 0, 1000, 1000], ascent: 850, descent: -250, capHeight: 700,
+        gids: widths.map((_, i) => (i ? 1 : 0)), widths, texts,
+      }));
+      this.invisible = undefined;
+    }
     for (const [font, e] of this.used) this.ctx.assign(e.ref, this.fontDict(font, e.gids, e.texts));
     this.used.clear();
   }
 
   private fontDict(font: ShapingFont, gids: number[], texts: string[]) {
-    const ctx = this.ctx;
     const k = 1000 / font.upem;
     const r = (n: number) => Math.round(n * k);
     // A subset font's name starts with a six-letter tag that depends on the glyphs in it (PDF 32000-1, 9.6.4).
     const bytes = this.subset ? subsetTrueType(font.bytes, gids) : font.bytes;
     const name = this.subset ? `${subsetTag(gids)}+${font.name}` : font.name;
+    return this.type0({
+      name, bytes, bbox: font.bbox.map(r), ascent: r(font.ascender), descent: r(font.descender), capHeight: r(font.ascender * 0.7),
+      gids, widths: gids.map((g) => r(font.advance(g))), texts,
+    });
+  }
+
+  private type0({ name, bytes, bbox, ascent, descent, capHeight, gids, widths, texts }: {
+    name: string; bytes: Uint8Array; bbox: number[]; ascent: number; descent: number; capHeight: number;
+    /** by character code: the glyph, its width in thousandths, and what it reads as */
+    gids: number[]; widths: number[]; texts: string[];
+  }) {
+    const ctx = this.ctx;
     const file = ctx.register(ctx.flateStream(bytes, { Length1: bytes.length }));
     const descriptor = ctx.register(ctx.obj({
       Type: 'FontDescriptor',
       FontName: name,
       Flags: 32, // non-symbolic
-      FontBBox: font.bbox.map(r),
+      FontBBox: bbox,
       ItalicAngle: 0,
-      Ascent: r(font.ascender),
-      Descent: r(font.descender),
-      CapHeight: r(font.ascender * 0.7),
+      Ascent: ascent,
+      Descent: descent,
+      CapHeight: capHeight,
       StemV: 80,
       FontFile2: file,
     }));
     const cidToGid = new Uint8Array(gids.length * 2);
     gids.forEach((g, cid) => { cidToGid[cid * 2] = g >> 8; cidToGid[cid * 2 + 1] = g & 0xff; });
-    const widths: (number | number[])[] = [1, gids.slice(1).map((g) => r(font.advance(g)))];
     const cid = ctx.register(ctx.obj({
       Type: 'Font',
       Subtype: 'CIDFontType2',
@@ -468,7 +517,7 @@ export class EmbeddedFonts {
       FontDescriptor: descriptor,
       CIDToGIDMap: ctx.register(ctx.flateStream(cidToGid)),
       DW: 0,
-      W: ctx.obj(widths as never),
+      W: ctx.obj([1, widths.slice(1)] as never),
     }));
     // Glyphs that read as nothing (a letter's separate dots, extra parts of a conjunct) map to ZERO WIDTH SPACE:
     // without a mapping PDF.js would read the character code itself; with it, PDF.js skips them (format character).

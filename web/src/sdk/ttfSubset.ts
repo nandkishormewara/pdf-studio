@@ -170,3 +170,30 @@ function writeFont(tables: Table[]): Uint8Array {
   if (headAt >= 0) dv.setUint32(headAt + 8, (0xb1b0afba - checksum(font)) >>> 0);
   return font;
 }
+
+/**
+ * A tiny TrueType font whose glyphs draw nothing, for text that is only there to be read: the invisible layer behind a
+ * picture of text, as OCR tools write it. Glyph 1 is the one to use: a line with no area, so nothing would show even if
+ * a reader drew it, but as tall and wide as a letter, since PDFium ignores a lone character without a size.
+ */
+export function blankTrueType(): Uint8Array {
+  const table = (size: number, set: (v: DataView) => void) => { const data = new Uint8Array(size); set(view(data)); return data; };
+  return writeFont([
+    { tag: 'head', data: table(54, (v) => {
+      v.setUint32(0, 0x00010000); v.setUint32(4, 0x00010000); v.setUint32(12, 0x5f0f3cf5);
+      v.setUint16(18, 1000); v.setInt16(40, 1000); v.setInt16(42, 850); v.setUint16(46, 8); v.setInt16(48, 2);
+    }) },
+    { tag: 'hhea', data: table(36, (v) => {
+      v.setUint32(0, 0x00010000); v.setInt16(4, 850); v.setInt16(6, -250); v.setUint16(10, 1000); v.setInt16(18, 1); v.setUint16(34, 1);
+    }) },
+    { tag: 'maxp', data: table(32, (v) => { v.setUint32(0, 0x00010000); v.setUint16(4, 2); v.setUint16(6, 2); v.setUint16(8, 1); v.setUint16(14, 2); }) },
+    { tag: 'hmtx', data: table(6, (v) => v.setUint16(0, 1000)) },
+    { tag: 'loca', data: table(6, (v) => v.setUint16(4, 12)) }, // offsets are halved
+    { tag: 'glyf', data: table(24, (v) => {
+      // one contour of two points, (0, 0) and (1000, 850)
+      v.setInt16(0, 1); v.setInt16(6, 1000); v.setInt16(8, 850); v.setUint16(10, 1); v.setUint8(14, 1); v.setUint8(15, 1);
+      v.setInt16(18, 1000); v.setInt16(22, 850);
+    }) },
+    { tag: 'post', data: table(32, (v) => v.setUint32(0, 0x00030000)) },
+  ]);
+}
