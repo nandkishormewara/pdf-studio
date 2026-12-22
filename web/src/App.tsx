@@ -17,7 +17,7 @@ import { DEFAULT_SCALE, PAPER_UNITS, WORLD_UNITS, calibrate, describeScale, toMe
 import type { ScaleSetting } from './sdk/measure';
 import { deletePages, extractPages, insertBlankPage, insertImages, insertPdf, movePage, rotatePages } from './sdk/pages';
 import type { PageOpResult } from './sdk/pages';
-import { createSamplePdf, fileNameFromUrl, loadPdf, streamPdf } from './sdk/pdf';
+import { createSamplePdf, fileNameFromUrl, loadPdf, streamPdf, UNSIGNED } from './sdk/pdf';
 import type { LoadedDoc } from './sdk/pdf';
 import type { Annotation, FormValues, PageLink, SearchHit, Tool, ToolStyle } from './sdk/types';
 import { fromXfdf, mergeXfdf, toXfdf } from './sdk/xfdf';
@@ -192,7 +192,7 @@ export default function App() {
       setDownloaded(0);
       const s = await streamPdf(url, askPassword(name), name, setDownloaded);
       const empty = new Uint8Array();
-      showDoc({ ...s, partial: true, original: empty, bytes: empty, signed: false, signedFields: [], imported: [], key: '' }, [], false);
+      showDoc({ ...s, partial: true, original: empty, bytes: empty, signed: false, signature: UNSIGNED, signedFields: [], imported: [], key: '' }, [], false);
       setLoading(false);
       const loaded = await loadPdf(await s.complete, name, askPassword(name));
       const saved = store$.get(`pdfstudio.annots.${loaded.key}`);
@@ -503,6 +503,7 @@ export default function App() {
     exportPdf(doc!.bytes, doc!.viewports, store.annotations, {
       annotations: mode, formValues, flattenForms,
       annotationsChanged: store.annotations !== doc!.imported,
+      signed: forPrint ? undefined : doc!,
       security: forPrint ? null : doc!.security, // the printer gets a plain copy; it is not saved
       layers: layers && (forPrint || keepLayers) ? layerState(layers.config) : undefined,
     });
@@ -525,7 +526,8 @@ export default function App() {
 
   const doDownload = (mode: 'editable' | 'flatten') => withBusy(t('Preparing PDF…'), async () => {
     if (!await canSave()) return;
-    const { bytes, warnings } = await build(mode);
+    const { bytes, warnings, signaturesKept } = await build(mode);
+    if (doc!.signature.signed && !signaturesKept) warnings.push(t('The saved copy no longer has a valid signature.'));
     download(bytes, `${baseName}${mode === 'flatten' ? '-flattened' : '-annotated'}.pdf`, 'application/pdf');
     if (warnings.length) setNotice(warnings.join(' '));
   });
@@ -661,11 +663,16 @@ export default function App() {
   // Unchanged documents are signed as opened, so existing signatures stay valid.
   const unchanged = !store.canUndo && Object.keys(formValues).length === 0;
 
+  /** Saving now adds the changes after the signatures, which stay valid. */
+  const keepsSignatures = !!doc?.signature.signed && !doc.security && !flattenForms
+    && (doc.signature.allows.annotate || store.annotations === doc.imported)
+    && (doc.signature.allows.fillForms || Object.keys(formValues).length === 0);
+
   const runSign = (c: SignChoice) => withBusy(t('Signing…'), async () => {
     setDialog(null);
     if (doc!.security) throw new Error(t('Password-protected PDFs can\'t be signed yet.'));
     const source = unchanged ? doc!.original : (await exportPdf(doc!.bytes, doc!.viewports, store.annotations,
-      { annotations: 'editable', formValues, flattenForms })).bytes;
+      { annotations: 'editable', formValues, flattenForms, signed: doc! })).bytes;
     const size = doc!.pageSizes[page];
     const box = c.placement === 'visible'
       ? toPdfBox(page, { x: size.width - 236, y: size.height - 96, w: 200, h: 64 })
@@ -1011,7 +1018,9 @@ export default function App() {
           )}
           {doc?.signed && (
             <div className="signed-banner">
-              <Icon name="shield" size={16} /> {t('This document is digitally signed. Saving changes creates a new, unsigned version.')}
+              <Icon name="shield" size={16} /> {t(!doc.signature.signed || !doc.signature.allows.fillForms ? 'This document is digitally signed. Saving changes creates a new, unsigned version.'
+                : doc.signature.allows.annotate ? 'This document is digitally signed. Comments and form entries are added after the signature, which stays valid.'
+                  : 'This document is certified. Filling in the form keeps the signature valid. Other changes create a new, unsigned version.')}
               <button disabled={!online} onClick={() => setDialog('verify')}>{t('Verify signatures')}</button>
             </div>
           )}
@@ -1045,7 +1054,7 @@ export default function App() {
       )}
       {doc && online && dialog === 'sign' && (
         <SignDialog health={online} author={author} emptyFields={emptySigFields} hasHandwritten={!!signature}
-          willInvalidate={doc.signed && !unchanged} currentPage={page} onRun={runSign} onClose={() => setDialog(null)} />
+          willInvalidate={doc.signature.signed && !unchanged && !keepsSignatures} currentPage={page} onRun={runSign} onClose={() => setDialog(null)} />
       )}
       {doc && online && dialog === 'verify' && (
         <VerifyDialog load={verifyLoad} certificateUrl={server.certificateUrl()} development={online.signer.development} onClose={() => setDialog(null)} />

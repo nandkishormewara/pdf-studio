@@ -9,7 +9,7 @@ import {
   PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString,
   StandardFonts, drawObject, popGraphicsState, pushGraphicsState,
 } from 'pdf-lib';
-import type { PDFFont, PDFPage } from 'pdf-lib';
+import type { PDFFont, PDFObject, PDFPage } from 'pdf-lib';
 import type { PageViewport } from 'pdfjs-dist';
 import { arrowHead, ellipsePoints, hexToRgb01, normRect, rectPoints, textBox, textLayoutBox, textOrigin, uid } from './geometry';
 import { labelAnchor, measureLabel } from './measure';
@@ -487,7 +487,11 @@ export async function writeAnnotations(doc: PDFDocument, viewports: PageViewport
       page.pushOperators(pushGraphicsState(), drawObject(name), popGraphicsState());
       continue;
     }
-    page.node.addAnnot(ctx.register(annotationDict(doc, page, vp, a, bbox, ap)));
+    // not page.node.addAnnot, which also rewrites the page's /Contents and /Resources
+    const ref = ctx.register(annotationDict(doc, page, vp, a, bbox, ap));
+    const annots = page.node.Annots();
+    if (annots) annots.push(ref);
+    else page.node.set(PDFName.of('Annots'), ctx.obj([ref]));
   }
   fonts.finish();
 }
@@ -610,12 +614,24 @@ export async function extractAnnotations(bytes: Uint8Array): Promise<ExtractResu
   } catch {
     return { bytes, raw: [] }; // encrypted or unparsable: render as is
   }
-  const raw: RawAnnot[] = [];
-  let changed = false;
+  const found = editable(doc);
+  if (!found.length) return { bytes, raw: [] };
+  for (const pageIndex of new Set(found.map((f) => f.raw.page))) {
+    const node = doc.getPage(pageIndex).node;
+    const remove = new Set<unknown>(found.filter((f) => f.raw.page === pageIndex).flatMap((f) => [f.entry, f.popup]));
+    node.set(PDFName.of('Annots'), doc.context.obj(node.Annots()!.asArray().filter((o) => !remove.has(o))));
+  }
+  return { bytes: await doc.save(), raw: found.map((f) => f.raw) };
+}
+
+/** An annotation the editor can take over, and where it is in the file. */
+interface Found { raw: RawAnnot; entry: PDFObject; popup?: PDFObject }
+
+function editable(doc: PDFDocument): Found[] {
+  const out: Found[] = [];
   doc.getPages().forEach((page, pageIndex) => {
     const annots = page.node.Annots();
     if (!annots) return;
-    const remove = new Set<unknown>();
     for (let i = 0; i < annots.size(); i++) {
       const dict = annots.lookup(i);
       if (!(dict instanceof PDFDict)) continue;
@@ -630,7 +646,7 @@ export async function extractAnnotations(bytes: Uint8Array): Promise<ExtractResu
       }
       if (!json && !IMPORTABLE.has(subtype)) continue;
       const bs = dict.lookup(PDFName.of('BS'));
-      raw.push({
+      const raw: RawAnnot = {
         page: pageIndex,
         subtype,
         json,
@@ -650,18 +666,39 @@ export async function extractAnnotations(bytes: Uint8Array): Promise<ExtractResu
         da: str(dict, 'DA'),
         rc: str(dict, 'RC'),
         name: str(dict, 'NM') || undefined,
-      });
-      remove.add(annots.get(i));
-      const popup = dict.get(PDFName.of('Popup'));
-      if (popup) remove.add(popup);
+      };
+      out.push({ raw, entry: annots.get(i), popup: dict.get(PDFName.of('Popup')) });
     }
-    if (!remove.size) return;
-    const keep = annots.asArray().filter((o) => !remove.has(o));
-    page.node.set(PDFName.of('Annots'), doc.context.obj(keep));
-    changed = true;
   });
-  if (!changed) return { bytes, raw };
-  return { bytes: await doc.save(), raw };
+  return out;
+}
+
+/**
+ * Brings the annotations in `doc` in line with `annotations`, touching only what changed: `imported` is what
+ * `rawToAnnotations` made of the same file when it was opened. Marks that are still the same keep their own objects.
+ */
+export async function reviseAnnotations(doc: PDFDocument, viewports: PageViewport[], imported: Annotation[], annotations: Annotation[]) {
+  const wanted = new Map(annotations.map((a) => [a.id, a]));
+  const kept = new Set<string>();
+  const remove = new Map<number, Set<unknown>>();
+  let i = 0;
+  for (const f of editable(doc)) {
+    if (!rawToAnnotations([f.raw], viewports).length) continue; // a kind that isn't shown as editable
+    const was = imported[i++];
+    const now = was && wanted.get(was.id);
+    if (now && JSON.stringify(now) === JSON.stringify(was)) { kept.add(now.id); continue; }
+    const set = remove.get(f.raw.page) ?? new Set();
+    set.add(f.entry);
+    if (f.popup) set.add(f.popup);
+    remove.set(f.raw.page, set);
+  }
+  if (i !== imported.length) throw new Error('The annotations of this file could not be matched.');
+  for (const [page, gone] of remove) {
+    const annots = doc.getPage(page).node.Annots()!;
+    for (let k = annots.size() - 1; k >= 0; k--) if (gone.has(annots.get(k))) annots.remove(k);
+  }
+  const fresh = annotations.filter((a) => !kept.has(a.id));
+  if (fresh.length) await writeAnnotations(doc, viewports, fresh, { mode: 'editable' });
 }
 
 export function rawToAnnotations(raw: RawAnnot[], viewports: PageViewport[]): Annotation[] {
