@@ -1,0 +1,96 @@
+package com.pdfstudio.sdk.pdf
+
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import com.pdfstudio.sdk.PdfStudio
+import com.pdfstudio.sdk.Rgb
+import com.pdfstudio.sdk.TextRun
+import com.tom_roush.pdfbox.cos.COSDictionary
+import com.tom_roush.pdfbox.cos.COSName
+import com.tom_roush.pdfbox.cos.COSStream
+import com.tom_roush.pdfbox.io.MemoryUsageSetting
+import com.tom_roush.pdfbox.multipdf.LayerUtility
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.graphics.form.PDFormXObject
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import kotlin.math.ceil
+
+/**
+ * Lines of text in any script as PDF text: Android shapes them and picks the fonts, its PDF writer embeds the letters used,
+ * and each line becomes a form to draw in an appearance. `/ActualText` gives readers the exact characters, which the
+ * joined letters of Hindi or Arabic don't always tell.
+ */
+internal object ShapedText {
+    /** One line: the drawing, and where its text starts ([left], [baseline] from the bottom) in it. */
+    class Line(val form: PDFormXObject, val left: Double, val baseline: Double)
+
+    private fun paint(size: Float) = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply { textSize = size; hinting = Paint.HINTING_OFF }
+
+    private fun Paint.style(r: TextRun) = apply {
+        typeface = Typeface.create(PdfStudio.helvetica ?: Typeface.SANS_SERIF, when {
+            r.bold && r.italic -> Typeface.BOLD_ITALIC; r.bold -> Typeface.BOLD; r.italic -> Typeface.ITALIC; else -> Typeface.NORMAL
+        })
+        isUnderlineText = r.underline
+    }
+
+    private val RTL = setOf(Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC)
+
+    /** Width of [r] at [size]. */
+    fun width(r: TextRun, size: Double): Double = paint(100f).style(r).measureText(r.text) * size / 100
+
+    fun lines(doc: PDDocument, lines: List<List<TextRun>>, size: Double, color: String, opacity: Double): List<Line?> {
+        val left = size; val above = size * 1.6; val height = ceil(size * 2.6).toInt() + 1
+        val bytes = ByteArrayOutputStream()
+        val pdf = PdfDocument()
+        try {
+            lines.filter { it.isNotEmpty() }.forEachIndexed { i, line ->
+                val width = ceil(line.sumOf { width(it, size) } + 2 * left).toInt() + 1
+                val page = pdf.startPage(PdfDocument.PageInfo.Builder(width, height, i + 1).create())
+                var x = left.toFloat()
+                for (r in line) {
+                    val p = paint(size.toFloat()).style(r).apply { this.color = Rgb.of(r.color ?: color).argb(opacity) }
+                    page.canvas.drawText(r.text, x, above.toFloat(), p)
+                    x += width(r, size).toFloat()
+                }
+                pdf.finishPage(page)
+            }
+            if (lines.any { it.isNotEmpty() }) pdf.writeTo(bytes)
+        } finally { pdf.close() }
+        if (bytes.size() == 0) return lines.map { null }
+        PDDocument.load(ByteArrayInputStream(bytes.toByteArray()), MemoryUsageSetting.setupMainMemoryOnly()).use { made ->
+            val importer = LayerUtility(doc)
+            var page = 0
+            return lines.map { line ->
+                if (line.isEmpty()) return@map null
+                val form = importer.importPageAsForm(made, page++)
+                form.resources?.let { res -> res.fontNames.forEach { n -> (res.cosObject.getCOSDictionary(COSName.FONT)?.getDictionaryObject(n) as? COSDictionary)?.let(::plainIdeographs) } }
+                // PDFium puts right-to-left letters in reading order itself, and would turn this text around
+                if (line.any { r -> r.text.any { Character.getDirectionality(it) in RTL } }) return@map Line(form, left, height - above)
+                val drawing = form.contentStream.toByteArray()
+                val text = "FEFF" + line.joinToString("") { it.text }.map { "%04X".format(it.code) }.joinToString("")
+                form.contentStream.createOutputStream(COSName.FLATE_DECODE).use {
+                    it.write("/Span <</ActualText <$text>>> BDC\n".toByteArray()); it.write(drawing); it.write("\nEMC\n".toByteArray())
+                }
+                Line(form, left, height - above)
+            }
+        }
+    }
+
+    /**
+     * Chinese fonts share a glyph between a character and its radical (U+751F and U+2F63), and the character map can name
+     * the radical: a search for the character would then find nothing.
+     */
+    private fun plainIdeographs(font: COSDictionary) {
+        val stream = font.getDictionaryObject(COSName.TO_UNICODE) as? COSStream ?: return
+        val map = stream.createInputStream().use { it.readBytes() }.toString(Charsets.ISO_8859_1)
+        val fixed = Regex("""(?m)^(<[0-9A-Fa-f]+>\s*(?:<[0-9A-Fa-f]+>\s*)?)<(2[EF][0-9A-Fa-f]{2})>""").replace(map) { m ->
+            val codes = Regex("<([0-9A-Fa-f]+)>").findAll(m.groupValues[1]).map { it.groupValues[1].toInt(16) }.toList()
+            if (codes.size == 2 && codes[0] != codes[1]) return@replace m.value // a run of radicals
+            val c = java.text.Normalizer.normalize(m.groupValues[2].toInt(16).toChar().toString(), java.text.Normalizer.Form.NFKC)
+            if (c.length != 1) m.value else m.groupValues[1] + "<%04X>".format(c[0].code)
+        }
+        if (fixed != map) stream.createOutputStream(COSName.FLATE_DECODE).use { it.write(fixed.toByteArray(Charsets.ISO_8859_1)) }
+    }
+}
