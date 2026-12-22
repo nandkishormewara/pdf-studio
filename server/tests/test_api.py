@@ -183,6 +183,7 @@ def test_convert_html_to_pdf(client):
     assert r.status_code == 200, r.text
     assert r.content.startswith(b"%PDF")
     assert "Fee structure" in extract_text(r.content)
+    assert len(pikepdf.open(io.BytesIO(r.content)).pages) == 1  # no blank or split-off page
 
 
 def test_convert_rejects_unknown_type(client):
