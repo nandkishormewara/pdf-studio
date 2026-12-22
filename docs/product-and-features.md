@@ -74,6 +74,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | Reading order: columns one after another, right-to-left pages, table rows as tab-separated lines | ✅ (+ server) | ✅ | ✅ | Same rules and order on every platform; mobile finds tables without ruling lines only |
 | Extract tables (with or without lines, merged cells) to Excel, CSV or JSON | ✅ (+ server) | — | — | Mobile apps can call the server's `/extract` |
 | Extract embedded images (PNG / JPEG, with where each is drawn) | ✅ (+ server) | — | — | Mobile apps can call the server's `/extract` |
+| Compare two PDFs: changed text side by side, or pages laid on top of each other | ✅ | ✅ | ✅ | Same changes found on every platform; see §5b |
 | List fonts (type, embedded, subset, pages) and export embedded font files | ✅ (+ server) | — | — | Font files are usually licensed (see §6) |
 
 ## 4. How the main things work, in plain words
@@ -86,7 +87,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 - **Rich text** in text boxes is saved in the same format Acrobat and Apryse use (`/RC` in the PDF, `contents-richtext` in XFDF).
 - **Redaction removes content.** Every page with a redaction mark is rebuilt as an image with the marked area painted out. The page's text, fonts and drawings are deleted from the file. Annotations and form fields under a mark are removed. Hidden information (title, author, metadata, scripts, attachments) can also be removed. Remaining text can be recognised again so the page stays searchable.
 - **Digital signatures** are PAdES (the European / Adobe standard for PDF signatures), made with the server's certificate. Until the organisation's own certificate is installed, the server uses a *development certificate*, which other readers show as "not trusted" ([server and deployment](server-and-deployment.md#7-signing-certificates)).
-- **Without the server**, everything except the Tools menu and Office files works, and files never leave the device.
+- **Without the server**, everything works except Office files, OCR, applying redactions, digital signatures and *Optimise for web*, and files never leave the device.
 
 ## 5. Large files
 
@@ -121,6 +122,21 @@ Tables were checked on the server tests' `tables.pdf` (`tables_pdf()` in `server
 
 Measured on test files (26 Oct 2026, Mac): text from the 300-page file in 0.5 s in the browser and 0.14 s on the server; a LibreOffice report gave its 2 images (640×400, 400×240) and 6 embedded fonts, identical on both.
 
+## 5b. Comparing two PDFs
+
+Comparing runs on the device. Neither file is uploaded.
+
+- **Text** lists what was changed, added and removed, with the page, and marks it in both documents: red in the first,
+  blue in the second. Choosing a change shows it in both.
+- The words are compared in reading order, so text that only wraps differently or moved to the next page is not a change.
+  Headers, footers and page numbers that both documents repeat are left out. A header with a new date or version is shown.
+- A sentence that was rewritten is one change, not one per word. Curly and straight quotes, and words divided at a line
+  end, count as the same. Capital letters can be ignored. Chinese and Japanese are compared character by character.
+- **Overlay** lays one page on the other: what was removed is red, what was added is blue, the rest is grey. Use it for
+  drawings, plans and scans. The page of each document can be chosen separately.
+
+The same 19 cases (`mobile/shared/compare/cases.json`) are run on the web, iOS and Android.
+
 ## 6. Known limitations (partly built)
 
 | Area | Limitation | Possible fix |
@@ -136,7 +152,8 @@ Measured on test files (26 Oct 2026, Mac): text from the 300-page file in 0.5 s 
 | Autosave | Browser storage only (about 5–10 MB per site) | Storage callback for host apps |
 | Layers | Layers nested in Acrobat's style (a layer followed by its sub-layers, without a heading) are listed flat; layers the file leaves out of its list are still shown; locked layers can be switched; search finds text on hidden layers | Read the layer list with pdf-lib instead of pdf.js |
 | Translations | Hindi, Arabic and Malay screens are first versions, not yet reviewed by native speakers | Native-speaker review (contributions welcome) |
-| Extraction | Reading order is worked out from positions: columns that share a row with a heading or table below them across the whole page, columns whose section breaks line up, and layouts like sidebars can still come out in an unexpected order (switch reading order off to get the file's own order). On iPhone and Android, tables drawn with lines are read column by column unless their text also lines up (PDFKit and PdfBox give no ruling lines; the server and the web read them). Word boxes inside a run are proportional in the browser (exact on the server, iOS and Android). Hindi and other Indic text from office-made PDFs depends on the file's character map: the browser can produce broken words where the server (PDFium) reads them correctly. Scanned pages need OCR first. Server images lose transparency (soft masks); browser PNGs keep it. Extracted font files are usually licensed. Tables: borderless tables need three or more rows with two or more columns; a cell whose text wraps onto a second line without lines around it becomes its own row; tables split across pages come out as one table per page; scanned tables need OCR first | Reading-order analysis; use the server for Indic text; join tables across pages |
+| Extraction | Reading order is worked out from positions: columns that share a row with a heading or table below them across the whole page, columns whose section breaks line up, and layouts like sidebars can still come out in an unexpected order (switch reading order off to get the file's own order). On iPhone and Android, tables drawn with lines are read column by column unless their text also lines up (PDFKit and PdfBox give no ruling lines; the server and the web read them). Word boxes inside a run are estimates in the browser (exact on the server, iOS and Android). Hindi and other Indic text from office-made PDFs depends on the file's character map: the browser can produce broken words where the server (PDFium) reads them correctly. Scanned pages need OCR first. Server images lose transparency (soft masks); browser PNGs keep it. Extracted font files are usually licensed. Tables: borderless tables need three or more rows with two or more columns; a cell whose text wraps onto a second line without lines around it becomes its own row; tables split across pages come out as one table per page; scanned tables need OCR first | Reading-order analysis; use the server for Indic text; join tables across pages |
+| Comparing PDFs | Only the text of the pages is compared: not annotations, form entries, pictures or formatting (a word that only became bold is not a change). Pages without text need OCR first, or *Overlay*. Text that moved to another place is shown as removed and added. Thai, Lao and Khmer are compared in runs between spaces, not word by word. *Overlay* does not line up pages that were shifted or scanned at an angle | Compare formatting; align pages before laying them on top of each other |
 | SDK error messages | A few low-level messages (e.g. "This file is not valid XFDF.") are English only | Route them through translations |
 | Accessibility | Automated audit clean and keyboard tested; no full screen-reader session yet | VoiceOver / NVDA pass |
 | iOS and Android | No reading modes from the web's *Page layout*, no layer list, no embedded image or font export, no signing | Port, or call the server |
@@ -152,7 +169,6 @@ These are **not** in PDF Studio today. They are listed in no particular order; c
 | **Spreadsheet editor** | Edit Excel files in the browser | Spreadsheet editor |
 | **Smart data extraction** | Recognise forms, key-value pairs and tables with machine learning | IDP / smart data extraction |
 | Real-time collaboration | Several people annotating the same document live | WebViewer collaboration |
-| Compare documents | Show differences between two versions | Compare |
 | Video / audio annotation, 3D, CAD | — | Specialist add-ons |
 
 ## 8. Glossary

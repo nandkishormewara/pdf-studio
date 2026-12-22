@@ -474,11 +474,27 @@ private fun DocumentPages(
         }
     }
 
+    var comparing by remember { mutableStateOf<CompareDoc?>(null) }
+    var compareLocked by remember { mutableStateOf<Triple<File, String, Boolean>?>(null) }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val at = insertAt
             withContext(Dispatchers.IO) { runCatching { DocumentLoader.fetch(context, uri, ViewerConfig(maxDownloadBytes = config.maxDownloadBytes), workDir) } }
                 .onSuccess { insertFile(it, at) }.onFailure { note = it.message ?: "That file could not be read." }
+        }
+    }
+    /** Opens [pdf] beside the document; asks for its password when it needs one. */
+    fun compareWith(pdf: File, name: String, password: String = "") {
+        scope.launch {
+            withContext(Dispatchers.IO) { runCatching { DocumentLoader.open(pdf, ViewerConfig(), workDir, password) } }
+                .onSuccess { comparing = CompareDoc(it.file, name, it.geometries) }
+                .onFailure { if (it is PdfPasswordException) compareLocked = Triple(pdf, name, it.wrong) else note = it.message ?: "That file could not be read." }
+        }
+    }
+    val pickCompare = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            withContext(Dispatchers.IO) { runCatching { DocumentLoader.fetch(context, uri, ViewerConfig(maxDownloadBytes = config.maxDownloadBytes), workDir) to DocumentTitle.of(context, uri) } }
+                .onSuccess { (pdf, name) -> compareWith(pdf, name ?: "Second document") }.onFailure { note = it.message ?: "That file could not be read." }
         }
     }
     val savePages = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
@@ -687,6 +703,11 @@ private fun DocumentPages(
             PasswordDialog("The PDF you are inserting is password-protected.", wrong, onDismiss = { locked = null }) { locked = null; insertFile(pdf, index, it) }
         }
 
+        compareLocked?.let { (pdf, name, wrong) ->
+            PasswordDialog("The PDF you are comparing with is password-protected.", wrong, onDismiss = { compareLocked = null }) { compareLocked = null; compareWith(pdf, name, it) }
+        }
+        comparing?.let { CompareScreen(CompareDoc(file, config.title ?: "Document", geometries), it) { comparing = null } }
+
         ui.canRecognize = config.conversionServer != null && PdfPermission.MODIFY in doc.permissions && ui.pageText?.any { it.text.isBlank() } == true
         if (ui.recognizeOpen && config.conversionServer != null) RecognizeDialog(config.conversionServer, onDismiss = { ui.recognizeOpen = false }) { languages ->
             ui.recognizeOpen = false
@@ -809,6 +830,9 @@ private fun DocumentPages(
                 if (ui.outline.isNotEmpty()) Row(Modifier.padding(horizontal = 16.dp)) {
                     FilterChip(!showOutline, { showOutline = false }, { Text("Pages") }, Modifier.padding(end = 8.dp))
                     FilterChip(showOutline, { showOutline = true }, { Text("Outline") })
+                }
+                if (!config.readOnly && config.compareEnabled) TextButton(onClick = { ui.thumbsOpen = false; pickCompare.launch(arrayOf("application/pdf")) }, Modifier.padding(horizontal = 8.dp)) {
+                    Text("Compare with another PDF…")
                 }
                 if (showOutline && ui.outline.isNotEmpty()) OutlineList(ui.outline) { go(it.page!!, it.y ?: 0.0) }
                 else Thumbnails(geometries, opened?.takeIf { it == file }, pageCount, listState.firstVisibleItemIndex, render,

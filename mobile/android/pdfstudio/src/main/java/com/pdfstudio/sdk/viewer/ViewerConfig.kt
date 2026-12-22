@@ -36,6 +36,8 @@ data class ViewerConfig(
     val textMarkupEnabled: Boolean = true,
     /** With `readOnly = false`: a Form button to fill the file's form fields (shown only when it has some). */
     val formsEnabled: Boolean = true,
+    /** With `readOnly = false`: "Compare with another PDF…" in the Pages sheet. */
+    val compareEnabled: Boolean = true,
     /** Password for a protected PDF. Without it (or if it is wrong) the viewer asks. */
     val password: String? = null,
 ) : Serializable

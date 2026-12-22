@@ -71,6 +71,7 @@ pdf-studio/
         │   ├── SearchPanel.tsx    Search UI
         │   ├── CommentsPanel.tsx  Annotation list, comments, review status
         │   ├── ExtractDialog.tsx  Extract text / tables / images / fonts: options, progress, single file or ZIP
+        │   ├── CompareView.tsx    Compare with another PDF: change list, both documents with marks, overlay
         │   ├── LayersPanel.tsx    Layer list (optional content) with show / hide, headings, radio groups
         │   ├── RichTextEditor.tsx In-place text-box editor with B / I / U / colour
         │   ├── SignatureDialog.tsx Draw/type signature pad
@@ -89,6 +90,7 @@ pdf-studio/
             ├── measure.ts         Scale maths, labels, calibration
             ├── geometry.ts        Rect/point helpers, arrow heads, ellipse polygons
             ├── extract.ts         Text (lines, words, boxes, fonts), ruling lines, tables, images (decoded, placement), fonts (pdf-lib), page ranges
+            ├── compare.ts         Word-by-word text comparison of two documents; no pdf.js
             ├── tables.ts          Table detection from words and ruling lines (lattice and stream); no pdf.js
             ├── readingOrder.ts    Reading order: split lines at column gaps and rows, sections, Breuel order, table rows
             ├── xlsx.ts            Minimal Excel writer (inline strings, merged cells) on top of zip.ts
@@ -181,6 +183,16 @@ extractPages(bytes, [0], annotations)
 ```ts
 const hits = await searchDocument(doc.pdf, doc.viewports, 'invoice', { caseSensitive: false, wholeWord: true, regex: false }, { cancelled: false });
 // hits[i] = { page, rects: Rect[] (page units), context }
+```
+
+### Compare
+
+```ts
+import { compareText } from './sdk/compare';
+
+const pages = (doc) => extractText(doc.pdf, doc.pageSizes.map((_, i) => i));
+const { changes, added, removed, noText } = compareText(await pages(before), await pages(after), { ignoreCase: false });
+// changes[i] = { kind: 'added' | 'removed' | 'changed', before, after }; each side = { text, words, boxes, at }
 ```
 
 ### Server client
@@ -466,6 +478,15 @@ headings (labelled nested arrays) and radio-group membership. The same `Optional
 - **Server and mobile:** `server/app/extract.py` (PDFium per-character boxes; same `_Geometry` mapping as pdf.js's
   viewport), Android `TextLines.kt` / `TextExport`, iOS `TextExtraction.swift`. All write the same
   `pages → lines → words` JSON with `{x, y, w, h}` boxes. The rotated-page cases are checked in each test suite.
+
+### Comparing
+
+`sdk/compare.ts` takes the pages of `extractText` and returns the changes. Its steps are listed at the top of the file:
+one word list per document, repeated headers and footers left out, matching on words that occur once in both, a
+longest-common-subsequence table for what is left (up to 4 million cells), then joining small changes. iOS
+`TextCompare.swift` and Android `TextCompare.kt` are the same algorithm. Change all three together and add a case to
+`mobile/shared/compare/cases.json`, which every suite runs. The overlay is drawn from two page pictures of the same width:
+`Overlay` in `CompareView.tsx`, `PageDrawing.overlay` (iOS) and `overlayPages` (Android) use the same colours.
 
 ### Opening from a URL (range loading)
 
