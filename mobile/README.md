@@ -53,7 +53,7 @@ PDFStudioEditor(document: doc, author: currentUser.name)
   web and iOS SDKs reopen each other's files losslessly; annotations from other apps are imported too.
 * XFDF from Apryse WebViewer — including `<add>/<modify>/<delete>`, `TextColor`, squiggly, image stamps,
   hidden flags — produces identical results on iOS and web (`shared/xfdf/expected.json`).
-* Hindi free text is shaped by iOS and saved as real text.
+* Free text in any script is shaped by iOS and saved as real text.
 
 ## Android — pdfstudio
 
@@ -86,13 +86,10 @@ as for annotations. PdfBox's own y-down `TextPosition.getX/getY` are not used.
 
 See [docs/migrating-from-pdftron.md](../docs/migrating-from-pdftron.md) for the file-by-file mapping from PDFTron.
 
-Known gaps (Android): no outline/bookmarks panel, no OCR (a scanned page without a text layer can't
-be searched) and no drag handles to adjust a text selection. Office files need
-`ViewerConfig.conversionServer`.
+Office files and text recognition on scanned pages need `ViewerConfig.conversionServer`. Redaction is not available on
+Android.
 
 ### Known gaps (iOS)
 
-* Measurement tools (distance/perimeter/area) and redaction marks are displayed and preserved but can only be
-  created on the web for now.
-* Free text on rotated pages is drawn by PDFKit in unrotated page space.
+* Redaction marks are applied, and scanned pages recognised, through a PDF Studio server.
 * Office files: open them after converting on the PDF Studio server (`/convert`) or keep using QuickLook.

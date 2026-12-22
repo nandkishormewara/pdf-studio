@@ -169,6 +169,7 @@ struct EditorContent: View {
     @State private var showComments = false
     @State private var showThumbnails = false
     @State private var showPages = false
+    @State private var outline: [OutlineEntry]?
     @State private var textPrompt: TextPrompt?
     @State private var share: ShareItem?
     @State private var measureScale = EditorContent.savedScale()
@@ -253,6 +254,9 @@ struct EditorContent: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { exportData(data, suffix: "pages") }
             }
         }
+        .sheet(isPresented: Binding(get: { outline != nil }, set: { if !$0 { outline = nil } })) {
+            OutlineSheet(entries: outline ?? []) { controller.view?.pdfView.open($0, in: document) }
+        }
         .sheet(isPresented: $showOcr) { if let server { OcrSheet(server: server) { recognize($0) } } }
         .sheet(item: $share) { item in ActivityView(items: [item.url]) }
         .sheet(isPresented: $showScale) {
@@ -300,13 +304,14 @@ struct EditorContent: View {
                         .disabled(busy != nil)
                     Divider()
                 }
+                if document.pdf.outlineRoot != nil { Button("Outline…", systemImage: "list.bullet.indent") { outline = document.outline } }
                 Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble)
                 if server != nil {
                     Button("Recognise text…", systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify)
                 }
                 Divider()
                 if document.isSigned {
-                    Text(document.keepsSignatures ? "Signed. Your changes are added after the signature, which stays valid." : "Signed. A copy with these changes has no valid signature.")
+                    Text(document.keepsSignatures ? "The signature stays valid in the editable copy" : "These changes break the signature")
                 }
                 Button("Share PDF (editable annotations)", systemImage: "square.and.arrow.up") { export(.editable) }
                 Button("Share flattened PDF", systemImage: "doc.richtext") { export(.flattened) }.disabled(!document.permissions.modify)

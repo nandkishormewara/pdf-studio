@@ -136,3 +136,14 @@ export interface PageLink {
   destPage?: number;
   destY?: number;
 }
+
+/** One entry of a document's outline (bookmarks). */
+export interface OutlineEntry {
+  title: string;
+  /** 0 for top-level entries */
+  level: number;
+  /** 0-based; null when the entry leads nowhere, for example because its page was deleted */
+  page: number | null;
+  /** how far down the page, in page units, when the entry says */
+  y?: number;
+}

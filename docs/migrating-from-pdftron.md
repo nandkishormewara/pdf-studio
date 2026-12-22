@@ -270,12 +270,11 @@ without a file extension; `searchEnabled`, `thumbnailsEnabled`, `textMarkupEnabl
 - Search and thumbnails, which `DocumentActivity` shows by default, are on by default too. Search is case-insensitive
   over the whole document, shows "n / total" with ‹ › and outlines every hit. The text is indexed once per document,
   in the background, so the counter shows "Indexing…" for a moment on large files. Scanned pages without a text layer
-  have nothing to search (no OCR on Android), the same as PDFTron without its OCR add-on.
-- Thumbnails open in a bottom sheet from **Pages** rather than a side panel. There is no outline / bookmarks panel and
-  no reflow mode.
+  have nothing to search until **Read scans…** has recognised them, which needs `ViewerConfig.conversionServer`.
+- Thumbnails and the outline open in a bottom sheet from **Pages** rather than a side panel. There is no reflow mode.
 - Editable mode (`readOnly = false`): long-press-drag selects text, then **Highlight / Underline / Strike / Copy**
   works like PDFTron's text-markup quick menu. Selection always runs in reading order and starts from the whole word
-  you long-pressed. There are no drag handles to adjust it afterwards: press ✕ and select again. The marks are saved
+  you long-pressed. Two handles adjust it afterwards. The marks are saved
   as standard `/Highlight`, `/Underline`, `/StrikeOut` annotations with QuadPoints (one per line), so WebViewer and
   other viewers show them. In read-only mode text can't be selected or copied, and Copy is hidden when `secure = true`.
 - Search results are drawn on top of the page and are never saved into the PDF.

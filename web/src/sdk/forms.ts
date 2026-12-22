@@ -1,3 +1,4 @@
+import { resolveDestination } from './outline';
 import { PDFBool, PDFCheckBox, PDFDocument, PDFDropdown, PDFName, PDFOptionList, PDFRadioGroup, PDFSignature, PDFTextField } from 'pdf-lib';
 import type { PDFDocumentProxy, PDFPageProxy, PageViewport } from 'pdfjs-dist';
 import { normRect } from './geometry';
@@ -39,16 +40,8 @@ export async function readPageInteractive(pdf: PDFDocumentProxy, page: PDFPagePr
       const link: PageLink = { page: pageIndex, rect: toRect(it.rect) };
       if (it.url) link.url = it.url;
       else if (it.dest) {
-        try {
-          const dest = typeof it.dest === 'string' ? await pdf.getDestination(it.dest) : it.dest;
-          if (dest && typeof dest[0] === 'object') {
-            link.destPage = await pdf.getPageIndex(dest[0]);
-            if (dest[1]?.name === 'XYZ' && typeof dest[3] === 'number') {
-              const destVp = (await pdf.getPage(link.destPage + 1)).getViewport({ scale: 1 });
-              link.destY = destVp.convertToViewportPoint(dest[2] ?? 0, dest[3])[1];
-            }
-          } else if (typeof dest?.[0] === 'number') link.destPage = dest[0];
-        } catch { /* broken destination */ }
+        const target = await resolveDestination(pdf, it.dest);
+        if (target) { link.destPage = target.page; link.destY = target.y; }
       }
       if (link.url || link.destPage !== undefined) links.push(link);
       continue;

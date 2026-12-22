@@ -38,7 +38,22 @@ enum Samples {
     }
 
     static func editorDocument() -> StudioDocument {
-        StudioDocument(data: pdfData(title: "Sample document"), name: "sample.pdf")!
+        // a new document: PDFKit doesn't write an outline set on a loaded one
+        let loaded = PDFDocument(data: pdfData(title: "Sample document"))!, pdf = PDFDocument()
+        for i in 0..<loaded.pageCount { pdf.insert(loaded.page(at: i)!, at: i) }
+        let root = PDFOutline()
+        for p in 0..<pdf.pageCount {
+            func entry(_ title: String, down y: CGFloat) -> PDFOutline {
+                let o = PDFOutline(); o.label = title
+                o.destination = PDFDestination(page: pdf.page(at: p)!, at: CGPoint(x: 0, y: 792 - y))
+                return o
+            }
+            let page = entry("Page \(p + 1)", down: 0)
+            page.insertChild(entry("Answer area", down: 440), at: 0)
+            root.insertChild(page, at: p)
+        }
+        pdf.outlineRoot = root
+        return StudioDocument(data: pdf.dataRepresentation()!, name: "sample.pdf")!
     }
 
     /// A page that is only a picture of text.

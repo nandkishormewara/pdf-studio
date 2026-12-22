@@ -21,7 +21,7 @@ Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app
 
 ## What it does
 
-- **View and search:** continuous scroll, zoom, thumbnails, dark mode, links, regex / whole-word search.
+- **View and search:** continuous scroll, zoom, thumbnails, outline, dark mode, links, regex / whole-word search.
 - **Annotate:** highlight, underline, strikeout, squiggly, text boxes, notes, ink, shapes, arrows, clouds,
   stamps and signatures, with comments, replies and review status.
 - **Measure:** distance, perimeter and area, with scale and calibration.
@@ -29,7 +29,8 @@ Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app
 - **Pages:** rotate, delete, reorder by drag, insert blank, merge PDFs, images to pages, extract pages.
 - **Save and exchange:** PDF with **editable** annotations (Acrobat- and Chrome-compatible) or flattened,
   print, XFDF (incl. Apryse `<add>/<modify>/<delete>` commands) and JSON.
-- **Any script:** Hindi and other non-Latin text in annotations and form fields.
+- **Any script:** text in annotations stays searchable in saved files, from Hindi and Arabic to Chinese and emoji.
+- **Protected and signed PDFs:** copies keep their passwords; comments and form entries keep a signature valid.
 - **Extract:** text, tables (to Excel or CSV), images and fonts.
 - **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction,
   PAdES sign and verify.

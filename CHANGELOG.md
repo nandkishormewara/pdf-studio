@@ -8,8 +8,16 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - Hindi (Devanagari), Arabic and Hebrew in saved marks are real PDF text instead of a picture: shaped with HarfBuzz,
   laid out right-to-left where needed, and written in embedded Noto Sans fonts with a ToUnicode map, so they can be
   selected, searched and copied, and flattened copies are searchable. Fonts load per script on first use and are
-  trimmed to the glyphs used (a short Hindi note adds about 5 KB). CJK and emoji still fall back to a picture. The
-  SDK's `setTextShaper` lets host apps plug in the same shaper.
+  trimmed to the glyphs used (a short Hindi note adds about 5 KB). The SDK's `setTextShaper` lets host apps plug in the
+  same shaper.
+- Chinese, Japanese, Korean, emoji and all other scripts are saved as a sharp picture with their text written invisibly
+  behind it, so they can be selected, searched and copied too. Only the words that need it become a picture.
+- Password-protected PDFs can be saved. The copy keeps the passwords and permissions, and the owner password is asked
+  for when the owner forbids a change.
+- Marks and form values in a signed PDF are added after the signature, which stays valid. The app says when a change
+  can't keep it.
+- Outline (bookmarks) panel.
+- Undo and redo cover page changes. Boxes, ovals and callouts turn with their page.
 
 ### iOS
 - Create distance, perimeter and area measurements in the viewer, with a scale setting and calibration.
@@ -18,6 +26,15 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - Marks drawn by PDF Studio stay upright on rotated and cropped pages in page thumbnails too.
 - Flattened saves now contain stamps, signatures and measurements (PDFKit's burn-in dropped them) and keep the
   styling of rich text boxes; the marks are drawn into the page as vector graphics and real text.
+- Outline (bookmarks): *Outline…* in the share menu and `StudioDocument.outline`.
+- Page tools with undo: rotate, delete, move, insert blank pages or another PDF, and extract pages.
+- Password-protected PDFs: open them, and save copies that keep the passwords and permissions.
+- Marks and form values in a signed PDF are added after the signature, which stays valid (`StudioDocument.isSigned`,
+  `keepsSignatures`).
+- Text recognition on scanned pages through a PDF Studio server: *Recognise text…* in the share menu and
+  `StudioDocument.recognizeText(using:languages:)`.
+- Toolbar buttons and colours have names for VoiceOver. On narrow iPhones the overflow menu shows them, and *Pages* is
+  no longer missing there.
 
 ### Android
 - Viewer tools: oval, line, arrow, text box and sticky note next to pen, highlighter and box, with a colour row.
@@ -29,6 +46,21 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - Create distance, perimeter and area measurements in the viewer, with a scale setting.
 - Rich text in text boxes is written to and read from `/RC` (compatible with Acrobat, Apryse and the web), and saved
   appearances are styled.
+- Outline (bookmarks) in the Pages sheet and `PdfStudio.readOutline`.
+- Insert blank pages or another PDF, extract pages and join files: in the Pages sheet, and `insertBlankPage`,
+  `insertPages`, `extractPages` and `mergePdfs`.
+- Handles to adjust a text selection.
+- Text in marks is saved as real text in every script, and long lines wrap in the saved file as they do on screen.
+- Password-protected PDFs: open them, and save copies that keep the passwords and permissions.
+- Marks and form values in a signed PDF are added after the signature, which stays valid (`PdfStudio.keepsSignatures`).
+- Text recognition on scanned pages through a PDF Studio server: *Read scans…* in the search bar and
+  `PdfStudioServer.recognizeText`.
+- Colours and icon buttons have names for TalkBack.
+
+### Server
+- `/verify` counts added comments and drawings as an allowed change (`modification_level: ANNOTATIONS`), unless the
+  document is certified against them.
+- The Docker image works with a data volume, uses a newer LibreOffice, and keeps headings when converting HTML.
 
 ## 1.0.0 (2026-11-24)
 
