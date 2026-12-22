@@ -19,7 +19,7 @@ from .config import settings
 from .errors import ToolError
 
 log = logging.getLogger("pdfstudio")
-app = FastAPI(title="PDF Studio server", version="0.5.0")
+app = FastAPI(title="PDF Studio server", version="0.6.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.allowed_origins if o.strip()],

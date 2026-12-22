@@ -132,13 +132,13 @@ Check: `curl http://127.0.0.1:8787/health` shows `"ok": true` and each feature `
 
 ```bash
 cd server
-docker build -t pdf-studio-server:0.5.0 .
+docker build -t pdf-studio-server:0.6.0 .
 docker run -d --name pdf-studio -p 8787:8787 \
   -e PDFSTUDIO_ALLOWED_ORIGINS=https://pdf.example.com \
   -e PDFSTUDIO_SIGN_P12=/certs/org-signer.p12 \
   --env-file /secure/pdfstudio-secrets.env \
   -v /secure/certs:/certs:ro -v pdfstudio-data:/home/pdfstudio/data \
-  pdf-studio-server:0.5.0
+  pdf-studio-server:0.6.0
 ```
 
 *Template:* host names and paths are placeholders. `pdfstudio-secrets.env` holds one line, `PDFSTUDIO_SIGN_P12_PASSWORD=…`, written by your secret manager. Never put the password on the command line or in the repository.
@@ -248,6 +248,7 @@ There is no database, so there are no migrations and no data rollback.
 
 | Version | Change | Action when upgrading |
 |---|---|---|
+| 0.6.0 | `/verify` reports comments and drawings added after signing as `modification_level: ANNOTATIONS` with `docmdp_ok: true`, unless the document is certified against them (before: `OTHER`). HTML conversions keep their headings. The Docker image works with a data volume | Callers that treat every later change as a problem should check for `ANNOTATIONS` |
 | 0.5.0 | New `POST /extract`. **Fix:** `/redact` now cleans hidden information when `sanitize` is left out, as documented (before, leaving it out turned cleaning off; the web app always sent it, so only direct API callers were affected). All errors are `{"error": …}`. A mistyped `PDFSTUDIO_SOFFICE` now shows `convert: false` in `/health` | API callers that relied on omitting `sanitize` to keep metadata must now send `sanitize=false` |
 | 0.4.0 | New `POST /optimize` | — |
 
