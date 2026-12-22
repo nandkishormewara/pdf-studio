@@ -28,16 +28,48 @@ function rotateAnnotation(a: Annotation, size: PageSize, cw: boolean): Annotatio
   const rp = (p: Pt) => rotatePoint(p, size, cw);
   const rotated: Annotation = {
     ...a,
+    callout: a.callout?.map(rp),
     rects: a.rects?.map((r) => rotateRect(r, size, cw)),
     points: a.points?.map(rp),
     paths: a.paths?.map((p) => p.map(rp)),
   };
-  if (a.rect) {
-    // Box content (text, stamps, signatures) stays upright: rotate the centre, keep the size.
-    const c = rp({ x: a.rect.x + a.rect.w / 2, y: a.rect.y + a.rect.h / 2 });
-    rotated.rect = { ...a.rect, x: c.x - a.rect.w / 2, y: c.y - a.rect.h / 2 };
+  if (!a.rect) return rotated;
+  if (SHAPES.has(a.kind)) {
+    // Shapes turn with the page, so a box (or a redaction) drawn around a word stays around it.
+    rotated.rect = rotateRect(a.rect, size, cw);
+    return rotated;
   }
-  return rotated;
+  // Box content (text, stamps, signatures) stays upright: rotate the centre, keep the size.
+  const turnCentre = (r: Rect): Rect => {
+    const c = rp({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+    return { ...r, x: c.x - r.w / 2, y: c.y - r.h / 2 };
+  };
+  if (a.kind !== 'freetext' || !rotated.callout || rotated.callout.length < 2) {
+    rotated.rect = turnCentre(a.rect);
+    return rotated;
+  }
+  // Callout: the leader's tip and knee turn with the page, and its end meets the upright text box again.
+  const [l, t, r, b] = a.inset ?? [0, 0, 0, 0];
+  const box = turnCentre({ x: a.rect.x + l, y: a.rect.y + t, w: a.rect.w - l - r, h: a.rect.h - t - b });
+  const line = [...rotated.callout];
+  line[line.length - 1] = onEdge(box, line[line.length - 1]);
+  const x0 = Math.min(box.x, ...line.map((p) => p.x)), x1 = Math.max(box.x + box.w, ...line.map((p) => p.x));
+  const y0 = Math.min(box.y, ...line.map((p) => p.y)), y1 = Math.max(box.y + box.h, ...line.map((p) => p.y));
+  return {
+    ...rotated, callout: line, rect: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 },
+    inset: [box.x - x0, box.y - y0, x1 - box.x - box.w, y1 - box.y - box.h],
+  };
+}
+
+const SHAPES = new Set<Annotation['kind']>(['rect', 'ellipse', 'redact', 'highlight', 'underline', 'strikeout']);
+
+/** The point on the outline of `b` nearest to `p`. */
+function onEdge(b: Rect, p: Pt): Pt {
+  const x = Math.min(Math.max(p.x, b.x), b.x + b.w), y = Math.min(Math.max(p.y, b.y), b.y + b.h);
+  if (x !== p.x || y !== p.y) return { x, y };
+  const d = [p.x - b.x, b.x + b.w - p.x, p.y - b.y, b.y + b.h - p.y];
+  const i = d.indexOf(Math.min(...d));
+  return i === 0 ? { x: b.x, y: p.y } : i === 1 ? { x: b.x + b.w, y: p.y } : i === 2 ? { x: p.x, y: b.y } : { x: p.x, y: b.y + b.h };
 }
 
 export async function rotatePages(bytes: Uint8Array, indices: number[], cw: boolean, sizes: PageSize[], annotations: Annotation[]): Promise<PageOpResult> {

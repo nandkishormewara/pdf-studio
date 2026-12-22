@@ -183,6 +183,7 @@ def test_convert_html_to_pdf(client):
     assert r.status_code == 200, r.text
     assert r.content.startswith(b"%PDF")
     assert "Fee structure" in extract_text(r.content)
+    assert len(pikepdf.open(io.BytesIO(r.content)).pages) == 1  # no blank or split-off page
 
 
 def test_convert_rejects_unknown_type(client):
@@ -428,3 +429,53 @@ def test_redaction_cleans_hidden_information_by_default(client):
     r = client.post("/redact", files={"file": ("a.pdf", src, "application/pdf")},
                     data={"regions": json.dumps([{"page": 0, "rects": [[60, 690, 300, 715]]}]), "sanitize": "false"})
     assert report(r)["sanitized"] == []
+
+
+# ------------------------------------------------------------------ changes after a signature
+
+def _change_signed(data: bytes, change) -> bytes:
+    from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
+    writer = IncrementalPdfFileWriter(io.BytesIO(data))
+    change(writer, writer.root["/Pages"]["/Kids"][0])
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def _later_changes(client, data: bytes) -> dict:
+    sig = client.post("/verify", files={"file": ("c.pdf", data, "application/pdf")}).json()["signatures"][0]
+    assert sig["intact"] and sig["valid"]
+    return sig
+
+
+def test_verify_tells_marks_from_content_changes(client):
+    from pyhanko.pdf_utils import generic
+    name = generic.NameObject
+
+    def add_mark(writer, page):
+        mark = generic.DictionaryObject({name("/Type"): name("/Annot"), name("/Subtype"): name("/Square"),
+                                         name("/Rect"): generic.ArrayObject(generic.NumberObject(n) for n in (10, 10, 90, 60))})
+        page["/Annots"].append(writer.add_object(mark))
+        writer.mark_update(page.container_ref)
+        writer.update_container(page["/Annots"])
+
+    def change_text(writer, page):
+        page[name("/Contents")] = writer.add_object(generic.StreamObject(stream_data=b"BT ET"))
+        writer.mark_update(page.container_ref)
+
+    def drop_signature_box(writer, page):
+        page[name("/Annots")] = generic.ArrayObject()
+        writer.mark_update(page.container_ref)
+
+    shared = Path(__file__).resolve().parents[2] / "mobile" / "shared" / "signed"
+    for kind in ("signed", "signed-streams"):
+        data = (shared / f"{kind}.pdf").read_bytes()
+        marked = _later_changes(client, _change_signed(data, add_mark))
+        assert (marked["modification_level"], marked["docmdp_ok"]) == ("ANNOTATIONS", True)
+        for change in (change_text, drop_signature_box):
+            changed = _later_changes(client, _change_signed(data, change))
+            assert (changed["modification_level"], changed["docmdp_ok"]) == ("OTHER", False)
+        both = _later_changes(client, _change_signed(_change_signed(data, add_mark), change_text))
+        assert both["modification_level"] == "OTHER"
+    certified = _later_changes(client, _change_signed((shared / "certified.pdf").read_bytes(), add_mark))
+    assert certified["docmdp_ok"] is False

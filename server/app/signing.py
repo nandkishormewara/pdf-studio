@@ -33,6 +33,7 @@ from pyhanko_certvalidator import ValidationContext
 
 from .config import DATA_DIR, settings
 from .errors import ToolError
+from .later_changes import POLICY
 
 DEV_P12 = DATA_DIR / "dev-signer.p12"
 DEV_PASSWORD = b"pdf-studio-dev"
@@ -207,7 +208,7 @@ def verify_pdf(data: bytes) -> list[dict]:
     for sig in reader.embedded_signatures:
         entry: dict = {"field": sig.field_name}
         try:
-            status = validate_pdf_signature(sig, vc)
+            status = validate_pdf_signature(sig, vc, diff_policy=POLICY)
             cert = status.signing_cert
             entry.update(
                 intact=bool(status.intact),

@@ -20,7 +20,7 @@ Xcode 16 or newer (Swift 6 tools; the package compiles in Swift 5 language mode)
 
 ```bash
 cd mobile/ios/PDFStudioKit
-swift test                                # 35 tests: geometry, JSON, PDF round trips, XFDF (Apryse dialect), reading order
+swift test                                # geometry, JSON, PDF round trips, XFDF (Apryse dialect), signed and protected files, reading order
 open ../Demo/PDFStudioDemo.xcodeproj      # then Run on an iPhone or iPad simulator
 ```
 
@@ -42,6 +42,11 @@ PDFStudioEditor(document: doc, author: currentUser.name)
 PDFStudioEditor(document: doc, author: currentUser.name, server: PDFStudioServer(string: "https://pdf.example.com"))
                                                                   // with a server: an Apply action for redaction marks
 let (redacted, report) = try await doc.applyRedactions(using: PDFStudioServer(string: "https://pdf.example.com")!)
+let (searchable, ocr) = try await doc.recognizeText(using: server, languages: ["eng", "hin"])   // text on scanned pages
+let bookmarks = doc.outline                    // title, level, page
+try doc.insertBlankPage(at: 1); try doc.insertPages(from: otherPDF, at: 2)   // page changes can be undone
+let part = try doc.extractPages([0, 1])
+doc.keepsSignatures                            // true: saving now keeps the file's signatures valid
 let editable = doc.pdfData(.editable), flat = doc.pdfData(.flattened)
 let xfdf = doc.exportXFDF(), json = doc.exportJSON()
 
@@ -94,6 +99,10 @@ PdfStudio.extractPlainText(pdf)                                      // "===== P
 PdfStudio.extractTextJson(pdf)                                       // the web SDK's pdf-studio-text JSON
 PdfStudio.readFormFields(pdf)                                        // text, checkbox, radio, dropdown and list fields with values
 PdfStudio.fillForm(pdf, mapOf("name" to "Jane Doe", "agree" to "true"), outPdf)   // flatten = true to burn them in
+PdfStudio.insertPages(pdf, other, outPdf, index = 1)                 // also insertBlankPage, extractPages, mergePdfs
+PdfStudio.readOutline(pdf)                                           // bookmarks: title, page, level
+PdfStudio.keepsSignatures(pdf)                                       // true: marks can be added without breaking a signature
+PdfStudioServer("https://pdf.example.com").recognizeText(scan, outPdf, listOf("eng", "hin"))   // text on scanned pages; call off the main thread
 PdfStudio.editPages(pdf, outPdf, listOf(PageOp.Rotate(0), PageOp.Move(from = 2, to = 0), PageOp.Delete(3)))  // marks follow their page
 ```
 
@@ -118,8 +127,9 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 
 | Platform | Gap |
 |---|---|
-| iOS | Measurements are shown and kept, but can only be created on the web. Redaction marks can be drawn, but are applied from the web (server). Free text on rotated pages is drawn by PDFKit in unrotated page space. Rich text in text boxes shows as plain text (styling is kept in the file). Office files: convert on the server (`/convert`) or keep using QuickLook. |
-| Android | No outline (bookmarks) panel, no OCR (scanned pages can't be searched), no drag handles to adjust a text selection. Rich text shows as plain text. |
+| iOS | Redaction marks, text recognition and Office files need a PDF Studio server (Office: convert with `/convert`, or keep using QuickLook). |
+| Android | Text recognition and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). Redaction is not available. |
+| Both | No signing on the device; signed files keep their signature when marks or form values are added. Emoji are drawn correctly in saved marks but may be missing from copied text. |
 | Both | Extraction is text only: images and fonts come from the web app or the server's `/extract`. |
 | Both | Screen texts are the host app's; the SDK views use a few English labels (tool names) that the host app may need to translate. |
 

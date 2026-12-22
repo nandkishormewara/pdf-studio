@@ -1,5 +1,5 @@
 # PDF Studio server: LibreOffice + Tesseract (English, Hindi) + Python API.
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-trixie
 
 ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -9,6 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --create-home --uid 10001 pdfstudio
+# Owned by the app user, so a new named volume mounted here is writable too.
+RUN install -d -o pdfstudio -g pdfstudio -m 700 /home/pdfstudio/data
 WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

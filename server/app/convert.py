@@ -36,10 +36,12 @@ def convert_to_pdf(data: bytes, filename: str) -> bytes:
         out_dir.mkdir()
         # A private profile per call: LibreOffice refuses to run twice on one profile.
         profile = (tmpdir / f"profile-{uuid.uuid4().hex}").as_uri()
+        # HTML opens in Writer's web layout by default, which drops or splits headings in some LibreOffice versions.
+        infilter = ["--infilter=HTML (StarWriter)"] if ext in (".html", ".htm") else []
         cmd = [
             settings.soffice, "--headless", "--norestore", "--nolockcheck", "--nodefault", "--nologo",
             f"-env:UserInstallation={profile}",
-            "--convert-to", "pdf", "--outdir", str(out_dir), str(src),
+            *infilter, "--convert-to", "pdf:writer_pdf_Export" if infilter else "pdf", "--outdir", str(out_dir), str(src),
         ]
         try:
             proc = subprocess.run(cmd, capture_output=True, timeout=settings.convert_timeout_s, check=False)

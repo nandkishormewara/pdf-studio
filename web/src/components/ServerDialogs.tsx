@@ -196,9 +196,11 @@ export function VerifyDialog({ load, certificateUrl, development, onClose }: {
       {result?.length === 0 && <p>{t('This document has no digital signatures.')}</p>}
       <ol className="sig-list">
         {result?.map((s) => {
-          const state = !s.intact || !s.valid ? 'bad' : !s.trusted ? 'warn' : s.coverage === 'ENTIRE_FILE' ? 'good' : 'warn';
-          const headline = t(!s.intact ? 'Document was altered after signing — signature is broken'
+          const altered = s.docmdp_ok === false && s.coverage !== 'ENTIRE_FILE';
+          const state = !s.intact || !s.valid || altered ? 'bad' : !s.trusted ? 'warn' : s.coverage === 'ENTIRE_FILE' ? 'good' : 'warn';
+          const headline = t(!s.intact ? 'The document was altered after signing. The signature is broken.'
             : !s.valid ? 'Signature is not valid'
+              : altered ? 'The document was changed after signing in a way the signature doesn\'t allow'
               : !s.trusted ? 'Valid, but the signer\'s certificate is not trusted'
                 : s.coverage === 'ENTIRE_FILE' ? 'Valid and trusted'
                   : 'Valid; the document was changed after this signature');
@@ -210,7 +212,9 @@ export function VerifyDialog({ load, certificateUrl, development, onClose }: {
                 {s.signed_at && <><dt>{t('Time')}</dt><dd>{new Date(s.signed_at).toLocaleString()}{s.timestamped ? ` (${t('timestamped')})` : ''}</dd></>}
                 {s.reason && <><dt>{t('Reason')}</dt><dd>{s.reason}</dd></>}
                 {s.location && <><dt>{t('Location')}</dt><dd>{s.location}</dd></>}
-                {s.modification_level && s.coverage !== 'ENTIRE_FILE' && <><dt>{t('Later changes')}</dt><dd>{s.modification_level.toLowerCase().replace(/_/g, ' ')}</dd></>}
+                {s.modification_level && s.coverage !== 'ENTIRE_FILE' && <><dt>{t('Later changes')}</dt><dd>{t(s.modification_level === 'ANNOTATIONS' ? 'Comments or markup'
+                  : s.modification_level === 'FORM_FILLING' ? 'Form entries or another signature'
+                    : s.modification_level === 'OTHER' ? 'Other content' : 'Signature information')}</dd></>}
                 <dt>{t('Field')}</dt><dd>{s.field}</dd>
                 {s.error && <><dt>{t('Error')}</dt><dd>{s.error}</dd></>}
               </dl>

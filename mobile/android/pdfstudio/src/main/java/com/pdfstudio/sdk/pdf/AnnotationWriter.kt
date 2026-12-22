@@ -2,9 +2,6 @@ package com.pdfstudio.sdk.pdf
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Typeface
 import android.util.Base64
 import com.pdfstudio.sdk.Annotation
 import com.pdfstudio.sdk.AnnotationJson
@@ -218,6 +215,13 @@ object AnnotationWriter {
         Pt(r.x + r.w / 2 + r.w / 2 * cos(t), r.y + r.h / 2 + r.h / 2 * sin(t))
     }
 
+    /** A squiggly underline as a fine line, as high as the viewer draws it. */
+    private fun wave(r: Box, y: Double): List<Pt> {
+        val amp = max(1.5, r.h * 0.08)
+        val n = max(2, (r.w / amp * 3).toInt())
+        return (0..n).map { val x = r.w * it / n; Pt(r.x + x, y - amp / 2 * sin(x / (amp * 2) * Math.PI)) }
+    }
+
     private fun arrowHead(a: Pt, b: Pt, width: Double): List<Pt> {
         val len = max(8.0, width * 4); val ang = atan2(b.y - a.y, b.x - a.x); val s = Math.PI / 7
         return listOf(b, Pt(b.x - len * cos(ang - s), b.y - len * sin(ang - s)), Pt(b.x - len * cos(ang + s), b.y - len * sin(ang + s)))
@@ -232,7 +236,7 @@ object AnnotationWriter {
                 gs(ctx, a.opacity)
                 a.rects.orEmpty().forEach { r ->
                     val y = if (a.kind == AnnotationKind.UNDERLINE) r.y + r.h * 0.92 else r.y + r.h * 0.55
-                    stroke(ctx, listOf(Pt(r.x, y), Pt(r.maxX, y)), a.color, max(1.0, a.strokeWidth))
+                    stroke(ctx, if (a.subtype == "squiggly") wave(r, y) else listOf(Pt(r.x, y), Pt(r.maxX, y)), a.color, max(1.0, a.strokeWidth))
                 }
             }
             AnnotationKind.RECT, AnnotationKind.ELLIPSE -> {
@@ -273,7 +277,7 @@ object AnnotationWriter {
                     val label = Measure.label(a); val c = Measure.labelAnchor(a); val w = label.length * 5.6 + 8
                     val box = Box(c.x - w / 2, c.y - 8, w, 16.0)
                     gs(ctx, 0.9); fill(ctx, corners(box), "#ffffff")
-                    gs(ctx, 1.0); text(ctx, label, Box(box.x + 3, box.y + 3, box.w - 6, 10.0), 10.0, a.color, bold = false)
+                    gs(ctx, 1.0); label(ctx, label, box, 10.0, a.color, bold = false, opacity = 1.0)
                 }
             }
             AnnotationKind.FREETEXT -> a.textBox?.let { box ->
@@ -289,17 +293,18 @@ object AnnotationWriter {
                 // Rotated text: lay out upright in the turned box, then turn it about the box centre (counter-clockwise).
                 val size = a.fontSize ?: 14.0
                 val lay = textLayoutBox(box, a.rotation)
-                val runs = a.richText?.takeIf { it.isNotEmpty() }
-                val at = textOrigin(lay, a.rotation, size, runs?.let { RichText.lines(it).size } ?: a.text.orEmpty().lines().size)
+                val runs = a.richText?.takeIf { it.isNotEmpty() } ?: listOf(TextRun(a.text.orEmpty()))
+                // wrapped between words at the box's right edge, as on screen
+                val first = textOrigin(lay, a.rotation, size, 1)
+                val wrapped = RichText.wrap(runs, lay.x + lay.w - first.x) { s, run -> width(run.copy(text = s), size) }
+                val at = textOrigin(lay, a.rotation, size, wrapped.size)
                 a.rotation?.let { deg ->
                     val c = ctx.g.toPdf(Pt(box.x + box.w / 2, box.y + box.h / 2)); val t = Math.toRadians(deg.toDouble())
                     val cs0 = cos(t); val sn = sin(t)
                     cs.transform(Matrix(cs0.toFloat(), sn.toFloat(), (-sn).toFloat(), cs0.toFloat(),
                         (c.x - cs0 * c.x + sn * c.y).toFloat(), (c.y - sn * c.x - cs0 * c.y).toFloat()))
                 }
-                val textArea = Box(at.x, at.y, lay.w - (at.x - lay.x) * 2, lay.h - (at.y - lay.y) * 2)
-                if (runs != null) richText(ctx, runs, textArea, size, a.color)
-                else text(ctx, a.text.orEmpty(), textArea, size, a.color, bold = false)
+                lines(ctx, wrapped, wrapped.indices.map { Pt(at.x, at.y + size * (it * 1.15 + 0.85)) }, size, a.color, a.opacity)
                 a.rect?.let { r -> corners(r).forEach { ctx.pdf(it) } }
             }
             AnnotationKind.NOTE -> a.rect?.let { r ->
@@ -311,7 +316,7 @@ object AnnotationWriter {
             AnnotationKind.STAMP -> a.rect?.let { r ->
                 gs(ctx, a.opacity)
                 stroke(ctx, corners(r), a.color, a.strokeWidth, true)
-                text(ctx, a.text ?: "APPROVED", r, r.h * 0.55, a.color, bold = true, center = true)
+                label(ctx, a.text ?: "APPROVED", r, r.h * 0.55, a.color, bold = true, opacity = a.opacity)
             }
             AnnotationKind.SIGNATURE -> {
                 val r = a.rect; val url = a.image
@@ -325,95 +330,63 @@ object AnnotationWriter {
         cs.restoreGraphicsState()
     }
 
-    /** Text that reads upright on screen; non-Latin text is rendered by Android's shaper into an image. */
-    private fun text(ctx: Ctx, text: String, box: Box, size: Double, color: String, bold: Boolean, center: Boolean = false) {
-        if (text.isEmpty()) return
-        val latin = text.all { it == '\n' || it.code in 0x20..0x7e || it.code in 0xa0..0xff }
-        if (!latin) {
-            image(ctx, renderText(text, size, color, bold), box.copy(h = min(box.h, size * 1.25 * text.lines().size)), keepAspect = true, center = center)
-            return
-        }
-        val font = if (bold) PDType1Font.HELVETICA_BOLD else PDType1Font.HELVETICA
-        val c = Rgb.of(color)
-        var fs = size
-        if (center) {
-            val w = font.getStringWidth(text) / 1000 * fs
-            if (w > box.w * 0.9) fs *= box.w * 0.9 / w
-        }
-        text.lines().forEachIndexed { i, line ->
-            val lw = font.getStringWidth(line) / 1000 * fs
-            val x = if (center) box.x + (box.w - lw) / 2 else box.x
-            val baseline = if (center) box.y + box.h / 2 + fs * 0.35 else box.y + fs * (i + 0.85) + fs * 0.15 * i
-            val m = basis(ctx.g, Pt(x, baseline))
-            ctx.cs.beginText()
-            ctx.cs.setFont(font, fs.toFloat())
-            ctx.cs.setNonStrokingColor(c.r.toFloat(), c.g.toFloat(), c.b.toFloat())
-            ctx.cs.setTextMatrix(m)
-            ctx.cs.showText(line)
-            ctx.cs.endText()
-            ctx.points += ctx.g.toPdf(Pt(x, baseline))
-        }
+    private fun isLatin(s: String) = s.all { it.code in 0x20..0x7e || it.code in 0xa0..0xff }
+
+    /** One line of text, upright on screen, in the middle of [box] and shrunk to fit it. */
+    private fun label(ctx: Ctx, text: String, box: Box, size: Double, color: String, bold: Boolean, opacity: Double) {
+        val run = TextRun(text.replace('\n', ' ').trim(), bold = bold)
+        if (run.text.isEmpty()) return
+        val w = width(run, size)
+        val fs = if (w > box.w * 0.9) size * box.w * 0.9 / w else size
+        lines(ctx, listOf(listOf(run)), listOf(Pt(box.x + (box.w - width(run, fs)) / 2, box.y + box.h / 2 + fs * 0.35)), fs, color, opacity)
     }
 
-    private fun isLatin(s: String) = s.all { it == '\n' || it.code in 0x20..0x7e || it.code in 0xa0..0xff }
+    private fun font(r: TextRun) = when {
+        r.bold && r.italic -> PDType1Font.HELVETICA_BOLD_OBLIQUE; r.bold -> PDType1Font.HELVETICA_BOLD
+        r.italic -> PDType1Font.HELVETICA_OBLIQUE; else -> PDType1Font.HELVETICA
+    }
 
-    /** Styled runs line by line: Helvetica bold / oblique per run, the run's colour, underlines. Same as the web SDK. */
-    private fun richText(ctx: Ctx, runs: List<TextRun>, box: Box, size: Double, baseColor: String) {
-        val lines = RichText.lines(runs)
-        if (!isLatin(RichText.plainText(runs))) {
-            image(ctx, renderRichText(lines, size, baseColor), box.copy(h = min(box.h, size * 1.25 * lines.size)), keepAspect = true)
-            return
-        }
-        lines.forEachIndexed { i, line ->
-            val baseline = box.y + size * (i + 0.85) + size * 0.15 * i
-            var x = box.x
+    private fun width(r: TextRun, size: Double): Double {
+        val t = r.text.replace('\t', ' ')
+        return if (isLatin(t)) font(r).getStringWidth(t) / 1000 * size else ShapedText.width(r, size)
+    }
+
+    /**
+     * Styled lines, each with its baseline starting at the point given: Helvetica per run with its colour and underline,
+     * same as the web SDK. A line with other letters is shaped by Android, with its fonts embedded.
+     */
+    private fun lines(ctx: Ctx, all: List<List<TextRun>>, starts: List<Pt>, size: Double, baseColor: String, opacity: Double) {
+        val text = all.map { line -> line.map { it.copy(text = it.text.replace('\t', ' ')) } }
+        val other = text.withIndex().filter { (_, line) -> line.any { !isLatin(it.text) } }
+        val shaped = ShapedText.lines(ctx.doc, other.map { it.value }, size, baseColor, opacity)
+        val shapedAt = other.mapIndexed { k, l -> l.index to shaped[k] }.toMap()
+        text.zip(starts).forEachIndexed { i, (line, at) ->
+            shapedAt[i]?.let { s ->
+                ctx.cs.saveGraphicsState()
+                ctx.cs.transform(basis(ctx.g, at))
+                ctx.cs.transform(Matrix.getTranslateInstance(-s.left.toFloat(), -s.baseline.toFloat()))
+                ctx.cs.drawForm(s.form)
+                ctx.cs.restoreGraphicsState()
+                return@forEachIndexed
+            }
+            var x = at.x
             for (r in line) {
-                val font = when {
-                    r.bold && r.italic -> PDType1Font.HELVETICA_BOLD_OBLIQUE; r.bold -> PDType1Font.HELVETICA_BOLD
-                    r.italic -> PDType1Font.HELVETICA_OBLIQUE; else -> PDType1Font.HELVETICA
-                }
                 val color = r.color ?: baseColor
                 val c = Rgb.of(color)
                 ctx.cs.beginText()
-                ctx.cs.setFont(font, size.toFloat())
+                ctx.cs.setFont(font(r), size.toFloat())
                 ctx.cs.setNonStrokingColor(c.r.toFloat(), c.g.toFloat(), c.b.toFloat())
-                ctx.cs.setTextMatrix(basis(ctx.g, Pt(x, baseline)))
+                ctx.cs.setTextMatrix(basis(ctx.g, Pt(x, at.y)))
                 ctx.cs.showText(r.text)
                 ctx.cs.endText()
-                val w = font.getStringWidth(r.text) / 1000 * size
-                if (r.underline) stroke(ctx, listOf(Pt(x, baseline + size * 0.12), Pt(x + w, baseline + size * 0.12)), color, max(0.6, size / 16))
+                val w = width(r, size)
+                if (r.underline) stroke(ctx, listOf(Pt(x, at.y + size * 0.12), Pt(x + w, at.y + size * 0.12)), color, max(0.6, size / 16))
                 x += w
             }
-            ctx.points += ctx.g.toPdf(Pt(box.x, baseline)); ctx.points += ctx.g.toPdf(Pt(x, baseline))
         }
     }
 
-    private fun renderRichText(lines: List<List<TextRun>>, size: Double, baseColor: String): Bitmap {
-        val scale = 4f
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = (size * scale).toFloat() }
-        fun styled(r: TextRun) = paint.apply {
-            typeface = Typeface.create(Typeface.DEFAULT, when { r.bold && r.italic -> Typeface.BOLD_ITALIC; r.bold -> Typeface.BOLD; r.italic -> Typeface.ITALIC; else -> Typeface.NORMAL })
-            isUnderlineText = r.underline
-            color = Rgb.of(r.color ?: baseColor).argb()
-        }
-        val lineH = paint.fontSpacing
-        val w = max(1, lines.maxOf { line -> line.sumOf { styled(it).measureText(it.text).toDouble() } }.toInt() + 4)
-        val bmp = Bitmap.createBitmap(w, max(1, (lineH * lines.size).toInt() + 4), Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        lines.forEachIndexed { i, line ->
-            var x = 2f
-            for (r in line) { val p = styled(r); canvas.drawText(r.text, x, -p.ascent() + i * lineH, p); x += p.measureText(r.text) }
-        }
-        return bmp
-    }
-
-    private fun image(ctx: Ctx, bmp: Bitmap, r: Box, keepAspect: Boolean = false, center: Boolean = false) {
-        var box = r
-        if (keepAspect) {
-            val ratio = bmp.width.toDouble() / bmp.height
-            val w = min(r.w, r.h * ratio); val h = w / ratio
-            box = Box(if (center) r.x + (r.w - w) / 2 else r.x, r.y + (r.h - h) / 2, w, h)
-        }
+    private fun image(ctx: Ctx, bmp: Bitmap, box: Box) {
         val img = LosslessFactory.createFromImage(ctx.doc, bmp)
         // unit square → box, upright as displayed
         val o = ctx.g.toPdf(Pt(box.x, box.maxY)); val px = ctx.g.toPdf(Pt(box.maxX, box.maxY)); val py = ctx.g.toPdf(Pt(box.x, box.y))
@@ -424,22 +397,6 @@ object AnnotationWriter {
     private fun basis(g: PageGeometry, origin: Pt): Matrix {
         val o = g.toPdf(origin); val r = g.toPdf(Pt(origin.x + 1, origin.y)); val u = g.toPdf(Pt(origin.x, origin.y - 1))
         return Matrix((r.x - o.x).toFloat(), (r.y - o.y).toFloat(), (u.x - o.x).toFloat(), (u.y - o.y).toFloat(), o.x.toFloat(), o.y.toFloat())
-    }
-
-    private fun renderText(text: String, size: Double, color: String, bold: Boolean): Bitmap {
-        val scale = 4f
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = (size * scale).toFloat()
-            this.color = Rgb.of(color).argb()
-            typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        }
-        val lines = text.lines()
-        val lineH = paint.fontSpacing
-        val w = max(1, lines.maxOf { paint.measureText(it) }.toInt() + 4)
-        val bmp = Bitmap.createBitmap(w, max(1, (lineH * lines.size).toInt() + 4), Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        lines.forEachIndexed { i, l -> canvas.drawText(l, 2f, -paint.ascent() + i * lineH, paint) }
-        return bmp
     }
 
     internal fun decodeDataUrl(url: String): Bitmap? = runCatching {

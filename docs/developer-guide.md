@@ -520,8 +520,12 @@ The standard PDF fonts only cover WinAnsi (Latin-1). For other text in text boxe
   saved, and each script's fonts only when that script is first saved. The first script listed also writes
   punctuation Helvetica lacks (—, ₹) on lines with no other script. The React viewer package registers no shaper,
   so its output is unchanged unless the host app calls `setTextShaper`.
-- **Fallback:** without a shaper, or for scripts it doesn't cover (CJK, emoji), the text is rendered by the browser
-  onto a 4×-resolution PNG and embedded as an image, as before.
+- **Other scripts, and no shaper:** a run no font covers (CJK, emoji, other Indic scripts; everything non-Latin without a
+  shaper) is drawn by the browser onto a 4×-resolution PNG (`renderRunImage`) on the line's baseline. Its text is
+  written behind it in text rendering mode 3 (invisible) with a blank font (`blankTrueType`), one code per grapheme at
+  the width the browser measured, so selection boxes fit. An emoji sequence (skin tone, ZWJ, keycap, flag) stays in one
+  run. The same picture is embedded once per save. The rest of the line stays real text.
+- **Known reader limits:** PDFium reverses right-to-left lines by UTF-16 unit, which loses an emoji inside one.
 
 #### Rich text
 
@@ -530,7 +534,7 @@ A text box may carry `richText: TextRun[]` (`{text, bold?, italic?, underline?, 
 
 - **Appearance:** Latin runs are drawn as real text in Helvetica, Helvetica-Bold, -Oblique and -BoldOblique, with
   underlines as strokes. Non-Latin runs are shaped as above (bold uses the bold font; italic has no Devanagari face
-  and is drawn upright). If the shaper can't cover a run, the whole box becomes one image (`renderRichTextImage`).
+  and is drawn upright). A run the shaper can't cover becomes a picture with invisible text, as above.
 - **PDF:** `/RC` holds an XHTML body (`<p><span style="font-weight:bold;color:#…">`) in the form Acrobat and Apryse
   write; `/Contents` holds the plain text. On import `/RC` is parsed back; colours equal to the box colour are dropped.
 - **XFDF:** the same XHTML body inside `<contents-richtext>`, next to `<contents>`.
@@ -574,7 +578,7 @@ returned. The web app treats its output like any other document:
 | Open Office file | the original file | the returned PDF is opened |
 | OCR | `doc.bytes` (the document without editor annotations) | reloaded; editor annotations are kept as they are |
 | Redact | an *editable* export of the current state without the redaction marks, plus regions and exact text targets | reloaded; surviving annotations are re-imported from the PDF, form values are now in the file |
-| Sign | `doc.original` if nothing changed (keeps existing signatures valid), otherwise an editable export | downloaded and opened; the signed banner appears |
+| Sign | `doc.original` if nothing changed, otherwise an editable export (marks and form values are appended, so earlier signatures stay valid where they allow it) | downloaded and opened; the signed banner appears |
 | Verify | `doc.original` | results dialog |
 | Optimise | an *editable* export of the current state (refused if the document is signed) | downloaded as *name-web.pdf* |
 

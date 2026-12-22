@@ -168,7 +168,7 @@ function PdfWebViewerInner(
   }, [reset]);
 
   const instance = useMemo<ViewerInstance>(() => ({
-    getDocument: () => docRef.current && { bytes: docRef.current.bytes, viewports: docRef.current.viewports },
+    getDocument: () => docRef.current && { bytes: docRef.current.bytes, viewports: docRef.current.viewports, security: docRef.current.security },
     getAnnotations: () => annRef.current,
     setAnnotations: (list) => {
       annRef.current = list;

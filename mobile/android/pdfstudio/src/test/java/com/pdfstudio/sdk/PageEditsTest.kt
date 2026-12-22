@@ -111,4 +111,10 @@ class PageEditsTest {
         // marks on pages the document doesn't have are dropped
         assertTrue(PageEdits.apply(pages(1), listOf(mark(5)), emptyList()).annotations.isEmpty())
     }
+
+    @Test fun pageRangesAreRead() {
+        assertEquals(listOf(0, 1, 2, 4), PageEdits.parsePages("1-3, 5", 5))
+        assertEquals(listOf(4, 3, 0), PageEdits.parsePages("5 – 4;1, 4", 5))
+        for (bad in listOf("", " , ", "0", "6", "2-9", "a", "1-", "-2")) assertEquals(bad, null, PageEdits.parsePages(bad, 5))
+    }
 }

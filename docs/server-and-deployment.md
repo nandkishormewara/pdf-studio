@@ -2,7 +2,7 @@
 
 **For DevOps and release engineers.** What runs where, how to set it up, how to release the web app and the server, how to check a release and how to roll back.
 
-> **What has been tested.** The web dev server (`npm run dev`) and the server on `127.0.0.1:8787` (`./run.sh`) are used every day in development. The sections on hosting describe the **intended** setup. The Docker image has **not yet been built and run** by the maintainers: build and test it once before relying on it (§4). The Ubuntu scripts below are syntax-checked but have not been run on a real server yet.
+> **What has been tested.** The web dev server (`npm run dev`) and the server on `127.0.0.1:8787` (`./run.sh`) are used every day in development. The sections on hosting describe the **intended** setup. The Docker image was built and run on 22 Dec 2026 (Docker on an Apple silicon Mac, linux/arm64): the full server test suite passes inside it (§4). The Ubuntu scripts below are syntax-checked but have not been run on a real server yet.
 
 ## 0. Quick start
 
@@ -147,7 +147,7 @@ The image contains LibreOffice (no GUI), Tesseract with English and Hindi, and N
 
 The image runs 2 Uvicorn workers. The per-tool concurrency limits (convert 2, OCR 1, redact 2, sign 4, optimize 2, extract 2) apply **per worker**. Size the machine for that: OCR uses one CPU core per page being processed.
 
-**Not done yet:** building this image and running the test suite inside it. Before the first deployment, run `docker build`, then `docker run … python -m pytest` with the tests copied in (or run the API collection, see [API testing](api-testing.md), against the container). Record the result.
+**Tested (22 Dec 2026):** image built with Docker 29 for linux/arm64 and started with the command above (without the certificate options). All 36 server tests pass inside the container, CORS answers for the configured origin, and the data volume survives a restart. Not tested: linux/amd64, and a deployment behind a real proxy.
 
 ## 5. Configuration (server)
 

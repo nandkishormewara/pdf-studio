@@ -4,12 +4,17 @@ import android.content.Context
 import android.net.Uri
 import com.pdfstudio.sdk.Annotation
 import com.pdfstudio.sdk.PageGeometry
+import com.pdfstudio.sdk.PdfPasswordException
+import com.pdfstudio.sdk.PdfPermission
 import com.pdfstudio.sdk.PdfStudio
+import com.pdfstudio.sdk.PdfStudioServer
+import com.pdfstudio.sdk.PdfStudioServerException
 import com.pdfstudio.sdk.Xfdf
 import com.pdfstudio.sdk.pdf.AnnotationReader
 import com.pdfstudio.sdk.pdf.AnnotationWriter
-import com.tom_roush.pdfbox.io.MemoryUsageSetting
-import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.pdfstudio.sdk.pdf.Documents
+import com.pdfstudio.sdk.pdf.FormFields
+import com.pdfstudio.sdk.pdf.Signatures
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -18,12 +23,19 @@ import java.net.URL
 import java.util.UUID
 
 /** A document ready to display: a PDF without the annotations we draw ourselves, plus those annotations. */
-class LoadedDocument(
+class LoadedDocument internal constructor(
     val file: File,
     /** the original bytes on disk (for saving an annotated copy) */
     val original: File,
     val geometries: List<PageGeometry>,
     val annotations: List<Annotation>,
+    /** what the owner allows ([original] opened with [password]); [file] is an unprotected working copy */
+    val permissions: Set<PdfPermission> = PdfPermission.entries.toSet(),
+    val password: String = "",
+    /** the annotations in [original] itself, before XFDF layers were merged in */
+    val inFile: List<Annotation> = emptyList(),
+    /** which changes [original]'s signatures allow; `signed` is false when it has none */
+    internal val signatures: Signatures.State = Signatures.State(signed = false, annotate = true, fillForms = true),
 )
 
 class DocumentLoadException(message: String) : IOException(message)
@@ -32,32 +44,64 @@ internal object DocumentLoader {
     private val OFFICE = setOf("doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf")
     private val IMAGES = setOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "heic")
 
-    fun load(context: Context, uri: Uri, config: ViewerConfig): LoadedDocument {
+    /** Downloads or copies the document into [dir] as a PDF. */
+    fun fetch(context: Context, uri: Uri, config: ViewerConfig, dir: File): File {
         PdfStudio.init(context)
-        val dir = File(context.cacheDir, "pdfstudio").apply { mkdirs() }
+        dir.mkdirs()
         val raw = File(dir, "src-${UUID.randomUUID()}")
         copy(context, uri, raw, config)
 
         val kind = sniff(raw) ?: config.extensionHint?.lowercase()?.trimStart('.') ?: uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()
-        val pdf: File = when {
+        return when {
             kind == "pdf" -> raw
             kind in IMAGES -> PdfStudio.imagesToPdf(listOf(raw), File(dir, "img-${raw.name}.pdf"),
                 PdfStudio.PageSpec(margin = 0f).let { imageSizedPage(raw) ?: it })
             kind in OFFICE || kind == "office" -> convertOffice(raw, kind ?: "docx", config, dir)
             else -> throw DocumentLoadException("This file isn't a PDF or a supported image.")
         }
-        if (!PdfStudio.isValidPdf(pdf)) throw DocumentLoadException("This document is damaged or password-protected.")
+    }
 
-        PDDocument.load(pdf, MemoryUsageSetting.setupTempFileOnly()).use { doc ->
+    /** @throws PdfPasswordException when the file needs a password, or [password] is wrong. */
+    fun open(pdf: File, config: ViewerConfig, dir: File, password: String = ""): LoadedDocument {
+        val doc = try { Documents.load(pdf, password) } catch (e: PdfPasswordException) { throw e } catch (e: Exception) { null }
+        if (doc == null || doc.numberOfPages == 0) { doc?.close(); throw DocumentLoadException("This document is damaged.") }
+        doc.use {
+            val permissions = Documents.permissions(doc)
             val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
-            var annotations = AnnotationReader.extract(doc, remove = true)
+            val signatures = Signatures.state(pdf, doc)
+            val inFile = AnnotationReader.extract(doc, remove = true)
+            var annotations = inFile
             for (layer in config.xfdfLayers.filter { it.isNotBlank() }) {
                 runCatching { Xfdf.parse(layer) { geometries.getOrNull(it) } }.getOrNull()?.let { annotations = Xfdf.merge(annotations, it) }
             }
-            val clean = File(dir, "view-${raw.name}.pdf")
-            FileOutputStream(clean).use { doc.save(it) }
-            return LoadedDocument(clean, pdf, geometries, annotations)
+            val clean = File(dir, "view-${UUID.randomUUID()}.pdf")
+            Documents.saveOpen(doc, clean)
+            return LoadedDocument(clean, pdf, geometries, annotations, permissions, password, inFile, signatures)
         }
+    }
+
+    /**
+     * Writes [annotations] onto [base] (the working copy, or its form-filled or page-edited version), protected like the
+     * file that was opened. Returns true when that file was signed and its signatures are still valid in [output].
+     */
+    fun save(doc: LoadedDocument, base: File, annotations: List<Annotation>, output: File, pagesEdited: Boolean, dir: File): Boolean {
+        val s = doc.signatures
+        if (s.signed && !pagesEdited && (s.annotate || annotations == doc.inFile)) {
+            val before = FormFields.read(doc.original).associate { it.name to it.value }
+            val values = (if (base == doc.file) emptyList() else FormFields.read(base)).filter { it.value != before[it.name] }.associate { it.name to it.value }
+            if (s.fillForms || values.isEmpty()) {
+                Documents.load(doc.original).use { pdf ->
+                    val changed = FormFields.objects(FormFields.apply(pdf, values)) + Signatures.revise(pdf, doc.inFile, annotations)
+                    if (changed.isEmpty()) doc.original.copyTo(output, overwrite = true) else Signatures.append(pdf, changed, output)
+                }
+                return true
+            }
+        }
+        val plain = File(dir, "save-${System.currentTimeMillis()}.pdf")
+        PdfStudio.writeAnnotations(base, annotations, plain)
+        Documents.protectLike(doc.original, doc.password, plain, output)
+        plain.delete()
+        return false
     }
 
     private fun copy(context: Context, uri: Uri, target: File, config: ViewerConfig) {
@@ -115,21 +159,10 @@ internal object DocumentLoader {
     private fun convertOffice(file: File, ext: String, config: ViewerConfig, dir: File): File {
         val server = config.conversionServer
             ?: throw DocumentLoadException("Office documents need conversion. Configure ViewerConfig.conversionServer (PDF Studio server).")
-        val boundary = "pdfstudio-${UUID.randomUUID()}"
-        val conn = (URL(server.trimEnd('/') + "/convert").openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"; doOutput = true; connectTimeout = 20_000; readTimeout = 180_000
-            setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+        val pdf = File(dir, "conv-${file.name}.pdf")
+        try { PdfStudioServer(server).convert(file, ext, pdf) } catch (e: PdfStudioServerException) {
+            throw DocumentLoadException("The document could not be converted: ${e.message}")
         }
-        try {
-            conn.outputStream.use { out ->
-                out.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"document.$ext\"\r\nContent-Type: application/octet-stream\r\n\r\n".toByteArray())
-                file.inputStream().use { it.copyTo(out) }
-                out.write("\r\n--$boundary--\r\n".toByteArray())
-            }
-            if (conn.responseCode !in 200..299) throw DocumentLoadException("The document could not be converted (HTTP ${conn.responseCode}).")
-            val pdf = File(dir, "conv-${file.name}.pdf")
-            conn.inputStream.use { input -> FileOutputStream(pdf).use { input.copyTo(it) } }
-            return pdf
-        } finally { conn.disconnect() }
+        return pdf
     }
 }

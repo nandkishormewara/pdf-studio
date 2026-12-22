@@ -21,7 +21,10 @@ export interface SignatureCheck {
   signed_at?: string;
   timestamped?: boolean;
   coverage?: string;
+  /** what was changed after signing: LTA_UPDATES, FORM_FILLING, ANNOTATIONS or OTHER */
   modification_level?: string;
+  /** false when the later changes are not allowed by the signature */
+  docmdp_ok?: boolean;
   reason?: string;
   location?: string;
   summary?: string;

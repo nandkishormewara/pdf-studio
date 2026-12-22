@@ -328,3 +328,10 @@ select.lang { max-width: 130px; }
 .px-input { width: 5em; }
 .extract-progress { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .extract-progress progress { width: 100%; height: 8px; }
+
+/* Outline panel */
+.outline-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.outline-list button { display: flex; width: 100%; min-height: 32px; padding: 6px 8px; gap: 8px; align-items: baseline; justify-content: space-between; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.outline-list button:hover:not(:disabled) { background: var(--surface-2); }
+.outline-list button:disabled { opacity: .55; cursor: default; }
+.outline-list button span:first-child { overflow-wrap: anywhere; }

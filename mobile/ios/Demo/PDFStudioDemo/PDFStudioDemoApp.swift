@@ -22,6 +22,10 @@ struct ContentView: View {
                     NavigationLink("Sample document") { EditorScreen(document: Samples.editorDocument()) }
                     NavigationLink("Annotations from the web app (JSON)") { EditorScreen(document: Samples.webAnnotationsDocument()) }
                     NavigationLink("Rotated pages") { EditorScreen(document: Samples.rotatedDocument()) }
+                    NavigationLink("Protected PDF (password: user)") { EditorScreen(document: Samples.protected("aes-256")) }
+                    NavigationLink("Restricted PDF (owner password: owner)") { EditorScreen(document: Samples.protected("restricted-aes-256")) }
+                    NavigationLink("Signed PDF") { EditorScreen(document: Samples.protected("signed")) }
+                    NavigationLink("Scanned page") { EditorScreen(document: Samples.scan()) }
                     Button("Open a PDF…") { importing = true }
                 } header: {
                     Text("Editor")
@@ -34,7 +38,7 @@ struct ContentView: View {
                 } header: {
                     Text("PDF Studio server (optional)")
                 } footer: {
-                    Text("With a server, redaction marks can be applied from the editor (run server/run.sh on this Mac for the simulator).")
+                    Text("With a server, the editor can apply redaction marks and recognise text on scanned pages (run server/run.sh on this Mac for the simulator).")
                 }
                 Section {
                     NavigationLink("Reviewer-checked copy") { CheckedCopyScreen() }

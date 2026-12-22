@@ -25,7 +25,7 @@ data class ViewerConfig(
     val headers: Map<String, String> = emptyMap(),
     /** Max download size for http(s) URIs. */
     val maxDownloadBytes: Long = 50L * 1024 * 1024,
-    /** Optional PDF Studio server used to convert Office files (docx/pptx/xlsx…) for display. */
+    /** Optional PDF Studio server: converts Office files (docx/pptx/xlsx…) for display, and recognises text on scanned pages (offered in the search bar). */
     val conversionServer: String? = null,
     val author: String = "Me",
     /** Search in the top bar (PDFTron `DocumentActivity` default). Text is indexed once, in the background. */
@@ -36,6 +36,8 @@ data class ViewerConfig(
     val textMarkupEnabled: Boolean = true,
     /** With `readOnly = false`: a Form button to fill the file's form fields (shown only when it has some). */
     val formsEnabled: Boolean = true,
+    /** Password for a protected PDF. Without it (or if it is wrong) the viewer asks. */
+    val password: String? = null,
 ) : Serializable
 
 object PdfStudioViewer {

@@ -11,15 +11,35 @@ import PDFKit
 public final class StudioDocument: ObservableObject {
     public enum SaveMode { case editable, flattened }
 
-    public let pdf: PDFDocument
+    /// The open document. For a protected file, an unprotected copy in memory once it is unlocked.
+    public private(set) var pdf: PDFDocument
     public let name: String
     @Published public private(set) var annotations: [Annotation] = []
     @Published public var selectedID: String?
     /// Number of annotations found in the file when it was opened.
     public private(set) var importedCount = 0
+    /// True for a password-protected file until `unlock` is called with one of its passwords.
+    @Published public private(set) var isLocked = false
+    /// What the owner of a protected file allows; everything for other files.
+    @Published public private(set) var permissions = PDFPermissions()
+    /// Goes up whenever pages are added, removed, moved or turned (including undo), so viewers can lay out again.
+    @Published public private(set) var pagesVersion = 0
 
-    private var past: [[Annotation]] = []
-    private var future: [[Annotation]] = []
+    /// Pages in order, with how far each is turned. PDFKit's page objects are kept, so undo puts back the same page
+    /// with its text, links and form fields.
+    private struct PageState: Equatable {
+        let page: PDFPage
+        let rotation: Int
+        static func == (a: PageState, b: PageState) -> Bool { a.page === b.page && a.rotation == b.rotation }
+    }
+    private struct Snapshot {
+        let annotations: [Annotation]
+        let pages: [PageState]
+    }
+    private var past: [Snapshot] = []
+    private var future: [Snapshot] = []
+    /// Files whose pages were inserted here: a PDFPage needs its document alive.
+    private var sources: [PDFDocument] = []
     private var live: [String: PDFAnnotation] = [:]
     private static let historyLimit = 200
 
@@ -27,16 +47,89 @@ public final class StudioDocument: ObservableObject {
     public var canRedo: Bool { !future.isEmpty }
     public var pageCount: Int { pdf.pageCount }
 
-    public init?(data: Data, name: String) {
+    /// How the file is protected, to protect saved copies the same way. Nil for a protected file it can't be read from.
+    private var protection: PDFProtection?
+    private var isProtected = false
+    /// A protected file's bytes, for its encryption settings (PDFKit doesn't give them).
+    private var protectedData: Data?
+    /// Form fields made read-only because the owner doesn't allow filling them in.
+    private var heldFields: [PDFAnnotation] = []
+    /// The marks as opened: a file whose owner forbids marks can still be saved with the ones it has.
+    private var opened: [Annotation] = []
+    /// For a signed file: how to add changes after its signature.
+    private var revision: PDFRevision?
+    private var origins: [String: PDFRevision.Origin] = [:]
+    private var openedPages: [PageState] = []
+    private var openedFields: [[String]] = []
+
+    /// The file has a digital signature that is still valid for it (whether the signer is trusted is not checked).
+    public var isSigned: Bool { revision != nil }
+    /// Saving editable now leaves the signature valid: marks and form entries are added after it. Page changes, and
+    /// changes that a certified document forbids, write a new file without a valid signature.
+    public var keepsSignatures: Bool {
+        guard let revision, pageStates == openedPages else { return false }
+        return (revision.allowsMarks || annotations == opened) && (revision.allowsForms || fieldStates == openedFields)
+    }
+
+    /// Opens a PDF. With a password-protected file and no (or a wrong) `password`, the document `isLocked`: ask for
+    /// the password and call `unlock`.
+    public init?(data: Data, name: String, password: String? = nil) {
         guard let pdf = PDFDocument(data: data) else { return nil }
         self.pdf = pdf
         self.name = name
-        importExisting(names: AnnotationNames(data: data))
+        guard pdf.isEncrypted else {
+            revision = PDFRevision(signed: data)
+            importExisting(names: AnnotationNames(data: data))
+            opened = annotations
+            if revision != nil { openedPages = pageStates; openedFields = fieldStates }
+            return
+        }
+        isProtected = true
+        protectedData = data
+        isLocked = true
+        // files that only restrict changes have an empty user password
+        if let password, unlock(password: password) { return }
+        if !pdf.isLocked { _ = unlock(password: "") }
     }
 
-    public convenience init?(url: URL) {
+    public convenience init?(url: URL, password: String? = nil) {
         guard let data = try? Data(contentsOf: url) else { return nil }
-        self.init(data: data, name: url.lastPathComponent)
+        self.init(data: data, name: url.lastPathComponent, password: password)
+    }
+
+    /// Opens a protected file with its user or owner password. Can be called again with the owner password, to allow
+    /// what the owner forbids. False when the password is wrong.
+    @discardableResult
+    public func unlock(password: String) -> Bool {
+        guard let data = protectedData else { return true }
+        let found = PDFProtection(data: data, password: password)
+        guard isLocked else {
+            guard let found, found.isOwner else { return found != nil }
+            protection = found
+            permissions = found.permissions
+            for w in heldFields { w.isReadOnly = false }
+            heldFields = []
+            return true
+        }
+        guard !pdf.isLocked || pdf.unlock(withPassword: password) else { return false }
+        protection = found
+        permissions = found?.permissions ?? PDFPermissions(
+            modify: pdf.allowsDocumentChanges, annotate: pdf.allowsCommenting, fillForms: pdf.allowsFormFieldEntry,
+            assemble: pdf.allowsDocumentAssembly, copy: pdf.allowsCopying)
+        // From here on work with a copy without protection: PDFKit won't add or draw marks in a restricted file, and
+        // doesn't flatten protected ones. Copies are protected again when they are saved.
+        if let open = pdf.dataRepresentation().flatMap({ PDFProtection.open($0, passwords: [password, ""]) }),
+           let copy = PDFDocument(data: open), !copy.isLocked, copy.pageCount == pdf.pageCount {
+            pdf = copy
+        }
+        if !permissions.fillForms {
+            heldFields = (0..<pdf.pageCount).flatMap { pdf.page(at: $0)?.annotations ?? [] }.filter { $0.type == "Widget" && !$0.isReadOnly }
+            for w in heldFields { w.isReadOnly = true }
+        }
+        importExisting(names: AnnotationNames(data: data, password: password))
+        opened = annotations
+        isLocked = false
+        return true
     }
 
     public func geometry(page index: Int) -> PageGeometry {
@@ -54,11 +147,13 @@ public final class StudioDocument: ObservableObject {
     // MARK: - Editing
 
     public func add(_ a: Annotation) {
+        guard permissions.annotate else { return }
         commit(annotations + [a])
         selectedID = a.id
     }
 
     public func update(_ id: String, live isLive: Bool = false, _ change: (inout Annotation) -> Void) {
+        guard permissions.annotate else { return }
         let next = annotations.map { a -> Annotation in
             guard a.id == id else { return a }
             var c = a
@@ -76,25 +171,127 @@ public final class StudioDocument: ObservableObject {
 
     /// Call before a series of `update(..., live: true)` calls (e.g. a drag) so it undoes in one step.
     public func checkpoint() {
-        past.append(annotations)
+        past.append(snapshot)
         if past.count > Self.historyLimit { past.removeFirst() }
         future.removeAll()
     }
 
     public func undo() {
         guard let prev = past.popLast() else { return }
-        future.insert(annotations, at: 0)
-        apply(prev)
+        future.insert(snapshot, at: 0)
+        restore(prev)
     }
 
     public func redo() {
         guard !future.isEmpty else { return }
         let next = future.removeFirst()
-        past.append(annotations)
-        apply(next)
+        past.append(snapshot)
+        restore(next)
+    }
+
+    private var snapshot: Snapshot { Snapshot(annotations: annotations, pages: pageStates) }
+
+    private var pageStates: [PageState] {
+        (0..<pdf.pageCount).compactMap { pdf.page(at: $0) }.map { PageState(page: $0, rotation: $0.rotation) }
+    }
+
+    private func restore(_ s: Snapshot) {
+        if s.pages != pageStates { setPages(s.pages) }
+        apply(s.annotations)
+    }
+
+    /// Makes the document's pages match `target`. Marks are taken off first; `apply` puts them back.
+    private func setPages(_ target: [PageState]) {
+        for (_, annot) in live { annot.page?.removeAnnotation(annot) }
+        live.removeAll()
+        // Insert before removing, so the document is never empty.
+        for (i, state) in target.enumerated() {
+            if state.page.rotation != state.rotation { state.page.rotation = state.rotation }
+            if pdf.page(at: i) === state.page { continue }
+            let at = (0..<pdf.pageCount).first { pdf.page(at: $0) === state.page }
+            if let at { pdf.removePage(at: at) }
+            pdf.insert(state.page, at: i)
+        }
+        while pdf.pageCount > target.count { pdf.removePage(at: pdf.pageCount - 1) }
+        pagesVersion += 1
+    }
+
+    // MARK: - Pages
+
+    /// Rotates, deletes and moves pages in one undoable step. Marks follow their page.
+    public func editPages(_ ops: [PageOp]) throws {
+        guard permissions.assemble else { throw PageEditError.notAllowed }
+        let current = pageStates
+        let result = try PageEdits.apply(ops, geometries: current.indices.map { geometry(page: $0) }, annotations: annotations)
+        let target = result.pages.map { PageState(page: current[$0.source].page, rotation: $0.geometry.rotation) }
+        guard target != current else { return }
+        checkpoint()
+        setPages(target)
+        apply(result.annotations)
+    }
+
+    /// Adds an empty page at `index` (the size of the page before it, or of the first page). Undoable.
+    public func insertBlankPage(at index: Int) throws {
+        guard permissions.assemble else { throw PageEditError.notAllowed }
+        guard (0...pdf.pageCount).contains(index) else { throw PageEditError.noSuchPage(index) }
+        let size = geometry(page: max(0, index - 1)).size
+        let page = PDFPage()
+        page.setBounds(CGRect(origin: .zero, size: size), for: .mediaBox)
+        page.setBounds(CGRect(origin: .zero, size: size), for: .cropBox)
+        insert([page], marks: [], at: index)
+    }
+
+    /// Inserts every page of another PDF at `index`, with its editable marks. Undoable. Returns the number of pages.
+    @discardableResult
+    public func insertPages(from data: Data, at index: Int, password: String? = nil) throws -> Int {
+        guard permissions.assemble else { throw PageEditError.notAllowed }
+        guard (0...pdf.pageCount).contains(index) else { throw PageEditError.noSuchPage(index) }
+        guard let other = StudioDocument(data: data, name: "insert.pdf", password: password), !other.isLocked, other.pageCount > 0 else {
+            throw PageEditError.unreadable
+        }
+        let marks = other.annotations
+        for (_, annot) in other.live { annot.page?.removeAnnotation(annot) }
+        sources.append(other.pdf)
+        // the same file can be inserted twice: its marks then need ids of their own
+        let used = Set(annotations.map(\.id))
+        insert((0..<other.pageCount).compactMap { other.pdf.page(at: $0)?.copy() as? PDFPage }, marks: marks.map { a in
+            var a = a
+            if used.contains(a.id) { a.id = Annotation.newID() }
+            return a
+        }, at: index)
+        return other.pageCount
+    }
+
+    private func insert(_ pages: [PDFPage], marks: [Annotation], at index: Int) {
+        var target = pageStates
+        target.insert(contentsOf: pages.map { PageState(page: $0, rotation: $0.rotation) }, at: index)
+        let shifted = annotations.map { a in var a = a; if a.page >= index { a.page += pages.count }; return a }
+        let added = marks.map { a in var a = a; a.page += index; return a }
+        checkpoint()
+        setPages(target)
+        apply(shifted + added)
+    }
+
+    /// A new PDF with only `pages` (0-based, in the given order) and their marks. This document is not changed.
+    public func extractPages(_ pages: [Int]) throws -> Data {
+        guard permissions.assemble else { throw PageEditError.notAllowed }
+        guard !pages.isEmpty else { throw PageEditError.lastPage }
+        for p in pages where !(0..<pdf.pageCount).contains(p) { throw PageEditError.noSuchPage(p) }
+        guard let data = openData(.editable, redactionMarks: true), let copy = StudioDocument(data: data, name: name) else { throw PageEditError.unreadable }
+        let all = copy.pageStates
+        var seen = Set<Int>()
+        let order = pages.filter { seen.insert($0).inserted }
+        let marks = order.enumerated().flatMap { new, old in
+            copy.annotations.filter { $0.page == old }.map { a in var a = a; a.page = new; return a }
+        }
+        copy.setPages(order.map { all[$0] })
+        copy.apply(marks)
+        guard let out = copy.pdfData().flatMap(protected) else { throw PageEditError.unreadable }
+        return out
     }
 
     private func commit(_ next: [Annotation]) {
+        guard permissions.annotate else { return }
         checkpoint()
         apply(next)
     }
@@ -141,6 +338,9 @@ public final class StudioDocument: ObservableObject {
                 guard let a = AnnotationBridge.annotation(from: annot, page: i, geometry: g) else { continue }
                 // A popup can share its parent's keys; never import the same annotation twice.
                 if found.contains(where: { $0.id == a.id }) { page.removeAnnotation(annot); continue }
+                if revision != nil, let type = annot.type {
+                    origins[a.id] = .init(page: i, subtype: type, rect: annot.bounds, name: annot.value(forAnnotationKey: .name) as? String)
+                }
                 page.removeAnnotation(annot)
                 if let popup = annot.popup { page.removeAnnotation(popup) }
                 found.append(a)
@@ -209,12 +409,45 @@ public final class StudioDocument: ObservableObject {
         }
     }
 
-    /// The document with annotations, either as editable PDF annotations or burned into the pages.
+    /// The document with annotations, either as editable PDF annotations or burned into the pages. A protected file's
+    /// copy keeps its passwords and permissions. Nil while locked, or when the owner doesn't allow the change
+    /// (flattening needs `permissions.modify`, changed marks need `permissions.annotate`).
     public func pdfData(_ mode: SaveMode = .editable) -> Data? {
-        pdfData(mode, redactionMarks: mode == .editable)
+        guard !isLocked, mode == .editable ? permissions.annotate || annotations == opened : permissions.modify else { return nil }
+        if !permissions.annotate, !permissions.fillForms { return protectedData } // nothing can have changed
+        guard let data = openData(mode, redactionMarks: mode == .editable) else { return nil }
+        if mode == .editable, keepsSignatures, let signed = revision?.appending(changes, from: data) { return signed }
+        return protected(data)
     }
 
-    private func pdfData(_ mode: SaveMode, redactionMarks: Bool) -> Data? {
+    /// What differs from the file as it was opened.
+    private var changes: PDFRevision.Changes {
+        let before = Dictionary(opened.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let now = Dictionary(annotations.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var out = PDFRevision.Changes()
+        out.removed = opened.filter { now[$0.id] != $0 }.compactMap { origins[$0.id] }
+        out.added = annotations.filter { before[$0.id] != $0 }.map { ($0.page, $0.id) }
+        for (page, (was, current)) in zip(openedFields, fieldStates).enumerated() {
+            out.widgets += zip(was, current).enumerated().filter { $0.element.0 != $0.element.1 }.map { (page, $0.offset) }
+        }
+        return out
+    }
+
+    /// The value of every form widget, by page.
+    private var fieldStates: [[String]] {
+        (0..<pdf.pageCount).map { i in
+            (pdf.page(at: i)?.annotations ?? []).filter { $0.type == "Widget" }.map { "\($0.buttonWidgetState.rawValue)|\($0.widgetStringValue ?? "")" }
+        }
+    }
+
+    /// `plain` protected like the file that was opened.
+    private func protected(_ plain: Data) -> Data? {
+        guard isProtected else { return plain }
+        return protection?.protect(plain)
+    }
+
+    /// The document's bytes without password protection, whatever the file had.
+    private func openData(_ mode: SaveMode, redactionMarks: Bool) -> Data? {
         for a in annotations {
             if let annot = live[a.id] { AnnotationBridge.attachJSON(a, to: annot) }
         }
@@ -302,12 +535,33 @@ public final class StudioDocument: ObservableObject {
                                 ocrLanguages: [String] = []) async throws -> (document: StudioDocument, report: PDFStudioServer.RedactReport) {
         let regions = redactionRegions()
         guard !regions.isEmpty else { throw PDFStudioServerError(message: "There are no redaction marks to apply.") }
-        guard let upload = pdfData(.editable, redactionMarks: false) else { throw PDFStudioServerError(message: "Couldn't write the document.") }
+        guard permissions.modify else { throw PDFStudioServerError(message: "The owner of this PDF doesn't allow changes. The owner password is needed.") }
+        guard let upload = openData(.editable, redactionMarks: false) else { throw PDFStudioServerError(message: "Couldn't write the document.") }
         let result = try await server.redact(pdf: upload, regions: regions, sanitize: sanitize, ocrLanguages: ocrLanguages)
         let base = name.lowercased().hasSuffix(".pdf") ? String(name.dropLast(4)) : name
         guard let doc = StudioDocument(data: result.pdf, name: base + "-redacted.pdf") else {
             throw PDFStudioServerError(message: "The server returned a PDF that couldn't be opened.")
         }
+        // copies of the redacted document stay protected too
+        doc.isProtected = isProtected
+        doc.protection = protection
+        return (doc, result.report)
+    }
+
+    /// True when some page has no text at all: a scan, or a page of pictures.
+    public var hasPagesWithoutText: Bool {
+        (0..<pdf.pageCount).contains { (pdf.page(at: $0)?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    /// Sends the document with its marks to a PDF Studio server's `/ocr`, and opens the result: scanned pages can then be
+    /// searched and copied from. This document is left unchanged. `languages` are Tesseract codes ("eng", "hin").
+    public func recognizeText(using server: PDFStudioServer, languages: [String] = ["eng"]) async throws -> (document: StudioDocument, report: PDFStudioServer.OcrReport) {
+        guard permissions.modify else { throw PDFStudioServerError(message: "The owner of this PDF doesn't allow changes. The owner password is needed.") }
+        guard let upload = openData(.editable, redactionMarks: true) else { throw PDFStudioServerError(message: "Couldn't write the document.") }
+        let result = try await server.recognizeText(pdf: upload, languages: languages)
+        guard let doc = StudioDocument(data: result.pdf, name: name) else { throw PDFStudioServerError(message: "The server returned a PDF that couldn't be opened.") }
+        doc.isProtected = isProtected
+        doc.protection = protection
         return (doc, result.report)
     }
 }
