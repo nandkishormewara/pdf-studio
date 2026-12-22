@@ -37,6 +37,40 @@ enum Samples {
         }
     }
 
+    /// Two versions of a rental agreement, to compare. The last page is a floor plan without text.
+    static func agreement(changed: Bool) -> StudioDocument {
+        let page = CGRect(x: 0, y: 0, width: 595, height: 842)
+        let clauses = [
+            "Residential tenancy agreement",
+            "This agreement is made between the landlord and the tenant for the flat at 12 Garden Road. It starts on 1 \(changed ? "February" : "January") 2027 and runs for \(changed ? "twenty-four" : "twelve") months.",
+            "The tenant pays a rent of \(changed ? "18,500" : "17,000") per month, on or before the fifth day of each month, by bank transfer.",
+            changed ? "A late fee of 500 is charged for every week that the rent stays unpaid." : "",
+            "The tenant pays a deposit equal to two months of rent. The landlord returns it within thirty days after the tenant leaves.",
+            changed ? "Small pets are welcome if the tenant tells the landlord in writing." : "Pets are not allowed in the flat.",
+            "The tenant keeps the flat clean and tells the landlord about damage without delay.",
+            changed ? "" : "The tenant may not sublet any room.",
+            "Either side may end this agreement with two months of notice in writing.",
+        ].filter { !$0.isEmpty }
+        let data = UIGraphicsPDFRenderer(bounds: page).pdfData { ctx in
+            ctx.beginPage()
+            var y: CGFloat = 60
+            for c in clauses {
+                let font: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 13)]
+                let h = NSString(string: c).boundingRect(with: CGSize(width: 475, height: 400), options: .usesLineFragmentOrigin, attributes: font, context: nil).height
+                NSString(string: c).draw(with: CGRect(x: 60, y: y, width: 475, height: h), options: .usesLineFragmentOrigin, attributes: font, context: nil)
+                y += h + 14
+            }
+            ctx.beginPage()
+            let plan = UIBezierPath(rect: CGRect(x: 100, y: 200, width: 380, height: 260))
+            plan.move(to: CGPoint(x: changed ? 330 : 280, y: 200))
+            plan.addLine(to: CGPoint(x: changed ? 330 : 280, y: 460))
+            if changed { plan.append(UIBezierPath(ovalIn: CGRect(x: 150, y: 300, width: 56, height: 56))) }
+            plan.lineWidth = 3
+            plan.stroke()
+        }
+        return StudioDocument(data: data, name: changed ? "Agreement, new.pdf" : "Agreement, old.pdf")!
+    }
+
     static func editorDocument() -> StudioDocument {
         // a new document: PDFKit doesn't write an outline set on a loaded one
         let loaded = PDFDocument(data: pdfData(title: "Sample document"))!, pdf = PDFDocument()

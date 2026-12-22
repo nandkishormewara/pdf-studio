@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import PDFKit
 import SwiftUI
+import UniformTypeIdentifiers
 import UIKit
 
 /// Read-only document view: the PDFKit equivalent of a read-only `PTDocumentController`.
@@ -176,6 +177,8 @@ struct EditorContent: View {
     @State private var showScale = false
     @State private var confirmRedaction = false
     @State private var showOcr = false
+    @State private var pickCompare = false
+    @State private var comparison: Comparison?
     @State private var busy: String?
     @State private var notice: String?
     @State private var failure: String?
@@ -259,6 +262,13 @@ struct EditorContent: View {
         }
         .sheet(isPresented: $showOcr) { if let server { OcrSheet(server: server) { recognize($0) } } }
         .sheet(item: $share) { item in ActivityView(items: [item.url]) }
+        .fileImporter(isPresented: $pickCompare, allowedContentTypes: [.pdf]) { result in
+            guard case .success(let url) = result else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            if let other = StudioDocument(url: url) { comparison = Comparison(other: other) } else { failure = "Couldn't open \(url.lastPathComponent)." }
+        }
+        .fullScreenCover(item: $comparison) { PDFStudioCompareView(first: document, second: $0.other) }
         .sheet(isPresented: $showScale) {
             ScaleSheet(scale: $measureScale, selected: document.selectedID.flatMap(document.annotation(id:))) { next, factor in
                 // like the web: changing the scale re-scales the selected measurement too
@@ -305,6 +315,7 @@ struct EditorContent: View {
                     Divider()
                 }
                 if document.pdf.outlineRoot != nil { Button("Outline…", systemImage: "list.bullet.indent") { outline = document.outline } }
+                Button("Compare with another PDF…", systemImage: "rectangle.split.2x1") { pickCompare = true }
                 Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble)
                 if server != nil {
                     Button("Recognise text…", systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify)
@@ -583,6 +594,11 @@ struct TextPrompt {
     var title: String
     var text: String
     var done: (String?) -> Void
+}
+
+struct Comparison: Identifiable {
+    let id = UUID()
+    let other: StudioDocument
 }
 
 struct ShareItem: Identifiable {
