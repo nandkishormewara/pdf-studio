@@ -11,6 +11,8 @@ import com.pdfstudio.sdk.Xfdf
 import com.pdfstudio.sdk.pdf.AnnotationReader
 import com.pdfstudio.sdk.pdf.AnnotationWriter
 import com.pdfstudio.sdk.pdf.Documents
+import com.pdfstudio.sdk.pdf.FormFields
+import com.pdfstudio.sdk.pdf.Signatures
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -19,7 +21,7 @@ import java.net.URL
 import java.util.UUID
 
 /** A document ready to display: a PDF without the annotations we draw ourselves, plus those annotations. */
-class LoadedDocument(
+class LoadedDocument internal constructor(
     val file: File,
     /** the original bytes on disk (for saving an annotated copy) */
     val original: File,
@@ -28,6 +30,10 @@ class LoadedDocument(
     /** what the owner allows ([original] opened with [password]); [file] is an unprotected working copy */
     val permissions: Set<PdfPermission> = PdfPermission.entries.toSet(),
     val password: String = "",
+    /** the annotations in [original] itself, before XFDF layers were merged in */
+    val inFile: List<Annotation> = emptyList(),
+    /** which changes [original]'s signatures allow; `signed` is false when it has none */
+    internal val signatures: Signatures.State = Signatures.State(signed = false, annotate = true, fillForms = true),
 )
 
 class DocumentLoadException(message: String) : IOException(message)
@@ -60,14 +66,40 @@ internal object DocumentLoader {
         doc.use {
             val permissions = Documents.permissions(doc)
             val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
-            var annotations = AnnotationReader.extract(doc, remove = true)
+            val signatures = Signatures.state(pdf, doc)
+            val inFile = AnnotationReader.extract(doc, remove = true)
+            var annotations = inFile
             for (layer in config.xfdfLayers.filter { it.isNotBlank() }) {
                 runCatching { Xfdf.parse(layer) { geometries.getOrNull(it) } }.getOrNull()?.let { annotations = Xfdf.merge(annotations, it) }
             }
             val clean = File(dir, "view-${UUID.randomUUID()}.pdf")
             Documents.saveOpen(doc, clean)
-            return LoadedDocument(clean, pdf, geometries, annotations, permissions, password)
+            return LoadedDocument(clean, pdf, geometries, annotations, permissions, password, inFile, signatures)
         }
+    }
+
+    /**
+     * Writes [annotations] onto [base] (the working copy, or its form-filled or page-edited version), protected like the
+     * file that was opened. Returns true when that file was signed and its signatures are still valid in [output].
+     */
+    fun save(doc: LoadedDocument, base: File, annotations: List<Annotation>, output: File, pagesEdited: Boolean, dir: File): Boolean {
+        val s = doc.signatures
+        if (s.signed && !pagesEdited && (s.annotate || annotations == doc.inFile)) {
+            val before = FormFields.read(doc.original).associate { it.name to it.value }
+            val values = (if (base == doc.file) emptyList() else FormFields.read(base)).filter { it.value != before[it.name] }.associate { it.name to it.value }
+            if (s.fillForms || values.isEmpty()) {
+                Documents.load(doc.original).use { pdf ->
+                    val changed = FormFields.objects(FormFields.apply(pdf, values)) + Signatures.revise(pdf, doc.inFile, annotations)
+                    if (changed.isEmpty()) doc.original.copyTo(output, overwrite = true) else Signatures.append(pdf, changed, output)
+                }
+                return true
+            }
+        }
+        val plain = File(dir, "save-${System.currentTimeMillis()}.pdf")
+        PdfStudio.writeAnnotations(base, annotations, plain)
+        Documents.protectLike(doc.original, doc.password, plain, output)
+        plain.delete()
+        return false
     }
 
     private fun copy(context: Context, uri: Uri, target: File, config: ViewerConfig) {

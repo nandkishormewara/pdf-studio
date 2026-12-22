@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import com.pdfstudio.sdk.pdf.AnnotationReader
 import com.pdfstudio.sdk.pdf.AnnotationWriter
 import com.pdfstudio.sdk.pdf.Documents
+import com.pdfstudio.sdk.pdf.Signatures
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
@@ -30,6 +31,10 @@ import kotlin.math.min
  * Password-protected PDFs: pass `password` (the user or the owner password). Copies keep the passwords and permissions of
  * the source. A missing or wrong password throws [PdfPasswordException]; a change the owner forbids throws
  * [PdfPermissionException].
+ *
+ * Signed PDFs: marks and filled-in fields are added after the signed bytes, so the signatures stay valid. Flattening,
+ * page changes, and changes a certified document forbids write a new file whose signatures are no longer valid; see
+ * [keepsSignatures].
  */
 object PdfStudio {
     @Volatile private var initialised = false
@@ -91,6 +96,12 @@ object PdfStudio {
             Documents.require(doc, if (flatten) PdfPermission.MODIFY else PdfPermission.ANNOTATE)
             val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
             val imp = Xfdf.parse(xfdf) { geometries.getOrNull(it) }
+            if (!flatten && Signatures.state(source, doc).run { signed && annotate }) {
+                val inFile = AnnotationReader.extract(doc, remove = false)
+                val merged = Xfdf.merge(inFile, imp)
+                Signatures.append(doc, Signatures.revise(doc, inFile, merged), output)
+                return merged.size
+            }
             // Annotations already in the file that the XFDF modifies or deletes are replaced.
             val existing = AnnotationReader.extract(doc, remove = true)
             val merged = Xfdf.merge(existing, imp)
@@ -103,6 +114,13 @@ object PdfStudio {
     /** What the owner of a protected PDF allows. An unprotected file, or the owner password, allows everything. */
     fun permissions(file: File, password: String = ""): Set<PdfPermission> = Documents.load(file, password).use { Documents.permissions(it) }
 
+    /**
+     * True when [file] is signed and adding marks ([annotations]) and filling in its form ([formValues]) would leave the
+     * signatures valid. False for a file without a signature.
+     */
+    fun keepsSignatures(file: File, annotations: Boolean = true, formValues: Boolean = false): Boolean =
+        Documents.load(file).use { doc -> Signatures.state(file, doc).run { signed && (!annotations || annotate) && (!formValues || fillForms) } }
+
     /** Annotations in a PDF (ours and other apps'), without modifying the file. */
     fun readAnnotations(file: File, password: String = ""): List<Annotation> =
         Documents.load(file, password).use { AnnotationReader.extract(it, remove = false) }
@@ -111,6 +129,12 @@ object PdfStudio {
     fun writeAnnotations(source: File, annotations: List<Annotation>, output: File, flatten: Boolean = false, password: String = "") {
         Documents.load(source, password).use { doc ->
             Documents.require(doc, if (flatten) PdfPermission.MODIFY else PdfPermission.ANNOTATE)
+            if (!flatten && Signatures.state(source, doc).run { signed && annotate }) {
+                AnnotationWriter.write(doc, annotations, AnnotationWriter.Mode.EDITABLE)
+                val pages = annotations.map { it.page }.filter { it in 0 until doc.numberOfPages }.map { doc.getPage(it).cosObject }.toSet()
+                Signatures.append(doc, pages, output)
+                return
+            }
             AnnotationWriter.write(doc, annotations, if (flatten) AnnotationWriter.Mode.FLATTEN else AnnotationWriter.Mode.EDITABLE)
             Documents.save(doc, output)
         }

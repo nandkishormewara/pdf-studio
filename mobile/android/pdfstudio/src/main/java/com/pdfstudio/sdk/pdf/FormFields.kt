@@ -5,6 +5,7 @@ import com.pdfstudio.sdk.FormFieldKind
 import com.pdfstudio.sdk.PdfPermission
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.cos.COSDictionary
+import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.pdmodel.interactive.form.PDCheckBox
 import com.tom_roush.pdfbox.pdmodel.interactive.form.PDChoice
 import com.tom_roush.pdfbox.pdmodel.interactive.form.PDComboBox
@@ -35,11 +36,11 @@ internal object FormFields {
         Documents.load(source, password).use { doc ->
             Documents.require(doc, if (flatten) PdfPermission.MODIFY else PdfPermission.FILL_FORMS)
             val form = doc.documentCatalog.acroForm ?: return@use 0.also { Documents.save(doc, output) }
-            var changed = 0
-            for ((name, value) in values) {
-                val f = form.getField(name) ?: continue
-                if (f.isReadOnly) continue
-                if (set(f, value)) changed++
+            val filled = apply(doc, values)
+            val changed = filled.size
+            if (!flatten && Signatures.state(source, doc).run { signed && fillForms }) {
+                Signatures.append(doc, objects(filled), output)
+                return@use changed
             }
             // Viewers that can't draw a field (e.g. text in a font the form lacks) regenerate it from the value.
             runCatching { form.refreshAppearances() }
@@ -48,6 +49,19 @@ internal object FormFields {
             Documents.save(doc, output)
             changed
         }
+
+    /** Sets [values]; returns the fields that changed. */
+    fun apply(doc: PDDocument, values: Map<String, String>): List<PDField> {
+        val form = doc.documentCatalog.acroForm ?: return emptyList()
+        return values.mapNotNull { (name, value) -> form.getField(name)?.takeIf { !it.isReadOnly && set(it, value) } }
+    }
+
+    /** What filling in [fields] changed: the field, its widgets and their appearances. */
+    fun objects(fields: List<PDField>): Set<COSDictionary> = fields.flatMap { f ->
+        listOf(f.cosObject) + f.widgets.flatMap { w ->
+            listOfNotNull(w.cosObject, w.cosObject.getCOSDictionary(COSName.AP), w.cosObject.getCOSDictionary(COSName.AP)?.getCOSStream(COSName.N))
+        }
+    }.toSet()
 
     private fun describe(f: PDField, pageOf: Map<COSDictionary, Int>): FormField? {
         val page = f.widgets.firstNotNullOfOrNull { pageOf[it.cosObject] } ?: 0
