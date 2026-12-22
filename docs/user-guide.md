@@ -187,6 +187,18 @@ Everything happens in your browser. If a page has no text, it is probably a scan
 first, then extract again. For Hindi and other Indian scripts in PDFs made by office programs, the text can come out
 with broken words. The server's extraction reads those better (ask your administrator; see [API testing](api-testing.md#post-extract)).
 
+## Correcting the text of a PDF
+
+1. Choose **Edit the text of the PDF** (E) in the tool bar. Every line that can be changed gets a blue outline.
+2. Click a line, or reach it with Tab and press Enter. Correct the text and choose **Save text** (Enter). **Cancel** (Esc) leaves it as it was.
+3. Clear the text and choose **Delete line** to remove the line.
+4. **Undo** brings the earlier text back.
+
+Text does not wrap: a line that becomes a little too long is made narrower, and a much longer one has to be shortened. If the PDF's
+font lacks a letter, that word is written in a similar standard font. Lines with a dashed outline can't be changed; point at one to see why.
+
+A scanned page is a picture, so it has no lines to edit. To hide something for good, use redaction instead.
+
 ## Comparing two PDFs
 
 1. Open the first (older) PDF, then choose *Tools ▸ Compare with another PDF…* and pick the second one. Both stay on your device.
@@ -219,7 +231,7 @@ changed.
 
 ### Redaction (permanently removing content)
 
-1. Choose the **Redact** tool (X, last tool in the row), or *Tools ▸ Mark areas for redaction*, and
+1. Choose the **Redact** tool (X), or *Tools ▸ Mark areas for redaction*, and
    drag over what must be removed. Marks appear as red hatched boxes, and you can still move,
    resize or delete them.
 2. To remove every occurrence of a word or number, search for it and click **Mark all N for redaction**
@@ -280,7 +292,7 @@ Everything can be done without a mouse. Press **Tab** once on a new page to see 
 | ← → ↑ ↓ (annotation focused) | Move it by one step; with Shift by ten |
 | Enter (annotation focused) | Edit a text box, or open its comment |
 | Enter / ↓ on a menu button, then ↑ ↓ Home End | Open a menu and move through it; Esc closes it |
-| V H U K T N P R O L A S G M X | Select tools (see tables above; X = redact) |
+| V H U K T N P R O L A S G M X E | Select tools (see tables above; X = redact, E = edit the text of the PDF) |
 | Esc | Back to Select / cancel a shape in progress |
 | Delete, Backspace | Delete selected annotation |
 | Ctrl/⌘ Z, Ctrl/⌘ Shift Z (or Ctrl Y) | Undo, redo |
