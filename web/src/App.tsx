@@ -31,6 +31,9 @@ import { OcrDialog, RedactDialog, SignDialog, VerifyDialog } from './components/
 import type { SignChoice } from './components/ServerDialogs';
 import { useAnnotationStore } from './state/store';
 import { LayersPanel } from './components/LayersPanel';
+import { OutlinePanel } from './components/OutlinePanel';
+import { readOutline } from './sdk/outline';
+import type { OutlineEntry } from './sdk/types';
 import { ExtractDialog } from './components/ExtractDialog';
 import { applyByName, applyLayerState, layerState, readLayers, stateByName } from './sdk/layers';
 import type { Layers } from './sdk/layers';
@@ -86,7 +89,8 @@ export default function App() {
   const [tool, setTool] = useState<Tool>('select');
   const [style, setStyle] = useState<ToolStyle>({ color: '#ffd84d', opacity: 0.4, strokeWidth: 2, fontSize: 14, stampText: 'APPROVED' });
   const [showThumbs, setShowThumbs] = useState(true);
-  const [panel, setPanel] = useState<'comments' | 'search' | 'layers' | null>(null);
+  const [panel, setPanel] = useState<'comments' | 'search' | 'layers' | 'outline' | null>(null);
+  const [outline, setOutline] = useState<OutlineEntry[]>([]);
   const [layers, setLayers] = useState<Layers | null>(null);
   const [layerHash, setLayerHash] = useState('');
   const [keepLayers, setKeepLayers] = useState(() => store$.get('pdfstudio.layersKeep') === '1');
@@ -257,6 +261,18 @@ export default function App() {
     else setError(t('Links from {origin} are not allowed.', { origin: url.origin }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Outline: read on every (re)load, as page changes move its targets.
+  useEffect(() => {
+    let cancelled = false;
+    const show = (entries: OutlineEntry[]) => {
+      if (cancelled) return;
+      setOutline(entries);
+      if (!entries.length) setPanel((p) => (p === 'outline' ? null : p));
+    };
+    (doc ? readOutline(doc.pdf) : Promise.resolve([])).then(show, () => show([]));
+    return () => { cancelled = true; };
+  }, [doc]);
 
   // Layers: read on every (re)load. Choices are kept per document version, and carried over by name
   // when the same document reloads after a page change or a finished download.
@@ -824,6 +840,10 @@ export default function App() {
             <div className="group">
               <button className={`icon ${panel === 'search' ? 'on' : ''}`} title={t('Search (Ctrl F)')} onClick={() => setPanel(panel === 'search' ? null : 'search')}><Icon name="search" /></button>
               <button className={`icon ${panel === 'comments' ? 'on' : ''}`} title={t('Annotations & comments')} onClick={() => setPanel(panel === 'comments' ? null : 'comments')}><Icon name="comments" /></button>
+              {outline.length > 0 && (
+                <button className={`icon ${panel === 'outline' ? 'on' : ''}`} title={t('Outline')} aria-label={t('Outline')} aria-pressed={panel === 'outline'}
+                  onClick={() => setPanel(panel === 'outline' ? null : 'outline')}><Icon name="outline" /></button>
+              )}
               {layers && (
                 <button className={`icon ${panel === 'layers' ? 'on' : ''}`} title={t('Layers')} aria-label={t('Layers')} aria-pressed={panel === 'layers'}
                   onClick={() => setPanel(panel === 'layers' ? null : 'layers')}><Icon name="layers" /></button>
@@ -1003,7 +1023,7 @@ export default function App() {
           ) : (
             <div className="welcome">
               <h2>{t('Open a PDF to get started')}</h2>
-              <p>{t('View, search, annotate, measure, fill forms, organise pages and sign. Everything runs in your browser — files never leave your device.')}</p>
+              <p>{t('View, search, annotate, measure, fill forms, organise pages and sign. Everything runs in your browser. Files never leave your device.')}</p>
               <div className="welcome-actions">
                 <button className="primary" onClick={() => fileInput.current?.click()}>{t('Choose PDF or images')}</button>
                 <button onClick={async () => openBytes(await createSamplePdf(), 'sample.pdf')}>{t('Try a sample document')}</button>
@@ -1030,12 +1050,14 @@ export default function App() {
           {error && <div className="toast error" role="alert">{error}<button className="icon" onClick={() => setError(null)}>✕</button></div>}
         </section>
         {doc && panel && (
-          <aside className="right" aria-label={panel === 'search' ? t('Search') : panel === 'layers' ? t('Layers') : t('Annotations & comments')}>
+          <aside className="right" aria-label={panel === 'search' ? t('Search') : panel === 'layers' ? t('Layers') : panel === 'outline' ? t('Outline') : t('Annotations & comments')}>
             {panel === 'search'
               ? <SearchPanel doc={doc} hits={hits} active={activeHit} onResults={setHits} onActivate={activateHit} onRedact={markHitsForRedaction} />
               : panel === 'layers' && layers
                 ? <LayersPanel layers={layers} hash={layerHash} onToggle={toggleLayer} onAll={allLayers} onReset={resetLayers}
                     keepInFile={keepLayers} onKeepInFile={(k) => { setKeepLayers(k); store$.set('pdfstudio.layersKeep', k ? '1' : '0'); }} />
+                : panel === 'outline'
+                ? <OutlinePanel entries={outline} onOpen={(p, y) => viewerApi.current?.scrollToPage(p, y)} />
                 : <CommentsPanel store={store} focusId={focusComment} onJump={jumpTo} />}
           </aside>
         )}
