@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { EditableLine } from '../sdk/editText';
 import type { PageSize, Rect } from '../sdk/types';
@@ -33,6 +33,7 @@ export function TextEditLayer({ pdf, page, size, scale, load, save }: Props) {
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<{ line: Shown; text: string; error: string | null; saving: boolean } | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,6 +59,14 @@ export function TextEditLayer({ pdf, page, size, scale, load, save }: Props) {
     root.current?.querySelector<HTMLElement>(`[data-line="${returnTo.line}"]`)?.focus({ preventScroll: true });
     returnTo = null;
   }, [editing, lines, page]);
+
+  // Near the right edge the field moves left as far as it needs to stay on the page. It grows with the text and the messages.
+  useLayoutEffect(() => {
+    const el = form.current;
+    if (!el || !editing) return;
+    const x = editing.line.box.x * scale - 4;
+    el.style.left = `${Math.max(0, Math.min(x, size.width * scale - el.offsetWidth))}px`;
+  }, [editing, scale, size.width]);
 
   const close = () => {
     if (editing) returnTo = { page, line: editing.line.id };
@@ -90,7 +99,7 @@ export function TextEditLayer({ pdf, page, size, scale, load, save }: Props) {
           title={l.locked === 'right-to-left' ? t('Right-to-left text can\'t be edited yet.') : t('This text can\'t be edited, because the PDF doesn\'t say which letters it shows.')} />;
       })}
       {e && (
-        <form className="edit-text-form" style={{ left: e.line.box.x * scale - 4, top: e.line.box.y * scale - 4 }}
+        <form className="edit-text-form" ref={form} style={{ top: e.line.box.y * scale - 4 }}
           onSubmit={(ev) => { ev.preventDefault(); submit(); }}
           onKeyDown={(ev) => {
             if (ev.key === 'Escape' && !ev.nativeEvent.isComposing) { ev.preventDefault(); close(); }
@@ -101,7 +110,7 @@ export function TextEditLayer({ pdf, page, size, scale, load, save }: Props) {
             aria-describedby={e.error ? 'edit-text-error' : undefined} size={Math.max(4, e.text.length)}
             style={{
               fontFamily: FAMILY[e.line.family], fontWeight: e.line.bold ? 700 : 400, fontStyle: e.line.italic ? 'italic' : 'normal',
-              fontSize: Math.max(11, e.line.size * scale), maxWidth: Math.max(220, (size.width - e.line.box.x) * scale),
+              fontSize: Math.max(11, e.line.size * scale), maxWidth: Math.min(size.width * scale, Math.max(480, (size.width - e.line.box.x) * scale)),
               minWidth: (e.line.quad[0][1] === e.line.quad[1][1] ? e.line.box.w * scale : 0) + 24,
               color: e.line.color, background: isLight(e.line.color) ? '#222' : '#fff',
             }}

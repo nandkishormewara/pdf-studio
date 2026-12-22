@@ -111,10 +111,10 @@ select, input:not([type]), input[type='number'] {
 .edit-line { position: absolute; padding: 0; min-width: 0; min-height: 0; border: 1px solid rgb(31 111 235 / 0.35); border-radius: 2px; background: transparent; cursor: text; }
 .edit-line:hover, .edit-line:focus-visible { border-color: #1f6feb; background: rgb(31 111 235 / 0.12); }
 .edit-line.locked { border-style: dashed; border-color: rgb(110 110 110 / 0.5); cursor: not-allowed; }
-.edit-text-form { position: absolute; z-index: 5; }
+.edit-text-form { position: absolute; z-index: 5; width: max-content; max-width: 100%; }
 .edit-text-form input { padding: 2px 3px; border: 1px solid #1f6feb; border-radius: 3px; line-height: 1.2; box-shadow: 0 4px 14px #0003; }
 .edit-text-bar {
-  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: max-content; max-width: min(420px, 80vw); margin-top: 4px; padding: 4px;
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: max-content; max-width: min(420px, 80vw, 100%); margin-top: 4px; padding: 4px;
   color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 14px #0003;
 }
 .edit-text-bar [role='alert'] { flex-basis: 100%; font-size: 13px; }
