@@ -11,7 +11,7 @@
 ```bash
 scripts/start-local.sh            # web app http://localhost:5173 + server; Ctrl-C stops both
 scripts/start-local.sh --built    # the production build instead, on http://localhost:4173
-scripts/start-local.sh --web-only # without the server (Tools menu and Office files disabled)
+scripts/start-local.sh --web-only # without the server (no Office files, OCR, redaction or signing)
 ```
 
 Needs Node.js 22+ and Python 3.12+. For OCR and Office files, install the tools once (macOS: `brew install tesseract tesseract-lang` and `brew install --cask libreoffice`).
@@ -65,7 +65,7 @@ flowchart LR
   L["Your backend / file storage<br/>PDFs, XFDF"]
   S -- "HTML, JS, CSS" --> B
   B -- "PDF by link (HTTP range requests)" --> L
-  B -- "only Tools menu and Office files" --> P
+  B -- "only Office files, OCR, redaction and signing" --> P
   I -- "optional /convert" --> P
   A -- "optional /convert" --> P
   I & A -- "PDF + XFDF (existing app APIs)" --> L

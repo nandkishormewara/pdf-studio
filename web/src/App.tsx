@@ -35,6 +35,7 @@ import { OutlinePanel } from './components/OutlinePanel';
 import { readOutline } from './sdk/outline';
 import type { OutlineEntry } from './sdk/types';
 import { ExtractDialog } from './components/ExtractDialog';
+import { CompareView } from './components/CompareView';
 import { applyByName, applyLayerState, layerState, readLayers, stateByName } from './sdk/layers';
 import type { Layers } from './sdk/layers';
 import './App.css';
@@ -130,6 +131,8 @@ export default function App() {
   const formInput = useRef<HTMLInputElement>(null);
   const insertPdfInput = useRef<HTMLInputElement>(null);
   const insertImgInput = useRef<HTMLInputElement>(null);
+  const compareInput = useRef<HTMLInputElement>(null);
+  const [compareWith, setCompareWith] = useState<LoadedDoc | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -509,6 +512,19 @@ export default function App() {
 
   // ------------------------------------------------------------ export / import
   const baseName = doc?.name.replace(/\.pdf$/i, '') ?? 'document';
+  /** Opens a second PDF next to this one and shows what differs. */
+  const openCompare = async (file: File) => {
+    setBusy(t('Opening {name}…', { name: file.name }));
+    try {
+      setCompareWith(await loadPdf(new Uint8Array(await file.arrayBuffer()), file.name, askPassword(file.name)));
+    } catch (e) {
+      const msg = errMsg(e);
+      setError(/password/i.test(msg) ? t('The document could not be opened without its password.') : t('Couldn\'t open "{name}": {msg}', { name: file.name, msg }));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const withBusy = async (label: string, fn: () => Promise<void>) => {
     if (stillLoading()) return;
     setBusy(label);
@@ -859,9 +875,10 @@ export default function App() {
                   </>
                 )}
               </Menu>
-              <Menu title={t('Server tools: OCR, redaction, digital signatures')} label={<><Icon name="tools" /> {t('Tools')} <Icon name="chevron" size={14} /></>} disabled={!!busy}>
+              <Menu title={t('Tools: compare, OCR, redaction, digital signatures')} label={<><Icon name="tools" /> {t('Tools')} <Icon name="chevron" size={14} /></>} disabled={!!busy}>
                 {(close) => (
                   <>
+                    <button role="menuitem" onClick={() => { close(); if (!stillLoading()) compareInput.current?.click(); }}><Icon name="compare" size={16} /> {t('Compare with another PDF…')}</button>
                     <div className="menu-heading">
                       <span className={`status-dot ${online ? 'on' : health === 'offline' ? 'off' : ''}`} />
                       {online ? t('Server connected') : health === 'offline' ? t('Server not reachable') : t('Checking server…')}
@@ -908,6 +925,8 @@ export default function App() {
                   </>
                 )}
               </Menu>
+              <input ref={compareInput} type="file" accept=".pdf,application/pdf" hidden
+                onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openCompare(f); }} />
               <input ref={annotInput} type="file" accept=".xfdf,.xml,.json,application/json" hidden
                 onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importAnnotations(f); }} />
               <input ref={formInput} type="file" accept=".json,application/json" hidden
@@ -1063,6 +1082,9 @@ export default function App() {
         )}
       </main>
 
+      {doc && compareWith && (
+        <CompareView first={doc} second={compareWith} onClose={() => { compareWith.pdf.loadingTask.destroy(); setCompareWith(null); }} />
+      )}
       {doc && dialog === 'extract' && (
         <ExtractDialog pdf={doc.pdf} bytes={doc.bytes} baseName={baseName} pageCount={doc.pdf.numPages} currentPage={page}
           onClose={() => setDialog(null)} onDone={(msg) => { setDialog(null); setNotice(msg); }} />

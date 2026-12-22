@@ -187,6 +187,17 @@ Everything happens in your browser. If a page has no text, it is probably a scan
 first, then extract again. For Hindi and other Indian scripts in PDFs made by office programs, the text can come out
 with broken words. The server's extraction reads those better (ask your administrator; see [API testing](api-testing.md#post-extract)).
 
+## Comparing two PDFs
+
+1. Open the first (older) PDF, then choose *Tools ▸ Compare with another PDF…* and pick the second one. Both stay on your device.
+2. **Text** lists the changes. Choose one, or use **Previous** and **Next**, to see it in both documents. Red was removed, blue was added.
+   You can also click a mark on the page.
+3. **Overlay** lays the two pages on top of each other. Use it for drawings and scans. Choose the page of each document at the top.
+4. **Swap before and after** if you opened them the wrong way round. **Ignore capital letters** leaves out changes from "Fee" to "fee".
+
+Annotations, form entries and pictures are not compared. If a page is a scan, the list says so: use **Overlay**, or make the text
+readable first with *Tools ▸ Recognise text (OCR)*.
+
 ## Tools (needs the PDF Studio server)
 
 The **Tools** menu shows a green dot when the server is connected. If it says *not reachable*,
@@ -302,6 +313,7 @@ Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's 
   with *Select* to move it, comment on it, set its review status or delete it.
 - Distance, perimeter and area can be measured, with a scale setting and calibration.
 - **Outline…** (share menu, when the document has one): tap an entry to jump to it.
+- **Compare with another PDF…** (share menu): lists the changed text and marks it in both, or lays the pages on top of each other.
 - **Edit pages…** (share menu): rotate, move, delete, extract and insert pages. Every step can be undone.
 - **Recognise text…** (share menu, when the app uses a PDF Studio server): makes scanned pages searchable.
 - **Share** gives an editable or flattened PDF, XFDF or JSON. The menu says whether a signed document stays valid.
@@ -312,7 +324,8 @@ Apps that embed PDF Studio's Android SDK use its viewer.
 
 - **Search** in the top bar: type, then ‹ › to step through results; the count shows how many.
 - **Pages** opens thumbnails and, when the file has one, its **Outline**; tap to jump. Where editing is allowed, pages
-  can be rotated, moved, deleted, inserted and extracted there.
+  can be rotated, moved, deleted, inserted and extracted there. **Compare with another PDF…** at the top of the sheet
+  lists the changed text and marks it in both, or lays the pages on top of each other.
 - Where editing is allowed: long-press and drag over text, adjust the selection with its two handles, then highlight,
   underline or strike it out. The toolbar has
   pen, highlighter, box, oval, line and arrow (drag on the page), text and note (tap where it goes, then type), and a

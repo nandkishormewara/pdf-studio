@@ -12,6 +12,7 @@ struct PDFStudioDemoApp: App {
 struct ContentView: View {
     @State private var opened: StudioDocument?
     @State private var importing = false
+    @State private var comparing = false
     @State private var error: String?
     @AppStorage("pdfstudio.serverURL") private var serverURL = ""
 
@@ -26,6 +27,7 @@ struct ContentView: View {
                     NavigationLink("Restricted PDF (owner password: owner)") { EditorScreen(document: Samples.protected("restricted-aes-256")) }
                     NavigationLink("Signed PDF") { EditorScreen(document: Samples.protected("signed")) }
                     NavigationLink("Scanned page") { EditorScreen(document: Samples.scan()) }
+                    Button("Compare two versions") { comparing = true }
                     Button("Open a PDF…") { importing = true }
                 } header: {
                     Text("Editor")
@@ -50,6 +52,7 @@ struct ContentView: View {
             }
             .navigationTitle("PDF Studio")
             .navigationDestination(item: $opened) { EditorScreen(document: $0) }
+            .fullScreenCover(isPresented: $comparing) { PDFStudioCompareView(first: Samples.agreement(changed: false), second: Samples.agreement(changed: true)) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf]) { result in
                 guard case .success(let url) = result else { return }
                 let access = url.startAccessingSecurityScopedResource()

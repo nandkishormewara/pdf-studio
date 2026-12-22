@@ -96,9 +96,27 @@ function runBox(vp: PageViewport, m: number[], width: number, ascent: number, de
   return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
 }
 
+let ruler: CanvasRenderingContext2D | null | undefined;
+
+/**
+ * How far along a run its character `i` starts (0 to 1). pdf.js gives one width per run, so in a browser the share is
+ * measured in a font of the same kind; elsewhere it is the share of characters.
+ */
+function along(str: string, i: number, family: string): number {
+  if (i <= 0) return 0;
+  if (i >= str.length) return 1;
+  if (ruler === undefined) ruler = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  if (ruler) {
+    ruler.font = `100px ${family}`;
+    const all = ruler.measureText(str).width;
+    if (all > 0) return Math.min(1, ruler.measureText(str.slice(0, i)).width / all);
+  }
+  return i / str.length;
+}
+
 /**
  * Text of one page as lines and words, in the order the file draws it.
- * Word boxes inside a run are proportional to character count (pdf.js gives one width per run).
+ * Word boxes inside a run are close estimates (see `along`).
  */
 export async function pageText(page: PDFPageProxy, fontNames?: Map<string, string>): Promise<PageText> {
   const vp = page.getViewport({ scale: 1 });
@@ -142,11 +160,10 @@ export async function pageText(page: PDFPageProxy, fontNames?: Map<string, strin
       line.box = union(line.box, box);
       line.end = [m[4] + dir[0] * raw.width, m[5] + dir[1] * raw.width];
       // words: split on whitespace, positioned proportionally inside the run
-      const n = raw.str.length;
       let i = 0;
       for (const part of raw.str.split(/(\s+)/)) {
         if (part && !/^\s+$/.test(part)) {
-          const wbox = runBox(vp, m, raw.width, ascent, descent, i / n, (i + part.length) / n);
+          const wbox = runBox(vp, m, raw.width, ascent, descent, along(raw.str, i, style.fontFamily), along(raw.str, i + part.length, style.fontFamily));
           const last = line.words[line.words.length - 1];
           if (last && i === 0 && !startsNewWord) {
             last.text += part; // continues a word split across runs (e.g. a change of style)
