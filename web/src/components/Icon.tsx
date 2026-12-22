@@ -22,6 +22,7 @@ const PATHS: Record<string, string> = {
   outline: 'M4 5h2M9 5h11M8 12h2M13 12h7M8 19h2M13 19h7',
   layers: 'M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 17.5l10 5 10-5',
   extract: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M9 13h6M9 17h4',
+  compare: 'M4 4h7v16H4zM13 4h7v16h-7M6.5 9h2M6.5 13h2M15.5 9h2M15.5 13h2',
   sun: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
