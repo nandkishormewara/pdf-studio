@@ -15,6 +15,8 @@ import { LABELS } from './labels';
 import type { LayerConfig } from '../sdk/layers';
 import type { ResolvedWatermark } from '../sdk/watermark';
 import { WatermarkOverlay } from './WatermarkOverlay';
+import { TextEditLayer } from './TextEditLayer';
+import type { EditableLine } from '../sdk/editText';
 import { useT } from '../i18n';
 
 export interface PageContext {
@@ -39,6 +41,9 @@ export interface PageContext {
   layerHash: string;
   /** per-user watermark over every page (null: none) */
   watermark?: ResolvedWatermark | null;
+  /** the lines of a page that the text editing tool offers, and how a changed one is written */
+  textLines: (page: number) => Promise<EditableLine[]>;
+  saveText: (page: number, line: EditableLine, text: string) => Promise<string | null>;
 }
 
 interface Props {
@@ -152,7 +157,7 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
     };
   };
 
-  const drawing = tool !== 'select' && !MARKUP_KINDS.has(tool);
+  const drawing = tool !== 'select' && tool !== 'edittext' && !MARKUP_KINDS.has(tool);
 
   function onSvgPointerDown(e: RPointerEvent<SVGSVGElement>) {
     if (!drawing || e.button !== 0) return;
@@ -377,6 +382,7 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
           );
         })()}
       </svg>
+      {tool === 'edittext' && visible && <TextEditLayer pdf={pdf} page={index} size={size} scale={scale} load={ctx.textLines} save={ctx.saveText} />}
       {editing?.rect && (
         <RichTextEditor
           annotation={editing}
