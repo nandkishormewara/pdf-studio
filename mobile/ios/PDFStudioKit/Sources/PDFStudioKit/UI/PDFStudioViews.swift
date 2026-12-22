@@ -298,6 +298,9 @@ struct EditorContent: View {
                 }
                 Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble)
                 Divider()
+                if document.isSigned {
+                    Text(document.keepsSignatures ? "Signed. Your changes are added after the signature, which stays valid." : "Signed. A copy with these changes has no valid signature.")
+                }
                 Button("Share PDF (editable annotations)", systemImage: "square.and.arrow.up") { export(.editable) }
                 Button("Share flattened PDF", systemImage: "doc.richtext") { export(.flattened) }.disabled(!document.permissions.modify)
                 Button("Export XFDF", systemImage: "chevron.left.forwardslash.chevron.right") { exportText(document.exportXFDF(), ext: "xfdf") }

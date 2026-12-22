@@ -56,6 +56,20 @@ public final class StudioDocument: ObservableObject {
     private var heldFields: [PDFAnnotation] = []
     /// The marks as opened: a file whose owner forbids marks can still be saved with the ones it has.
     private var opened: [Annotation] = []
+    /// For a signed file: how to add changes after its signature.
+    private var revision: PDFRevision?
+    private var origins: [String: PDFRevision.Origin] = [:]
+    private var openedPages: [PageState] = []
+    private var openedFields: [[String]] = []
+
+    /// The file has a digital signature that is still valid for it (whether the signer is trusted is not checked).
+    public var isSigned: Bool { revision != nil }
+    /// Saving editable now leaves the signature valid: marks and form entries are added after it. Page changes, and
+    /// changes that a certified document forbids, write a new file without a valid signature.
+    public var keepsSignatures: Bool {
+        guard let revision, pageStates == openedPages else { return false }
+        return (revision.allowsMarks || annotations == opened) && (revision.allowsForms || fieldStates == openedFields)
+    }
 
     /// Opens a PDF. With a password-protected file and no (or a wrong) `password`, the document `isLocked`: ask for
     /// the password and call `unlock`.
@@ -64,8 +78,10 @@ public final class StudioDocument: ObservableObject {
         self.pdf = pdf
         self.name = name
         guard pdf.isEncrypted else {
+            revision = PDFRevision(signed: data)
             importExisting(names: AnnotationNames(data: data))
             opened = annotations
+            if revision != nil { openedPages = pageStates; openedFields = fieldStates }
             return
         }
         isProtected = true
@@ -322,6 +338,9 @@ public final class StudioDocument: ObservableObject {
                 guard let a = AnnotationBridge.annotation(from: annot, page: i, geometry: g) else { continue }
                 // A popup can share its parent's keys; never import the same annotation twice.
                 if found.contains(where: { $0.id == a.id }) { page.removeAnnotation(annot); continue }
+                if revision != nil, let type = annot.type {
+                    origins[a.id] = .init(page: i, subtype: type, rect: annot.bounds, name: annot.value(forAnnotationKey: .name) as? String)
+                }
                 page.removeAnnotation(annot)
                 if let popup = annot.popup { page.removeAnnotation(popup) }
                 found.append(a)
@@ -396,7 +415,29 @@ public final class StudioDocument: ObservableObject {
     public func pdfData(_ mode: SaveMode = .editable) -> Data? {
         guard !isLocked, mode == .editable ? permissions.annotate || annotations == opened : permissions.modify else { return nil }
         if !permissions.annotate, !permissions.fillForms { return protectedData } // nothing can have changed
-        return openData(mode, redactionMarks: mode == .editable).flatMap(protected)
+        guard let data = openData(mode, redactionMarks: mode == .editable) else { return nil }
+        if mode == .editable, keepsSignatures, let signed = revision?.appending(changes, from: data) { return signed }
+        return protected(data)
+    }
+
+    /// What differs from the file as it was opened.
+    private var changes: PDFRevision.Changes {
+        let before = Dictionary(opened.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let now = Dictionary(annotations.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var out = PDFRevision.Changes()
+        out.removed = opened.filter { now[$0.id] != $0 }.compactMap { origins[$0.id] }
+        out.added = annotations.filter { before[$0.id] != $0 }.map { ($0.page, $0.id) }
+        for (page, (was, current)) in zip(openedFields, fieldStates).enumerated() {
+            out.widgets += zip(was, current).enumerated().filter { $0.element.0 != $0.element.1 }.map { (page, $0.offset) }
+        }
+        return out
+    }
+
+    /// The value of every form widget, by page.
+    private var fieldStates: [[String]] {
+        (0..<pdf.pageCount).map { i in
+            (pdf.page(at: i)?.annotations ?? []).filter { $0.type == "Widget" }.map { "\($0.buttonWidgetState.rawValue)|\($0.widgetStringValue ?? "")" }
+        }
     }
 
     /// `plain` protected like the file that was opened.
