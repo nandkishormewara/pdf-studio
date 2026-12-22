@@ -4,12 +4,13 @@ import android.content.Context
 import android.net.Uri
 import com.pdfstudio.sdk.Annotation
 import com.pdfstudio.sdk.PageGeometry
+import com.pdfstudio.sdk.PdfPasswordException
+import com.pdfstudio.sdk.PdfPermission
 import com.pdfstudio.sdk.PdfStudio
 import com.pdfstudio.sdk.Xfdf
 import com.pdfstudio.sdk.pdf.AnnotationReader
 import com.pdfstudio.sdk.pdf.AnnotationWriter
-import com.tom_roush.pdfbox.io.MemoryUsageSetting
-import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.pdfstudio.sdk.pdf.Documents
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -24,6 +25,9 @@ class LoadedDocument(
     val original: File,
     val geometries: List<PageGeometry>,
     val annotations: List<Annotation>,
+    /** what the owner allows ([original] opened with [password]); [file] is an unprotected working copy */
+    val permissions: Set<PdfPermission> = PdfPermission.entries.toSet(),
+    val password: String = "",
 )
 
 class DocumentLoadException(message: String) : IOException(message)
@@ -32,31 +36,37 @@ internal object DocumentLoader {
     private val OFFICE = setOf("doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf")
     private val IMAGES = setOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "heic")
 
-    fun load(context: Context, uri: Uri, config: ViewerConfig): LoadedDocument {
+    /** Downloads or copies the document into [dir] as a PDF. */
+    fun fetch(context: Context, uri: Uri, config: ViewerConfig, dir: File): File {
         PdfStudio.init(context)
-        val dir = File(context.cacheDir, "pdfstudio").apply { mkdirs() }
+        dir.mkdirs()
         val raw = File(dir, "src-${UUID.randomUUID()}")
         copy(context, uri, raw, config)
 
         val kind = sniff(raw) ?: config.extensionHint?.lowercase()?.trimStart('.') ?: uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()
-        val pdf: File = when {
+        return when {
             kind == "pdf" -> raw
             kind in IMAGES -> PdfStudio.imagesToPdf(listOf(raw), File(dir, "img-${raw.name}.pdf"),
                 PdfStudio.PageSpec(margin = 0f).let { imageSizedPage(raw) ?: it })
             kind in OFFICE || kind == "office" -> convertOffice(raw, kind ?: "docx", config, dir)
             else -> throw DocumentLoadException("This file isn't a PDF or a supported image.")
         }
-        if (!PdfStudio.isValidPdf(pdf)) throw DocumentLoadException("This document is damaged or password-protected.")
+    }
 
-        PDDocument.load(pdf, MemoryUsageSetting.setupTempFileOnly()).use { doc ->
+    /** @throws PdfPasswordException when the file needs a password, or [password] is wrong. */
+    fun open(pdf: File, config: ViewerConfig, dir: File, password: String = ""): LoadedDocument {
+        val doc = try { Documents.load(pdf, password) } catch (e: PdfPasswordException) { throw e } catch (e: Exception) { null }
+        if (doc == null || doc.numberOfPages == 0) { doc?.close(); throw DocumentLoadException("This document is damaged.") }
+        doc.use {
+            val permissions = Documents.permissions(doc)
             val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
             var annotations = AnnotationReader.extract(doc, remove = true)
             for (layer in config.xfdfLayers.filter { it.isNotBlank() }) {
                 runCatching { Xfdf.parse(layer) { geometries.getOrNull(it) } }.getOrNull()?.let { annotations = Xfdf.merge(annotations, it) }
             }
-            val clean = File(dir, "view-${raw.name}.pdf")
-            FileOutputStream(clean).use { doc.save(it) }
-            return LoadedDocument(clean, pdf, geometries, annotations)
+            val clean = File(dir, "view-${UUID.randomUUID()}.pdf")
+            Documents.saveOpen(doc, clean)
+            return LoadedDocument(clean, pdf, geometries, annotations, permissions, password)
         }
     }
 
