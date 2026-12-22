@@ -116,7 +116,6 @@ import com.pdfstudio.sdk.PageGeometry
 import com.pdfstudio.sdk.PageOp
 import com.pdfstudio.sdk.ScaleSetting
 import com.pdfstudio.sdk.pdf.PageWriter
-import com.pdfstudio.sdk.pdf.Documents
 import com.pdfstudio.sdk.PdfPasswordException
 import com.pdfstudio.sdk.PdfPermission
 import androidx.compose.foundation.layout.FlowRow
@@ -162,7 +161,7 @@ class PdfStudioViewerActivity : ComponentActivity() {
                     }
                 }
                 ViewerScreen(state, onPassword = { password = it; attempt++ }, config, onBack = { finish() }, onRetry = { recreate() }, openRenderer = ::openRenderer,
-                    render = ::render, onSave = { doc, file, anns -> save(doc, file, anns) }, workDir = workDir)
+                    render = ::render, onSave = { doc, file, anns, pagesEdited -> save(doc, file, anns, pagesEdited) }, workDir = workDir)
             }
         }
     }
@@ -196,12 +195,9 @@ class PdfStudioViewerActivity : ComponentActivity() {
     }
 
     /** Writes [annotations] onto [base] (the loaded file, or its form-filled copy), protected like the file that was opened. */
-    private suspend fun save(doc: LoadedDocument, base: File, annotations: List<Annotation>) = withContext(Dispatchers.IO) {
+    private suspend fun save(doc: LoadedDocument, base: File, annotations: List<Annotation>, pagesEdited: Boolean) = withContext(Dispatchers.IO) {
         val out = File(cacheDir, "pdfstudio/annotated-${System.currentTimeMillis()}.pdf").also { it.parentFile?.mkdirs() }
-        val plain = File(workDir, "save-${System.currentTimeMillis()}.pdf")
-        PdfStudio.writeAnnotations(base, annotations, plain)
-        Documents.protectLike(doc.original, doc.password, plain, out)
-        plain.delete()
+        DocumentLoader.save(doc, base, annotations, out, pagesEdited, workDir)
         setResult(Activity.RESULT_OK, Intent().putExtra(PdfStudioViewer.RESULT_SAVED_URI, Uri.fromFile(out)))
     }
 
@@ -260,7 +256,7 @@ private data class TextPrompt(val tool: Tool, val page: Int, val at: Pt)
 @Composable
 private fun ViewerScreen(
     state: LoadState, onPassword: (String) -> Unit, config: ViewerConfig, onBack: () -> Unit, onRetry: () -> Unit,
-    openRenderer: suspend (File) -> Int, render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>) -> Unit,
+    openRenderer: suspend (File) -> Int, render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Unit,
     workDir: File,
 ) {
     val ui = remember { ViewerUi() }
@@ -327,7 +323,7 @@ private fun ViewerScreen(
 @Composable
 private fun DocumentPages(
     doc: LoadedDocument, config: ViewerConfig, ui: ViewerUi, openRenderer: suspend (File) -> Int,
-    render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>) -> Unit, workDir: File,
+    render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Unit, workDir: File,
 ) {
     val file = ui.filled ?: doc.file
     val geometries = ui.geometries ?: doc.geometries
@@ -588,7 +584,7 @@ private fun DocumentPages(
                                 undoCount--; saved = false; selectedId = null; poly = null
                             }
                         }) { Text("Undo", maxLines = 1) }
-                        Button(onClick = { scope.launch { onSave(doc, file, annotations.toList()); saved = true } }) { Text(if (saved) "Saved" else "Save", maxLines = 1) }
+                        Button(onClick = { scope.launch { onSave(doc, file, annotations.toList(), ui.geometries != null); saved = true } }) { Text(if (saved) "Saved" else "Save", maxLines = 1) }
                     }
                 }
             }

@@ -28,25 +28,35 @@ object AnnotationReader {
     private val IMPORTABLE = setOf("Highlight", "Underline", "StrikeOut", "Squiggly", "Square", "Circle", "Line", "Ink",
         "FreeText", "Text", "PolyLine", "Polygon", "Redact")
 
-    fun extract(doc: PDDocument, remove: Boolean = true): List<Annotation> {
-        val out = mutableListOf<Annotation>()
+    /** An annotation the editor can take over, and where it is in the file. */
+    internal class Entry(val annotation: Annotation, private val dict: COSDictionary) {
+        fun remove(doc: PDDocument) {
+            val page = doc.getPage(annotation.page)
+            val popup = dict.getCOSDictionary(COSName.getPDFName("Popup"))
+            page.annotations = page.annotations.filterNot { it.cosObject === dict || (popup != null && it.cosObject === popup) }
+        }
+    }
+
+    internal fun entries(doc: PDDocument): List<Entry> {
+        val out = mutableListOf<Entry>()
         for (i in 0 until doc.numberOfPages) {
             val page = doc.getPage(i)
             val g = AnnotationWriter.geometry(page)
-            val annots = page.annotations
-            val keep = annots.toMutableList()
-            for (annot in annots) {
+            for (annot in page.annotations) {
                 val d = annot.cosObject
                 if ((d.getInt(COSName.F, 0) and 2) != 0) continue // hidden
                 val a = fromDictionary(d, i, g) ?: continue
-                if (out.any { it.id == a.id }) continue
-                out += a
-                keep.remove(annot)
-                d.getCOSDictionary(COSName.getPDFName("Popup"))?.let { popup -> keep.removeAll { it.cosObject === popup } }
+                if (out.any { it.annotation.id == a.id }) continue
+                out += Entry(a, d)
             }
-            if (remove && keep.size != annots.size) page.annotations = keep
         }
         return out
+    }
+
+    fun extract(doc: PDDocument, remove: Boolean = true): List<Annotation> {
+        val found = entries(doc)
+        if (remove) found.forEach { it.remove(doc) }
+        return found.map { it.annotation }
     }
 
     internal fun fromDictionary(d: COSDictionary, page: Int, g: PageGeometry): Annotation? {
