@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.1.0 (2026-12-22)
 
 ### Web
 - Hindi (Devanagari), Arabic and Hebrew in saved marks are real PDF text instead of a picture: shaped with HarfBuzz,
@@ -18,6 +18,12 @@ All notable changes are listed here. The project follows [semantic versioning](h
   can't keep it.
 - Outline (bookmarks) panel.
 - Undo and redo cover page changes. Boxes, ovals and callouts turn with their page.
+
+### React viewer
+- `exportAnnotatedPdf()` keeps the passwords and permissions of a password-protected PDF. When the owner doesn't allow
+  the marks or form changes, it rejects with an error that asks for the owner password.
+- Text in Hindi, Arabic, Chinese, Japanese, Korean, emoji and all other non-Latin scripts is saved as a sharp picture
+  with its text written invisibly behind it, so it can be selected, searched and copied.
 
 ### iOS
 - Create distance, perimeter and area measurements in the viewer, with a scale setting and calibration.
@@ -60,6 +66,7 @@ All notable changes are listed here. The project follows [semantic versioning](h
 ### Server
 - `/verify` counts added comments and drawings as an allowed change (`modification_level: ANNOTATIONS`), unless the
   document is certified against them.
+- The version is 0.6.0. The endpoints are the same as in 0.5.0.
 - The Docker image works with a data volume, uses a newer LibreOffice, and keeps headings when converting HTML.
 
 ## 1.0.0 (2026-11-24)

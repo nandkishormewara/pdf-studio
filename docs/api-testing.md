@@ -59,7 +59,7 @@
 
 ```json
 {
-  "ok": true, "version": "0.5.0",
+  "ok": true, "version": "0.6.0",
   "features": { "convert": true, "ocr": true, "redact": true, "sign": true, "verify": true, "optimize": true, "extract": true },
   "ocrLanguages": ["afr", "…", "eng", "hin", "…"],
   "convertExtensions": [".csv", ".doc", ".docx", "…"],
@@ -192,7 +192,7 @@ Priority: P1 must pass for every server release; P2 when that endpoint changed; 
 
 | ID | Pri | Request | Sends | Expected |
 |---|---|---|---|---|
-| API-01 | P1 | **Health**<br>`GET /health` | — | 200. `ok: true`, `version: 0.5.0`, `features` has convert, ocr, redact, sign, verify, optimize, extract (true when the tool is installed); `ocrLanguages` includes eng and hin; `maxUploadMb` 100 unless configured. |
+| API-01 | P1 | **Health**<br>`GET /health` | — | 200. `ok: true`, `version: 0.6.0`, `features` has convert, ocr, redact, sign, verify, optimize, extract (true when the tool is installed); `ocrLanguages` includes eng and hin; `maxUploadMb` 100 unless configured. |
 | API-02 | P1 | **Convert HTML to PDF**<br>`POST /convert` | `file`=file test-kit/convert-test.html | 200, `application/pdf`, `Content-Disposition` filename convert-test.pdf. Hindi line and table visible when opened. |
 | API-03 | P2 | **Convert: unsupported type**<br>`POST /convert` | `file`=file test-kit/form.json | 415, `{"error": "Unsupported file type '.json'."}`. |
 | API-04 | P1 | **OCR a scanned page (English)**<br>`POST /ocr` | `file`=file test-kit/scanned.pdf, `languages`=eng | 200, PDF. Report header decodes to `{"ocrPages": [0], "skippedPages": []}`. Searching 'brown fox' in the result finds it. |
