@@ -1,6 +1,7 @@
 import type { PageViewport } from 'pdfjs-dist';
 import { exportPdf } from '../../../web/src/sdk/export';
 import type { FormValues } from '../../../web/src/sdk/types';
+import type { PdfSecurity } from '../../../web/src/sdk/encryption';
 import type { LoadDocumentOptions, PdfWebViewerHandle } from './types';
 import { exportXfdf, importXfdf, mergeImport } from './xfdfCompat';
 import type { ViewerAnnotation, ViewportLike } from './xfdfCompat';
@@ -8,7 +9,7 @@ import type { ViewerAnnotation, ViewportLike } from './xfdfCompat';
 /** What the handle needs from a viewer. `PdfWebViewer` implements it; tests can too. */
 export interface ViewerInstance {
   /** The loaded document, or null before the first load / after a failed one. */
-  getDocument: () => { bytes: Uint8Array; viewports: ViewportLike[] } | null;
+  getDocument: () => { bytes: Uint8Array; viewports: ViewportLike[]; security?: PdfSecurity | null } | null;
   getAnnotations: () => ViewerAnnotation[];
   setAnnotations: (list: ViewerAnnotation[]) => void;
   /** Form field values carried in XFDF <fields> (kept so a round trip doesn't drop them). */
@@ -25,6 +26,7 @@ export async function exportAnnotatedPdfFromInstance(instance: ViewerInstance): 
   const { bytes } = await exportPdf(doc.bytes, doc.viewports as PageViewport[], instance.getAnnotations(), {
     annotations: 'flatten',
     formValues: instance.getFormValues(),
+    security: doc.security, // a password-protected document stays protected
   });
   return new Blob([bytes as BlobPart], { type: 'application/pdf' });
 }

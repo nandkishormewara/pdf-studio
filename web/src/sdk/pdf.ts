@@ -5,6 +5,8 @@ import { endMarkedContent, PDFDocument, PDFName, PDFOperator, PDFOperatorNames, 
 import type { PDFFont, PDFPage } from 'pdf-lib';
 import { extractAnnotations, IMPORTABLE, rawToAnnotations } from './pdfAnnots';
 import type { RawAnnot } from './pdfAnnots';
+import { decryptPdf } from './encryption';
+import type { PdfSecurity } from './encryption';
 import { looksSigned } from './server';
 import { signedFieldNames } from './forms';
 import type { Annotation, PageSize } from './types';
@@ -21,6 +23,8 @@ export interface LoadedDoc {
   signed: boolean;
   /** signature fields that are already signed */
   signedFields: string[];
+  /** the file is password protected: `bytes` is then a plain copy, and saved copies are protected again with this */
+  security?: PdfSecurity | null;
   /** the document without the annotations we imported (those live in the editor) */
   bytes: Uint8Array;
   name: string;
@@ -67,13 +71,29 @@ async function hasEditableAnnotations(pdf: PDFDocumentProxy): Promise<boolean> {
 export async function loadPdf(data: Uint8Array, name: string, askPassword: AskPassword): Promise<LoadedDoc> {
   const key = await sha256(data);
   // pdf.js first: it parses lazily, so a large file without annotations never gets a full pdf-lib parse.
-  let pdf = await openTask({ data: data.slice() }, askPassword); // pdf.js transfers its buffer to the worker
+  let password = '';
+  const ask: AskPassword = (retry) => {
+    const pw = askPassword(retry);
+    if (pw !== null) password = pw;
+    return pw;
+  };
+  let pdf = await openTask({ data: data.slice() }, ask); // pdf.js transfers its buffer to the worker
   let bytes = data;
+  let security: PdfSecurity | null = null;
+  const info = (await pdf.getMetadata().catch(() => null))?.info as { EncryptFilterName?: string | null } | undefined;
+  if (info?.EncryptFilterName) {
+    try {
+      const plain = await decryptPdf(data, password);
+      if (plain) ({ bytes, security } = plain);
+    } catch (e) {
+      console.warn('PDF Studio: this protected PDF can be read but not saved.', e);
+    }
+  }
   let raw: RawAnnot[] = [];
   if (await hasEditableAnnotations(pdf)) {
-    const ex = await extractAnnotations(data.slice());
+    const ex = await extractAnnotations(bytes.slice());
     raw = ex.raw;
-    if (ex.bytes !== data && raw.length) {
+    if (raw.length) {
       bytes = ex.bytes;
       await pdf.loadingTask.destroy();
       pdf = await openTask({ data: bytes.slice() }, askPassword);
@@ -85,8 +105,9 @@ export async function loadPdf(data: Uint8Array, name: string, askPassword: AskPa
     pdf,
     original: data,
     signed,
-    signedFields: signed ? await signedFieldNames(data) : [],
+    signedFields: signed ? await signedFieldNames(bytes) : [],
     bytes,
+    security,
     name,
     viewports,
     pageSizes: viewports.map((v) => ({ width: v.width, height: v.height })),

@@ -4,6 +4,8 @@ import { applyFormValues, markNeedAppearances } from './forms';
 import { writeDefaultLayerState } from './layers';
 import type { LayerState } from './layers';
 import { writeAnnotations } from './pdfAnnots';
+import { encryptPdf } from './encryption';
+import type { PdfSecurity } from './encryption';
 import { stampWatermark } from './watermark';
 import type { ResolvedWatermark } from './watermark';
 import type { Annotation, FormValues } from './types';
@@ -21,6 +23,13 @@ export interface ExportOptions {
   layers?: LayerState;
   /** Per-user watermark drawn into every page (printing, flattened copies). */
   watermark?: ResolvedWatermark | null;
+  /**
+   * From a password-protected document (`LoadedDoc.security`): the copy gets the same passwords and permissions.
+   * Without it a protected document would be written unprotected.
+   */
+  security?: PdfSecurity | null;
+  /** False when `annotations` are just the ones the file already had: saving them again needs no permission. */
+  annotationsChanged?: boolean;
 }
 
 export interface ExportResult {
@@ -36,10 +45,15 @@ export async function exportPdf(
 ): Promise<ExportResult> {
   const doc = await PDFDocument.load(original, { ignoreEncryption: true });
   if (doc.isEncrypted)
-    throw new Error('This PDF is encrypted. Saving changes to encrypted PDFs is not supported yet; use Print instead.');
+    throw new Error('This PDF uses a kind of protection that PDF Studio can\'t save; use Print instead.');
   const warnings: string[] = [];
 
   const formValues = opts.formValues ?? {};
+  if (opts.security) {
+    const { can } = opts.security;
+    if ((opts.annotationsChanged !== false && annotations.length && !can.annotate) || (Object.keys(formValues).length && !can.fillForms) || (opts.flattenForms && !can.modify))
+      throw new Error('The owner of this PDF doesn\'t allow these changes. The owner password is needed to save them.');
+  }
   let canUpdateAppearances = true;
   if (Object.keys(formValues).length || opts.flattenForms) {
     const failed = applyFormValues(doc, formValues);
@@ -73,7 +87,7 @@ export async function exportPdf(
   if (opts.layers) writeDefaultLayerState(doc, opts.layers);
   if (opts.watermark) await stampWatermark(doc, viewports, opts.watermark);
   const bytes = await doc.save({ updateFieldAppearances: false });
-  return { bytes, warnings };
+  return { bytes: opts.security ? await encryptPdf(bytes, opts.security) : bytes, warnings };
 }
 
 export function annotationsToJson(fileName: string, annotations: Annotation[]): string {
