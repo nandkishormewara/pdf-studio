@@ -50,17 +50,19 @@ private fun Box.json() = buildJsonObject {
 
 private fun round2(v: Double) = Math.round(v * 100) / 100.0
 
-object TextExport {
-    /**
-     * Lines in reading order (columns one after another, [ReadingOrder]) when [readingOrder] is true, as the
-     * web SDK and the server do by default; otherwise in the order the file draws them.
-     */
-    private fun PageText.ordered(readingOrder: Boolean): List<TextLine> {
-        val lines = lines()
-        if (!readingOrder) return lines
-        return ReadingOrder.order(lines, StreamTables.detect(lines.flatMap { it.words }).map { it.toTableBox() })
-    }
+/**
+ * Lines in reading order (columns one after another, [ReadingOrder]) when [readingOrder] is true, as the
+ * web SDK and the server do by default; otherwise in the order the file draws them.
+ */
+private fun PageText.ordered(readingOrder: Boolean): List<TextLine> {
+    val lines = lines()
+    if (!readingOrder) return lines
+    return ReadingOrder.order(lines, StreamTables.detect(lines.flatMap { it.words }).map { it.toTableBox() })
+}
 
+internal fun PageText.forCompare() = ComparePage(width, height, ordered(readingOrder = true))
+
+object TextExport {
     /** Plain text, pages separated by "===== Page n =====" headings like the web SDK and the server. */
     fun plain(pages: List<PageText>, pageMarkers: Boolean = true, readingOrder: Boolean = true): String =
         pages.joinToString("\n\n") { p ->

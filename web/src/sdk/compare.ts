@@ -8,7 +8,8 @@
  *    stays in, so that change is still found.
  * 3. The lists are matched on words that occur once in both (the longest run in the same order), then again between
  *    those, and with a longest-common-subsequence table where no such words are left.
- * 4. One or two equal words between two larger changes are taken into them, so a rewritten sentence is one change.
+ * 4. One or two equal words between two changes, one of two words or more and one of three or more, are taken into them,
+ *    so a rewritten sentence is one change.
  *
  * Pure text and geometry, no pdf.js. iOS (`TextCompare.swift`) and Android (`TextCompare.kt`) implement the same steps;
  * `mobile/shared/compare/cases.json` keeps them in step.

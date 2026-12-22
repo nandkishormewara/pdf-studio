@@ -2,6 +2,18 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### All platforms
+- **Compare two PDFs.** *Text* lists every changed, added and removed passage and marks it in both documents. Text that
+  only moved to another line or page is not a change, and neither are repeated headers and page numbers. *Overlay* lays
+  one page on the other, for drawings and scans. Everything runs on the device. Web: *Tools ▸ Compare with another PDF…*.
+  iOS: the editor's share menu, or `PDFStudioCompareView`. Android: the *Pages* sheet
+  (`ViewerConfig(compareEnabled = false)` hides it). For code: `compareText`, `TextCompare.compare` on iOS and Android.
+
+### Web
+- Word boxes in extracted text are closer to the words when a line mixes wide and narrow letters.
+
 ## 1.1.0 (2026-12-22)
 
 ### Web

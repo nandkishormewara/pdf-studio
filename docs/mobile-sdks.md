@@ -54,6 +54,10 @@ let xfdf = doc.exportXFDF(), json = doc.exportJSON()
 let pages = doc.extractText()                  // [PageTextContent]; pages: [0, 2] for some pages only
 let text = doc.extractPlainText()              // with "===== Page n =====" headings; reading order (readingOrder: false for the file's order)
 let data = try doc.extractTextJSON()
+
+// Compare two documents: a screen (the editor's share menu opens it too), or only the changes
+PDFStudioCompareView(first: oldDoc, second: newDoc)
+let result = TextCompare.compare(oldDoc.extractText(), newDoc.extractText())   // changes, words added and removed
 ```
 
 Screenshot protection, downloads and signature checks stay in the host app, as before.
@@ -97,6 +101,7 @@ PdfStudio.search(pdf, "photosynthesis")                              // hits wit
 PdfStudio.extractText(pdf).map { it.lines() }                        // lines and words with boxes, font and size
 PdfStudio.extractPlainText(pdf)                                      // "===== Page n =====" headings, reading order, like web and server
 PdfStudio.extractTextJson(pdf)                                       // the web SDK's pdf-studio-text JSON
+TextCompare.compare(PdfStudio.extractText(old), PdfStudio.extractText(new))   // changed, added and removed text with boxes
 PdfStudio.readFormFields(pdf)                                        // text, checkbox, radio, dropdown and list fields with values
 PdfStudio.fillForm(pdf, mapOf("name" to "Jane Doe", "agree" to "true"), outPdf)   // flatten = true to burn them in
 PdfStudio.insertPages(pdf, other, outPdf, index = 1)                 // also insertBlankPage, extractPages, mergePdfs
@@ -109,9 +114,10 @@ PdfStudio.editPages(pdf, outPdf, listOf(PageOp.Rotate(0), PageOp.Move(from = 2, 
 With `readOnly = false` the viewer offers select, pen, highlighter, box, oval, line, arrow, text and note tools with a
 colour row, Undo and Save. Tapping a mark opens its details: author, date, comment, review status and Delete (read-only
 viewers show the comment). A **Form** button appears when the file has fillable fields; filled values show on the pages
-at once and are kept in the saved copy. `ViewerConfig(formsEnabled = false)` hides it.
+at once and are kept in the saved copy. `ViewerConfig(formsEnabled = false)` hides it. The **Pages** sheet has
+**Compare with another PDF…**; `ViewerConfig(compareEnabled = false)` hides it.
 
-`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, readOnly = true)` turns features off. Office files need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
+`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, compareEnabled = false, readOnly = true)` turns features off. Office files need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
 
 The library's consumer ProGuard rules (`consumer-rules.pro`) keep the PdfBox classes it loads by reflection. No extra rules are needed in the app.
 
