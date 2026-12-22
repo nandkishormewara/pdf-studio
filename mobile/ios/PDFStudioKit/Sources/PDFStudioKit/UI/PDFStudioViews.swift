@@ -36,6 +36,50 @@ public struct PDFStudioViewer: UIViewRepresentable {
     }
 }
 
+extension View {
+    /// Asks for the password of a protected document while it is locked, and for its owner password while `askOwner` is
+    /// true. `PDFStudioEditor` does this itself; add it to screens that use `PDFStudioViewer`.
+    public func pdfPasswordPrompt(_ document: StudioDocument, askOwner: Binding<Bool> = .constant(false)) -> some View {
+        modifier(PasswordPrompt(document: document, askOwner: askOwner))
+    }
+}
+
+private struct PasswordPrompt: ViewModifier {
+    @ObservedObject var document: StudioDocument
+    @Binding var askOwner: Bool
+    @Environment(\.dismiss) private var dismiss
+    @State private var password = ""
+    @State private var wrong = false
+    @State private var asking = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { asking = document.isLocked }
+            .onChange(of: askOwner) { _, ask in if ask { asking = true } }
+            .alert("Password", isPresented: $asking) {
+                SecureField("Password", text: $password)
+                Button("Cancel", role: .cancel) { finish(); if document.isLocked { dismiss() } }
+                Button("Open") { submit() }
+            } message: {
+                let reason = document.isLocked ? "This PDF is password-protected."
+                    : "The owner of this PDF doesn't allow changes. Enter the owner password to edit it."
+                Text(wrong ? "That password is not correct. " + reason : reason)
+            }
+    }
+
+    private func submit() {
+        let wasLocked = document.isLocked
+        let ok = document.unlock(password: password) && (wasLocked || document.permissions.annotate)
+        password = ""
+        if ok { finish(); return }
+        wrong = true
+        // an alert closes on every button: show it again once it has gone
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { asking = true }
+    }
+
+    private func finish() { password = ""; wrong = false; askOwner = false }
+}
+
 /// Bridges SwiftUI state to a `StudioPDFView`.
 @MainActor
 final class EditorController: ObservableObject {
@@ -69,6 +113,8 @@ struct StudioCanvas: UIViewRepresentable {
 
     private func update(_ v: StudioPDFView) {
         v.setDocument(document)
+        let readOnly = document.isLocked || !document.permissions.annotate
+        if v.isReadOnly != readOnly { v.isReadOnly = readOnly }
         if v.tool != tool { v.tool = tool }
         v.style = style
         v.author = author
@@ -130,6 +176,7 @@ struct EditorContent: View {
     @State private var busy: String?
     @State private var notice: String?
     @State private var failure: String?
+    @State private var askOwner = false
 
     static let colors = ["#ffd84d", "#7ee081", "#5ab0ff", "#ff7aa8", "#e5484d", "#1f6feb", "#111111", "#7c3aed"]
     static let stamps = ["APPROVED", "REJECTED", "DRAFT", "CONFIDENTIAL", "REVIEWED", "स्वीकृत"]
@@ -170,14 +217,21 @@ struct EditorContent: View {
             if showThumbnails {
                 HStack(spacing: 0) {
                     ThumbnailStrip(pdfView: controller.view?.pdfView)
-                    Button { showPages = true } label: { Label("Edit", systemImage: "rectangle.stack").labelStyle(.titleAndIcon) }
-                        .font(.footnote).padding(.horizontal, 12).accessibilityLabel("Edit pages")
+                    if document.permissions.assemble { Button { showPages = true } label: { Label("Edit", systemImage: "rectangle.stack").labelStyle(.titleAndIcon) }
+                        .font(.footnote).padding(.horizontal, 12).accessibilityLabel("Edit pages") }
                 }
                 .frame(height: 96).background(Color(uiColor: .secondarySystemBackground))
             }
-            if let id = document.selectedID, let a = document.annotation(id: id) { selectionBar(a) }
-            toolPalette
+            if !document.isLocked {
+                if document.permissions.annotate {
+                    if let id = document.selectedID, let a = document.annotation(id: id) { selectionBar(a) }
+                    toolPalette
+                } else {
+                    ownerBar
+                }
+            }
         }
+        .pdfPasswordPrompt(document, askOwner: $askOwner)
         .toolbar { toolbar }
         .sheet(isPresented: $showSignaturePad) {
             SignaturePad { png in
@@ -216,7 +270,7 @@ struct EditorContent: View {
         } message: {
             Text("The document is sent to the PDF Studio server, which permanently removes the text, images and drawings under the marks and cleans hidden information. You then get a redacted copy; this document is not changed.")
         }
-        .alert("Redaction failed", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+        .alert("Something went wrong", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(failure ?? "") }
         .alert(textPrompt?.title ?? "", isPresented: Binding(get: { textPrompt != nil }, set: { if !$0 { textPrompt = nil } })) {
@@ -242,16 +296,26 @@ struct EditorContent: View {
                         .disabled(busy != nil)
                     Divider()
                 }
-                Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }
+                Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble)
                 Divider()
                 Button("Share PDF (editable annotations)", systemImage: "square.and.arrow.up") { export(.editable) }
-                Button("Share flattened PDF", systemImage: "doc.richtext") { export(.flattened) }
+                Button("Share flattened PDF", systemImage: "doc.richtext") { export(.flattened) }.disabled(!document.permissions.modify)
                 Button("Export XFDF", systemImage: "chevron.left.forwardslash.chevron.right") { exportText(document.exportXFDF(), ext: "xfdf") }
                 Button("Export JSON", systemImage: "curlybraces") {
                     if let d = try? document.exportJSON() { exportText(String(decoding: d, as: UTF8.self), ext: "json") }
                 }
-            } label: { Image(systemName: "square.and.arrow.up") }
+            } label: { Image(systemName: "square.and.arrow.up") }.disabled(document.isLocked)
         }
+    }
+
+    /// Shown instead of the tools when the owner of a protected PDF forbids marks.
+    private var ownerBar: some View {
+        HStack {
+            Text("The owner of this PDF doesn't allow changes.").font(.footnote)
+            Spacer()
+            Button("Owner password…") { askOwner = true }.font(.footnote)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12).background(.bar)
     }
 
     private var toolPalette: some View {
@@ -391,7 +455,7 @@ struct EditorContent: View {
     }
 
     private func export(_ mode: StudioDocument.SaveMode) {
-        guard let data = document.pdfData(mode) else { return }
+        guard let data = document.pdfData(mode) else { failure = "This document couldn't be saved."; return }
         exportData(data, suffix: mode == .editable ? "annotated" : "flattened")
     }
 
