@@ -23,6 +23,8 @@ import type { Annotation, FormValues, PageLink, SearchHit, Tool, ToolStyle } fro
 import { fromXfdf, mergeXfdf, toXfdf } from './sdk/xfdf';
 import { DEFAULT_SERVER, PdfServer } from './sdk/server';
 import type { RedactRegion, ServerHealth } from './sdk/server';
+import { unlockAsOwner } from './sdk/encryption';
+import type { PdfPermissions } from './sdk/encryption';
 import { readPageInteractive } from './sdk/forms';
 import { dataUrlToBytes } from './sdk/textImage';
 import { OcrDialog, RedactDialog, SignDialog, VerifyDialog } from './components/ServerDialogs';
@@ -147,11 +149,12 @@ export default function App() {
   }, [notice]);
 
   // ------------------------------------------------------------ opening
-  const showDoc = useCallback((loaded: LoadedDoc, annotations: Annotation[], keepView: boolean) => {
+  const showDoc = useCallback((loaded: LoadedDoc, annotations: Annotation[], keepView: boolean, undoable = false) => {
     doc?.pdf.loadingTask.destroy();
     setDoc(loaded);
     setHits([]);
-    store.reset(annotations);
+    if (undoable) store.rebase(annotations, loaded);
+    else store.reset(annotations, loaded);
     if (!keepView) {
       setPage(0);
       const avail = (viewerApi.current?.containerWidth() ?? window.innerWidth - 400) - 48;
@@ -313,17 +316,65 @@ export default function App() {
     return true;
   };
 
+  /**
+   * True if the document allows `what`. For a protected PDF that doesn't, asks for the owner password, which allows
+   * everything from then on.
+   */
+  const allowed = async (what: keyof PdfPermissions): Promise<boolean> => {
+    const security = doc?.security;
+    if (!security || security.can[what]) return true;
+    let retry = false;
+    for (;;) {
+      const pw = window.prompt(retry
+        ? t('That is not the owner password. Try again:')
+        : t('The owner of this PDF doesn\'t allow this change. Enter the owner password to continue:'));
+      if (pw === null) return false;
+      const owner = await unlockAsOwner(doc.original, pw);
+      if (owner) {
+        doc.security = owner;
+        return true;
+      }
+      retry = true;
+    }
+  };
+
   const runPageOp = async (label: string, op: () => Promise<PageOpResult>, goTo?: number) => {
-    if (!doc || stillLoading()) return;
+    if (!doc || stillLoading() || !await allowed('assemble')) return;
     setBusy(label);
     try {
       const res = await op();
-      const loaded = await loadPdf(res.bytes, doc.name, askPassword(doc.name));
-      showDoc(loaded, [...res.annotations, ...loaded.imported], true);
+      const loaded = { ...await loadPdf(res.bytes, doc.name, askPassword(doc.name)), security: doc.security };
+      showDoc(loaded, [...res.annotations, ...loaded.imported], true, true);
       if (goTo !== undefined) requestAnimationFrame(() => viewerApi.current?.scrollToPage(Math.min(goTo, loaded.pdf.numPages - 1)));
     } catch (e) {
       setError(errMsg(e));
     } finally {
+      setBusy(null);
+    }
+  };
+
+  /** Undo or redo. A step across a page change opens that version of the file again. */
+  const travelling = useRef(false);
+  const travel = async (dir: 'undo' | 'redo') => {
+    const to = dir === 'undo' ? store.past[store.past.length - 1] : store.future[0];
+    if (!to || travelling.current) return;
+    if (!to.base || !doc || to.base === store.base) return store[dir]();
+    travelling.current = true;
+    setBusy(t(dir === 'undo' ? 'Undoing…' : 'Redoing…'));
+    try {
+      const { pdf } = await loadPdf(to.base.bytes, to.base.name, askPassword(to.base.name));
+      doc.pdf.loadingTask.destroy();
+      // the same object in the history and on screen, so later steps can tell which version is open
+      to.base.pdf = pdf;
+      if (doc.security?.isOwner) to.base.security = doc.security;
+      setDoc(to.base);
+      setHits([]);
+      store[dir]();
+      setPage((p) => Math.min(p, pdf.numPages - 1));
+    } catch (e) {
+      setError(errMsg(e));
+    } finally {
+      travelling.current = false;
       setBusy(null);
     }
   };
@@ -339,10 +390,11 @@ export default function App() {
     insertBlank: (at) => runPageOp(t('Inserting page…'), () =>
       insertBlankPage(doc!.bytes, at, doc!.pageSizes[Math.max(0, at - 1)], store.annotations), at),
     extract: async (i) => {
+      if (!await allowed('assemble')) return;
       try {
         const res = await extractPages(doc!.bytes, [i], store.annotations);
         const loaded = await loadPdf(res.bytes, 'page.pdf', () => null);
-        const out = await exportPdf(loaded.bytes, loaded.viewports, res.annotations, { annotations: 'editable' });
+        const out = await exportPdf(loaded.bytes, loaded.viewports, res.annotations, { annotations: 'editable', security: doc!.security });
         download(out.bytes, `${baseName}-page-${i + 1}.pdf`, 'application/pdf');
       } catch (e) {
         setError(errMsg(e));
@@ -450,11 +502,14 @@ export default function App() {
   const build = (mode: 'editable' | 'flatten', forPrint = false) =>
     exportPdf(doc!.bytes, doc!.viewports, store.annotations, {
       annotations: mode, formValues, flattenForms,
+      annotationsChanged: store.annotations !== doc!.imported,
+      security: forPrint ? null : doc!.security, // the printer gets a plain copy; it is not saved
       layers: layers && (forPrint || keepLayers) ? layerState(layers.config) : undefined,
     });
 
   const optimizeForWeb = (shrink: boolean) => withBusy(t('Optimising…'), async () => {
     if (doc!.signed) throw new Error(t('Signed documents can\'t be optimised without breaking the signature.'));
+    if (doc!.security) throw new Error(t('Password-protected PDFs can\'t be optimised.'));
     const { bytes } = await build('editable');
     const { bytes: out, report } = await server.optimize(bytes, shrink ? { maxImageDpi: 150 } : {});
     download(out, `${baseName}-web.pdf`, 'application/pdf');
@@ -462,7 +517,14 @@ export default function App() {
     setNotice(t('Optimised: {before} MB → {after} MB.', { before: mb(report.bytesBefore), after: mb(report.bytesAfter) }));
   });
 
+  /** Asks for the owner password when the marks or form values can't be saved without it. */
+  const canSave = async () =>
+    (store.annotations === doc!.imported || await allowed('annotate')) &&
+    (!Object.keys(formValues).length || await allowed('fillForms')) &&
+    (!flattenForms || await allowed('modify'));
+
   const doDownload = (mode: 'editable' | 'flatten') => withBusy(t('Preparing PDF…'), async () => {
+    if (!await canSave()) return;
     const { bytes, warnings } = await build(mode);
     download(bytes, `${baseName}${mode === 'flatten' ? '-flattened' : '-annotated'}.pdf`, 'application/pdf');
     if (warnings.length) setNotice(warnings.join(' '));
@@ -539,8 +601,9 @@ export default function App() {
 
   const runOcr = (languages: string[], force: boolean) => withBusy(t('Recognising text… this can take a few seconds per page'), async () => {
     setDialog(null);
+    if (!await allowed('modify')) return;
     const { bytes, report } = await server.ocr(doc!.bytes, languages, { force });
-    const loaded = await loadPdf(bytes, doc!.name, askPassword(doc!.name));
+    const loaded = { ...await loadPdf(bytes, doc!.name, askPassword(doc!.name)), security: doc!.security };
     showDoc(loaded, [...store.annotations, ...loaded.imported], true);
     setNotice(report.ocrPages.length
       ? t('Text recognised on {n} page(s); {skipped} already had text. Search and highlighting now work there.', { n: report.ocrPages.length, skipped: report.skippedPages.length })
@@ -550,6 +613,7 @@ export default function App() {
   const redactMarks = store.annotations.filter((a) => a.kind === 'redact' && a.rect);
   const runRedact = (opts: { sanitize: boolean; ocrLanguages: string[] }) => withBusy(t('Redacting…'), async () => {
     setDialog(null);
+    if (!await allowed('modify')) return;
     const others = store.annotations.filter((a) => a.kind !== 'redact');
     const { bytes } = await exportPdf(doc!.bytes, doc!.viewports, others, { annotations: 'editable', formValues });
     const byPage = new Map<number, RedactRegion>();
@@ -562,7 +626,7 @@ export default function App() {
     }
     const regions = [...byPage.values()];
     const res = await server.redact(bytes, regions, opts);
-    const loaded = await loadPdf(res.bytes, doc!.name.replace(/(\.pdf)?$/i, '-redacted.pdf'), askPassword(doc!.name));
+    const loaded = { ...await loadPdf(res.bytes, doc!.name.replace(/(\.pdf)?$/i, '-redacted.pdf'), askPassword(doc!.name)), security: doc!.security };
     setFormValues({}); // now stored in the document itself
     showDoc(loaded, loaded.imported, true);
     const r = res.report;
@@ -599,6 +663,7 @@ export default function App() {
 
   const runSign = (c: SignChoice) => withBusy(t('Signing…'), async () => {
     setDialog(null);
+    if (doc!.security) throw new Error(t('Password-protected PDFs can\'t be signed yet.'));
     const source = unchanged ? doc!.original : (await exportPdf(doc!.bytes, doc!.viewports, store.annotations,
       { annotations: 'editable', formValues, flattenForms })).bytes;
     const size = doc!.pageSizes[page];
@@ -627,8 +692,8 @@ export default function App() {
       if (/INPUT|TEXTAREA|SELECT/.test(target.tagName)) return;
       const mod = e.metaKey || e.ctrlKey;
       const k = e.key.toLowerCase();
-      if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) store.redo(); else store.undo(); return; }
-      if (mod && k === 'y') { e.preventDefault(); store.redo(); return; }
+      if (mod && k === 'z') { e.preventDefault(); travel(e.shiftKey ? 'redo' : 'undo'); return; }
+      if (mod && k === 'y') { e.preventDefault(); travel('redo'); return; }
       if (mod && k === 'f') { e.preventDefault(); setPanel('search'); return; }
       if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); zoomStep(1); return; }
       if (mod && e.key === '-') { e.preventDefault(); zoomStep(-1); return; }
@@ -746,8 +811,8 @@ export default function App() {
               <button className="icon" title={t('Next page (Page Down)')} disabled={page >= doc.pdf.numPages - 1} onClick={() => stepPage(1)}><Icon name="next" /></button>
             </div>
             <div className="group">
-              <button className="icon" title={t('Undo (Ctrl Z)')} disabled={!store.canUndo} onClick={store.undo}><Icon name="undo" /></button>
-              <button className="icon" title={t('Redo (Ctrl Shift Z)')} disabled={!store.canRedo} onClick={store.redo}><Icon name="redo" /></button>
+              <button className="icon" title={t('Undo (Ctrl Z)')} disabled={!store.canUndo} onClick={() => travel('undo')}><Icon name="undo" /></button>
+              <button className="icon" title={t('Redo (Ctrl Shift Z)')} disabled={!store.canRedo} onClick={() => travel('redo')}><Icon name="redo" /></button>
             </div>
             <div className="group">
               <button className={`icon ${panel === 'search' ? 'on' : ''}`} title={t('Search (Ctrl F)')} onClick={() => setPanel(panel === 'search' ? null : 'search')}><Icon name="search" /></button>
