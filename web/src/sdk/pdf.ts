@@ -9,6 +9,8 @@ import { decryptPdf } from './encryption';
 import type { PdfSecurity } from './encryption';
 import { looksSigned } from './server';
 import { signedFieldNames } from './forms';
+import { signatureState } from './revision';
+import type { SignatureState } from './revision';
 import type { Annotation, PageSize } from './types';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -21,6 +23,8 @@ export interface LoadedDoc {
   original: Uint8Array;
   /** the file contains a digital signature */
   signed: boolean;
+  /** whether the signatures still cover the file, and which changes they allow (see `exportPdf`'s `signed`) */
+  signature: SignatureState;
   /** signature fields that are already signed */
   signedFields: string[];
   /** the file is password protected: `bytes` is then a plain copy, and saved copies are protected again with this */
@@ -36,6 +40,9 @@ export interface LoadedDoc {
   /** SHA-256 of the opened bytes, used as the autosave key */
   key: string;
 }
+
+/** `LoadedDoc.signature` of a file without signatures */
+export const UNSIGNED: SignatureState = { signed: false, allows: { annotate: true, fillForms: true } };
 
 async function sha256(bytes: Uint8Array): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
@@ -105,6 +112,7 @@ export async function loadPdf(data: Uint8Array, name: string, askPassword: AskPa
     pdf,
     original: data,
     signed,
+    signature: signed ? await signatureState(data) : UNSIGNED,
     signedFields: signed ? await signedFieldNames(bytes) : [],
     bytes,
     security,
