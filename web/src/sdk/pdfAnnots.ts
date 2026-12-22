@@ -13,7 +13,7 @@ import type { PDFFont, PDFObject, PDFPage } from 'pdf-lib';
 import type { PageViewport } from 'pdfjs-dist';
 import { arrowHead, ellipsePoints, hexToRgb01, normRect, rectPoints, textBox, textLayoutBox, textOrigin, uid } from './geometry';
 import { labelAnchor, measureLabel } from './measure';
-import { dataUrlToBytes, isLatin, renderRichTextImage, renderTextImage } from './textImage';
+import { dataUrlToBytes, isLatin, renderRunImage, type RunImage } from './textImage';
 import { EmbeddedFonts, bidiRuns, getTextShaper, glyphHex, loadShapingFonts, placeGlyphs, textHex, visualLatin, type ShapingFonts } from './unicodeText';
 import { isPlainRuns, plainText, relativeTo, runsToLines, runsToXhtml, xhtmlToRuns } from './richtext';
 import type { TextRun } from './richtext';
@@ -68,9 +68,11 @@ interface Env {
   helvBold: PDFFont;
   helvItalic: PDFFont;
   helvBoldItalic: PDFFont;
-  /** fonts for shaping non-Latin text into real PDF text; null → such text is drawn as an image */
+  /** fonts for shaping non-Latin text into real PDF text; null → such text is drawn as a picture */
   shaping: ShapingFonts | null;
   fonts: EmbeddedFonts;
+  /** pictures of text drawn so far, so a repeated emoji is embedded once */
+  pictures: Map<string, Promise<{ img: RunImage; ref: PDFRef }>>;
 }
 
 /** A styled piece of one line of text. */
@@ -80,20 +82,21 @@ interface Piece { text: string; bold?: boolean; italic?: boolean; underline?: bo
  * Writes lines of styled pieces as real text: Latin runs in Helvetica, other scripts shaped into the embedded Unicode
  * fonts (one per script). Each line is put in visual order first (bidi: the line's direction comes from its first
  * strong character; Arabic and Hebrew runs read right to left, with Latin words and numbers inside them left to
- * right). Returns the drawn size, or null (nothing written) when there is no shaper or no font for a character.
+ * right). A run no font covers (Chinese, emoji, or anything without a shaper) is drawn by the browser as a picture, with
+ * its text written invisibly behind it so readers can select, search and copy it. Returns the drawn size.
  */
-function drawShapedLines(env: Env, b: Built, lines: Piece[][], topLeft: Pt, size: number): { w: number; h: number } | null {
+async function drawLines(env: Env, b: Built, lines: Piece[][], topLeft: Pt, size: number): Promise<{ w: number; h: number }> {
   const shaping = env.shaping;
-  if (!shaping) return null;
   type Item =
-    | { latin: true; piece: Piece; text: string; font: PDFFont; name: string; w: number }
-    | { latin: false; piece: Piece; text: string; placed: NonNullable<ReturnType<typeof placeGlyphs>>; w: number };
+    | { picture: RunImage; ref: PDFRef; piece: Piece; w: number }
+    | { picture?: undefined; latin: true; piece: Piece; text: string; font: PDFFont; name: string; w: number }
+    | { picture?: undefined; latin: false; piece: Piece; text: string; placed: NonNullable<ReturnType<typeof placeGlyphs>>; w: number };
   const helvFace = (p: Piece): [PDFFont, string] =>
     p.bold ? (p.italic ? [env.helvBoldItalic, 'HelvBI'] : [env.helvBold, 'HelvB']) : p.italic ? [env.helvItalic, 'HelvI'] : [env.helv, 'Helv'];
   const laid: Item[][] = [];
   for (const line of lines) {
     const items: Item[] = [];
-    for (const run of bidiRuns(line.map((p) => p.text), shaping.defaultScript)) {
+    for (const run of bidiRuns(line.map((p) => p.text), shaping?.defaultScript)) {
       const piece = line[run.piece];
       if (run.latin) {
         const [font, name] = helvFace(piece);
@@ -101,12 +104,14 @@ function drawShapedLines(env: Env, b: Built, lines: Piece[][], topLeft: Pt, size
         items.push({ latin: true, piece, text, font, name, w: font.widthOfTextAtSize(text, size) });
       } else {
         const script = run.script;
-        if (script === 'other' || script === 'common' || script === 'latin') return null;
-        const fonts = shaping.fonts.get(script);
-        if (!fonts) return null;
-        const placed = placeGlyphs(piece.bold ? fonts.bold : fonts.regular, run.text, size, run.rtl, script);
-        if (!placed) return null;
-        items.push({ latin: false, piece, text: run.text, placed, w: placed.width });
+        const shaped = script === 'other' || script === 'common' || script === 'latin' ? null : script;
+        const fonts = shaped && shaping?.fonts.get(shaped);
+        const placed = fonts ? placeGlyphs(piece.bold ? fonts.bold : fonts.regular, run.text, size, run.rtl, shaped!) : null;
+        if (placed) items.push({ latin: false, piece, text: run.text, placed, w: placed.width });
+        else {
+          const { img, ref } = await textPicture(env, run.text, size, piece, run.rtl);
+          items.push({ picture: img, ref, piece, w: img.width });
+        }
       }
     }
     laid.push(items);
@@ -118,7 +123,16 @@ function drawShapedLines(env: Env, b: Built, lines: Piece[][], topLeft: Pt, size
     let x = topLeft.x;
     for (const it of items) {
       const color = rgbOp(it.piece.color, false);
-      if (it.latin) {
+      if (it.picture) {
+        const img = it.picture;
+        const name = `Im${it.ref.objectNumber}`;
+        b.resources.XObject[name] = it.ref;
+        imageOps(env.vp, b, name, { x: x - img.pad, y: baseline - img.ascent, w: img.width + 2 * img.pad, h: img.ascent + img.descent });
+        const invisible = env.fonts.useInvisible(img.clusters.map((c) => ({ text: c.text, width: (c.width * 1000) / size })));
+        b.resources.Font[invisible.name] = invisible.ref;
+        const { o, u, v } = basis(env.vp, { x, y: baseline });
+        b.content.push(`q BT 3 Tr /${invisible.name} ${f(size)} Tf ${f(u.x)} ${f(u.y)} ${f(v.x)} ${f(v.y)} ${f(o.x)} ${f(o.y)} Tm ${glyphHex(invisible.codes)} Tj ET Q`);
+      } else if (it.latin) {
         b.resources.Font[it.name] = it.font.ref;
         const { o, u, v } = basis(env.vp, { x, y: baseline });
         b.content.push(`BT /${it.name} ${f(size)} Tf ${color} ${f(u.x)} ${f(u.y)} ${f(v.x)} ${f(v.y)} ${f(o.x)} ${f(o.y)} Tm ${hexText(it.text)} Tj ET`);
@@ -180,6 +194,18 @@ function drawShapedLines(env: Env, b: Built, lines: Piece[][], topLeft: Pt, size
   return { w: maxW, h };
 }
 
+/** The picture of a run of text, embedded once however often it is used. */
+function textPicture(env: Env, text: string, size: number, p: Piece, rtl: boolean) {
+  const key = JSON.stringify([text, size, p.color, !!p.bold, !!p.italic, rtl]);
+  let made = env.pictures.get(key);
+  if (!made) {
+    made = renderRunImage(text, size, p.color, { bold: p.bold, italic: p.italic, rtl })
+      .then(async (img) => ({ img, ref: (await env.doc.embedPng(img.png)).ref }));
+    env.pictures.set(key, made);
+  }
+  return made;
+}
+
 /** Affine basis for drawing upright (as displayed) content at a page-unit origin. */
 function basis(vp: PageViewport, origin: Pt) {
   const [ox, oy] = vp.convertToPdfPoint(origin.x, origin.y);
@@ -189,7 +215,7 @@ function basis(vp: PageViewport, origin: Pt) {
 }
 
 async function drawText(
-  env: Env, b: Built, text: string, topLeft: Pt, size: number, color: string, bold = false, opacity = 1,
+  env: Env, b: Built, text: string, topLeft: Pt, size: number, color: string, bold = false,
 ): Promise<{ w: number; h: number }> {
   const toPdf = (p: Pt): Pt => { const [x, y] = env.vp.convertToPdfPoint(p.x, p.y); return { x, y }; };
   if (isLatin(text)) {
@@ -206,28 +232,15 @@ async function drawText(
     b.points.push(...rectPoints({ x: topLeft.x, y: topLeft.y, w, h }).map(toPdf));
     return { w, h };
   }
-  // Non-Latin scripts: real text when a shaper is plugged in and covers it, otherwise an image rendered by the browser.
-  const shaped = drawShapedLines(env, b, text.split('\n').map((l) => [{ text: l, bold, color }]), topLeft, size);
-  if (shaped) return shaped;
-  const img = await renderTextImage(text, size, color, bold);
-  const embedded = await env.doc.embedPng(img.png);
-  const name = `Im${Object.keys(b.resources.XObject).length}`;
-  b.resources.XObject[name] = embedded.ref;
-  imageOps(env.vp, b, name, { x: topLeft.x, y: topLeft.y, w: img.width, h: img.height }, opacity);
-  return { w: img.width, h: img.height };
+  return drawLines(env, b, text.split('\n').map((l) => [{ text: l, bold, color }]), topLeft, size);
 }
 
-/** Styled runs: Latin text stays real PDF text in the four Helvetica faces; other scripts become an image. */
+/** Styled runs: Latin text in the four Helvetica faces, other scripts as in [drawLines]. */
 async function drawRichText(env: Env, b: Built, runs: TextRun[], topLeft: Pt, size: number, baseColor: string) {
   const toPdf = (p: Pt): Pt => { const [x, y] = env.vp.convertToPdfPoint(p.x, p.y); return { x, y }; };
   if (!isLatin(plainText(runs))) {
     const pieces = runsToLines(runs).map((line) => line.map((r) => ({ ...r, color: r.color ?? baseColor })));
-    if (drawShapedLines(env, b, pieces, topLeft, size)) return;
-    const img = await renderRichTextImage(runs, size, baseColor);
-    const embedded = await env.doc.embedPng(img.png);
-    const name = `Im${Object.keys(b.resources.XObject).length}`;
-    b.resources.XObject[name] = embedded.ref;
-    imageOps(env.vp, b, name, { x: topLeft.x, y: topLeft.y, w: img.width, h: img.height }, 1);
+    await drawLines(env, b, pieces, topLeft, size);
     return;
   }
   const faces: Record<string, [PDFFont, string]> = {
@@ -257,7 +270,7 @@ async function drawRichText(env: Env, b: Built, runs: TextRun[], topLeft: Pt, si
   b.points.push(...rectPoints({ x: topLeft.x, y: topLeft.y, w: maxW, h: lines.length * size * 1.15 }).map(toPdf));
 }
 
-function imageOps(vp: PageViewport, b: Built, name: string, r: Rect, _opacity: number) {
+function imageOps(vp: PageViewport, b: Built, name: string, r: Rect) {
   const { o } = basis(vp, { x: r.x, y: r.y + r.h });
   const [px, py] = vp.convertToPdfPoint(r.x + r.w, r.y + r.h);
   const [qx, qy] = vp.convertToPdfPoint(r.x, r.y);
@@ -385,7 +398,7 @@ async function buildAppearance(env: Env, a: Annotation): Promise<Built> {
         const lines = a.richText?.length ? runsToLines(a.richText).length : a.text.split('\n').length;
         const at = textOrigin(lay, a.rotation, a.fontSize ?? 14, lines);
         if (a.richText?.length) await drawRichText(env, b, a.richText, at, a.fontSize ?? 14, a.color);
-        else await drawText(env, b, a.text, at, a.fontSize ?? 14, a.color, false, a.opacity);
+        else await drawText(env, b, a.text, at, a.fontSize ?? 14, a.color);
         if (a.rotation) b.content.push('Q');
         b.points.push(...rectPoints(a.rect).map(toPdf));
       }
@@ -422,7 +435,7 @@ async function buildAppearance(env: Env, a: Annotation): Promise<Built> {
         const img = await env.doc.embedPng(dataUrlToBytes(a.image));
         b.resources.XObject.Sig = img.ref;
         gs('GS0', a.opacity);
-        imageOps(vp, b, 'Sig', a.rect, a.opacity);
+        imageOps(vp, b, 'Sig', a.rect);
       }
       break;
   }
@@ -464,13 +477,15 @@ export async function writeAnnotations(doc: PDFDocument, viewports: PageViewport
   const shaping = texts.length ? await loadShapingFonts(await getTextShaper(), texts) : null;
   const fonts = new EmbeddedFonts(ctx, { subset: opts.subsetFonts ?? true });
 
+  const pictures: Env['pictures'] = new Map();
+
   for (const a of annotations) {
     const page = pages[a.page];
     const vp = viewports[a.page];
     if (!page || !vp) continue;
     // Redaction marks are instructions, never page content; they travel as /Redact annotations.
     if (a.kind === 'redact' && opts.mode === 'flatten') continue;
-    const env: Env = { doc, vp, helv, helvBold, helvItalic, helvBoldItalic, shaping, fonts };
+    const env: Env = { doc, vp, helv, helvBold, helvItalic, helvBoldItalic, shaping, fonts, pictures };
     const built = await buildAppearance(env, a);
     const bbox = bboxOf(built.points, a.strokeWidth / 2 + 2);
     const res: Record<string, unknown> = {};

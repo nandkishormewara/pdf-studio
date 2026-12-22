@@ -11,9 +11,9 @@ import type { ViewerAnnotation, ViewportLike } from '../src/xfdfCompat';
 // jsdom has no canvas; non-Latin free text is drawn through one when flattening. A 1×1 PNG is enough here.
 vi.mock('../../../web/src/sdk/textImage', async (orig) => ({
   ...(await orig<typeof import('../../../web/src/sdk/textImage')>()),
-  renderTextImage: async () => ({
+  renderRunImage: async (text: string) => ({
     png: Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0)),
-    width: 10, height: 10,
+    width: 10, ascent: 10, descent: 3, pad: 1, clusters: [{ text, width: 10 }],
   }),
 }));
 
