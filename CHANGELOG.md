@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.4.0 (2026-12-23)
 
 ### iOS and Android
 - **Edit the text of a PDF.** The editor has an *Edit text* tool. It outlines every line of a page. Tap one, correct it
@@ -20,6 +20,8 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - Curly quotes, dashes and the euro sign can be typed into a line whose font lacks them.
 - Lines written with a negative font size can be edited.
 - A bold line in Apple's system font keeps its bold look in words the PDF's font can't write.
+
+The React viewer (1.1.0 on npm) and the server (0.6.0) have no changes in this release and keep their versions.
 
 ## 1.3.0 (2026-12-23)
 
