@@ -323,6 +323,8 @@ Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's 
 - In apps that allow editing, the tool bar offers highlight, underline, strikeout (select text first), text, note, pen,
   rectangle, ellipse, line, arrow, stamp, signature and redaction marks, with colour, undo and redo. Tap an annotation
   with *Select* to move it, comment on it, set its review status or delete it.
+- **Edit text** (the last tool): every line that can be changed gets a blue outline. Tap one, correct it and tap **Save text**,
+  or tap **Delete line**. The limits are the same as [on the web](#correcting-the-text-of-a-pdf).
 - Distance, perimeter and area can be measured, with a scale setting and calibration.
 - **Outline…** (share menu, when the document has one): tap an entry to jump to it.
 - **Compare with another PDF…** (share menu): lists the changed text and marks it in both, or lays the pages on top of each other.
@@ -344,6 +346,8 @@ Apps that embed PDF Studio's Android SDK use its viewer.
   colour row. **Undo** steps back over any change; **Save** keeps a copy.
 - **Select**, then tap a mark to see who made it and when, add a comment, set its status (accepted, rejected,
   completed) or delete it.
+- **Edit text** (the last tool): every line that can be changed gets a blue outline. Tap one, correct it and tap **Save text**,
+  or tap **Delete line**. The limits are the same as [on the web](#correcting-the-text-of-a-pdf).
 - **Form** (shown when the file has form fields): fill text boxes, tick boxes and pick options, then **Apply**; the
   values appear on the page and are saved with the copy.
 - Scanned pages: when the app uses a PDF Studio server, **Read scans…** in the search bar makes them searchable.

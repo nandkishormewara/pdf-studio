@@ -12,7 +12,7 @@ import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFStream } from 'pdf-
 import type { PDFFont, PDFObject, PDFPage } from 'pdf-lib';
 import { parseContent, splice } from './contentStream';
 import type { Op, Operand } from './contentStream';
-import { readFont, standardFontFor, streamBytes } from './pdfFonts';
+import { isStandardText, readFont, standardFontFor, streamBytes } from './pdfFonts';
 import type { FontInfo } from './pdfFonts';
 import { EmbeddedFonts, bidiRuns, bidiType, getTextShaper, glyphHex, loadShapingFonts, placeGlyphs, textHex } from './unicodeText';
 import type { ShapingFonts } from './unicodeText';
@@ -97,18 +97,23 @@ interface Show {
   advance: number;
   /** text space to user space at the start of the operator */
   m: M;
-  /** user space length of one unit of advance */
+  /** user space length of one unit of advance; negative with a negative font size, which writes the other way */
   unit: number;
   color: string;
-  /** a marked content operator around it whose /ActualText would no longer be true */
-  actualText: { op: Op; dict: Extract<Operand, { t: 'dict' }> }[];
+  /** marked content around it that says with /ActualText how it reads */
+  actualText: Label[];
 }
+
+/** Marked content; `dict` is there when it has an /ActualText. */
+interface Label { stream: Stream; dict?: Extract<Operand, { t: 'dict' }> }
 
 interface Glyph {
   show: Show;
   code: number;
   raw: Uint8Array;
   text: string | null;
+  /** `text` comes from an /ActualText instead of the font */
+  labelled?: boolean;
   /** advance from the start of the operator, and of the glyph itself, in text space */
   x: number;
   w: number;
@@ -187,15 +192,15 @@ export class TextEditSession {
     let o = 0;
     for (const c of chunks) { bytes.set(c, o); o += c.length; }
     const out: Show[] = [];
-    this.walk({ bytes, ops: parseContent(bytes), resources: page.node.Resources() }, [1, 0, 0, 1, 0, 0], '#000000', out, 0);
+    this.walk({ bytes, ops: parseContent(bytes), resources: page.node.Resources() }, [1, 0, 0, 1, 0, 0], '#000000', out, 0, []);
     return out;
   }
 
-  private walk(stream: Stream, ctm0: M, color0: string, out: Show[], depth: number) {
+  private walk(stream: Stream, ctm0: M, color0: string, out: Show[], depth: number, outer: Label[]) {
     let s = { ctm: ctm0, font: null as FontInfo | null, fontName: '', size: 0, tc: 0, tw: 0, th: 1, tl: 0, rise: 0, mode: 0, color: color0 };
     const stack: (typeof s)[] = [];
     let tm: M = [1, 0, 0, 1, 0, 0], tlm = tm;
-    const marked: Show['actualText'][number][] = [];
+    const marked: Label[] = [];
     const v = (op: Op, i: number) => { const a = op.args[i]; return a?.t === 'num' ? a.v : 0; };
     const move = (x: number, y: number) => { tlm = mul([1, 0, 0, 1, x, y], tlm); tm = tlm; };
     const show = (op: Op, items: Operand[]) => {
@@ -203,9 +208,9 @@ export class TextEditSession {
       if (!font) return;
       const sh: Show = {
         stream, op, font, fontName: s.fontName, size: s.size, tc: s.tc, tw: s.tw, th: s.th, rise: s.rise, glyphs: [], advance: 0,
-        m: mul(tm, s.ctm), unit: 0, color: s.color, actualText: marked.filter((x) => x.dict),
+        m: mul(tm, s.ctm), unit: 0, color: s.color, actualText: [...outer, ...marked].filter((x) => x.dict),
       };
-      sh.unit = Math.hypot(sh.m[0], sh.m[1]);
+      sh.unit = Math.hypot(sh.m[0], sh.m[1]) * (s.size < 0 ? -1 : 1);
       const dir: Pt2 = [sh.m[0] / (sh.unit || 1), sh.m[1] / (sh.unit || 1)];
       const p0 = at(sh.m, 0, s.rise);
       const along0 = p0[0] * dir[0] + p0[1] * dir[1], base = p0[1] * dir[0] - p0[0] * dir[1];
@@ -229,7 +234,7 @@ export class TextEditSession {
       sh.advance = x;
       tm = mul([1, 0, 0, 1, x, 0], tm);
       // invisible text (behind a scan) and clipping text are not what the reader sees
-      if (sh.glyphs.length && sh.unit > 0 && s.size && s.th > 0 && s.mode !== 3 && s.mode < 7) out.push(sh);
+      if (sh.glyphs.length && sh.unit && s.size && s.th > 0 && s.mode !== 3 && s.mode < 7) out.push(sh);
     };
     const hexColor = (r: number, g: number, b: number) => '#' + [r, g, b].map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, '0')).join('');
     for (const op of stream.ops) {
@@ -275,10 +280,10 @@ export class TextEditSession {
           else if (c.length === 3) s.color = hexColor(c[0], c[1], c[2]);
           break;
         }
-        case 'BMC': marked.push({ op } as never); break;
+        case 'BMC': marked.push({ stream }); break;
         case 'BDC': {
           const d = op.args[1];
-          marked.push((d?.t === 'dict' && d.v.has('ActualText') ? { op, dict: d } : { op }) as never);
+          marked.push(d?.t === 'dict' && d.v.has('ActualText') ? { stream, dict: d } : { stream });
           break;
         }
         case 'EMC': marked.pop(); break;
@@ -291,7 +296,7 @@ export class TextEditSession {
           this.walk({
             bytes, ops: parseContent(bytes), resources: own instanceof PDFDict ? own : stream.resources,
             parent: stream, via: { op, name: (name as { v: string }).v, form },
-          }, matrix instanceof PDFArray ? mul(matrix.asArray().map((x) => Number(String(this.doc.context.lookup(x)))) as M, s.ctm) : s.ctm, s.color, out, depth + 1);
+          }, matrix instanceof PDFArray ? mul(matrix.asArray().map((x) => Number(String(this.doc.context.lookup(x)))) as M, s.ctm) : s.ctm, s.color, out, depth + 1, [...outer, ...marked]);
           break;
         }
       }
@@ -334,17 +339,22 @@ export class TextEditSession {
 
     const items = line.items;
     let from = 0, to = items.length, a = 0, b = text.length;
-    while (from < to && items[from].text && text.startsWith(items[from].text, a) && a + items[from].text.length <= b) a += items[from++].text.length;
+    // a glyph that reads as nothing (a mark drawn apart from its letter) belongs to the glyph before it
+    while (from < to && text.startsWith(items[from].text, a) && a + items[from].text.length <= b) a += items[from++].text.length;
     while (to > from && b - items[to - 1].text.length >= a && text.slice(0, b).endsWith(items[to - 1].text)) b -= items[--to].text.length;
+    while (to < items.length && items[to].text === '') to++;
 
     // where the new characters go: into the operator of the first glyph they replace, or of the one before
     const anchorOf = () => {
-      const hit = items.slice(from, to).find((i) => i.g && !isSpace(i.text)) ?? items.slice(0, from).reverse().find((i) => i.g) ?? items.slice(from).find((i) => i.g);
+      // not into a labelled word that stays: its label would no longer be true
+      const free = (i: Item) => i.g && !i.g.show.actualText.length;
+      const before = items.slice(0, from).reverse(), after = items.slice(from);
+      const hit = items.slice(from, to).find((i) => i.g && !isSpace(i.text)) ?? before.find(free) ?? after.find(free) ?? before.find((i) => i.g) ?? after.find((i) => i.g);
       return hit!.g!;
     };
     let anchor = anchorOf();
     const inFont = (s: string) => Array.from(s).every((ch) => ch === ' ' || this.codeFor(anchor.show.font, ch) !== null);
-    const complex = (s: string) => /[\p{M}\p{Script=Devanagari}]/u.test(s);
+    const complex = (s: string) => COMPLEX.test(s);
     if (!inFont(text.slice(a, b)) || complex(text.slice(a, b)) || complex(items.slice(from, to).map((i) => i.text).join(''))) {
       // another font, or letters that join: replace whole words, so that no word is written in two fonts
       while (from > 0 && !isSpace(items[from - 1].text)) a -= items[--from].text.length;
@@ -403,11 +413,12 @@ export class TextEditSession {
       const moved = show.glyphs.some((g) => { const t = target.get(g); return t !== undefined && (t === null || Math.abs(t - g.pos) > 1e-6); });
       if (!moved && narrow === 1 && !added.has(show)) continue;
       editsOf(show.stream).push({ start: show.op.start, end: show.op.end, text: writeShow(show, target, added.get(show) ?? [], narrow) });
-      for (const { dict } of show.actualText) {
-        if (stale.has(dict)) continue;
+      if (!added.has(show) && !show.glyphs.some((g) => target.get(g) === null)) continue; // moved, but reads the same
+      for (const { stream, dict } of show.actualText) {
+        if (!dict || stale.has(dict)) continue;
         stale.add(dict);
         const [start, end] = dict.at.get('ActualText')!;
-        editsOf(show.stream).push({ start, end, text: '' });
+        editsOf(stream).push({ start, end, text: '' });
       }
     }
     if (edits.size) await this.write(page, edits, fonts);
@@ -447,7 +458,7 @@ export class TextEditSession {
       if (word === ' ') { addSpace(); continue; }
       if (!word) continue;
       const codes = Array.from(word).map((ch) => ({ ch, code: this.codeFor(sh.font, ch) }));
-      const complex = /[\p{M}\p{Script=Devanagari}]/u.test(word);
+      const complex = COMPLEX.test(word);
       if (!complex && codes.every((c) => c.code !== null)) {
         for (const { code } of codes) {
           const adv = sh.font.width(code!) * sh.size + sh.tc;
@@ -546,26 +557,45 @@ function extendResources(doc: PDFDocument, res: PDFDict | undefined, extra: Reco
 
 // ---------------------------------------------------------------- lines
 
+const COMPLEX = /[\p{M}\p{Script=Devanagari}]/u;
+/** Look-alikes of Chinese characters that some programs name instead of the character itself. */
+const RADICAL = /[\u2e80-\u2fdf]/;
+
+/** The text of an /ActualText. */
+function labelText(o: Operand | undefined): string {
+  if (o?.t !== 'str') return '';
+  if (o.v[0] === 0xfe && o.v[1] === 0xff) return new TextDecoder('utf-16be').decode(o.v.subarray(2));
+  return Array.from(o.v, (c) => String.fromCharCode(c)).join('');
+}
+
 /**
- * Shaped text has glyphs that stand for no character of their own (a mark drawn apart from its letter), which the font
- * leaves unnamed. When the named glyphs already add up to the /ActualText around them, the others are known to read as nothing.
+ * Shaped text has glyphs that stand for no character of their own (a mark drawn apart from its letter, letters that joined),
+ * which the font may leave unnamed. An /ActualText around them says how they read. When the named glyphs already add up
+ * to it, the others read as nothing. Otherwise the glyphs are taken as one unit, which its first glyph stands for.
  */
-function nameSilentGlyphs(shows: Show[]) {
-  const within = new Map<Operand, { text: string; silent: Glyph[] }>();
+function applyLabels(shows: Show[]) {
+  const within = new Map<Operand, { text: string; glyphs: Glyph[] }>();
   for (const show of shows) for (const { dict } of show.actualText) {
+    if (!dict) continue;
     let e = within.get(dict);
-    if (!e) within.set(dict, e = { text: '', silent: [] });
-    for (const g of show.glyphs) { if (g.text === null) e.silent.push(g); else e.text += g.text; }
+    if (!e) within.set(dict, e = { text: '', glyphs: [] });
+    for (const g of show.glyphs) { e.glyphs.push(g); e.text += g.text ?? ''; }
   }
-  for (const [dict, { text, silent }] of within) {
-    const label = dict.t === 'dict' ? dict.v.get('ActualText') : undefined;
-    if (!silent.length || label?.t !== 'str' || label.v[0] !== 0xfe || label.v[1] !== 0xff) continue;
-    if (new TextDecoder('utf-16be').decode(label.v.subarray(2)) === text) for (const g of silent) g.text = '';
+  for (const [dict, { text, glyphs }] of within) {
+    const label = dict.t === 'dict' ? labelText(dict.v.get('ActualText')) : '';
+    const unnamed = glyphs.some((g) => g.text === null);
+    // a label inside a label that was used already says nothing new
+    if (!label || glyphs.some((g) => g.labelled) || !(unnamed || (text !== label && (COMPLEX.test(label) || RADICAL.test(text))))) continue;
+    if (text === label) { for (const g of glyphs) g.text ??= ''; continue; }
+    // one word at a time: a label that spans lines or words can't be told apart
+    const [first] = glyphs, height = Math.abs(first.show.size) * Math.hypot(first.show.m[2], first.show.m[3]);
+    if (/\s/.test(label) || glyphs.some((g) => Math.abs(g.base - first.base) > height * 0.6)) continue;
+    glyphs.forEach((g, i) => { g.text = i ? '' : label; g.labelled = true; });
   }
 }
 
 function makeLines(shows: Show[]): Line[] {
-  nameSilentGlyphs(shows);
+  applyLabels(shows);
   interface Piece { glyphs: Glyph[]; dir: Pt2; base: number; height: number; order: number }
   const pieces: Piece[] = [];
   const heightOf = (s: Show) => Math.abs(s.size) * Math.hypot(s.m[2], s.m[3]);
@@ -595,8 +625,11 @@ function makeLines(shows: Show[]): Line[] {
   }
   // pieces drawn out of order: join what follows on the same baseline
   const byRow = pieces.filter((p) => p.glyphs.some((g) => !isSpace(g.text)))
-    .sort((p, q) => Math.round(p.dir[0] * 100) - Math.round(q.dir[0] * 100) || Math.round(p.dir[1] * 100) - Math.round(q.dir[1] * 100)
-      || (Math.abs(p.base - q.base) < 0.5 ? p.glyphs[0].pos - q.glyphs[0].pos : p.base - q.base));
+    .sort((p, q) => Math.round(p.dir[0] * 100) - Math.round(q.dir[0] * 100) || Math.round(p.dir[1] * 100) - Math.round(q.dir[1] * 100) || p.base - q.base);
+  for (let i = 0, to: number; i < byRow.length; i = to) {
+    for (to = i + 1; to < byRow.length && Math.abs(byRow[to].dir[0] - byRow[i].dir[0]) < 0.01 && Math.abs(byRow[to].base - byRow[to - 1].base) < 0.5;) to++;
+    byRow.splice(i, to - i, ...byRow.slice(i, to).sort((p, q) => p.glyphs[0].pos - q.glyphs[0].pos));
+  }
   const joined: Piece[] = [];
   for (const p of byRow) {
     const prev = joined[joined.length - 1];
@@ -617,20 +650,20 @@ function finishLine(glyphs: Glyph[], dir: Pt2, base: number, height: number, id:
   const items: Item[] = [];
   glyphs.forEach((g, i) => {
     const p = glyphs[i - 1];
-    if (p && g.pos - p.end > height * 0.15 && !isSpace(p.text) && !isSpace(g.text)) items.push({ g: null, text: ' ', pos: p.end, end: g.pos });
+    if (p && g.pos - p.end > height * 0.15 && !isSpace(p.text) && !isSpace(g.text) && g.text !== '') items.push({ g: null, text: ' ', pos: p.end, end: g.pos });
     items.push({ g, text: g.text ?? '\ufffd' });
   });
   const text = items.map((i) => i.text).join('');
   const first = glyphs[0], last = glyphs[glyphs.length - 1], font = first.show.font;
   const point = (along: number, up: number): Pt2 => [along * dir[0] - (base + up) * dir[1], along * dir[1] + (base + up) * dir[0]];
   // text drawn upside down (a flipped page) has its upper side the other way
-  const flip = first.show.m[0] * first.show.m[3] - first.show.m[1] * first.show.m[2] < 0 !== first.show.size < 0 ? -1 : 1;
+  const flip = first.show.m[0] * first.show.m[3] - first.show.m[1] * first.show.m[2] < 0 ? -1 : 1;
   const chars = Array.from(text);
   // eslint-disable-next-line no-control-regex -- such codes come from broken ToUnicode maps
   const strange = glyphs.filter((g) => g.text === null || /[\ufffd\u0000-\u0008]/.test(g.text)).length;
   const locked: LockReason | undefined = chars.some((c) => { const t = bidiType(c.codePointAt(0)!); return t === 'R' || t === 'AL'; }) ? 'right-to-left'
-    : glyphs.some((g) => g.show.font.unsupported) || strange > glyphs.length * 0.3 || (strange > 0 && /\p{Script=Devanagari}/u.test(text))
-      || (glyphs.some((g) => g.show.font.guessed) && chars.filter((c) => /[\p{L}\p{N}\s]/u.test(c)).length < chars.length * 0.7) ? 'unreadable' : undefined;
+    : glyphs.some((g) => g.show.font.unsupported && !g.labelled) || strange > glyphs.length * 0.3 || (strange > 0 && COMPLEX.test(text))
+      || (glyphs.some((g) => g.show.font.guessed && !g.labelled) && chars.filter((c) => /[\p{L}\p{N}\s]/u.test(c)).length < chars.length * 0.7) ? 'unreadable' : undefined;
   return {
     items, dir, base, height,
     pub: {
@@ -668,7 +701,7 @@ function writeShow(sh: Show, target: Map<Glyph, number | null>, added: { draws: 
     all.push({ x: local(t ?? g.pos), hex: hex(g.raw), advance: g.w / sh.th, font: null, rise: 0, squeeze: t !== undefined });
   }
   for (const { draws, from } of added) for (const d of draws) all.push({ ...d, x: local(from + d.x * narrow), squeeze: true });
-  all.sort((p, q) => p.x - q.x);
+  all.sort((p, q) => (p.x - q.x) * Math.sign(sh.unit));
 
   let out = '', arr = '', font: string | null = null, rise = 0, th = sh.th, x = 0, span: Draw['span'];
   const flush = () => { if (arr) out += `[${arr}] TJ `; arr = ''; };
@@ -736,8 +769,10 @@ class Embedder {
     const shaper = await getTextShaper();
     const loaded: ShapingFonts | null = await loadShapingFonts(shaper, [word]);
     let pen = 0;
-    for (const run of bidiRuns([word], loaded?.defaultScript)) {
-      const std = standardFontFor(sh.font);
+    const std = standardFontFor(sh.font);
+    // the standard fonts also have curly quotes, dashes and the like
+    const plain = !COMPLEX.test(word) && isStandardText(word);
+    for (const run of plain ? [{ text: word, latin: true as const }] : bidiRuns([word], loaded?.defaultScript)) {
       if (run.latin) {
         let e = this.standard.get(std);
         if (!e) {
@@ -775,7 +810,7 @@ class Embedder {
   /** Names of the added fonts; a space alone doesn't count. */
   get substitute(): string | undefined { return [...this.used].join(', ') || undefined; }
 
-  private missing(c: string) { return c.codePointAt(0)! > 0xff; }
+  private missing(c: string) { return !isStandardText(c); }
 
   async finish() {
     this.shaped.finish();

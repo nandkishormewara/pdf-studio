@@ -238,6 +238,30 @@ object PdfStudio {
     fun fillForm(source: File, values: Map<String, String>, output: File, flatten: Boolean = false, password: String = ""): Int =
         com.pdfstudio.sdk.pdf.FormFields.fill(source, values, output, flatten, password)
 
+    /**
+     * The lines of text on [page] (0-based) that [replaceText] can change, in the order the file draws them. Empty for a scan:
+     * its text is part of the picture.
+     */
+    fun readTextLines(file: File, page: Int, password: String = ""): List<EditableLine> =
+        Documents.load(file, password).use { doc ->
+            require(page in 0 until doc.numberOfPages) { "No page ${page + 1}" }
+            com.pdfstudio.sdk.pdf.text.TextEditSession(doc, null).lines(page)
+        }
+
+    /**
+     * Writes a copy of `source` with [text] in place of [line], one of the lines [readTextLines] found on [page]. An empty text
+     * removes the line. The old text is gone from the copy. Marks, links and form fields stay as they are; signatures are no
+     * longer valid.
+     *
+     * @throws EditTextException when the text can't be written, for example because it is too long for the line.
+     */
+    fun replaceText(source: File, output: File, page: Int, line: EditableLine, text: String, password: String = ""): TextEditResult =
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, PdfPermission.MODIFY)
+            require(page in 0 until doc.numberOfPages) { "No page ${page + 1}" }
+            com.pdfstudio.sdk.pdf.text.TextEdits.replace(doc, page, line, text).also { Documents.save(doc, output) }
+        }
+
     /** Exports a PDF's annotations as XFDF. */
     fun exportXfdf(file: File, password: String = ""): String = Documents.load(file, password).use { doc ->
         val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }

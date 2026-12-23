@@ -38,6 +38,8 @@ data class ViewerConfig(
     val formsEnabled: Boolean = true,
     /** With `readOnly = false`: "Compare with another PDF…" in the Pages sheet. */
     val compareEnabled: Boolean = true,
+    /** With `readOnly = false`: an Edit text tool that changes the text already on the page. */
+    val textEditingEnabled: Boolean = true,
     /** Password for a protected PDF. Without it (or if it is wrong) the viewer asks. */
     val password: String? = null,
 ) : Serializable
