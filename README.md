@@ -32,7 +32,7 @@ Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app
 - **Any script:** text in annotations stays searchable in saved files, from Hindi and Arabic to Chinese and emoji.
 - **Protected and signed PDFs:** copies keep their passwords; comments and form entries keep a signature valid.
 - **Extract:** text, tables (to Excel or CSV), images and fonts.
-- **Edit text:** correct the text already in a PDF, line by line (web app).
+- **Edit text:** correct the text already in a PDF, line by line, on the web, iOS and Android.
 - **Compare:** two versions of a PDF, by their text or laid on top of each other.
 - **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction,
   PAdES sign and verify.

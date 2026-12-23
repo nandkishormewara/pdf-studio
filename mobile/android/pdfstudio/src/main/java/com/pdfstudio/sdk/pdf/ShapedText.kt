@@ -1,5 +1,11 @@
 package com.pdfstudio.sdk.pdf
 
+import com.pdfstudio.sdk.EditTextException
+import com.pdfstudio.sdk.FontFamilyKind
+import com.pdfstudio.sdk.pdf.text.WordDrawer
+import com.pdfstudio.sdk.pdf.text.points
+import com.pdfstudio.sdk.pdf.text.string
+import com.tom_roush.harmony.awt.geom.AffineTransform
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
@@ -75,6 +81,36 @@ internal object ShapedText {
                 }
                 Line(form, left, height - above)
             }
+        }
+    }
+
+    /** One word for the text of a page (see [WordDrawer]), in the fonts of the device. */
+    fun word(doc: PDDocument, word: String, family: FontFamilyKind, bold: Boolean, italic: Boolean, color: String): WordDrawer.Word {
+        val size = WordDrawer.SIZE.toFloat()
+        val paint = paint(size).style(TextRun(word, bold = bold, italic = italic)).apply { this.color = Rgb.of(color).argb(1.0) }
+        val style = paint.typeface.style
+        if (family == FontFamilyKind.SERIF) paint.typeface = Typeface.create(Typeface.SERIF, style)
+        if (family == FontFamilyKind.MONO) paint.typeface = Typeface.create(Typeface.MONOSPACE, style)
+        // marks are drawn with their letter; pictures of emoji could not be edited again
+        val missing = word.points().filter { c ->
+            c in 0x1F000..0x1FBFF || c == 0xFE0F || Character.getType(c).toByte() !in listOf(Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK, Character.FORMAT) && !paint.hasGlyph(string(c))
+        }
+        if (missing.isNotEmpty()) throw EditTextException(EditTextException.Reason.NO_FONT, missing.distinct().joinToString("") { string(it) })
+        val advance = paint.measureText(word)
+        val left = size; val above = size * 2; val height = size * 3.5f
+        val bytes = ByteArrayOutputStream()
+        val pdf = PdfDocument()
+        try {
+            val page = pdf.startPage(PdfDocument.PageInfo.Builder(ceil(advance + 2 * left).toInt() + 1, height.toInt(), 1).create())
+            page.canvas.drawText(word, left, above, paint)
+            pdf.finishPage(page)
+            pdf.writeTo(bytes)
+        } finally { pdf.close() }
+        PDDocument.load(ByteArrayInputStream(bytes.toByteArray()), MemoryUsageSetting.setupMainMemoryOnly()).use { made ->
+            val form = LayerUtility(doc).importPageAsForm(made, 0)
+            form.resources?.let { res -> res.fontNames.forEach { n -> (res.cosObject.getCOSDictionary(COSName.FONT)?.getDictionaryObject(n) as? COSDictionary)?.let(::plainIdeographs) } }
+            form.setMatrix(AffineTransform.getTranslateInstance(-left.toDouble(), -(height.toInt() - above).toDouble()))
+            return WordDrawer.Word(form.cosObject, advance.toDouble(), "the system font")
         }
     }
 

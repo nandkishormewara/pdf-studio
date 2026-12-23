@@ -128,11 +128,21 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import com.pdfstudio.sdk.ScaleSetting
 import com.pdfstudio.sdk.pdf.PageWriter
+import com.pdfstudio.sdk.EditTextException
+import com.pdfstudio.sdk.EditableLine
+import com.pdfstudio.sdk.pdf.text.LineReader
+import com.pdfstudio.sdk.pdf.text.TextEdits
+import androidx.compose.runtime.DisposableEffect
 import com.pdfstudio.sdk.PdfPasswordException
 import com.pdfstudio.sdk.PdfPermission
 import com.pdfstudio.sdk.PdfStudioServer
@@ -275,6 +285,9 @@ private data class TextSel(val page: Int, val anchorStart: Int, val anchorEnd: I
 /** What Undo goes back to: the marks, and the edited copy of the file with its pages. */
 private data class Snapshot(val annotations: List<Annotation>, val file: File?, val geometries: List<PageGeometry>?)
 
+/** A line of the page's own text that was tapped on [page]. */
+private data class LineEdit(val page: Int, val line: EditableLine)
+
 /** Waiting for the text of a text box or note tapped onto [page] at [at]. */
 private data class TextPrompt(val tool: Tool, val page: Int, val at: Pt)
 
@@ -342,7 +355,7 @@ private fun ViewerScreen(
                     Button(onClick = onRetry) { Text("Retry") }
                 }
                 is LoadState.NeedsPassword -> PasswordDialog("This PDF is password-protected", state.wrong, onDismiss = onBack, onDone = onPassword)
-                is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir)
+                is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir, onAskOwner = { askOwner = true })
             }
             if (askOwner) PasswordDialog("The owner of this PDF doesn't allow changes. Enter the owner password to edit it.",
                 ((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0, onDismiss = { askOwner = false }) { askOwner = false; onPassword(it) }
@@ -355,6 +368,7 @@ private fun ViewerScreen(
 private fun DocumentPages(
     doc: LoadedDocument, config: ViewerConfig, ui: ViewerUi, openRenderer: suspend (File) -> Int,
     render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean, workDir: File,
+    onAskOwner: () -> Unit,
 ) {
     val file = ui.filled ?: doc.file
     val geometries = ui.geometries ?: doc.geometries
@@ -427,6 +441,45 @@ private fun DocumentPages(
                 annotations.clear(); annotations.addAll(result.annotations)
                 saved = false; selectedId = null; selection = null; poly = null
             }
+            pageBusy = false
+        }
+    }
+
+    var lineEdit by remember { mutableStateOf<LineEdit?>(null) }
+    /** the same, waiting for "continue" because the document is signed */
+    var signedEdit by remember { mutableStateOf<LineEdit?>(null) }
+    var lineProblem by remember { mutableStateOf<String?>(null) }
+    val lineReader = remember(file) { LineReader(file) }
+    DisposableEffect(lineReader) { onDispose { Thread { lineReader.close() }.start() } }
+    /** the pages read so far, and whether they have text */
+    val pagesWithText = remember(file) { mutableStateMapOf<Int, Boolean>() }
+
+    fun openLine(page: Int, line: EditableLine) {
+        when (line.locked) {
+            EditableLine.Lock.RIGHT_TO_LEFT -> note = "Right-to-left text can't be edited yet."
+            EditableLine.Lock.UNREADABLE -> note = "This text can't be edited, because the PDF doesn't say which letters it shows."
+            null -> {
+                note = null; lineProblem = null
+                if (doc.signatures.signed && ui.geometries == null) signedEdit = LineEdit(page, line) else lineEdit = LineEdit(page, line)
+            }
+        }
+    }
+
+    /** Changes or removes a line of the page's own text: a new copy of the file; undoable. */
+    fun replaceLine(edit: LineEdit, text: String) {
+        if (pageBusy) return
+        pageBusy = true; lineProblem = null
+        scope.launch {
+            val out = File(workDir, "text-${System.currentTimeMillis()}.pdf")
+            withContext(Dispatchers.IO) { runCatching { Documents.load(file).use { d -> TextEdits.replace(d, edit.page, edit.line, text).also { Documents.save(d, out) } } } }.onSuccess { r ->
+                history.record(snapshot()); undoCount++
+                ui.filled = out; ui.geometries = geometries
+                saved = false; selectedId = null; selection = null; lineEdit = null
+                note = listOfNotNull(
+                    r.substitute?.let { "The PDF's own font lacks some of these characters, so part of the line is in $it." },
+                    if (r.narrowed < 1) "The line was made narrower to fit." else null,
+                ).joinToString(" ").ifEmpty { null }
+            }.onFailure { lineProblem = (it as? EditTextException)?.message ?: "This text can't be edited." }
             pageBusy = false
         }
     }
@@ -539,7 +592,7 @@ private fun DocumentPages(
             userScrollEnabled = !tool.drag,
             contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = if (config.readOnly) 12.dp else 120.dp),
             modifier = Modifier.fillMaxSize()
-                .then(if (tool == Tool.VIEW) Modifier.transformable(transform) else Modifier)
+                .then(if (tool == Tool.VIEW || tool == Tool.EDIT_TEXT) Modifier.transformable(transform) else Modifier)
                 .graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y },
         ) {
             items(pageCount) { index ->
@@ -550,6 +603,13 @@ private fun DocumentPages(
                 }
                 var current by remember { mutableStateOf<List<Pt>>(emptyList()) }
                 fun toPage(o: androidx.compose.ui.geometry.Offset, w: Int) = Pt(o.x * g.width / w, o.y * g.width / w)
+                val lines by produceState(emptyList<EditableLine>(), lineReader, index, tool == Tool.EDIT_TEXT) {
+                    value = emptyList()
+                    if (tool == Tool.EDIT_TEXT) {
+                        value = withContext(Dispatchers.IO) { runCatching { lineReader.lines(index) }.getOrDefault(emptyList()) }
+                        pagesWithText[index] = value.isNotEmpty()
+                    }
+                }
                 val gestures = when {
                     tool.drag && canMark -> Modifier.pointerInput(tool, color, index) {
                         detectDragGestures(
@@ -572,6 +632,11 @@ private fun DocumentPages(
                             val pts = poly?.takeIf { it.first == index }?.second ?: emptyList()
                             if (Editing.closesPolygon(pts, p, slop = 12.0 * g.width / size.width * density.density)) finishPoly()
                             else poly = index to pts + p
+                        })
+                    }
+                    tool == Tool.EDIT_TEXT -> Modifier.pointerInput(lines, index) {
+                        detectTapGestures(onTap = { o ->
+                            Editing.lineAt(lines, g, toPage(o, size.width), slop = 20.0 * g.width / size.width * density.density)?.let { openLine(index, it) }
                         })
                     }
                     else -> Modifier
@@ -637,6 +702,12 @@ private fun DocumentPages(
                             text!!.lineRects(sel.start, sel.end).forEach { b -> val (o, s) = rect(b); drawRect(Color(0x553B82F6), o, s) }
                         }
                     }
+                    if (tool == Tool.EDIT_TEXT) {
+                        val px = (widthPx - with(density) { 24.dp.toPx() }) / g.width
+                        CompositionLocalProvider(LocalViewConfiguration provides ExactTargets(LocalViewConfiguration.current)) {
+                            for (line in lines) TextLineOutline(line, g, px) { openLine(index, line) }
+                        }
+                    }
                     if (canSelect && text != null) selection?.takeIf { it.page == index }?.let { sel ->
                         val px = (widthPx - with(density) { 24.dp.toPx() }) / g.width
                         for (first in listOf(true, false)) SelectionHandle(text, sel.start, sel.end, first, px) { p ->
@@ -689,6 +760,17 @@ private fun DocumentPages(
                         TextButton(onClick = { poly = null }) { Text("✕", Modifier.semantics { contentDescription = "Close" }) }
                     }
                 }
+            }
+        }
+
+        // the hint goes after a few seconds, as it can cover the first line of the page
+        var hint by remember { mutableStateOf(false) }
+        LaunchedEffect(tool) { hint = tool == Tool.EDIT_TEXT; delay(5000); hint = false }
+        val firstPage by remember { derivedStateOf { listState.firstVisibleItemIndex } }
+        if (tool == Tool.EDIT_TEXT && note == null && (hint || pagesWithText[firstPage] == false)) {
+            Surface(Modifier.align(Alignment.TopCenter).padding(8.dp), shape = RoundedCornerShape(20.dp), tonalElevation = 3.dp, shadowElevation = 6.dp) {
+                Text(if (pagesWithText[firstPage] == false) "There is no text to edit on this page. The text of a scan is part of the picture." else "Tap a line to change its text.",
+                    Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.labelLarge)
             }
         }
 
@@ -746,8 +828,13 @@ private fun DocumentPages(
             Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), tonalElevation = 3.dp, shadowElevation = 6.dp) {
                 Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
                     if (canMark) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                        Tool.entries.forEach { t ->
-                            FilterChip(selected = tool == t, onClick = { tool = t; selectedId = null }, label = { Text(t.label, maxLines = 1) }, modifier = Modifier.padding(horizontal = 3.dp))
+                        Tool.entries.filter { it != Tool.EDIT_TEXT || config.textEditingEnabled }.forEach { t ->
+                            FilterChip(selected = tool == t, onClick = {
+                                if (t == Tool.EDIT_TEXT && PdfPermission.MODIFY !in doc.permissions) {
+                                    // the document is opened again with the owner password, without changes made until then
+                                    if (undoCount == 0) onAskOwner() else note = "The owner of this PDF doesn't allow changes. The owner password is needed."
+                                } else { tool = t; selectedId = null }
+                            }, label = { Text(t.label, maxLines = 1) }, modifier = Modifier.padding(horizontal = 3.dp))
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -802,6 +889,17 @@ private fun DocumentPages(
             }
         }
 
+        signedEdit?.let { edit ->
+            AlertDialog(
+                onDismissRequest = { signedEdit = null },
+                title = { Text("Change signed document?") },
+                text = { Text("This document is digitally signed. Changing its text makes the signature invalid.") },
+                confirmButton = { Button(onClick = { signedEdit = null; lineEdit = edit }) { Text("Continue") } },
+                dismissButton = { TextButton(onClick = { signedEdit = null }) { Text("Cancel") } },
+            )
+        }
+        lineEdit?.let { edit -> LineDialog(edit.line.text, pageBusy, lineProblem, onDismiss = { if (!pageBusy) lineEdit = null }) { replaceLine(edit, it) } }
+
         if (ui.formOpen) {
             ModalBottomSheet(onDismissRequest = { ui.formOpen = false }) {
                 FormSheet(ui.formFields, onCancel = { ui.formOpen = false }) { values ->
@@ -842,7 +940,7 @@ private fun DocumentPages(
                     onExtract = if (config.secure) null else { page -> askPages = page }) { go(it) }
             }
         }
-        LaunchedEffect(tool) { poly = null; if (tool != Tool.VIEW) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; selection = null } }
+        LaunchedEffect(tool) { poly = null; if (tool == Tool.EDIT_TEXT) selection = null else if (tool != Tool.VIEW) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; selection = null } }
     }
 }
 
@@ -922,6 +1020,48 @@ private fun TextPromptDialog(tool: Tool, onDismiss: () -> Unit, onDone: (String)
         },
         confirmButton = { Button(enabled = value.isNotBlank(), onClick = { onDone(value) }) { Text("Add") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/** Without the usual growth of small targets to 48 dp, which would make the lines of a page overlap. */
+private class ExactTargets(base: ViewConfiguration) : ViewConfiguration by base {
+    override val minimumTouchTargetSize get() = androidx.compose.ui.unit.DpSize.Zero
+}
+
+/** An outline around a line of the page's own text; a button for TalkBack, taps are taken by the page. [px]: pixels per page unit. */
+@Composable
+private fun TextLineOutline(line: EditableLine, g: PageGeometry, px: Double, onClick: () -> Unit) {
+    val b = Editing.bounds(line, g)
+    val free = line.locked == null
+    with(LocalDensity.current) {
+        Box(Modifier.offset { IntOffset((b.x * px).toInt(), (b.y * px).toInt()) }.size((b.w * px).toFloat().toDp(), (b.h * px).toFloat().toDp())
+            .background(if (free) Color(0x141F6FEB) else Color.Transparent)
+            .border(1.dp, if (free) Color(0xFF1F6FEB) else Color(0x66808080))
+            .semantics { contentDescription = "Edit line: ${line.text}"; role = Role.Button; onClick { onClick(); true } })
+    }
+}
+
+@Composable
+private fun LineDialog(text: String, saving: Boolean, problem: String?, onDismiss: () -> Unit, onDone: (String) -> Unit) {
+    var value by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(text, androidx.compose.ui.text.TextRange(text.length))) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    fun save() { if (value.text == text) onDismiss() else onDone(value.text) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Edit text") },
+        text = {
+            Column {
+                OutlinedTextField(value = value, onValueChange = { value = it }, singleLine = true, enabled = !saving, isError = problem != null,
+                    label = { Text("Text of the line") },
+                    supportingText = { if (problem != null) Text(problem, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) else if (saving) Text("Saving…") },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { save() }),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus))
+                TextButton(enabled = !saving, onClick = { onDone("") }) { Text("Delete line", color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = { Button(enabled = !saving && value.text != text, onClick = { save() }) { Text("Save text") } },
+        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("Cancel") } },
     )
 }
 

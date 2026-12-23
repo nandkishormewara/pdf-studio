@@ -52,6 +52,12 @@ const EXTRA: Record<string, string> = {
 let helvetica: StandardFontEmbedder | undefined;
 const standard = () => (helvetica ??= StandardFontEmbedder.for(StandardFonts.Helvetica as never));
 
+/** Every character is one that the standard text fonts have (Western European, with curly quotes, dashes and the like). */
+export function isStandardText(s: string): boolean {
+  const { supportedCodePoints } = standard().encoding;
+  return Array.from(s).every((c) => supportedCodePoints.includes(c.codePointAt(0)!));
+}
+
 let glyphNames: Map<string, string> | undefined;
 function glyphText(name: string): string | null {
   if (!glyphNames) {
@@ -157,7 +163,8 @@ export function readFont(ctx: PDFContext, dict: PDFDict): FontInfo {
       : /times|serif|roman|georgia|garamond|cambria|palat|book|minion|cmr|cmb|cmti|lmroman/i.test(name) || flags & 2 ? 'serif' : 'sans';
   const info: Pick<FontInfo, 'dict' | 'name' | 'bold' | 'italic' | 'family'> = {
     dict, name, family,
-    bold: /bold|black|heavy|semibold|demi|cmbx/i.test(name) || (num(fd, 'StemV') ?? 0) >= 140 || !!(flags & 0x40000),
+    // Apple's system font has its weight at the end of the name (24E0000 is 590)
+    bold: /bold|black|heavy|semibold|demi|cmbx|_wght(?:2[4-9a-f]|[3-9a-f][0-9a-f])[0-9a-f]0000/i.test(name) || (num(fd, 'StemV') ?? 0) >= 140 || !!(flags & 0x40000),
     italic: /ital|obli|cmti/i.test(name) || !!(flags & 0x40),
   };
   const tu = dict.lookup(n('ToUnicode'));
