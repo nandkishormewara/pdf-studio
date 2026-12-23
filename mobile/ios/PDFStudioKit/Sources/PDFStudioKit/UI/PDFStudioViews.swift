@@ -70,7 +70,7 @@ private struct PasswordPrompt: ViewModifier {
 
     private func submit() {
         let wasLocked = document.isLocked
-        let ok = document.unlock(password: password) && (wasLocked || document.permissions.annotate)
+        let ok = document.unlock(password: password) && (wasLocked || document.permissions.modify)
         password = ""
         if ok { finish(); return }
         wrong = true
@@ -87,6 +87,7 @@ final class EditorController: ObservableObject {
     weak var view: StudioPDFView?
     @Published var hasTextSelection = false
     @Published var measureDraft: MeasureDraft?
+    @Published var hasEditableText = true
 }
 
 struct StudioCanvas: UIViewRepresentable {
@@ -99,6 +100,7 @@ struct StudioCanvas: UIViewRepresentable {
     let controller: EditorController
     var requestText: (String, String, @escaping (String?) -> Void) -> Void
     var onToolFinished: () -> Void
+    var onEditLine: (Int, EditableLine) -> Void
 
     func makeUIView(context: Context) -> StudioPDFView {
         let v = StudioPDFView()
@@ -106,6 +108,10 @@ struct StudioCanvas: UIViewRepresentable {
         v.setDocument(document)
         v.onSelectionChanged = { [weak controller] has in controller?.hasTextSelection = has }
         v.onMeasureDraftChanged = { [weak controller] d in controller?.measureDraft = d }
+        v.onEditableTextChanged = { [weak controller] has in
+            // can be called while SwiftUI updates the view
+            DispatchQueue.main.async { if let controller, controller.hasEditableText != has { controller.hasEditableText = has } }
+        }
         update(v)
         return v
     }
@@ -123,6 +129,7 @@ struct StudioCanvas: UIViewRepresentable {
         v.measureScale = measureScale
         v.requestText = requestText
         v.onToolFinished = onToolFinished
+        v.onEditLine = onEditLine
     }
 }
 
@@ -183,6 +190,8 @@ struct EditorContent: View {
     @State private var notice: String?
     @State private var failure: String?
     @State private var askOwner = false
+    @State private var lineEdit: LineEdit?
+    @State private var signedEdit: LineEdit?
 
     static let colors = ["#ffd84d", "#7ee081", "#5ab0ff", "#ff7aa8", "#e5484d", "#1f6feb", "#111111", "#7c3aed"]
     static let colorNames = ["#ffd84d": "Yellow", "#7ee081": "Light green", "#5ab0ff": "Light blue", "#ff7aa8": "Pink", "#e5484d": "Red", "#1f6feb": "Blue", "#111111": "Black", "#7c3aed": "Purple"]
@@ -198,7 +207,7 @@ struct EditorContent: View {
                 StudioCanvas(document: document, tool: tool, style: style, author: author, signature: signature,
                              measureScale: measureScale, controller: controller, requestText: { title, initial, done in
                                  textPrompt = TextPrompt(title: title, text: initial, done: done)
-                             }, onToolFinished: { tool = .select })
+                             }, onToolFinished: { tool = .select }, onEditLine: editLine)
                     .ignoresSafeArea(edges: .bottom)
                 if tool.isTextMarkup {
                     hintPill(controller.hasTextSelection ? nil : "Select text, then tap \(tool.title)") {
@@ -207,6 +216,9 @@ struct EditorContent: View {
                 }
                 if tool.placesPoints { measurePill }
                 if tool == .distance { notePill("Drag between two points to measure") }
+                if tool == .editText, busy == nil, notice == nil {
+                    notePill(controller.hasEditableText ? "Tap a line to change its text." : "There is no text to edit on this page. The text of a scan is part of the picture.")
+                }
                 if tool == .redact || document.selectedID.flatMap(document.annotation(id:))?.kind == .redact {
                     if server != nil, !document.redactionMarks.isEmpty, busy == nil {
                         Button("Apply \(document.redactionMarks.count) redaction(s)…", systemImage: "eraser.line.dashed") { confirmRedaction = true }
@@ -261,6 +273,17 @@ struct EditorContent: View {
             OutlineSheet(entries: outline ?? []) { controller.view?.pdfView.open($0, in: document) }
         }
         .sheet(isPresented: $showOcr) { if let server { OcrSheet(server: server) { recognize($0) } } }
+        .sheet(item: $lineEdit) { edit in
+            LineSheet(document: document, edit: edit) { result in
+                notice = [result.substitute.map { "The PDF's own font lacks some of these characters, so part of the line is in \($0)." },
+                          result.narrowed < 1 ? "The line was made narrower to fit." : nil].compactMap { $0 }.joined(separator: " ")
+                if notice?.isEmpty == true { notice = nil }
+            }
+        }
+        .alert("Change signed document?", isPresented: Binding(get: { signedEdit != nil }, set: { if !$0 { signedEdit = nil } }), presenting: signedEdit) { edit in
+            Button("Continue") { lineEdit = edit }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in Text("This document is digitally signed. Changing its text makes the signature invalid.") }
         .sheet(item: $share) { item in ActivityView(items: [item.url]) }
         .fileImporter(isPresented: $pickCompare, allowedContentTypes: [.pdf]) { result in
             guard case .success(let url) = result else { return }
@@ -483,7 +506,20 @@ struct EditorContent: View {
         }
     }
 
+    private func editLine(_ page: Int, _ line: EditableLine) {
+        notice = switch line.locked {
+        case .rightToLeft: "Right-to-left text can't be edited yet."
+        case .unreadable: "This text can't be edited, because the PDF doesn't say which letters it shows."
+        case nil: nil
+        }
+        guard line.locked == nil else { return }
+        let edit = LineEdit(page: page, line: line)
+        if document.keepsSignatures { signedEdit = edit } else { lineEdit = edit }
+    }
+
     private func choose(_ t: StudioTool) {
+        if t == .editText, !document.permissions.modify { askOwner = true; return }
+        notice = nil
         tool = t
         document.selectedID = nil
         switch t {
@@ -594,6 +630,74 @@ struct TextPrompt {
     var title: String
     var text: String
     var done: (String?) -> Void
+}
+
+struct LineEdit: Identifiable {
+    let id = UUID()
+    let page: Int
+    let line: EditableLine
+}
+
+/// Changes or removes one line of the page's own text.
+struct LineSheet: View {
+    let document: StudioDocument
+    let edit: LineEdit
+    let onSaved: (TextEditResult) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var text: String
+    @State private var saving = false
+    @State private var problem: String?
+    @FocusState private var focused: Bool
+
+    init(document: StudioDocument, edit: LineEdit, onSaved: @escaping (TextEditResult) -> Void) {
+        self.document = document
+        self.edit = edit
+        self.onSaved = onSaved
+        _text = State(initialValue: edit.line.text)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Text of the line", text: $text)
+                        .focused($focused).submitLabel(.done).onSubmit { save(text) }
+                        .autocorrectionDisabled().accessibilityLabel("Text of the line")
+                } footer: {
+                    if let problem { Text(problem).foregroundStyle(.red) } else if saving { Text("Saving…") }
+                }
+                Section { Button("Delete line", role: .destructive) { save("") } }
+            }
+            .disabled(saving)
+            .navigationTitle("Edit text")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
+                ToolbarItem(placement: .confirmationAction) { Button("Save text") { save(text) }.disabled(saving || text == edit.line.text) }
+            }
+            .onAppear { focused = true }
+        }
+        .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(saving)
+    }
+
+    private func save(_ next: String) {
+        guard !saving else { return }
+        guard next != edit.line.text else { dismiss(); return }
+        saving = true
+        problem = nil
+        Task {
+            do {
+                let result = try await document.replaceText(page: edit.page, line: edit.line, with: next)
+                dismiss()
+                onSaved(result)
+            } catch {
+                problem = error.localizedDescription
+                UIAccessibility.post(notification: .announcement, argument: error.localizedDescription)
+            }
+            saving = false
+        }
+    }
 }
 
 struct Comparison: Identifiable {

@@ -77,8 +77,8 @@ PdfStudio.search(pdf, "photosynthesis")                              // hits wit
 The viewer has the PDFTron `DocumentActivity` defaults apps usually rely on: **Search** in the top bar
 (case-insensitive, whole document, ‹ › and a result count) and a **Pages** thumbnail sheet (tap a page
 to jump to it). With `readOnly = false`, long-press-drag selects text to highlight, underline or strike
-out, next to the pen, free-hand highlighter and box tools. To turn these off, use
-`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false)`.
+out, next to the pen, free-hand highlighter and box tools, and **Edit text** changes the text already on the page. To turn
+these off, use `ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, textEditingEnabled = false)`.
 
 Text is extracted with PdfBox `PDFTextStripper`. Each glyph box comes from its text rendering matrix and
 is converted to page units with `PageGeometry`, so page rotation and crop box are handled the same way

@@ -59,6 +59,9 @@ final class PDFObjects {
 
     func generation(_ n: Int) -> Int { places[n]?.generation ?? 0 }
 
+    /// The file has an object with this number (which may still be unreadable).
+    func has(_ n: Int) -> Bool { switch places[n]?.place { case .at(let at): at > 0; case .inStream: true; case nil: false } }
+
     /// An object, and its data when it is a stream (as stored).
     func object(_ n: Int) -> (node: PDFNode, stream: [UInt8]?)? {
         guard let place = places[n]?.place else { return nil }

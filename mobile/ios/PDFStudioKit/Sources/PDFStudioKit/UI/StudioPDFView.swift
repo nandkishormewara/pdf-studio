@@ -5,12 +5,12 @@ import UIKit
 
 public enum StudioTool: String, CaseIterable, Identifiable, Sendable {
     case select, highlight, underline, strikeout, freetext, note, ink, rect, ellipse, line, arrow, stamp, signature
-    case distance, perimeter, area, redact
+    case distance, perimeter, area, redact, editText
 
     public var id: String { rawValue }
     var kind: AnnotationKind? { AnnotationKind(rawValue: rawValue) }
     /// Tools that draw on the page with touches (as opposed to text selection or tapping annotations).
-    var drawsOnPage: Bool { self != .select && !isTextMarkup }
+    var drawsOnPage: Bool { self != .select && self != .editText && !isTextMarkup }
     var isTextMarkup: Bool { self == .highlight || self == .underline || self == .strikeout }
     /// Distance, perimeter and area: new marks get the viewer's measurement scale.
     public var isMeasurement: Bool { self == .distance || self == .perimeter || self == .area }
@@ -22,7 +22,7 @@ public enum StudioTool: String, CaseIterable, Identifiable, Sendable {
         case .select: "Select"; case .highlight: "Highlight"; case .underline: "Underline"; case .strikeout: "Strikeout"
         case .freetext: "Text"; case .note: "Note"; case .ink: "Pen"; case .rect: "Rectangle"; case .ellipse: "Ellipse"
         case .line: "Line"; case .arrow: "Arrow"; case .stamp: "Stamp"; case .signature: "Signature"; case .redact: "Redact"
-        case .distance: "Distance"; case .perimeter: "Perimeter"; case .area: "Area"
+        case .distance: "Distance"; case .perimeter: "Perimeter"; case .area: "Area"; case .editText: "Edit text"
         }
     }
 
@@ -31,7 +31,7 @@ public enum StudioTool: String, CaseIterable, Identifiable, Sendable {
         case .select: "hand.point.up.left"; case .highlight: "highlighter"; case .underline: "underline"; case .strikeout: "strikethrough"
         case .freetext: "textformat"; case .note: "note.text"; case .ink: "pencil.tip"; case .rect: "rectangle"; case .ellipse: "circle"
         case .line: "line.diagonal"; case .arrow: "arrow.up.right"; case .stamp: "seal"; case .signature: "signature"; case .redact: "rectangle.fill.badge.xmark"
-        case .distance: "ruler"; case .perimeter: "point.3.connected.trianglepath.dotted"; case .area: "pentagon"
+        case .distance: "ruler"; case .perimeter: "point.3.connected.trianglepath.dotted"; case .area: "pentagon"; case .editText: "character.cursor.ibeam"
         }
     }
 }
@@ -105,6 +105,17 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         didSet { if measureDraft != oldValue { updateOverlays(); onMeasureDraftChanged?(measureDraft) } }
     }
     public var onMeasureDraftChanged: ((MeasureDraft?) -> Void)?
+    /// With the Edit text tool: a line was tapped (also one that is `locked`).
+    public var onEditLine: ((_ page: Int, _ line: EditableLine) -> Void)?
+    /// With the Edit text tool: whether the page in view has text to edit.
+    public var onEditableTextChanged: ((Bool) -> Void)?
+    private var textLines: [Int: [EditableLine]] = [:]
+    private var readingPages = Set<Int>()
+    /// kept while nothing moves: VoiceOver asks for them one by one
+    private var lineButtons: [LineElement]?
+    private let linesLayer = CAShapeLayer(), lockedLinesLayer = CAShapeLayer()
+    private let linkBlocker = LinkBlocker()
+    private weak var hostDelegate: PDFViewDelegate?
     private let pointTap = UITapGestureRecognizer()
     private let draftLayer = CAShapeLayer()
     private let draftLabel = CATextLayer()
@@ -131,6 +142,15 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         selectionLayer.lineWidth = 1.5
         selectionLayer.lineDashPattern = [5, 3]
         overlay.layer.addSublayer(selectionLayer)
+        for l in [linesLayer, lockedLinesLayer] {
+            l.lineWidth = 1
+            l.strokeColor = UIColor.systemBlue.cgColor
+            l.fillColor = UIColor.systemBlue.withAlphaComponent(0.08).cgColor
+            overlay.layer.addSublayer(l)
+        }
+        lockedLinesLayer.strokeColor = UIColor.systemGray.cgColor
+        lockedLinesLayer.fillColor = UIColor.clear.cgColor
+        lockedLinesLayer.lineDashPattern = [4, 3]
         draftLayer.fillColor = UIColor.clear.cgColor
         draftLayer.lineCap = .round
         draftLayer.lineJoin = .round
@@ -143,6 +163,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         draftLabel.isHidden = true
         overlay.layer.addSublayer(draftLabel)
         overlay.host = self
+        overlay.clipsToBounds = true
         overlay.isUserInteractionEnabled = false
         // perimeter / area vertices: a recogniser also catches very quick taps that raw touches can lose
         pointTap.addTarget(self, action: #selector(handlePointTap(_:)))
@@ -191,6 +212,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         guard doc !== document else { return }
         document = doc
         measureDraft = nil
+        forgetLines()
         // PDFView shows its own password field for a locked document, which would go past `unlock`
         pdfView.document = doc?.isLocked == true ? nil : doc?.pdf
         bag.removeAll()
@@ -210,6 +232,8 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.measureDraft = nil
+                self.forgetLines()
+                if let doc = self.document, !doc.isLocked, self.pdfView.document !== doc.pdf { self.show(doc.pdf) }
                 self.pdfView.layoutDocumentView()
                 self.updateOverlays()
             }
@@ -224,6 +248,17 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
                 self.onSelectionChanged?(self.pdfView.currentSelection?.string?.isEmpty == false)
             }.store(in: &bag)
         applyTextSelectionPolicy()
+    }
+
+    /// Another version of the same document, at the same place and zoom.
+    private func show(_ pdf: PDFDocument) {
+        let scale = pdfView.scaleFactor, auto = pdfView.autoScales
+        let offset = pdfView.firstSubview(of: UIScrollView.self)?.contentOffset
+        pdfView.highlightedSelections = nil
+        pdfView.document = pdf
+        if !auto { pdfView.scaleFactor = scale }
+        pdfView.layoutDocumentView()
+        if let offset, let scroll = pdfView.firstSubview(of: UIScrollView.self) { scroll.setContentOffset(offset, animated: false) }
     }
 
     public override func didMoveToWindow() {
@@ -252,6 +287,10 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         // only when set: assigning publishes, and hosts set this from SwiftUI updates
         if isReadOnly, document?.selectedID != nil { document?.selectedID = nil }
         overlay.resetPreview()
+        // a tap on the text of a link edits it instead of following the link
+        if t == .editText, pdfView.delegate !== linkBlocker { hostDelegate = pdfView.delegate; pdfView.delegate = linkBlocker }
+        if t != .editText, pdfView.delegate === linkBlocker { pdfView.delegate = hostDelegate }
+        updateLines()
     }
 
     private func applyTextSelectionPolicy() {
@@ -299,7 +338,12 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     }
 
     @objc private func handleTap(_ g: UITapGestureRecognizer) {
-        guard !isReadOnly, tool == .select, let doc = document else { return }
+        guard !isReadOnly, let doc = document else { return }
+        if tool == .editText {
+            if let (page, line) = editableLine(at: g.location(in: self)) { onEditLine?(page, line) }
+            return
+        }
+        guard tool == .select else { return }
         doc.selectedID = annotationID(at: g.location(in: self))
     }
 
@@ -348,6 +392,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
 
     private func updateOverlays() {
         updateDraftPreview()
+        updateLines()
         guard !isReadOnly, let doc = document, let id = doc.selectedID, let a = doc.annotation(id: id),
               let r = viewRect(a.bounds.insetBy(-3 / max(zoom, 0.1)), page: a.page) else {
             selectionLayer.path = nil
@@ -355,6 +400,93 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         }
         selectionLayer.frame = overlay.bounds
         selectionLayer.path = UIBezierPath(roundedRect: overlay.convert(r, from: self), cornerRadius: 3).cgPath
+    }
+
+    // MARK: - Editing the text of the page
+
+    private var editsText: Bool { !isReadOnly && tool == .editText }
+
+    private func forgetLines() { textLines = [:]; readingPages = [] }
+
+    private func updateLines() {
+        lineButtons = nil
+        guard editsText, let doc = document else {
+            if linesLayer.path != nil || lockedLinesLayer.path != nil { linesLayer.path = nil; lockedLinesLayer.path = nil }
+            return
+        }
+        let free = CGMutablePath(), locked = CGMutablePath()
+        for (_, line, corners) in visibleLines() {
+            let path = line.locked == nil ? free : locked
+            path.addLines(between: corners)
+            path.closeSubpath()
+        }
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        linesLayer.frame = overlay.bounds
+        lockedLinesLayer.frame = overlay.bounds
+        linesLayer.path = free
+        lockedLinesLayer.path = locked
+        CATransaction.commit()
+        for index in visiblePages(doc) where textLines[index] == nil && readingPages.insert(index).inserted {
+            let version = doc.pagesVersion
+            Task { [weak self] in
+                let lines = await doc.textLines(page: index)
+                guard let self, self.document === doc, doc.pagesVersion == version else { return }
+                self.readingPages.remove(index)
+                self.textLines[index] = lines
+                self.updateLines()
+                UIAccessibility.post(notification: .layoutChanged, argument: nil)
+            }
+        }
+        if let page = pdfView.currentPage, let lines = textLines[doc.pdf.index(for: page)] { onEditableTextChanged?(!lines.isEmpty) }
+    }
+
+    private func visiblePages(_ doc: StudioDocument) -> [Int] {
+        pdfView.visiblePages.map { doc.pdf.index(for: $0) }.filter { $0 != NSNotFound }
+    }
+
+    /// The lines on the pages in view, with their corners in the overlay's coordinates.
+    private func visibleLines() -> [(page: Int, line: EditableLine, corners: [CGPoint])] {
+        guard editsText, let doc = document else { return [] }
+        return visiblePages(doc).flatMap { index -> [(page: Int, line: EditableLine, corners: [CGPoint])] in
+            guard let page = doc.pdf.page(at: index) else { return [] }
+            return (textLines[index] ?? []).map { line in
+                (index, line, line.quad.map { overlay.convert(pdfView.convert($0, from: page), from: pdfView) })
+            }
+        }
+    }
+
+    private func editableLine(at viewPoint: CGPoint) -> (Int, EditableLine)? {
+        let p = overlay.convert(viewPoint, from: self)
+        let hits = visibleLines().map { hit -> (CGFloat, Int, EditableLine) in
+            let path = CGMutablePath()
+            path.addLines(between: hit.corners)
+            path.closeSubpath()
+            if path.contains(p) { return (0, hit.page, hit.line) }
+            // small text is hard to hit exactly
+            let box = path.boundingBox
+            return (hypot(max(box.minX - p.x, 0, p.x - box.maxX), max(box.minY - p.y, 0, p.y - box.maxY)) + 0.01, hit.page, hit.line)
+        }
+        return hits.filter { $0.0 < 12 }.min { $0.0 < $1.0 }.map { ($0.1, $0.2) }
+    }
+
+    /// The lines as buttons for VoiceOver.
+    fileprivate func lineElements() -> [Any]? {
+        guard editsText else { return nil }
+        if let lineButtons { return lineButtons }
+        let made = visibleLines().compactMap { page, line, corners -> LineElement? in
+            let path = CGMutablePath()
+            path.addLines(between: corners)
+            let frame = path.boundingBox
+            guard frame.intersects(overlay.bounds) else { return nil }
+            let e = LineElement(accessibilityContainer: overlay)
+            e.accessibilityLabel = "Edit line: \(line.text)"
+            e.accessibilityTraits = line.locked == nil ? .button : [.button, .notEnabled]
+            e.accessibilityFrameInContainerSpace = frame
+            e.activate = { [weak self] in self?.onEditLine?(page, line) }
+            return e
+        }
+        lineButtons = made
+        return made
     }
 
     // MARK: - Measurements placed point by point
@@ -521,6 +653,16 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     }
 }
 
+private final class LineElement: UIAccessibilityElement {
+    var activate: (() -> Void)?
+    override func accessibilityActivate() -> Bool { activate?(); return activate != nil }
+}
+
+/// Keeps PDFView from following links.
+private final class LinkBlocker: NSObject, PDFViewDelegate {
+    func pdfViewWillClick(onLink sender: PDFView, with url: URL) {}
+}
+
 /// Transparent view that receives touches for drawing tools and shows a live preview.
 final class DrawingOverlay: UIView {
     weak var host: StudioPDFView?
@@ -542,6 +684,8 @@ final class DrawingOverlay: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    override var accessibilityElements: [Any]? { get { host?.lineElements() } set {} }
 
     func resetPreview() { preview.path = nil; start = nil; path = []; screenPath = [] }
 

@@ -3,7 +3,9 @@ package com.pdfstudio.sdk.viewer
 import com.pdfstudio.sdk.Annotation
 import com.pdfstudio.sdk.AnnotationKind
 import com.pdfstudio.sdk.Box
+import com.pdfstudio.sdk.EditableLine
 import com.pdfstudio.sdk.MeasureScale
+import com.pdfstudio.sdk.PageGeometry
 import com.pdfstudio.sdk.Pt
 import com.pdfstudio.sdk.ReviewStatus
 import kotlin.math.max
@@ -13,7 +15,9 @@ import kotlin.math.min
 internal enum class Tool(val label: String, val drag: Boolean = true) {
     VIEW("Select", drag = false), PEN("Pen"), HIGHLIGHTER("Highlighter"), RECT("Box"), ELLIPSE("Oval"),
     LINE("Line"), ARROW("Arrow"), TEXT("Text", drag = false), NOTE("Note", drag = false),
-    DISTANCE("Distance"), PERIMETER("Perimeter", drag = false), AREA("Area", drag = false);
+    DISTANCE("Distance"), PERIMETER("Perimeter", drag = false), AREA("Area", drag = false),
+    /** Changes the text that is already on the page. */
+    EDIT_TEXT("Edit text", drag = false);
 
     val asksForText get() = this == TEXT || this == NOTE
     /** Tap to add points, then finish (Done, or tap the first point). */
@@ -49,7 +53,7 @@ internal object Editing {
             Tool.DISTANCE -> if (measure == null || kotlin.math.hypot(b.x - a.x, b.y - a.y) < 4) null else Annotation(
                 page = page, kind = AnnotationKind.DISTANCE, color = color, strokeWidth = 2.0, points = listOf(a, b), measure = measure, author = author,
             )
-            Tool.VIEW, Tool.TEXT, Tool.NOTE, Tool.PERIMETER, Tool.AREA -> null
+            Tool.VIEW, Tool.TEXT, Tool.NOTE, Tool.PERIMETER, Tool.AREA, Tool.EDIT_TEXT -> null
         }
     }
 
@@ -104,6 +108,17 @@ internal object Editing {
             .filter { (_, a) -> a.page == page && a.bounds.inset(-slop).contains(p) }
             .minWithOrNull(compareBy<IndexedValue<Annotation>> { (_, a) -> a.bounds.w * a.bounds.h }.thenByDescending { it.index })
             ?.value
+
+    /** The box around [line] on its page, in page units. */
+    fun bounds(line: EditableLine, g: PageGeometry): Box {
+        val c = line.quad.map { g.toPage(it) }
+        return Box.spanning(Pt(c.minOf { it.x }, c.minOf { it.y }), Pt(c.maxOf { it.x }, c.maxOf { it.y }))
+    }
+
+    /** The line nearest to [p], at most [slop] units away. */
+    fun lineAt(lines: List<EditableLine>, g: PageGeometry, p: Pt, slop: Double): EditableLine? =
+        lines.map { l -> l to bounds(l, g).let { b -> kotlin.math.hypot(max(0.0, max(b.x - p.x, p.x - b.maxX)), max(0.0, max(b.y - p.y, p.y - b.maxY))) } }
+            .filter { it.second <= slop }.minByOrNull { it.second }?.first
 
     /** [a] with a new comment and review status, stamped as modified now. Unchanged values return [a] itself. */
     fun annotate(a: Annotation, comment: String?, status: ReviewStatus): Annotation {

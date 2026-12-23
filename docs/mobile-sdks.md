@@ -55,6 +55,11 @@ let pages = doc.extractText()                  // [PageTextContent]; pages: [0, 
 let text = doc.extractPlainText()              // with "===== Page n =====" headings; reading order (readingOrder: false for the file's order)
 let data = try doc.extractTextJSON()
 
+// Change a line of the text already on a page; one undo step
+let lines = await doc.textLines(page: 0)       // [EditableLine]: text, corners, font, size, colour; locked = why it can't be changed
+let r = try await doc.replaceText(page: 0, line: lines[3], with: "The corrected line")   // "" removes the line; throws EditTextError
+// r.substitute: the font used for letters the PDF's font lacks; r.narrowed < 1: the line was made narrower to fit
+
 // Compare two documents: a screen (the editor's share menu opens it too), or only the changes
 PDFStudioCompareView(first: oldDoc, second: newDoc)
 let result = TextCompare.compare(oldDoc.extractText(), newDoc.extractText())   // changes, words added and removed
@@ -102,6 +107,8 @@ PdfStudio.extractText(pdf).map { it.lines() }                        // lines an
 PdfStudio.extractPlainText(pdf)                                      // "===== Page n =====" headings, reading order, like web and server
 PdfStudio.extractTextJson(pdf)                                       // the web SDK's pdf-studio-text JSON
 TextCompare.compare(PdfStudio.extractText(old), PdfStudio.extractText(new))   // changed, added and removed text with boxes
+val line = PdfStudio.readTextLines(pdf, page = 0)[3]                 // text, corners, font, size, colour; locked = why it can't be changed
+PdfStudio.replaceText(pdf, outPdf, page = 0, line = line, text = "The corrected line")   // "" removes the line; throws EditTextException
 PdfStudio.readFormFields(pdf)                                        // text, checkbox, radio, dropdown and list fields with values
 PdfStudio.fillForm(pdf, mapOf("name" to "Jane Doe", "agree" to "true"), outPdf)   // flatten = true to burn them in
 PdfStudio.insertPages(pdf, other, outPdf, index = 1)                 // also insertBlankPage, extractPages, mergePdfs
@@ -115,9 +122,10 @@ With `readOnly = false` the viewer offers select, pen, highlighter, box, oval, l
 colour row, Undo and Save. Tapping a mark opens its details: author, date, comment, review status and Delete (read-only
 viewers show the comment). A **Form** button appears when the file has fillable fields; filled values show on the pages
 at once and are kept in the saved copy. `ViewerConfig(formsEnabled = false)` hides it. The **Pages** sheet has
-**Compare with another PDF…**; `ViewerConfig(compareEnabled = false)` hides it.
+**Compare with another PDF…**; `ViewerConfig(compareEnabled = false)` hides it. The **Edit text**
+tool changes the text already on the page; `ViewerConfig(textEditingEnabled = false)` hides it.
 
-`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, compareEnabled = false, readOnly = true)` turns features off. Office files need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
+`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, compareEnabled = false, textEditingEnabled = false, readOnly = true)` turns features off. Office files need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
 
 The library's consumer ProGuard rules (`consumer-rules.pro`) keep the PdfBox classes it loads by reflection. No extra rules are needed in the app.
 
@@ -128,6 +136,7 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 - The same annotation JSON and coordinate system as the web SDK (`shared/annotations.sample.json`, `shared/geometry-vectors.json`, which were produced from PDF.js).
 - Saved PDFs contain standard annotations, which Acrobat, Chrome and PDF.js show, plus PDF Studio's own `/PDFStudio` key. So the web and mobile SDKs reopen each other's files without loss, and annotations from other apps are imported too.
 - XFDF from Apryse WebViewer, including `<add>/<modify>/<delete>`, `TextColor`, squiggly, image stamps and hidden flags, gives the same result on every platform (`shared/xfdf/expected.json`).
+- Changing a line of existing text writes the same page content as the web app, byte for byte (`shared/edit-text.json`). Words that need a system font are drawn differently on each platform but stay real, searchable text.
 
 ## 4. Known gaps
 
@@ -136,6 +145,7 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 | iOS | Redaction marks, text recognition and Office files need a PDF Studio server (Office: convert with `/convert`, or keep using QuickLook). |
 | Android | Text recognition and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). Redaction is not available. |
 | Both | No signing on the device; signed files keep their signature when marks or form values are added. Emoji are drawn correctly in saved marks but may be missing from copied text. |
+| Both | Text editing works line by line: text does not wrap, and right-to-left lines, emoji and the text of scans can't be edited. |
 | Both | Extraction is text only: images and fonts come from the web app or the server's `/extract`. |
 | Both | Screen texts are the host app's; the SDK views use a few English labels (tool names) that the host app may need to translate. |
 
