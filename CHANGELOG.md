@@ -2,14 +2,17 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.3.0 (2026-12-23)
 
 ### Web
 - **Edit the text of a PDF.** The new *Edit the text of the PDF* tool (E) outlines every line of a page. Click one, correct
   it and save. The rest of the page stays where it is, the line keeps its font, size and colour, and undo brings the old
   text back. When the PDF's font lacks a letter, the word is written in a standard font of the same kind and the app says
-  so. The old text is removed from the file. For code: `TextEditSession` in the web app's source
-  (`web/src/sdk/editText.ts`).
+  so. The old text is removed from the file. Text does not wrap to the next line, and right-to-left lines and the text
+  of scans can't be edited. For code: `TextEditSession` in the web app's source (`web/src/sdk/editText.ts`).
+
+The iOS and Android SDKs, the React viewer (1.1.0 on npm) and the server (0.6.0) have no changes in this release.
+The React viewer and the server keep their versions.
 
 ## 1.2.0 (2026-12-22)
 
