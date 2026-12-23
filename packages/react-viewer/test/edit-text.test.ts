@@ -145,6 +145,23 @@ describe('fonts', () => {
     const items = (await read(bytes)).map((i) => i.str.trim());
     expect(items).toContain('rental');
   });
+  it('writes curly quotes and dashes in the standard font', async () => {
+    const { bytes, substitute } = await edit(await subset('BT /S 12 Tf 50 200 Td (pay the rent now) Tj ET'), 'pay the rent now', 'pay “the” rent – now');
+    expect(substitute).toBe('Helvetica');
+    expect((await linesOf(bytes))[0].text).toBe('pay “the” rent – now');
+  });
+  it('edits text with a negative font size', async () => {
+    const src = await pdf('q 1 0 0 -1 0 300 cm BT /F1 -12 Tf -1 0 0 1 150 250 Tm (Flipped) Tj ET Q');
+    const [line] = await linesOf(src);
+    expect(line.quad[0][0]).toBeCloseTo(150, 3);
+    expect(line.quad[1][0]).toBeGreaterThan(180);
+    expect(line.quad[3][1]).toBeGreaterThan(line.quad[0][1]);
+    const { bytes, narrowed } = await edit(src, 'Flipped', 'Flip');
+    expect(narrowed).toBe(1);
+    const [after] = await linesOf(bytes);
+    expect(after.text).toBe('Flip');
+    expect(after.quad[0][0]).toBeCloseTo(150, 3);
+  });
   it('uses the own font when the letters are there', async () => {
     expect((await edit(await subset('BT /S 12 Tf 50 200 Td (pay the rent now) Tj ET'), 'pay the rent now', 'pay ten now')).substitute).toBeUndefined();
   });
@@ -164,10 +181,52 @@ describe('fonts', () => {
     expect(substitute).toBe('NotoSansDevanagari-Regular');
     expect((await linesOf(bytes)).map((l) => [l.text, l.locked])).toEqual([['Name नमस्ते', undefined]]);
     expect((await contents(bytes)).join('')).toMatch(/ActualText <FEFF0928092E0938094D09240947>/i);
+    // text before or after the word leaves its letters together, and the word can still be read
+    const marks = async (b: Uint8Array) => {
+      const items = (await TextEditSession.open(b) as unknown as { read(p: number): { lines: { items: { g: { pos: number; show: { font: { name: string } } } | null }[] }[] } }).read(0).lines[0].items;
+      const at = items.flatMap((i) => (i.g?.show.font.name.includes('Devanagari') ? [i.g.pos] : []));
+      return at.map((x) => x - at[0]);
+    };
+    for (const now of ['Name नमस्ते x', 'Names नमस्ते', 'Names नमस्ते, x']) {
+      const next = (await edit(bytes, 'Name नमस्ते', now)).bytes;
+      expect((await linesOf(next)).map((l) => [l.text, l.locked])).toEqual([[now, undefined]]);
+      const was = await marks(bytes), is = await marks(next);
+      expect(is).toHaveLength(was.length + (now.includes(',') ? 1 : 0)); // the comma is part of the Hindi word
+      was.forEach((x, i) => expect(is[i]).toBeCloseTo(x, 2));
+    }
     // and it can be changed again, without the old label staying behind
     const again = (await edit(bytes, 'Name नमस्ते', 'Name')).bytes;
     expect((await linesOf(again)).map((l) => l.text.trim())).toEqual(['Name']);
     expect((await contents(again)).join('')).not.toContain('ActualText');
+  });
+  it('reads a labelled word drawn as a form of its own, as the phone apps write it, and edits around and through it', async () => {
+    // glyph 2 has no name in the font; the label says what both read as
+    const src = await pdf('BT /F1 12 Tf 50 200 Td (Name ) Tj ET q /Span <</ActualText <FEFF0915093F>>> BDC q 1 0 0 1 86 200 cm /W Do Q EMC Q', (doc, res) => {
+      const font = doc.context.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: 'ABCDEF+Deva', FirstChar: 1, Widths: [500, 500], Encoding: { Type: 'Encoding', Differences: [1, 'g1', 'g2'] },
+        ToUnicode: doc.context.register(doc.context.stream('1 beginbfchar <01> <0915> endbfchar')) });
+      const form = doc.context.stream(latin('BT /D 12 Tf <0102> Tj ET'), { Type: 'XObject', Subtype: 'Form', BBox: [0, -5, 50, 20], Resources: { Font: { D: font } } });
+      res.set(n('XObject'), doc.context.obj({ W: doc.context.register(form) }));
+    });
+    expect((await linesOf(src)).map((l) => [l.text, l.locked])).toEqual([['Name कि', undefined]]);
+    const moved = (await edit(src, 'Name कि', 'Names कि')).bytes;
+    expect((await linesOf(moved)).map((l) => [l.text, l.locked])).toEqual([['Names कि', undefined]]);
+    const gone = (await edit(moved, 'Names कि', 'Names')).bytes;
+    expect((await linesOf(gone)).map((l) => l.text)).toEqual(['Names']);
+    expect((await contents(gone)).join('')).not.toContain('ActualText');
+  });
+  it('takes the outer of two labels, and a label over a look-alike of a Chinese character', async () => {
+    const font = (map: string): [string, (doc: PDFDocument) => Record<string, unknown>] => ['D', (doc) => ({ Subtype: 'Type1', BaseFont: 'ABCDEF+Own', FirstChar: 1, Widths: [500, 500],
+      Encoding: { Type: 'Encoding', Differences: [1, 'g1', 'g2'] }, ToUnicode: doc.context.register(doc.context.stream(map)) })];
+    const make = (map: string, content: string) => pdf(content, (doc, res) => {
+      const [name, entries] = font(map);
+      (res.lookup(n('Font')) as PDFDict).set(n(name), doc.context.register(doc.context.obj({ Type: 'Font', ...entries(doc) } as never)));
+    });
+    // தி, with a label of the program's own around the second glyph
+    const nested = await make('2 beginbfchar <01> <0BA4> <02> <0BBF> endbfchar',
+      '/Span <</ActualText <FEFF0BA40BBF0BA4>>> BDC BT /D 12 Tf 50 200 Td <01> Tj /Span <</ActualText <FEFF0BBF0BA4>>> BDC <02> Tj EMC ET EMC');
+    expect((await linesOf(nested)).map((l) => [l.text, l.locked])).toEqual([['தித', undefined]]);
+    const radical = await make('2 beginbfchar <01> <2F47> <02> <672C> endbfchar', '/Span <</ActualText <FEFF65E5672C>>> BDC BT /D 12 Tf 50 200 Td <0102> Tj ET EMC');
+    expect((await linesOf(radical)).map((l) => [l.text, l.locked])).toEqual([['日本', undefined]]);
   });
   it('says which characters no font can write', async () => {
     const e = await edit(await pdf('BT /F1 12 Tf 50 200 Td (Hello) Tj ET'), 'Hello', 'Hello 日本').catch((x) => x);

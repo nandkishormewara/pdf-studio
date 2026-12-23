@@ -74,7 +74,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | Reading order: columns one after another, right-to-left pages, table rows as tab-separated lines | ✅ (+ server) | ✅ | ✅ | Same rules and order on every platform; mobile finds tables without ruling lines only |
 | Extract tables (with or without lines, merged cells) to Excel, CSV or JSON | ✅ (+ server) | — | — | Mobile apps can call the server's `/extract` |
 | Extract embedded images (PNG / JPEG, with where each is drawn) | ✅ (+ server) | — | — | Mobile apps can call the server's `/extract` |
-| Edit the text already in a PDF, one line at a time | ✅ | ❌ | ❌ | See §5c |
+| Edit the text already in a PDF, one line at a time | ✅ | ✅ | ✅ | See §5c |
 | Compare two PDFs: changed text side by side, or pages laid on top of each other | ✅ | ✅ | ✅ | Same changes found on every platform; see §5b |
 | List fonts (type, embedded, subset, pages) and export embedded font files | ✅ (+ server) | — | — | Font files are usually licensed (see §6) |
 
@@ -140,11 +140,13 @@ The same 19 cases (`mobile/shared/compare/cases.json`) are run on the web, iOS a
 
 ## 5c. Editing the text of a PDF
 
-The web app can correct the text that is already in a PDF. It works on the device, without the server.
+The web app and the iOS and Android editors can correct the text that is already in a PDF. It works on the device, without
+the server.
 
 - One line is changed at a time. What comes after the change on that line moves along; nothing else on the page moves.
 - The line keeps its font, size and colour. PDFs often contain only the letters they use. If a letter is missing, the whole
-  word is written in Helvetica, Times or Courier, whichever is closest, or in Noto Sans for Hindi. The app says so.
+  word is written in Helvetica, Times or Courier, whichever is closest, or in Noto Sans for Hindi. On iOS and
+  Android, letters outside those standard fonts are written in the system's own fonts. The app says so.
 - A line that gets too long is made narrower, down to 80%. Beyond that the app asks for a shorter text.
 - The old text is taken out of the file. This is not redaction: earlier saved copies, comments and document properties can
   still contain it.
@@ -167,7 +169,7 @@ The web app can correct the text that is already in a PDF. It works on the devic
 | Layers | Layers nested in Acrobat's style (a layer followed by its sub-layers, without a heading) are listed flat; layers the file leaves out of its list are still shown; locked layers can be switched; search finds text on hidden layers | Read the layer list with pdf-lib instead of pdf.js |
 | Translations | Hindi, Arabic and Malay screens are first versions, not yet reviewed by native speakers | Native-speaker review (contributions welcome) |
 | Extraction | Reading order is worked out from positions: columns that share a row with a heading or table below them across the whole page, columns whose section breaks line up, and layouts like sidebars can still come out in an unexpected order (switch reading order off to get the file's own order). On iPhone and Android, tables drawn with lines are read column by column unless their text also lines up (PDFKit and PdfBox give no ruling lines; the server and the web read them). Word boxes inside a run are estimates in the browser (exact on the server, iOS and Android). Hindi and other Indic text from office-made PDFs depends on the file's character map: the browser can produce broken words where the server (PDFium) reads them correctly. Scanned pages need OCR first. Server images lose transparency (soft masks); browser PNGs keep it. Extracted font files are usually licensed. Tables: borderless tables need three or more rows with two or more columns; a cell whose text wraps onto a second line without lines around it becomes its own row; tables split across pages come out as one table per page; scanned tables need OCR first | Reading-order analysis; use the server for Indic text; join tables across pages |
-| Editing text | Text does not wrap to the next line. Right-to-left lines, lines whose letters the PDF doesn't name, and the text of scans can't be edited. New characters must be in the PDF's font, Western European, or Hindi. Underlines and links are drawn separately and don't follow the text. A centred or right-aligned line keeps its start, not its centre or end | Wrap paragraphs; Arabic and Hebrew |
+| Editing text | Text does not wrap to the next line. Right-to-left lines, lines whose letters the PDF doesn't name, and the text of scans can't be edited. New characters must be in the PDF's font, Western European, or Hindi; iOS and Android write every left-to-right script their fonts have, but no emoji. Underlines and links are drawn separately and don't follow the text. A centred or right-aligned line keeps its start, not its centre or end | Wrap paragraphs; Arabic and Hebrew |
 | Comparing PDFs | Only the text of the pages is compared: not annotations, form entries, pictures or formatting (a word that only became bold is not a change). Pages without text need OCR first, or *Overlay*. Text that moved to another place is shown as removed and added. Thai, Lao and Khmer are compared in runs between spaces, not word by word. *Overlay* does not line up pages that were shifted or scanned at an angle | Compare formatting; align pages before laying them on top of each other |
 | SDK error messages | A few low-level messages (e.g. "This file is not valid XFDF.") are English only | Route them through translations |
 | Accessibility | Automated audit clean and keyboard tested; no full screen-reader session yet | VoiceOver / NVDA pass |
@@ -179,7 +181,7 @@ These are **not** in PDF Studio today. They are listed in no particular order; c
 
 | Feature | What it would be | Apryse equivalent |
 |---|---|---|
-| **Editing whole paragraphs** | Text editing on iOS and Android, paragraphs that wrap again, right-to-left lines, new fonts and sizes for existing text | Content editing |
+| **Editing whole paragraphs** | Paragraphs that wrap again, right-to-left lines, new fonts and sizes for existing text | Content editing |
 | **DOCX editor** | Edit Word documents directly in the browser, without converting to PDF | DOCX editor |
 | **Spreadsheet editor** | Edit Excel files in the browser | Spreadsheet editor |
 | **Smart data extraction** | Recognise forms, key-value pairs and tables with machine learning | IDP / smart data extraction |

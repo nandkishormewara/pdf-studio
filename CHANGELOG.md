@@ -2,6 +2,25 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### iOS and Android
+- **Edit the text of a PDF.** The editor has an *Edit text* tool. It outlines every line of a page. Tap one, correct it
+  and save, or delete the line. It works as on the web and writes the same page content. Letters the PDF's font lacks are
+  written with the phone's own fonts in every left-to-right script, for example Hindi, Tamil, Thai, Chinese and Japanese.
+  Right-to-left text, emoji and the text of scans can't be edited. Undo brings the old text back. A signed document
+  loses its valid signature, and the app asks first.
+- iOS, for code: `textLines(page:)` and `replaceText(page:line:with:)` on `StudioDocument`. `StudioTool` has a new case,
+  `editText`: a `switch` over all tools in your app needs it.
+- Android, for code: `PdfStudio.readTextLines` and `PdfStudio.replaceText`. `ViewerConfig(textEditingEnabled = false)`
+  hides the tool. It is on by default where editing is allowed (`readOnly = false`).
+
+### Web
+- Editing a line with Hindi in it no longer locks the line when the change comes before the Hindi word.
+- Curly quotes, dashes and the euro sign can be typed into a line whose font lacks them.
+- Lines written with a negative font size can be edited.
+- A bold line in Apple's system font keeps its bold look in words the PDF's font can't write.
+
 ## 1.3.0 (2026-12-23)
 
 ### Web

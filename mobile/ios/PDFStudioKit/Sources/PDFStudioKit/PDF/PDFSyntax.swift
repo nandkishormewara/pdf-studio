@@ -102,7 +102,7 @@ struct PDFParser {
         default:
             let t = token()
             // "5 0 R"
-            if Int(t) != nil {
+            if t.utf8.allSatisfy({ (0x30...0x39).contains($0) }) {
                 var ahead = self
                 ahead.skip()
                 if ahead.at < b.count, (0x30...0x39).contains(b[ahead.at]) {
@@ -110,7 +110,8 @@ struct PDFParser {
                     ahead.skip()
                     if Int(g) != nil, ahead.at < b.count, b[ahead.at] == 0x52, ahead.at + 1 >= b.count || !Self.isRegular(b[ahead.at + 1]) {
                         at = ahead.at + 1
-                        return .raw("\(t) \(g) R")
+                        // a number too large to be one refers to nothing
+                        return .raw(Int(t) == nil ? "null" : "\(t) \(g) R")
                     }
                 }
             }

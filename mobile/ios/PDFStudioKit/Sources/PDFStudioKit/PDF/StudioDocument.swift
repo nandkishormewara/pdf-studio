@@ -35,6 +35,8 @@ public final class StudioDocument: ObservableObject {
     private struct Snapshot {
         let annotations: [Annotation]
         let pages: [PageState]
+        /// editing the text of a page makes a new document; undo goes back to the one before
+        let pdf: PDFDocument
     }
     private var past: [Snapshot] = []
     private var future: [Snapshot] = []
@@ -122,14 +124,22 @@ public final class StudioDocument: ObservableObject {
            let copy = PDFDocument(data: open), !copy.isLocked, copy.pageCount == pdf.pageCount {
             pdf = copy
         }
-        if !permissions.fillForms {
-            heldFields = (0..<pdf.pageCount).flatMap { pdf.page(at: $0)?.annotations ?? [] }.filter { $0.type == "Widget" && !$0.isReadOnly }
-            for w in heldFields { w.isReadOnly = true }
-        }
+        holdFields()
         importExisting(names: AnnotationNames(data: data, password: password))
         opened = annotations
         isLocked = false
         return true
+    }
+
+    private func holdFields() {
+        guard !permissions.fillForms else { return }
+        let fields = widgets.filter { !$0.isReadOnly }
+        for w in fields { w.isReadOnly = true }
+        heldFields += fields
+    }
+
+    private var widgets: [PDFAnnotation] {
+        (0..<pdf.pageCount).flatMap { pdf.page(at: $0)?.annotations ?? [] }.filter { $0.type == "Widget" }
     }
 
     public func geometry(page index: Int) -> PageGeometry {
@@ -189,13 +199,14 @@ public final class StudioDocument: ObservableObject {
         restore(next)
     }
 
-    private var snapshot: Snapshot { Snapshot(annotations: annotations, pages: pageStates) }
+    private var snapshot: Snapshot { Snapshot(annotations: annotations, pages: pageStates, pdf: pdf) }
 
     private var pageStates: [PageState] {
         (0..<pdf.pageCount).compactMap { pdf.page(at: $0) }.map { PageState(page: $0, rotation: $0.rotation) }
     }
 
     private func restore(_ s: Snapshot) {
+        if s.pdf !== pdf { switchTo(s.pdf) }
         if s.pages != pageStates { setPages(s.pages) }
         apply(s.annotations)
     }
@@ -213,6 +224,68 @@ public final class StudioDocument: ObservableObject {
             pdf.insert(state.page, at: i)
         }
         while pdf.pageCount > target.count { pdf.removePage(at: pdf.pageCount - 1) }
+        pagesVersion += 1
+    }
+
+    // MARK: - Text
+
+    private let textEditor = TextEditor()
+    private var textKey: TextEditor.Key { .init(document: ObjectIdentifier(pdf), version: pagesVersion) }
+
+    /// The lines of text on a page (0-based) that `replaceText` can change. Empty for a scan, and for a file that can't
+    /// be read closely enough.
+    public func textLines(page: Int) async -> [EditableLine] {
+        guard !isLocked, (0..<pdf.pageCount).contains(page) else { return [] }
+        let key = textKey
+        if let lines = await textEditor.lines(page: page, key: key) { return lines }
+        guard key == textKey, let data = pdf.dataRepresentation() else { return [] }
+        return await textEditor.lines(page: page, key: key, data: data)
+    }
+
+    /// Changes one line of the page's own text (from `textLines`); an empty `text` removes it. Undoable. The old text is
+    /// gone from saved copies, and a digital signature is no longer valid. Throws `EditTextError`.
+    @discardableResult
+    public func replaceText(page: Int, line: EditableLine, with text: String) async throws -> TextEditResult {
+        guard !isLocked, permissions.modify else { throw EditTextError.notAllowed }
+        guard (0..<pdf.pageCount).contains(page) else { throw EditTextError.changed }
+        let key = textKey
+        guard let data = pageData() else { throw EditTextError.notEditable }
+        let (changed, result) = try await textEditor.replace(data, page: page, line: line, with: text)
+        guard key == textKey else { throw EditTextError.changed }
+        guard let next = PDFDocument(data: changed), next.pageCount == pdf.pageCount else { throw EditTextError.notEditable }
+        let marks = annotations
+        checkpoint()
+        switchTo(next)
+        holdFields()
+        apply(marks)
+        return result
+    }
+
+    /// The document without the marks of the model, which are put on again later.
+    private func pageData() -> Data? {
+        let marks = annotations.compactMap { a in live[a.id].flatMap { m in m.page.map { ($0, m) } } }
+        for (page, mark) in marks { page.removeAnnotation(mark) }
+        for w in heldFields { w.isReadOnly = false }
+        defer {
+            for (page, mark) in marks { page.addAnnotation(mark) }
+            for w in heldFields { w.isReadOnly = true }
+        }
+        return pdf.dataRepresentation()
+    }
+
+    /// Goes on with another version of the document. What was filled into the form stays; `apply` puts the marks on.
+    private func switchTo(_ next: PDFDocument) {
+        for (_, annot) in live { annot.page?.removeAnnotation(annot) }
+        live.removeAll()
+        let key = { (w: PDFAnnotation) in "\(w.fieldName ?? "")|\(w.widgetFieldType.rawValue)|\(w.buttonWidgetStateString)" }
+        let filled = Dictionary(widgets.map { (key($0), $0) }, uniquingKeysWith: { a, _ in a })
+        pdf = next
+        for w in widgets {
+            guard w.fieldName != nil, let from = filled[key(w)] else { continue }
+            if w.widgetFieldType == .button {
+                if w.buttonWidgetState != from.buttonWidgetState { w.buttonWidgetState = from.buttonWidgetState }
+            } else if w.widgetFieldType != .signature, w.widgetStringValue ?? "" != from.widgetStringValue ?? "" { w.widgetStringValue = from.widgetStringValue }
+        }
         pagesVersion += 1
     }
 

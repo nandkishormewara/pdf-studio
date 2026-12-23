@@ -118,4 +118,20 @@ class EditingTest {
         assertFalse(Editing.closesPolygon(pts, Pt(120.0, 100.0), slop = 8.0))
         assertFalse(Editing.closesPolygon(pts.take(2), Pt(100.0, 100.0), slop = 8.0))
     }
+
+    @Test fun aTapPicksTheNearestLineOfText() {
+        fun line(id: Int, y: Double) = com.pdfstudio.sdk.EditableLine(id, "Line $id",
+            listOf(com.pdfstudio.sdk.PdfPoint(50.0, y), com.pdfstudio.sdk.PdfPoint(150.0, y), com.pdfstudio.sdk.PdfPoint(150.0, y + 10), com.pdfstudio.sdk.PdfPoint(50.0, y + 10)),
+            10.0, "Helvetica", com.pdfstudio.sdk.FontFamilyKind.SANS, bold = false, italic = false, color = "#000000")
+        for (rotation in listOf(0, 90, 180, 270)) {
+            val g = com.pdfstudio.sdk.PageGeometry(com.pdfstudio.sdk.PdfRect(0.0, 0.0, 600.0, 800.0), rotation)
+            val lines = listOf(line(1, 700.0), line(2, 685.0)) // 5 units apart
+            fun at(x: Double, y: Double) = Editing.lineAt(lines, g, g.toPage(com.pdfstudio.sdk.PdfPoint(x, y)), slop = 20.0)?.id
+            assertEquals(1, at(60.0, 705.0)); assertEquals(2, at(60.0, 690.0))
+            assertEquals("in the gap, nearer to the first", 1, at(60.0, 699.0))
+            assertEquals("in the gap, nearer to the second", 2, at(60.0, 696.0))
+            assertEquals("beside the line", 2, at(165.0, 690.0))
+            assertNull(at(200.0, 690.0)); assertNull(at(60.0, 750.0))
+        }
+    }
 }
