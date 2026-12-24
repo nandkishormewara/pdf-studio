@@ -60,6 +60,12 @@ let lines = await doc.textLines(page: 0)       // [EditableLine]: text, corners,
 let r = try await doc.replaceText(page: 0, line: lines[3], with: "The corrected line")   // "" removes the line; throws EditTextError
 // r.substitute: the font used for letters the PDF's font lacks; r.narrowed < 1: the line was made narrower to fit
 
+// A document shared from the web app: everyone's marks and form entries as they are made
+if let link = SharedDocumentLink(url: url) {   // https://…/#share=…; nil = not a sharing link
+    PDFStudioSharedDocumentView(link: link, name: currentUser.name, server: PDFStudioServer(string: "https://pdf.example.com"))
+}                                              // server: for links that don't name one; other servers are asked about first
+let shared = try await StudioDocument.openShared(link, name: "Asha", server: server)   // for your own screen: shared.sharing, leaveSharing()
+
 // Compare two documents: a screen (the editor's share menu opens it too), or only the changes
 PDFStudioCompareView(first: oldDoc, second: newDoc)
 let result = TextCompare.compare(oldDoc.extractText(), newDoc.extractText())   // changes, words added and removed
@@ -94,7 +100,7 @@ cd mobile/android
 
 ### Add to an app
 
-Either include the module (`include(":pdfstudio")` with `project(":pdfstudio").projectDir = …`), or copy the AAR. With the AAR, also add its dependencies (PdfBox-Android, kotlinx-serialization-json, Compose), because an AAR doesn't carry them. If you are replacing PDFTron, remove `com.pdftron:pdftron` and `com.pdftron:tools`.
+Either include the module (`include(":pdfstudio")` with `project(":pdfstudio").projectDir = …`), or copy the AAR. With the AAR, also add its dependencies (PdfBox-Android, kotlinx-serialization-json, OkHttp, Compose: the list is in the [README](../README.md#android)), because an AAR doesn't carry them. If you are replacing PDFTron, remove `com.pdftron:pdftron` and `com.pdftron:tools`.
 
 ```kotlin
 PdfStudio.init(context)                                              // once, e.g. Application.onCreate
@@ -115,6 +121,7 @@ PdfStudio.insertPages(pdf, other, outPdf, index = 1)                 // also ins
 PdfStudio.readOutline(pdf)                                           // bookmarks: title, page, level
 PdfStudio.keepsSignatures(pdf)                                       // true: marks can be added without breaking a signature
 PdfStudioServer("https://pdf.example.com").recognizeText(scan, outPdf, listOf("eng", "hin"))   // text on scanned pages; call off the main thread
+SharedDocumentLink.parse(text)?.let { PdfStudioViewer.openShared(context, it, name = user.name, server = "https://pdf.example.com") }   // a document shared from the web app; null = not a sharing link
 PdfStudio.editPages(pdf, outPdf, listOf(PageOp.Rotate(0), PageOp.Move(from = 2, to = 0), PageOp.Delete(3)))  // marks follow their page
 ```
 
@@ -136,6 +143,7 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 - The same annotation JSON and coordinate system as the web SDK (`shared/annotations.sample.json`, `shared/geometry-vectors.json`, which were produced from PDF.js).
 - Saved PDFs contain standard annotations, which Acrobat, Chrome and PDF.js show, plus PDF Studio's own `/PDFStudio` key. So the web and mobile SDKs reopen each other's files without loss, and annotations from other apps are imported too.
 - XFDF from Apryse WebViewer, including `<add>/<modify>/<delete>`, `TextColor`, squiggly, image stamps and hidden flags, gives the same result on every platform (`shared/xfdf/expected.json`).
+- A shared document ends up the same for everyone, on the web, iOS and Android (`shared/shared-marks.json`, and the random three-person check in each test suite).
 - Changing a line of existing text writes the same page content as the web app, byte for byte (`shared/edit-text.json`). Words that need a system font are drawn differently on each platform but stay real, searchable text.
 
 ## 4. Known gaps
@@ -145,6 +153,7 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 | iOS | Redaction marks, text recognition and Office files need a PDF Studio server (Office: convert with `/convert`, or keep using QuickLook). |
 | Android | Text recognition and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). Redaction is not available. |
 | Both | No signing on the device; signed files keep their signature when marks or form values are added. Emoji are drawn correctly in saved marks but may be missing from copied text. |
+| Both | Shared documents can be joined, not started: sharing starts in the web app. The app decides how a link reaches it (paste, QR code, its own link handling). |
 | Both | Text editing works line by line: text does not wrap, and right-to-left lines, emoji and the text of scans can't be edited. |
 | Both | Extraction is text only: images and fonts come from the web app or the server's `/extract`. |
 | Both | Screen texts are the host app's; the SDK views use a few English labels (tool names) that the host app may need to translate. |
@@ -156,6 +165,6 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 - [ ] The app build that includes the change passes a manual check on both platforms: open, search, thumbnails, markup, save.
 - [ ] Saved markup (XFDF) from your own backend's test environment opens correctly on both platforms.
 - [ ] The tag or AAR version is recorded in the app's release notes.
-- [ ] Android: the app's open-source licences screen shows `assets/pdfstudio/THIRD-PARTY-NOTICES.txt` (PdfBox-Android, Liberation Sans, kotlinx.serialization, AndroidX). iOS adds no notices. The notices file is regenerated with `scripts/gen_third_party_notices.py` after a dependency change.
+- [ ] Android: the app's open-source licences screen shows `assets/pdfstudio/THIRD-PARTY-NOTICES.txt` (PdfBox-Android, Liberation Sans, kotlinx.serialization, OkHttp, AndroidX). iOS adds no notices. The notices file is regenerated with `scripts/gen_third_party_notices.py` after a dependency change.
 
 Rolling back an SDK means shipping an app update with the previous SDK version. Installed apps can't be downgraded remotely, so if you are replacing another PDF SDK, keep the switch behind a remote feature flag (add one if the app has none) until it has been stable for a while ([migrating from PDFTron](migrating-from-pdftron.md#rolling-out-safely)).
