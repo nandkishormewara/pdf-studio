@@ -59,6 +59,20 @@ jobs:
         working-directory: server
       - run: python -m pytest -q
         working-directory: server
+      - name: Sharing through nginx
+        run: |
+          sudo apt-get install -y --no-install-recommends nginx
+          # the site file, installed the way deploy/ubuntu/setup-server.sh does it
+          sed "s/SERVER_NAME/localhost/" deploy/ubuntu/nginx-pdf-studio.conf | sudo tee /etc/nginx/sites-available/pdf-studio > /dev/null
+          sudo ln -sf /etc/nginx/sites-available/pdf-studio /etc/nginx/sites-enabled/pdf-studio
+          sudo rm -f /etc/nginx/sites-enabled/default
+          sudo mkdir -p /opt/pdf-studio/web && echo '<!doctype html><title>PDF Studio</title>' | sudo tee /opt/pdf-studio/web/index.html > /dev/null
+          sudo nginx -t
+          sudo systemctl restart nginx
+          cd server
+          PDFSTUDIO_SHARING=1 PDFSTUDIO_DATA_DIR="$RUNNER_TEMP/data" python -m uvicorn app.main:app --port 8787 --workers 2 --log-level warning &
+          curl -sSf --retry 30 --retry-all-errors --retry-delay 1 http://localhost/pdf-api/health > /dev/null
+          python tests/check_proxy.py http://localhost
 
   ios:
     name: iOS SDK
