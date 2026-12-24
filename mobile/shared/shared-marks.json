@@ -1,0 +1,634 @@
+{
+ "about": "Marks from other people in a shared document: which ones every SDK accepts. Each has the id \"a\".",
+ "accepted": {
+  "rectangle": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "line": {
+   "id": "a",
+   "page": 0,
+   "kind": "line",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "points": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 1,
+     "y": 1
+    }
+   ]
+  },
+  "area": {
+   "id": "a",
+   "page": 0,
+   "kind": "area",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "points": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 9,
+     "y": 0
+    },
+    {
+     "x": 9,
+     "y": 9
+    }
+   ],
+   "measure": {
+    "factor": 0.5,
+    "unit": "m",
+    "precision": 2
+   }
+  },
+  "ink": {
+   "id": "a",
+   "page": 0,
+   "kind": "ink",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "paths": [
+    [
+     {
+      "x": 0,
+      "y": 0
+     },
+     {
+      "x": 1.5,
+      "y": 2.5
+     }
+    ],
+    [
+     {
+      "x": 4,
+      "y": 4
+     }
+    ]
+   ]
+  },
+  "highlight": {
+   "id": "a",
+   "page": 0,
+   "kind": "highlight",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "rects": [
+    {
+     "x": 1,
+     "y": 1,
+     "w": 9,
+     "h": 9
+    }
+   ]
+  },
+  "text with styles": {
+   "id": "a",
+   "page": 0,
+   "kind": "freetext",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "text": "Hi नमस्ते",
+   "fontSize": 14,
+   "richText": [
+    {
+     "text": "Hi ",
+     "bold": true
+    },
+    {
+     "text": "नमस्ते",
+     "color": "#111111"
+    }
+   ],
+   "inset": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "callout": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 5
+    }
+   ]
+  },
+  "signature": {
+   "id": "a",
+   "page": 0,
+   "kind": "signature",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "image": "data:image/png;base64,iVBORw0KGgo="
+  },
+  "comment and fill": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "accepted",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "comment": "Looks right",
+   "fill": "#ffd84d"
+  }
+ },
+ "ignored": {
+  "colour that is not a colour": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "url(https://example.com/x)",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "fill that is not a colour": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "fill": "red;x"
+  },
+  "rectangle without a box": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "box with text in it": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": "x",
+    "h": 1
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "box without a height": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 1
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "page before the first": {
+   "id": "a",
+   "page": -1,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "page and a half": {
+   "id": "a",
+   "page": 1.5,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "unknown kind": {
+   "id": "a",
+   "page": 0,
+   "kind": "script",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "line without points": {
+   "id": "a",
+   "page": 0,
+   "kind": "line",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "line with one point": {
+   "id": "a",
+   "page": 0,
+   "kind": "line",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "points": [
+    {
+     "x": 0,
+     "y": 0
+    }
+   ]
+  },
+  "highlight without boxes": {
+   "id": "a",
+   "page": 0,
+   "kind": "highlight",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "rects": []
+  },
+  "ink with an empty stroke": {
+   "id": "a",
+   "page": 0,
+   "kind": "ink",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "paths": [
+    []
+   ]
+  },
+  "area with two points": {
+   "id": "a",
+   "page": 0,
+   "kind": "area",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "points": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 1,
+     "y": 1
+    }
+   ]
+  },
+  "picture from a website": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "image": "https://example.com/x.png"
+  },
+  "unknown status": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "x",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "measure with 500 decimals": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "measure": {
+    "factor": 1,
+    "unit": "m",
+    "precision": 500
+   }
+  },
+  "measure without a unit": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "measure": {
+    "factor": 1,
+    "precision": 2
+   }
+  },
+  "style that is nothing": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "richText": [
+    null
+   ]
+  },
+  "comment that is a number": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "comment": 5
+  },
+  "no author": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  },
+  "inset with three sides": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "inset": [
+    1,
+    2,
+    3
+   ]
+  },
+  "callout with one point": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "opacity": 1,
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z",
+   "callout": [
+    {
+     "x": 0,
+     "y": 0
+    }
+   ]
+  },
+  "no opacity": {
+   "id": "a",
+   "page": 0,
+   "kind": "rect",
+   "color": "#e5484d",
+   "strokeWidth": 2,
+   "rect": {
+    "x": 1,
+    "y": 2,
+    "w": 30,
+    "h": 40
+   },
+   "status": "none",
+   "author": "User 1",
+   "createdAt": "2026-12-24T06:00:00.000Z",
+   "modifiedAt": "2026-12-24T06:00:00.000Z"
+  }
+ }
+}
