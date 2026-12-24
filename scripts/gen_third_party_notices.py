@@ -42,6 +42,8 @@ def android() -> None:
          "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.", None),
         (f"kotlinx.serialization {ver('org.jetbrains.kotlinx:kotlinx-serialization-json')}", "Apache-2.0",
          "Copyright JetBrains s.r.o. and the kotlinx.serialization contributors. https://github.com/Kotlin/kotlinx.serialization", None),
+        (f"OkHttp {ver('com.squareup.okhttp3:okhttp')} and Okio", "Apache-2.0",
+         "Copyright Square, Inc. https://github.com/square/okhttp https://github.com/square/okio", None),
         ("AndroidX libraries and Jetpack Compose (core-ktx, activity-compose, compose-ui, foundation, material3)", "Apache-2.0",
          "Copyright The Android Open Source Project. https://developer.android.com/jetpack/androidx", None),
     ]

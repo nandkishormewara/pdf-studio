@@ -34,7 +34,8 @@ Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app
 - **Extract:** text, tables (to Excel or CSV), images and fonts.
 - **Edit text:** correct the text already in a PDF, line by line, on the web, iOS and Android.
 - **Compare:** two versions of a PDF, by their text or laid on top of each other.
-- **Work together:** share a document from the web app, and several people can mark it up at the same time (needs the server).
+- **Work together:** share a document from the web app, and several people can mark it up at the same time on the web, iOS and
+  Android (needs the server).
 - **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction,
   PAdES sign and verify.
 
@@ -112,6 +113,7 @@ dependencies {
     implementation(files("libs/pdfstudio-release.aar"))
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")   // after 1.5.0: shared documents
     implementation(platform("androidx.compose:compose-bom:2025.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

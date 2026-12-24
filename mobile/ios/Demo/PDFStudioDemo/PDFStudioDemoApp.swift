@@ -14,6 +14,9 @@ struct ContentView: View {
     @State private var importing = false
     @State private var comparing = false
     @State private var error: String?
+    @State private var joining = false
+    @State private var linkText = ""
+    @State private var link: SharedDocumentLink?
     @AppStorage("pdfstudio.serverURL") private var serverURL = ""
 
     var body: some View {
@@ -29,6 +32,7 @@ struct ContentView: View {
                     NavigationLink("Scanned page") { EditorScreen(document: Samples.scan()) }
                     Button("Compare two versions") { comparing = true }
                     Button("Open a PDF…") { importing = true }
+                    Button("Open a shared document…") { joining = true }
                 } header: {
                     Text("Editor")
                 } footer: {
@@ -52,6 +56,12 @@ struct ContentView: View {
             }
             .navigationTitle("PDF Studio")
             .navigationDestination(item: $opened) { EditorScreen(document: $0) }
+            .navigationDestination(item: $link) { PDFStudioSharedDocumentView(link: $0, server: PDFStudioServer(string: serverURL) ?? PDFStudioServer(string: "http://localhost:8787")) }
+            .alert("Open a shared document", isPresented: $joining) {
+                TextField("https://…/#share=…", text: $linkText).textInputAutocapitalization(.never).autocorrectionDisabled()
+                Button("Cancel", role: .cancel) {}
+                Button("Open") { if let l = SharedDocumentLink(linkText) { link = l } else { error = "That is not a link to a shared document." } }
+            } message: { Text("Paste the link from Share in the web app.") }
             .fullScreenCover(isPresented: $comparing) { PDFStudioCompareView(first: Samples.agreement(changed: false), second: Samples.agreement(changed: true)) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf]) { result in
                 guard case .success(let url) = result else { return }
