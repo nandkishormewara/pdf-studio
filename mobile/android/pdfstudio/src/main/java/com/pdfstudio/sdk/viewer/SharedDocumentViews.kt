@@ -131,7 +131,7 @@ internal fun PeopleSheet(sharing: Sharing, onDismiss: () -> Unit, onPage: (Int) 
                 }
             }
             Text("After leaving, the document stays open here as your own copy.", style = MaterialTheme.typography.bodySmall)
-            Text("Changing pages, editing text and text recognition are off while the document is shared.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
+            Text("Changing pages, editing text, text recognition and applying redactions are off while the document is shared.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onLeave) { Text("Leave", color = MaterialTheme.colorScheme.error) }

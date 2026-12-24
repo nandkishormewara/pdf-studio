@@ -17,7 +17,9 @@ internal enum class Tool(val label: String, val drag: Boolean = true) {
     LINE("Line"), ARROW("Arrow"), TEXT("Text", drag = false), NOTE("Note", drag = false),
     DISTANCE("Distance"), PERIMETER("Perimeter", drag = false), AREA("Area", drag = false),
     /** Changes the text that is already on the page. */
-    EDIT_TEXT("Edit text", drag = false);
+    EDIT_TEXT("Edit text", drag = false),
+    /** Marks an area whose content a server removes. */
+    REDACT("Redact");
 
     val asksForText get() = this == TEXT || this == NOTE
     /** Tap to add points, then finish (Done, or tap the first point). */
@@ -52,6 +54,9 @@ internal object Editing {
             )
             Tool.DISTANCE -> if (measure == null || kotlin.math.hypot(b.x - a.x, b.y - a.y) < 4) null else Annotation(
                 page = page, kind = AnnotationKind.DISTANCE, color = color, strokeWidth = 2.0, points = listOf(a, b), measure = measure, author = author,
+            )
+            Tool.REDACT -> if (span.w < 3 && span.h < 3) null else Annotation(
+                page = page, kind = AnnotationKind.REDACT, color = "#e5484d", strokeWidth = 1.0, rect = span, author = author,
             )
             Tool.VIEW, Tool.TEXT, Tool.NOTE, Tool.PERIMETER, Tool.AREA, Tool.EDIT_TEXT -> null
         }
