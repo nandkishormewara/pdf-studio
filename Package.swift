@@ -1,6 +1,6 @@
 // swift-tools-version: 6.0
 // Lets apps add PDF Studio's iOS SDK by this repository's URL:
-//   .package(url: "https://github.com/nandkishormewara/pdf-studio", from: "1.4.0")
+//   .package(url: "https://github.com/nandkishormewara/pdf-studio", from: "1.5.0")
 // The SDK and its tests live in mobile/ios/PDFStudioKit (run `swift test` there).
 import PackageDescription
 

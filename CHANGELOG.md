@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.5.0 (2026-12-24)
 
 ### Web and server
 - **Live collaboration.** *Share* uploads the open document to your PDF Studio server and gives two links: one for
@@ -14,6 +14,8 @@ All notable changes are listed here. The project follows [semantic versioning](h
   [Server and deployment](docs/server-and-deployment.md#8a-shared-documents).
 - While a document is shared, tools that change the file itself are off: pages, text editing, OCR, applying redactions
   and digital signing. Password-protected PDFs can't be shared.
+
+The iOS and Android SDKs and the React viewer (1.1.0 on npm) have no changes in this release. The server is now 0.7.0.
 
 ## 1.4.0 (2026-12-24)
 
