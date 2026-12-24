@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## 1.4.0 (2026-12-23)
+## 1.4.0 (2026-12-24)
 
 ### iOS and Android
 - **Edit the text of a PDF.** The editor has an *Edit text* tool. It outlines every line of a page. Tap one, correct it
