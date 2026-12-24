@@ -46,6 +46,11 @@ class Settings:
     tsa_url: str | None = os.environ.get("PDFSTUDIO_TSA_URL") or None
     # Extra PEM bundle of trusted roots used when verifying signatures.
     trust_roots_pem: str | None = os.environ.get("PDFSTUDIO_TRUST_ROOTS") or None
+    # Shared documents (live collaboration). Off by default: unlike every other tool, it keeps documents on the server.
+    sharing: bool = os.environ.get("PDFSTUDIO_SHARING", "").strip().lower() in ("1", "true", "yes", "on")
+    sharing_days: float = float(os.environ.get("PDFSTUDIO_SHARING_DAYS", "7"))
+    sharing_max_mb: int = int(os.environ.get("PDFSTUDIO_SHARING_MAX_MB", "5000"))
+    sharing_max_people: int = int(os.environ.get("PDFSTUDIO_SHARING_MAX_PEOPLE", "30"))
     workers: int = max(1, (os.cpu_count() or 2) // 2)
 
 

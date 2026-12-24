@@ -2,6 +2,19 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Web and server
+- **Live collaboration.** *Share* uploads the open document to your PDF Studio server and gives two links: one for
+  editing, one for viewing only. Everyone who opens a link sees the others' marks, comments and form entries as they are
+  made, who else is there and which page they are on. Undo takes back only your own changes. Work done while the
+  connection is down is sent when it returns. *Stop sharing* deletes the document from the server.
+- Sharing is **off by default**, because it is the one feature that keeps documents on the server. Turn it on with
+  `PDFSTUDIO_SHARING=1` (server 0.7.0). Behind nginx or another proxy, WebSocket upgrades must be passed on: see
+  [Server and deployment](docs/server-and-deployment.md#8a-shared-documents).
+- While a document is shared, tools that change the file itself are off: pages, text editing, OCR, applying redactions
+  and digital signing. Password-protected PDFs can't be shared.
+
 ## 1.4.0 (2026-12-24)
 
 ### iOS and Android

@@ -74,7 +74,7 @@ flowchart LR
 | Component | What it is | Needs a server? | State it keeps |
 |---|---|---|---|
 | **Web app** | Static site built from `web/` (`web/dist`) | Only a static host | Autosave in each user's browser (localStorage) |
-| **PDF Studio server** | Python 3.12 + FastAPI in `server/` | Yes, if Tools / Office files are wanted | None: each request works in a temporary folder that is deleted afterwards. Only the development signing certificate is written to `PDFSTUDIO_DATA_DIR` |
+| **PDF Studio server** | Python 3.12 + FastAPI in `server/` | Yes, if Tools / Office files are wanted | None: each request works in a temporary folder that is deleted afterwards. Only the development signing certificate is written to `PDFSTUDIO_DATA_DIR`. With sharing turned on, shared documents are kept there too ([8a](#8a-shared-documents)) |
 | **iOS / Android SDKs** | Libraries inside your iOS / Android apps ([mobile SDKs](mobile-sdks.md)) | No (server optional for Office files) | None of their own |
 | **React viewer component** | `packages/react-viewer` (`@pdf-studio/react-viewer`), built into your React app | No | None: the host app saves XFDF / PDFs through its own backend ([migrating from PDFTron](migrating-from-pdftron.md#web-webviewer--pdftronwebviewer)) |
 
@@ -132,13 +132,13 @@ Check: `curl http://127.0.0.1:8787/health` shows `"ok": true` and each feature `
 
 ```bash
 cd server
-docker build -t pdf-studio-server:0.6.0 .
+docker build -t pdf-studio-server:0.7.0 .
 docker run -d --name pdf-studio -p 8787:8787 \
   -e PDFSTUDIO_ALLOWED_ORIGINS=https://pdf.example.com \
   -e PDFSTUDIO_SIGN_P12=/certs/org-signer.p12 \
   --env-file /secure/pdfstudio-secrets.env \
   -v /secure/certs:/certs:ro -v pdfstudio-data:/home/pdfstudio/data \
-  pdf-studio-server:0.6.0
+  pdf-studio-server:0.7.0
 ```
 
 *Template:* host names and paths are placeholders. `pdfstudio-secrets.env` holds one line, `PDFSTUDIO_SIGN_P12_PASSWORD=…`, written by your secret manager. Never put the password on the command line or in the repository.
@@ -164,7 +164,11 @@ The image runs 2 Uvicorn workers. The per-tool concurrency limits (convert 2, OC
 | `PDFSTUDIO_SIGN_P12_PASSWORD` | — | Its password (secret) |
 | `PDFSTUDIO_TSA_URL` | — | RFC 3161 timestamp server; enables PAdES B-T |
 | `PDFSTUDIO_TRUST_ROOTS` | — | PEM bundle of extra trusted roots for `/verify` |
-| `PDFSTUDIO_DATA_DIR` | `server/data` | Where the development certificate is created and kept |
+| `PDFSTUDIO_DATA_DIR` | `server/data` | Where the development certificate and shared documents are kept |
+| `PDFSTUDIO_SHARING` | off | `1` turns on shared documents ([8a](#8a-shared-documents)) |
+| `PDFSTUDIO_SHARING_DAYS` | `7` | A shared document is deleted after this many days in which nobody opened it |
+| `PDFSTUDIO_SHARING_MAX_MB` | `5000` | Space for all shared PDFs together. When it is full, new documents can't be shared |
+| `PDFSTUDIO_SHARING_MAX_PEOPLE` | `30` | People in one document at the same time |
 
 ## 6. API summary
 
@@ -180,6 +184,7 @@ All endpoints take `multipart/form-data`. PDF results come back as `application/
 | `POST /verify` | Checks every signature: intact, trusted, coverage | pyHanko |
 | `POST /optimize` | Linearize ("fast web view"), recompress, optionally downsample images; refuses signed files | pikepdf + Pillow |
 | `POST /extract` | Text with positions and fonts, embedded images, font list and font files (JSON, ZIP or plain text) | PDFium + pikepdf + Pillow |
+| `/shared…` | Shared documents: create, download, live connection, stop (only when turned on) | SQLite + WebSocket |
 | `GET /certificate.pem` | The current signing certificate | — |
 
 ## 7. Signing certificates
@@ -231,10 +236,22 @@ Keep the `.p12` and its password outside the repository, in a secrets manager or
 | What | How | Notes |
 |---|---|---|
 | Web app | Put the previous `index.html` back (the old `assets/*` files are still there) and invalidate `/index.html` | Users' autosaved annotations are in their browsers and are not affected |
-| Server | Route traffic back to the previous image / container | The server keeps no data, so nothing needs migrating back |
+| Server | Route traffic back to the previous image / container | Nothing needs migrating back. Versions before 0.7.0 don't know shared documents: their links stop working until 0.7.0 is back |
 | Signing certificate | Restore the previous `.p12` and password | Documents signed in between remain valid with the certificate that signed them |
 
-There is no database, so there are no migrations and no data rollback.
+There are no migrations. The only database is the one for shared documents, which creates itself.
+
+## 8a. Shared documents
+
+Live collaboration is off until you set `PDFSTUDIO_SHARING=1`, because it is the one feature that **keeps documents on the server**.
+
+- **What is kept:** the PDFs and one SQLite database (marks, form entries, names of the people connected) in `PDFSTUDIO_DATA_DIR/shared`, readable only by the server's user. They are not encrypted by PDF Studio: use an encrypted disk if you need that.
+- **For how long:** until the person who shared the document stops sharing, or nobody has opened it for `PDFSTUDIO_SHARING_DAYS`. The link stops working at that moment, and the files are deleted within an hour, or when the server next starts.
+- **Who can open one:** anyone with a link. Links hold a random key that can't be guessed. The key is after the `#`, so browsers don't send it and it doesn't get into access logs. The server stores only a hash of it. Anyone who can reach the server can share a document, so keep it behind your normal authentication.
+- **Several workers** on one machine work together through the database. Several machines don't: `PDFSTUDIO_DATA_DIR` must be on a local disk, so send all `/shared` requests to one machine.
+- **Proxy:** the live connection is a WebSocket. nginx needs `proxy_http_version 1.1` and the `Upgrade` and `Connection` headers, as in `deploy/ubuntu/nginx-pdf-studio.conf`. Add them by hand to a site file installed from an earlier version.
+- **HTTPS** is needed for real documents, and for the *Copy* buttons.
+- **Backups:** shared documents are working copies. People save their own.
 
 ## 9. Operations
 
@@ -242,12 +259,13 @@ There is no database, so there are no migrations and no data rollback.
 - **Logs:** Uvicorn access logs, plus the `pdfstudio` logger for tool errors. Logs contain file *names* and errors, never file contents. Don't turn on request-body logging in a proxy: uploads are private documents.
 - **Capacity:** OCR takes a few seconds per page per CPU core. A 100-page scan on one worker is minutes, not seconds. For big batches, run OCR off-peak or on a separate instance.
 - **Security:** run the server in a container or VM (LibreOffice and image decoders process untrusted files). Keep it behind your normal authentication (API gateway or reverse proxy) before exposing it beyond the internal network. Tighten CORS to the real origins.
-- **Backups:** nothing to back up except the signing certificate and its password (in the secret manager).
+- **Backups:** apart from shared documents (8a), nothing to back up except the signing certificate and its password (in the secret manager).
 
 ## 9a. Changes by version
 
 | Version | Change | Action when upgrading |
 |---|---|---|
+| 0.7.0 | Shared documents (`/shared…`), off unless `PDFSTUDIO_SHARING=1`. `/health` has `features.share` and `shareDays`. CORS allows `DELETE` | To turn it on: set the variable, make sure the data folder is a volume, and pass WebSocket upgrades through the proxy (8a) |
 | 0.6.0 | `/verify` reports comments and drawings added after signing as `modification_level: ANNOTATIONS` with `docmdp_ok: true`, unless the document is certified against them (before: `OTHER`). HTML conversions keep their headings. The Docker image works with a data volume | Callers that treat every later change as a problem should check for `ANNOTATIONS` |
 | 0.5.0 | New `POST /extract`. **Fix:** `/redact` now cleans hidden information when `sanitize` is left out, as documented (before, leaving it out turned cleaning off; the web app always sent it, so only direct API callers were affected). All errors are `{"error": …}`. A mistyped `PDFSTUDIO_SOFFICE` now shows `convert: false` in `/health` | API callers that relied on omitting `sanitize` to keep metadata must now send `sanitize=false` |
 | 0.4.0 | New `POST /optimize` | — |

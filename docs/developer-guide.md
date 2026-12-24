@@ -43,12 +43,13 @@ pdf-studio/
 │   │   ├── render.py        PDFium rendering in unrotated user space
 │   │   ├── ocr.py           Tesseract text layer + placement
 │   │   ├── redact.py        True redaction, exact text targets, sanitising
+│   │   ├── sharing.py       Shared documents: SQLite store, WebSocket hub
 │   │   ├── signing.py       pyHanko PAdES signing, verification, dev certificate
 │   │   ├── optimize.py      Linearize, recompress, downsample images
 │   │   ├── extract.py       Text with PDFium glyph boxes, tables, images, fonts (pikepdf); JSON / ZIP / TXT / XLSX
 │   │   ├── tables.py        Table detection (same steps as web sdk/tables.ts), ruling lines from PDFium paths, CSV / XLSX
 │   │   └── reading_order.py Reading order (same steps as web sdk/readingOrder.ts)
-│   ├── tests/               pytest suite (29 tests)
+│   ├── tests/               pytest suite
 │   ├── Dockerfile, run.sh, requirements*.txt
 └── web/
     ├── index.html
@@ -77,6 +78,7 @@ pdf-studio/
         │   ├── RichTextEditor.tsx In-place text-box editor with B / I / U / colour
         │   ├── SignatureDialog.tsx Draw/type signature pad
         │   ├── ServerDialogs.tsx  OCR, redaction, digital signing and verification dialogs
+        │   ├── ShareDialog.tsx    Share, join and people of a shared document
         │   ├── Menu.tsx           Menu button (keyboard: ↑ ↓ Home End Esc)
         │   ├── Icon.tsx
         └── sdk/                   Framework-free core (no React imports)
@@ -102,6 +104,7 @@ pdf-studio/
             ├── layers.ts          Optional content: readLayers(), visibility state, writeDefaultLayerState()
             ├── richtext.ts        TextRun model; editor HTML and XHTML (/RC, contents-richtext) in and out
             ├── textImage.ts       Browser-shaped text → PNG for non-Latin export
+            ├── sharing.ts         Live collaboration: SharedSession (sync over a WebSocket), links, checks on incoming marks
             └── server.ts          Client for the processing server (PdfServer)
 ```
 
@@ -223,6 +226,7 @@ const { bytes: redacted } = await server.redact(pdfBytes, [{ page: 0, rects: [[x
 const { bytes: signed } = await server.sign(pdfBytes, { reason: 'Approved', page: 0, box: [400, 40, 580, 110] });
 const { bytes: fast, report: sizes } = await server.optimize(pdfBytes, { maxImageDpi: 150 });
 const checks = await server.verify(signedBytes);
+const { id, editKey } = await server.share(pdfBytes, 'plan.pdf', toChanges(annotations, formValues)); // then new SharedSession({ url: server.liveUrl(id), key: editKey, … })
 ```
 
 Coordinates sent to the server are PDF user space. Convert from page units with
@@ -632,9 +636,36 @@ The key is a hash of the opened bytes, so two different files never share annota
 operation the document has new bytes and so gets a new key. Documents still downloading from a link are
 not autosaved until the full file (and so its key) is known.
 
+Someone else's shared document is never autosaved. `pdfstudio.shared.<room>` holds the keys of a document shared from
+this browser.
+
+### Live collaboration
+
+The server keeps the current value of each mark (`a:<id>`) and form field (`f:<name>`) in SQLite and gives every write
+the document's next number. A client says which number it has seen and gets everything after it, so joining, following
+along and catching up after a break are the same request. Worker processes share the database, so it doesn't matter which
+one a person is connected to. Changes made through another worker are noticed within 0.15 s.
+
+- `SharedSession.push(annotations, formValues, version)` compares the app's state with what it last saw and sends the
+  difference. `version` is the last batch of remote changes that this state includes. Without it, a mark that has just
+  arrived but is not on screen yet would look like one the user deleted.
+- The store applies remote changes to the current list **and to every step of the history** (`remote` in `store.ts`). Undo
+  then goes back over the user's own changes only.
+- Store actions are computed from the state at that moment (`edit` takes a function), so a change that arrives between a
+  redraw and a click is kept.
+- For one mark, the last write wins. While a change is on its way, the server's older value for that mark is ignored.
+- `isValidMark` checks everything that comes in, as it is drawn and saved like the user's own marks.
+
+Messages from the client: `hello` (key, name, since), `changes` (n, changes), `here` (page, name), `ping`. From the
+server: `welcome` (you, role, name), `changes` (seq, changes), `ready` (seq), `people`, `saved` (n, seq), `refused` (n,
+error), `pong`, `ended`, `full`.
+
+`packages/react-viewer/test/sharing.test.ts` runs three people on slow, breaking connections with random edits and undo
+and checks that all of them end up with what the server has.
+
 ### Server features
 
-The server is stateless: each request is processed in a temporary directory and the result is
+Apart from shared documents (above), the server is stateless: each request is processed in a temporary directory and the result is
 returned. The web app treats its output like any other document:
 
 | Action | What the web app sends | What happens after |
