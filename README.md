@@ -89,7 +89,7 @@ In Xcode choose **File → Add Package Dependencies…** and enter
 `https://github.com/nandkishormewara/pdf-studio`, or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/nandkishormewara/pdf-studio", from: "1.5.0")
+.package(url: "https://github.com/nandkishormewara/pdf-studio", from: "1.6.0")
 // target dependency: .product(name: "PDFStudioKit", package: "pdf-studio")
 ```
 
@@ -113,7 +113,7 @@ dependencies {
     implementation(files("libs/pdfstudio-release.aar"))
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")   // after 1.5.0: shared documents
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")   // from 1.6.0: shared documents
     implementation(platform("androidx.compose:compose-bom:2025.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
