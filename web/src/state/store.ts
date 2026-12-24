@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useReducer } from 'react';
+import { useMemo, useReducer } from 'react';
 import type { LoadedDoc } from '../sdk/pdf';
 import type { Annotation } from '../sdk/types';
 
@@ -12,15 +12,24 @@ interface State extends Step {
   past: Step[];
   future: Step[];
   selectedId: string | null;
+  /** shared documents: the last batch of other people's changes included in this state */
+  remoteVersion: number;
 }
+
+type Edit = (list: Annotation[]) => Annotation[];
 
 type Action =
   | { type: 'commit'; annotations: Annotation[] } // undoable change
+  // computed from the state at that moment, so a change that arrives from someone else in between is not lost
+  | { type: 'edit'; edit: Edit; live?: boolean }
+  | { type: 'remote'; marks: ReadonlyMap<string, Annotation | null>; version: number } // someone else's change: not ours to undo
+  | { type: 'share' } // from here on the file stays as it is, so earlier versions of it leave the history
   | { type: 'live'; annotations: Annotation[] } // in-progress drag, no history entry
   | { type: 'checkpoint' } // remember state before a drag
   | { type: 'undo' }
   | { type: 'redo' }
   | { type: 'select'; id: string | null }
+  | { type: 'deselect'; id: string } // only if it is the selected one
   | { type: 'rebase'; annotations: Annotation[]; base: LoadedDoc } // undoable page change
   | { type: 'reset'; annotations: Annotation[]; base: LoadedDoc | null };
 
@@ -47,16 +56,65 @@ export function trimHistory(past: Step[], current: LoadedDoc | null, maxBytes = 
   return past.slice(from);
 }
 
+/** A list with someone else's changes in it; the same list when none apply. */
+export function applyRemote(list: Annotation[], marks: ReadonlyMap<string, Annotation | null>): Annotation[] {
+  const seen = new Set<string>();
+  let changed = false;
+  const out: Annotation[] = [];
+  for (const a of list) {
+    const m = marks.get(a.id);
+    if (m === undefined) { out.push(a); continue; }
+    seen.add(a.id);
+    if (m !== a) changed = true;
+    if (m) out.push(m);
+  }
+  for (const [id, m] of marks) if (m && !seen.has(id)) { out.push(m); changed = true; }
+  return changed ? out : list;
+}
+
+const sameMarks = (a: Annotation[], b: Annotation[]) => {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  if (a.every((x, i) => x === b[i])) return true;
+  const all = new Set(a); // the order can differ after a remote change
+  return b.every((x) => all.has(x));
+};
+
+/** Steps that a remote change made pointless (it replaced the very thing they changed) are dropped, so undo never seems stuck. */
+function dropEmpty(before: Annotation[][], after: Annotation[][]): boolean[] {
+  return after.map((a, i) => i + 1 < after.length && sameMarks(a, after[i + 1]) && !sameMarks(before[i], before[i + 1]));
+}
+
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'commit':
       return { ...s, annotations: a.annotations, past: trimHistory([...s.past, step(s)], s.base), future: [] };
+    case 'edit': {
+      const annotations = a.edit(s.annotations);
+      return a.live ? { ...s, annotations } : { ...s, annotations, past: trimHistory([...s.past, step(s)], s.base), future: [] };
+    }
+    case 'remote': {
+      // Also in every remembered step: undo then takes back our own changes and leaves everyone else's alone.
+      const lists = [...s.past.map((p) => p.annotations), s.annotations, ...s.future.map((f) => f.annotations)];
+      const next = lists.map((l) => applyRemote(l, a.marks));
+      const drop = dropEmpty(lists, next);
+      const now = s.past.length;
+      const gone = s.selectedId !== null && a.marks.get(s.selectedId) === null;
+      return {
+        ...s, annotations: next[now], remoteVersion: a.version, selectedId: gone ? null : s.selectedId,
+        past: s.past.map((p, i) => ({ ...p, annotations: next[i] })).filter((_, i) => !drop[i]),
+        // a later step equal to the one before it is dropped, not the current state
+        future: s.future.map((f, i) => ({ ...f, annotations: next[now + 1 + i] })).filter((_, i) => !drop[now + i]),
+      };
+    }
+    case 'share':
+      return { ...s, past: s.past.filter((p) => p.base === s.base), future: s.future.filter((f) => f.base === s.base), remoteVersion: 0 };
     case 'live':
       return { ...s, annotations: a.annotations };
     case 'checkpoint':
       return { ...s, past: trimHistory([...s.past, step(s)], s.base), future: [] };
     case 'rebase':
-      return { annotations: a.annotations, base: a.base, past: trimHistory([...s.past, step(s)], a.base), future: [], selectedId: null };
+      return { ...s, annotations: a.annotations, base: a.base, past: trimHistory([...s.past, step(s)], a.base), future: [], selectedId: null };
     case 'undo': {
       if (!s.past.length) return s;
       const prev = s.past[s.past.length - 1];
@@ -69,57 +127,48 @@ export function reducer(s: State, a: Action): State {
     }
     case 'select':
       return { ...s, selectedId: a.id };
+    case 'deselect':
+      return s.selectedId === a.id ? { ...s, selectedId: null } : s;
     case 'reset':
-      return { annotations: a.annotations, base: a.base, past: [], future: [], selectedId: null };
+      return { annotations: a.annotations, base: a.base, past: [], future: [], selectedId: null, remoteVersion: 0 };
   }
 }
 
-export function useAnnotationStore() {
-  const [state, dispatch] = useReducer(reducer, { annotations: [], base: null, past: [], future: [], selectedId: null });
+/** `readOnly`: the marks can be looked at and selected, not changed (a shared document opened with a viewing link). */
+export function useAnnotationStore(readOnly = false) {
+  const [state, dispatch] = useReducer(reducer, { annotations: [], base: null, past: [], future: [], selectedId: null, remoteVersion: 0 });
 
-  const add = useCallback(
-    (a: Annotation) => {
-      dispatch({ type: 'commit', annotations: [...state.annotations, a] });
-      dispatch({ type: 'select', id: a.id });
-    },
-    [state.annotations],
-  );
-
-  const update = useCallback(
-    (id: string, patch: Partial<Annotation>, live = false) => {
-      const now = new Date().toISOString();
-      const annotations = state.annotations.map((a) => (a.id === id ? { ...a, ...patch, modifiedAt: now } : a));
-      dispatch({ type: live ? 'live' : 'commit', annotations });
-    },
-    [state.annotations],
-  );
-
-  const remove = useCallback(
-    (id: string) => {
-      dispatch({ type: 'commit', annotations: state.annotations.filter((a) => a.id !== id) });
-      if (state.selectedId === id) dispatch({ type: 'select', id: null });
-    },
-    [state.annotations, state.selectedId],
-  );
-
-  return useMemo(
-    () => ({
-      ...state,
-      canUndo: state.past.length > 0,
-      canRedo: state.future.length > 0,
-      add,
-      update,
-      remove,
-      checkpoint: () => dispatch({ type: 'checkpoint' }),
-      undo: () => dispatch({ type: 'undo' }),
-      redo: () => dispatch({ type: 'redo' }),
+  const actions = useMemo(() => {
+    const change = (action: Action) => { if (!readOnly) dispatch(action); };
+    return {
+      add: (a: Annotation) => {
+        change({ type: 'edit', edit: (list) => [...list, a] });
+        change({ type: 'select', id: a.id });
+      },
+      update: (id: string, patch: Partial<Annotation>, live = false) => {
+        const now = new Date().toISOString();
+        change({ type: 'edit', live, edit: (list) => list.map((a) => (a.id === id ? { ...a, ...patch, modifiedAt: now } : a)) });
+      },
+      remove: (id: string) => {
+        change({ type: 'edit', edit: (list) => list.filter((a) => a.id !== id) });
+        change({ type: 'deselect', id });
+      },
+      checkpoint: () => change({ type: 'checkpoint' }),
+      undo: () => change({ type: 'undo' }),
+      redo: () => change({ type: 'redo' }),
+      importMany: (added: Annotation[]) => change({ type: 'edit', edit: (list) => [...list, ...added] }),
+      replaceAll: (edit: Edit) => change({ type: 'edit', edit }),
       select: (id: string | null) => dispatch({ type: 'select', id }),
       reset: (annotations: Annotation[], base: LoadedDoc | null) => dispatch({ type: 'reset', annotations, base }),
       rebase: (annotations: Annotation[], base: LoadedDoc) => dispatch({ type: 'rebase', annotations, base }),
-      importMany: (list: Annotation[]) => dispatch({ type: 'commit', annotations: [...state.annotations, ...list] }),
-      replaceAll: (list: Annotation[]) => dispatch({ type: 'commit', annotations: list }),
-    }),
-    [state, add, update, remove],
+      share: () => dispatch({ type: 'share' }),
+      remote: (marks: ReadonlyMap<string, Annotation | null>, version: number) => dispatch({ type: 'remote', marks, version }),
+    };
+  }, [readOnly]);
+
+  return useMemo(
+    () => ({ ...state, ...actions, readOnly, canUndo: !readOnly && state.past.length > 0, canRedo: !readOnly && state.future.length > 0 }),
+    [state, actions, readOnly],
   );
 }
 

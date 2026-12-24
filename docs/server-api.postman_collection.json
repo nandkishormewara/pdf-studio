@@ -34,7 +34,7 @@
             "exec": [
               "pm.test('Status 200', () => pm.response.to.have.status(200));",
               "const b = pm.response.json();",
-              "pm.test('ok and version', () => { pm.expect(b.ok).to.be.true; pm.expect(b.version).to.eql('0.6.0'); });",
+              "pm.test('ok and version', () => { pm.expect(b.ok).to.be.true; pm.expect(b.version).to.eql('0.7.0'); });",
               "pm.test('features listed', () => ['convert','ocr','redact','sign','verify','optimize','extract'].forEach(f => pm.expect(b.features).to.have.property(f)));",
               "pm.test('English and Hindi OCR available', () => { pm.expect(b.ocrLanguages).to.include('eng'); pm.expect(b.ocrLanguages).to.include('hin'); });"
             ]

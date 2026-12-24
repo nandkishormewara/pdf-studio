@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { measureLabel } from '../sdk/measure';
 import type { Annotation, ReviewStatus } from '../sdk/types';
 import type { AnnotationStore } from '../state/store';
@@ -9,6 +9,25 @@ interface Props {
   store: AnnotationStore;
   focusId: string | null;
   onJump: (a: Annotation) => void;
+}
+
+/** Saved when it loses focus. Someone else's edit shows at once, except while this one is being typed in. */
+function CommentBox({ comment, readOnly, onChange }: { comment: string; readOnly: boolean; onChange: (c: string) => void }) {
+  const t = useT();
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <textarea
+      placeholder={readOnly ? '' : t('Add a comment…')}
+      aria-label={t('Comment')}
+      value={draft ?? comment}
+      readOnly={readOnly}
+      rows={comment ? 2 : 1}
+      onChange={(e) => setDraft(e.target.value)}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+      onBlur={() => { if (draft !== null && draft !== comment) onChange(draft); setDraft(null); }}
+    />
+  );
 }
 
 export function CommentsPanel({ store, focusId, onJump }: Props) {
@@ -42,20 +61,14 @@ export function CommentsPanel({ store, focusId, onJump }: Props) {
             <span className="swatch" style={{ background: a.color }} />
             <strong>{t(LABELS[a.kind])}</strong>
             <small>p.{a.page + 1} · {a.author} · {new Date(a.modifiedAt).toLocaleString()}</small>
-            <button className="icon" title={t('Delete')} onClick={(e) => { e.stopPropagation(); store.remove(a.id); }}>✕</button>
+            {!store.readOnly && <button className="icon" title={t('Delete')} onClick={(e) => { e.stopPropagation(); store.remove(a.id); }}>✕</button>}
           </div>
           {a.kind === 'freetext' && a.text && <p className="quote">{a.text}</p>}
           {a.measure && <p className="quote">{measureLabel(a)}</p>}
-          <textarea
-            placeholder={t('Add a comment…')}
-            defaultValue={a.comment ?? ''}
-            rows={a.comment ? 2 : 1}
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-            onBlur={(e) => e.currentTarget.value !== (a.comment ?? '') && store.update(a.id, { comment: e.currentTarget.value })}
-          />
+          <CommentBox comment={a.comment ?? ''} readOnly={store.readOnly} onChange={(comment) => store.update(a.id, { comment })} />
           <select
             value={a.status}
+            disabled={store.readOnly}
             onClick={(e) => e.stopPropagation()}
             onChange={(e) => store.update(a.id, { status: e.target.value as ReviewStatus })}
           >

@@ -29,6 +29,9 @@ import { readPageInteractive } from './sdk/forms';
 import { dataUrlToBytes } from './sdk/textImage';
 import { OcrDialog, RedactDialog, SignDialog, VerifyDialog } from './components/ServerDialogs';
 import type { SignChoice } from './components/ServerDialogs';
+import { JoinDialog, People, SharingDialog, StartSharingDialog } from './components/ShareDialog';
+import { SharedSession, parseShareLink, shareLink, toChanges } from './sdk/sharing';
+import type { ShareLink, SharePerson, ShareRole, ShareStatus } from './sdk/sharing';
 import { useAnnotationStore } from './state/store';
 import { LayersPanel } from './components/LayersPanel';
 import { OutlinePanel } from './components/OutlinePanel';
@@ -74,8 +77,25 @@ const PDF_RE = /\.pdf$/i;
 
 const store$ = {
   get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+  remove: (k: string) => { try { localStorage.removeItem(k); } catch { /* storage unavailable */ } },
   set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage full or unavailable */ } },
 };
+
+/** The shared document that is open. */
+interface Shared {
+  session: SharedSession;
+  /** the file it belongs to: marks of any other document must never reach the session */
+  doc: LoadedDoc;
+  server: PdfServer;
+  room: string;
+  role: ShareRole | null;
+  status: ShareStatus;
+  people: SharePerson[];
+  me: string;
+  keys: ShareKeys;
+}
+/** Kept in this browser by whoever shared the document; others only know the key in their link. */
+interface ShareKeys { owner?: string; edit?: string; view?: string }
 
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -119,11 +139,18 @@ export default function App() {
   const [coverPage, setCoverPage] = useState(() => store$.get('pdfstudio.cover') !== '0');
   const [serverUrl, setServerUrl] = useState(() => store$.get('pdfstudio.server') ?? DEFAULT_SERVER);
   const [health, setHealth] = useState<ServerHealth | null | 'offline'>(null);
-  const [dialog, setDialog] = useState<'ocr' | 'redact' | 'sign' | 'verify' | 'extract' | null>(null);
+  const [dialog, setDialog] = useState<'ocr' | 'redact' | 'sign' | 'verify' | 'extract' | 'share' | null>(null);
   const [emptySigFields, setEmptySigFields] = useState<string[]>([]);
   const server = useMemo(() => new PdfServer(serverUrl), [serverUrl]);
   const online = health && health !== 'offline' ? health : null;
-  const store = useAnnotationStore();
+  const [shared, setShared] = useState<Shared | null>(null);
+  const sharedRef = useRef<Shared | null>(null);
+  sharedRef.current = shared;
+  const [joining, setJoining] = useState<ShareLink | null>(null);
+  /** a document someone else shared, also after sharing has ended */
+  const [guestDoc, setGuestDoc] = useState<LoadedDoc | null>(null);
+  const viewOnly = !!shared && shared.role !== 'owner' && shared.role !== 'edit';
+  const store = useAnnotationStore(viewOnly);
   const annotationsRef = useRef<Annotation[]>([]);
   const [downloaded, setDownloaded] = useState<number | null>(null);
   annotationsRef.current = store.annotations;
@@ -174,11 +201,21 @@ export default function App() {
   const askPassword = (name: string) => (retry: boolean) =>
     window.prompt(retry ? t('Incorrect password. Try again:') : t('"{name}" is password protected. Enter password:', { name }));
 
+  /** Leaves the shared document; it stays on this screen, and on the server for the others. */
+  const leaveShared = useCallback(() => {
+    if (!sharedRef.current) return;
+    sharedRef.current.session.close();
+    sharedRef.current = null;
+    setShared(null);
+    if (parseShareLink(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  }, []);
+
   const openBytes = useCallback(async (bytes: Uint8Array, name: string) => {
     setLoading(true);
     setError(null);
     try {
       const loaded = await loadPdf(bytes, name, askPassword(name));
+      leaveShared();
       const saved = store$.get(`pdfstudio.annots.${loaded.key}`);
       const savedForm = store$.get(`pdfstudio.form.${loaded.key}`);
       setFormValues(savedForm ? JSON.parse(savedForm) : {});
@@ -200,6 +237,7 @@ export default function App() {
     try {
       setDownloaded(0);
       const s = await streamPdf(url, askPassword(name), name, setDownloaded);
+      leaveShared();
       const empty = new Uint8Array();
       showDoc({ ...s, partial: true, original: empty, bytes: empty, signed: false, signature: UNSIGNED, signedFields: [], imported: [], key: '' }, [], false);
       setLoading(false);
@@ -321,13 +359,162 @@ export default function App() {
     layersChanged(layers);
   };
 
-  // Autosave per document version.
+  // Autosave per document version. Someone else's shared document is not kept on this device.
+  const autosave = doc !== guestDoc;
   useEffect(() => {
-    if (doc && !doc.partial) store$.set(`pdfstudio.annots.${doc.key}`, JSON.stringify(store.annotations));
-  }, [doc, store.annotations]);
+    if (doc && !doc.partial && autosave) store$.set(`pdfstudio.annots.${doc.key}`, JSON.stringify(store.annotations));
+  }, [doc, store.annotations, autosave]);
   useEffect(() => {
-    if (doc && !doc.partial) store$.set(`pdfstudio.form.${doc.key}`, JSON.stringify(formValues));
-  }, [doc, formValues]);
+    if (doc && !doc.partial && autosave) store$.set(`pdfstudio.form.${doc.key}`, JSON.stringify(formValues));
+  }, [doc, formValues, autosave]);
+
+  // ------------------------------------------------------------ sharing
+  const startSession = (d: LoadedDoc, srv: PdfServer, room: string, key: string, name: string, keys: ShareKeys,
+    start?: { annotations: Annotation[]; formValues: FormValues; seq: number }) => {
+    const mine = (s: Shared | null) => s?.session === session;
+    const patch = (p: Partial<Shared>) => setShared((s) => (mine(s) ? { ...s!, ...p } : s));
+    const session: SharedSession = new SharedSession({
+      url: srv.liveUrl(room), key, name, start,
+      onRemote: (b) => {
+        if (!mine(sharedRef.current)) return;
+        store.remote(b.marks, b.version);
+        if (b.fields.size) setFormValues((v) => {
+          const next = { ...v };
+          for (const [k, value] of b.fields) { if (value === null) delete next[k]; else next[k] = value; }
+          return next;
+        });
+      },
+      onPeople: (people, me) => patch({ people, me, role: session.role }),
+      onStatus: (status) => {
+        if (status === 'closed' || !mine(sharedRef.current)) return;
+        if (status === 'live' || status === 'connecting') return patch({ status, role: session.role });
+        leaveShared();
+        setDialog((x) => (x === 'share' ? null : x));
+        store$.remove(`pdfstudio.shared.${room}`);
+        if (status === 'full') setError(t('Too many people have this document open. Try again later.'));
+        else setNotice(t('This document is no longer shared. What is on your screen stays until you close it.'));
+      },
+      onRefused: (msg) => setError(t('A change could not be shared and was undone: {msg}', { msg })),
+    });
+    store.share();
+    const s: Shared = { session, doc: d, server: srv, room, role: session.role, status: session.status, people: [], me: '', keys };
+    sharedRef.current = s;
+    setShared(s);
+    session.here({ page });
+  };
+
+  const linkFor = (s: Shared, key: string) =>
+    shareLink(location.href, { room: s.room, key, server: s.server.base === new PdfServer(DEFAULT_SERVER).base ? undefined : new URL(s.server.base, location.href).href });
+
+  const rename = (name: string) => { setAuthor(name); store$.set('pdfstudio.author', name); };
+
+  const share = (name: string) => withBusy(t('Uploading…'), async () => {
+    setDialog(null);
+    rename(name);
+    const annotations = annotationsRef.current;
+    // A signed file goes as it is, so its signature can still be checked. Any other goes without the marks it came with,
+    // which travel separately: one that was deleted here is then not hidden inside the shared file.
+    const { id, ownerKey, editKey, viewKey } = await server.share(doc!.signed ? doc!.original : doc!.bytes, doc!.name, toChanges(annotations, formValues));
+    const keys: ShareKeys = { owner: ownerKey, edit: editKey, view: viewKey };
+    store$.set(`pdfstudio.shared.${id}`, JSON.stringify(keys));
+    startSession(doc!, server, id, ownerKey, name, keys, { annotations, formValues, seq: 1 });
+    // the address bar holds the editing link: reloading comes back here, and copying it gives nobody the owner's key
+    history.replaceState(null, '', linkFor(sharedRef.current!, editKey));
+    setDialog('share');
+  });
+
+  const openShared = async (link: ShareLink, name: string) => {
+    setJoining(null);
+    rename(name);
+    setLoading(true);
+    setError(null);
+    try {
+      const srv = new PdfServer(link.server ?? DEFAULT_SERVER);
+      let keys: ShareKeys = {};
+      try { keys = JSON.parse(store$.get(`pdfstudio.shared.${link.room}`) ?? '{}'); } catch { /* not ours */ }
+      const key = keys.owner ?? link.key;
+      const { bytes, report } = await srv.sharedFile(link.room, key);
+      const loaded = await loadPdf(bytes, report.name ?? 'document.pdf', askPassword(report.name ?? 'document.pdf'));
+      leaveShared();
+      setFormValues({});
+      setTool('select');
+      setGuestDoc(keys.owner ? null : loaded);
+      showDoc(loaded, [], false);
+      startSession(loaded, srv, link.room, key, name, keys.owner ? keys : { edit: link.key });
+      history.replaceState(null, '', shareLink(location.href, link));
+    } catch (e) {
+      setError(t('Couldn\'t open the shared document: {msg}', { msg: errMsg(e) }));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // #share=… in the address opens a shared document.
+  const openHash = () => {
+    const link = parseShareLink(location.hash);
+    if (!link || link.room === sharedRef.current?.room) return;
+    const trusted = [location.href, DEFAULT_SERVER, serverUrl].filter(Boolean).map((u) => new URL(u, location.href).origin);
+    if (link.server && !trusted.includes(new URL(link.server).origin)
+      && !window.confirm(t('This link opens a document from {origin}. Continue?', { origin: new URL(link.server).origin }))) return;
+    if (author.trim() && author !== 'Me') openShared(link, author);
+    else setJoining(link);
+  };
+  const openHashRef = useRef(openHash);
+  useEffect(() => { openHashRef.current = openHash; });
+  useEffect(() => {
+    // a moment later, so that React's double run of effects in development opens it once
+    const first = setTimeout(() => openHashRef.current());
+    const onHash = () => openHashRef.current();
+    const onOnline = () => sharedRef.current?.session.reconnect();
+    const onLeave = (e: BeforeUnloadEvent) => { if (sharedRef.current?.session.unsaved) e.preventDefault(); };
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('beforeunload', onLeave);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('beforeunload', onLeave);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (shared && shared.doc === doc) shared.session.push(store.annotations, formValues, store.remoteVersion);
+  }, [shared, doc, store.annotations, formValues, store.remoteVersion]);
+  const session = shared?.session;
+  useEffect(() => session?.here({ page }), [session, page]);
+  useEffect(() => {
+    if (!session) return;
+    const timer = setTimeout(() => session.here({ name: author }), 600);
+    return () => clearTimeout(timer);
+  }, [session, author]);
+
+  const stopSharing = async () => {
+    const s = shared;
+    if (!s?.keys.owner || !window.confirm(t('Stop sharing? The document is deleted from the server and the links stop working.'))) return;
+    try {
+      await s.server.stopSharing(s.room, s.keys.owner);
+      store$.remove(`pdfstudio.shared.${s.room}`);
+      leaveShared();
+      setDialog(null);
+      setNotice(t('Sharing has stopped.'));
+    } catch (e) {
+      setError(errMsg(e));
+    }
+  };
+
+  const openShareDialog = () => {
+    if (stillLoading()) return;
+    if (doc?.security) return setError(t('Password-protected PDFs can\'t be shared.'));
+    setDialog('share');
+  };
+
+  /** Everyone has the same file open, so the file itself can't change while it is shared. */
+  const fileLocked = () => {
+    if (!shared) return false;
+    setNotice(viewOnly ? t('This link is for viewing only.') : t('This changes the file itself, which is off while the document is shared.'));
+    return true;
+  };
 
   // ------------------------------------------------------------ page operations
   /** Editing the file itself needs all of it; true (with a notice) while a URL is still downloading. */
@@ -360,7 +547,7 @@ export default function App() {
   };
 
   const runPageOp = async (label: string, op: () => Promise<PageOpResult>, goTo?: number) => {
-    if (!doc || stillLoading() || !await allowed('assemble')) return;
+    if (!doc || stillLoading() || fileLocked() || !await allowed('assemble')) return;
     setBusy(label);
     try {
       const res = await op();
@@ -392,7 +579,7 @@ export default function App() {
     }
   };
   const writeText = async (i: number, line: EditableLine, text: string): Promise<string | null> => {
-    if (!doc || stillLoading()) return '';
+    if (!doc || stillLoading() || fileLocked()) return '';
     if (doc.signature.signed && !window.confirm(t('This document is digitally signed. Changing its text makes the signature invalid. Continue?'))) return '';
     if (!await allowed('modify')) return '';
     try {
@@ -505,7 +692,8 @@ export default function App() {
 
   // ------------------------------------------------------------ tools & styles
   const chooseTool = (t: Tool) => {
-    if (t === 'edittext' && stillLoading()) return;
+    if (t === 'edittext' && (stillLoading() || fileLocked())) return;
+    if (t !== 'select' && viewOnly) return;
     setTool(t);
     window.getSelection()?.removeAllRanges();
     if (t === 'signature' && !signature) setSigDialog(true);
@@ -623,6 +811,7 @@ export default function App() {
   });
 
   const importAnnotations = async (file: File) => {
+    if (viewOnly) return void fileLocked();
     try {
       const text = await file.text();
       let list: Annotation[];
@@ -631,7 +820,8 @@ export default function App() {
         if (Object.keys(res.fields).length) setFormValues((v) => ({ ...v, ...res.fields }));
         // Apryse/Acrobat command files can modify or delete existing annotations.
         const before = store.annotations.length;
-        store.replaceAll(mergeXfdf(store.annotations, { ...res, annotations: res.annotations.filter((a) => a.page < doc!.pdf.numPages) }));
+        const usable = { ...res, annotations: res.annotations.filter((a) => a.page < doc!.pdf.numPages) };
+        store.replaceAll((list) => mergeXfdf(list, usable));
         setNotice(t('Imported XFDF: {added} added, {updated} updated, {deleted} deleted ({before} → {after}).', {
           added: res.annotations.length - res.modifiedIds.length, updated: res.modifiedIds.length, deleted: res.deletedIds.length,
           before, after: before + res.annotations.length - res.modifiedIds.length - res.deletedIds.length,
@@ -653,6 +843,7 @@ export default function App() {
   });
 
   const importForm = async (file: File) => {
+    if (viewOnly) return void fileLocked();
     try {
       const data = JSON.parse(await file.text());
       const fields = data?.format === 'pdf-studio-form' ? data.fields : data;
@@ -721,7 +912,7 @@ export default function App() {
   };
 
   const openSignDialog = async () => {
-    if (stillLoading()) return;
+    if (stillLoading() || fileLocked()) return;
     const names: string[] = [];
     for (let i = 0; i < doc!.pdf.numPages; i++) {
       const page = await doc!.pdf.getPage(i + 1);
@@ -793,16 +984,17 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const setFormValue = useCallback((name: string, value: string | boolean | string[]) =>
-    setFormValues((v) => ({ ...v, [name]: value })), []);
+  const setFormValue = useCallback((name: string, value: string | boolean | string[]) => {
+    if (!viewOnly) setFormValues((v) => ({ ...v, [name]: value }));
+  }, [viewOnly]);
 
   const ctx: PageContext | null = useMemo(() => doc && {
-    pdf: doc.pdf, scale, tool, style, store, signature, author, editingId, setEditingId,
+    pdf: doc.pdf, scale, tool, style, store, signature, author, editingId: viewOnly ? null : editingId, setEditingId,
     onNoteCreated: (id: string) => { setPanel('comments'); setFocusComment(id); },
     onToolDone: () => setTool('select'),
     measure, formValues, setFormValue, onLink, signedFields: doc.signedFields,
     layerConfig: layers?.config ?? null, layerHash, textLines, saveText,
-  }, [textLines, saveText, doc, scale, tool, style, store, signature, author, editingId, measure, formValues, setFormValue, onLink, layers, layerHash]);
+  }, [textLines, saveText, doc, scale, tool, style, store, signature, author, editingId, measure, formValues, setFormValue, onLink, layers, layerHash, viewOnly]);
 
   const counts = useMemo(() => {
     const m = new Map<number, number>();
@@ -924,9 +1116,9 @@ export default function App() {
                       <span className={`status-dot ${online ? 'on' : health === 'offline' ? 'off' : ''}`} />
                       {online ? t('Server connected') : health === 'offline' ? t('Server not reachable') : t('Checking server…')}
                     </div>
-                    <button role="menuitem" disabled={!online?.features.ocr} onClick={() => { close(); if (!stillLoading()) setDialog('ocr'); }}>{t('Recognise text (OCR)…')}</button>
-                    <button role="menuitem" onClick={() => { close(); chooseTool('redact'); }}>{t('Mark areas for redaction (X)')}</button>
-                    <button role="menuitem" disabled={!online || !redactMarks.length} onClick={() => { close(); if (!stillLoading()) setDialog('redact'); }}>
+                    <button role="menuitem" disabled={!online?.features.ocr} onClick={() => { close(); if (!stillLoading() && !fileLocked()) setDialog('ocr'); }}>{t('Recognise text (OCR)…')}</button>
+                    <button role="menuitem" disabled={viewOnly} onClick={() => { close(); chooseTool('redact'); }}>{t('Mark areas for redaction (X)')}</button>
+                    <button role="menuitem" disabled={!online || !redactMarks.length} onClick={() => { close(); if (!stillLoading() && !fileLocked()) setDialog('redact'); }}>
                       {redactMarks.length ? t('Apply {n} redaction(s)…', { n: redactMarks.length }) : t('Apply redactions…')}
                     </button>
                     <button role="menuitem" disabled={!online} onClick={() => { close(); openSignDialog(); }}>{t('Sign digitally…')}</button>
@@ -962,7 +1154,7 @@ export default function App() {
                     <div className="menu-heading">{t('Form data')}</div>
                     <button role="menuitem" onClick={() => { close(); exportForm(); }}>{t('Export form data (JSON)')}</button>
                     <button role="menuitem" onClick={() => { close(); formInput.current?.click(); }}>{t('Fill from JSON…')}</button>
-                    {editedFields > 0 && <button role="menuitem" onClick={() => { close(); setFormValues({}); }}>{t('Reset {n} edited field(s)', { n: editedFields })}</button>}
+                    {editedFields > 0 && !viewOnly && <button role="menuitem" onClick={() => { close(); setFormValues({}); }}>{t('Reset {n} edited field(s)', { n: editedFields })}</button>}
                   </>
                 )}
               </Menu>
@@ -987,6 +1179,13 @@ export default function App() {
             </div>
           </>
         )}
+        {doc && (shared || online?.features.share) && (
+          <div className="group">
+            {shared && <People people={shared.people} me={shared.me} onOpen={(p) => viewerApi.current?.scrollToPage(p)} />}
+            {shared && shared.status !== 'live' && <span className="share-state" role="status">{t('Connecting…')}</span>}
+            <button className={shared ? 'on' : ''} disabled={!!busy} onClick={openShareDialog}><Icon name="share" /> {shared ? t('Shared') : t('Share')}</button>
+          </div>
+        )}
         <select className="lang" value={lang.code} onChange={(e) => setLang(e.target.value)} aria-label={t('Language')} title={t('Language')}>
           {LANGUAGES.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
         </select>
@@ -996,7 +1195,8 @@ export default function App() {
       </header>
 
       <div role="region" aria-label={t('Editing tools')}>
-      {doc && (
+      {doc && viewOnly && <div className="toolbar"><span className="muted">{t('You can look at this shared document. Changing it needs an editing link.')}</span></div>}
+      {doc && !viewOnly && (
         <div className="toolbar" role="toolbar" aria-label={t('Annotation tools')}>
           {TOOLS.map((tl, i) => (
             <span key={tl.id} className="tool-slot">
@@ -1144,6 +1344,15 @@ export default function App() {
       {doc && online && dialog === 'verify' && (
         <VerifyDialog load={verifyLoad} certificateUrl={server.certificateUrl()} development={online.signer.development} onClose={() => setDialog(null)} />
       )}
+      {doc && online && dialog === 'share' && !shared && (
+        <StartSharingDialog host={new URL(server.base, location.href).host} days={online.shareDays ?? 7} author={author} onShare={share} onClose={() => setDialog(null)} />
+      )}
+      {shared && dialog === 'share' && (
+        <SharingDialog role={shared.role} people={shared.people} me={shared.me}
+          editLink={shared.keys.edit && !viewOnly ? linkFor(shared, shared.keys.edit) : undefined} viewLink={shared.keys.view && linkFor(shared, shared.keys.view)}
+          onLeave={() => { leaveShared(); setDialog(null); }} onStop={stopSharing} onClose={() => setDialog(null)} />
+      )}
+      {joining && <JoinDialog author={author} onJoin={(name) => openShared(joining, name)} onClose={() => setJoining(null)} />}
       {sigDialog && (
         <SignatureDialog
           onClose={() => { setSigDialog(false); if (!signature) setTool('select'); }}
