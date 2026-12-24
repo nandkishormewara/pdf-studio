@@ -2,6 +2,22 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### iOS and Android
+- **Live collaboration.** The viewers open a sharing link from the web app. An editing link lets you mark up the document
+  and fill in the form together with the others, a viewing link only shows it. A bar above the page shows who else is
+  there. Tap it to see everyone, go to the page someone is on, or leave. Undo takes back only your own changes. Work done
+  while the connection is down is sent when it returns. Starting to share is still done in the web app.
+- While a document is shared, tools that change the file itself are off, as on the web. A link to an unfamiliar server
+  asks before it opens the document.
+- iOS, for code: `PDFStudioSharedDocumentView(link:name:server:)`, or `StudioDocument.openShared(_:name:server:)` with
+  `sharing`, `leaveSharing()` and `hasUnsharedChanges`. Links are read with `SharedDocumentLink`.
+- Android, for code: `PdfStudioViewer.openShared(context, link, name, server)` with `SharedDocumentLink.parse(text)`.
+- Android: the clock and icons in the status bar can be read on the viewer's light screen.
+- **Android apps that use the AAR need one more dependency:** `com.squareup.okhttp3:okhttp:4.12.0`. Apps that include the
+  module from source get it by themselves.
+
 ## 1.5.0 (2026-12-24)
 
 ### Web and server

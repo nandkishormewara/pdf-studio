@@ -663,6 +663,13 @@ error), `pong`, `ended`, `full`.
 `packages/react-viewer/test/sharing.test.ts` runs three people on slow, breaking connections with random edits and undo
 and checks that all of them end up with what the server has.
 
+The iOS SDK (`Sharing/SharedSession.swift`) and the Android SDK (`sharing/SharedSession.kt`) follow the same rules, and
+their tests run the same random check. Change all three together. `mobile/shared/shared-marks.json` has marks that every
+SDK must accept or ignore, and `mobile/shared/form.pdf` is the form their tests fill in. With
+`PDFSTUDIO_SHARING_TEST=http://127.0.0.1:8787` set, `swift test` and `testDebugUnitTest` also connect to a running server
+that has sharing on. Form values travel as the web app has them: a radio button's value is its entry in the form's option
+list, which PDFKit reports as a number, so the iOS SDK translates it.
+
 ### Server features
 
 Apart from shared documents (above), the server is stateless: each request is processed in a temporary directory and the result is

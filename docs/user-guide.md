@@ -186,6 +186,9 @@ To end it, choose **Shared**, then:
 - **Stop sharing** (only for the person who shared it, in the same browser) to delete the document from the server. The links stop
   working. Everyone can still save what is on their screen.
 
+On a phone or tablet, open the link in an app that uses PDF Studio's viewer and supports shared documents. See
+[iPhone and iPad](#iphone-and-ipad-apps-using-pdfstudiokit) and [Android](#android-apps-using-the-pdfstudio-library).
+
 Save a copy with **Save ▸ Download** when you need one: the server deletes a shared document that nobody has opened for
 7 days (your server may use another time).
 
@@ -360,6 +363,10 @@ Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's 
 - **Compare with another PDF…** (share menu): lists the changed text and marks it in both, or lays the pages on top of each other.
 - **Edit pages…** (share menu): rotate, move, delete, extract and insert pages. Every step can be undone.
 - **Recognise text…** (share menu, when the app uses a PDF Studio server): makes scanned pages searchable.
+- **Shared documents** (when the app opens sharing links): a bar above the page shows who else is there. Tap it to see
+  everyone, go to the page someone is on, or **Leave**. Your marks and form entries appear for the others as you make
+  them, and undo takes back only your own. **Connecting…** means the connection is down: keep working and leave the
+  document open, your changes are sent when it returns. With a viewing link you can only look.
 - **Share** gives an editable or flattened PDF, XFDF or JSON. The menu says whether a signed document stays valid.
 
 ## Android (apps using the pdfstudio library)
@@ -380,5 +387,9 @@ Apps that embed PDF Studio's Android SDK use its viewer.
   or tap **Delete line**. The limits are the same as [on the web](#correcting-the-text-of-a-pdf).
 - **Form** (shown when the file has form fields): fill text boxes, tick boxes and pick options, then **Apply**; the
   values appear on the page and are saved with the copy.
+- **Shared documents** (when the app opens sharing links): a bar above the page shows who else is there. Tap it to see
+  everyone, go to the page someone is on, or **Leave**. Your marks appear for the others as you make them, form entries
+  when you tap **Apply**, and **Undo** takes back only your own marks. **Connecting…** means the connection is down: keep
+  working and leave the document open, your changes are sent when it returns. With a viewing link you can only look.
 - Scanned pages: when the app uses a PDF Studio server, **Read scans…** in the search bar makes them searchable.
   Otherwise do it on the web (*Tools ▸ Recognise text (OCR)*).
