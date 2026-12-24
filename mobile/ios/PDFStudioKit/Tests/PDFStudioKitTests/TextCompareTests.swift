@@ -53,9 +53,9 @@ final class TextCompareTests: XCTestCase {
     func testLongDocumentsAreQuick() {
         let text = (0..<6000).map { "clause \($0) says that the parties agree on item \($0 * 7)" }
         let edited = text.enumerated().flatMap { i, l in i % 500 == 250 ? [l.replacingOccurrences(of: "agree", with: "disagree")] : i % 1000 == 3 ? [] : [l] }
-        let start = Date()
+        let start = clock() // processor time: a busy CI simulator can make the wall clock run on
         let r = TextCompare.compare([page(text)], [page(edited)])
-        XCTAssertLessThan(Date().timeIntervalSince(start), 10) // without optimisation
+        XCTAssertLessThan(Double(clock() - start) / Double(CLOCKS_PER_SEC), 10) // without optimisation
         XCTAssertEqual(r.changes.count, 18)
     }
 
