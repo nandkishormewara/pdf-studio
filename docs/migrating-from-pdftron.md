@@ -289,7 +289,7 @@ without a file extension; `searchEnabled`, `thumbnailsEnabled`, `textMarkupEnabl
 |---|---|
 | PDFNet (`@pdftron/pdfnet-node`, the Python / Java / .NET PDFNet SDK) for Office → PDF | `POST /convert` (LibreOffice) |
 | PDFNet OCR module | `POST /ocr` (Tesseract, 160+ languages) |
-| PDFNet redaction (`Redactor`) | `POST /redact` (true redaction: content removed, not covered) |
+| PDFNet redaction (`Redactor`) | `POST /redact` (true redaction: content removed, not covered); from the SDKs `StudioDocument.applyRedactions` (iOS) and `PdfStudio.applyRedactions` (Android) |
 | PDFNet digital signatures | `POST /sign` and `POST /verify` (pyHanko, PAdES) |
 | PDFNet optimiser / linearisation | `POST /optimize` |
 | PDFNet `TextExtractor`, image and font extraction | `POST /extract` (text with positions, tables, images, fonts) |

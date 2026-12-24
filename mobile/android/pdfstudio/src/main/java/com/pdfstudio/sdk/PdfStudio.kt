@@ -162,6 +162,50 @@ object PdfStudio {
         }
     }
 
+    /**
+     * Removes the content under the redaction marks of `source` for good: sends the document, with its other annotations and its
+     * form entries, to a PDF Studio [server] and writes the redacted copy to [output], protected like `source`. `source` is left
+     * unchanged. The marks are those in the file; pass [annotations] to use those instead (for example marks kept outside
+     * the file). See [PdfStudioServer.redact] for [sanitize] and [ocrLanguages]. Blocks: use a background thread.
+     *
+     * @throws IllegalArgumentException when there are no redaction marks.
+     * @throws PdfStudioServerException when the server can't be reached or refuses the file.
+     */
+    fun applyRedactions(
+        source: File, output: File, server: PdfStudioServer, sanitize: Boolean = true, ocrLanguages: List<String> = emptyList(),
+        annotations: List<Annotation>? = null, password: String = "",
+    ): PdfStudioServer.RedactReport {
+        val folder = output.absoluteFile.parentFile!!.also { it.mkdirs() }
+        val upload = File.createTempFile("redact", ".pdf", folder)
+        val plain = File.createTempFile("redacted", ".pdf", folder)
+        try {
+            val regions = Documents.load(source, password).use { doc ->
+                Documents.require(doc, PdfPermission.MODIFY)
+                val inFile = AnnotationReader.extract(doc, remove = true)
+                val all = annotations ?: inFile
+                val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
+                val regions = redactionRegions(all, geometries)
+                require(regions.isNotEmpty()) { "There are no redaction marks to apply." }
+                AnnotationWriter.write(doc, all.filter { it.kind != AnnotationKind.REDACT }, AnnotationWriter.Mode.EDITABLE)
+                Documents.saveOpen(doc, upload)
+                regions
+            }
+            val report = server.redact(upload, plain, regions, sanitize, ocrLanguages)
+            Documents.protectLike(source, password, plain, output)
+            return report
+        } finally { upload.delete(); plain.delete() }
+    }
+
+    /**
+     * The redaction marks as the server's regions, same as the web and iOS: one entry per page (in order of first mark),
+     * and a mark's text (from a search on the web) as words to remove near its rectangle.
+     */
+    internal fun redactionRegions(annotations: List<Annotation>, geometries: List<PageGeometry>): List<PdfStudioServer.RedactRegion> =
+        annotations.filter { it.kind == AnnotationKind.REDACT && it.rect != null && it.page in geometries.indices }.groupBy { it.page }.map { (page, marks) ->
+            val boxes = marks.map { m -> geometries[page].toPdf(m.rect!!).let { listOf(it.left, it.bottom, it.right, it.top) } }
+            PdfStudioServer.RedactRegion(page, boxes, marks.zip(boxes).mapNotNull { (m, box) -> m.text?.takeIf { it.isNotEmpty() }?.let { PdfStudioServer.RedactText(it, box) } })
+        }
+
     /** Writes a copy of `source` with an empty page added at [index] (0-based), the size of the page before it. */
     fun insertBlankPage(source: File, output: File, index: Int, password: String = "") = insert(source, output, index, password) { doc, _ ->
         com.pdfstudio.sdk.pdf.PageWriter.insertBlank(doc, index); emptyList<Annotation>() to 1

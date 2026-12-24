@@ -121,6 +121,7 @@ PdfStudio.insertPages(pdf, other, outPdf, index = 1)                 // also ins
 PdfStudio.readOutline(pdf)                                           // bookmarks: title, page, level
 PdfStudio.keepsSignatures(pdf)                                       // true: marks can be added without breaking a signature
 PdfStudioServer("https://pdf.example.com").recognizeText(scan, outPdf, listOf("eng", "hin"))   // text on scanned pages; call off the main thread
+PdfStudio.applyRedactions(pdf, outPdf, PdfStudioServer("https://pdf.example.com"))   // removes what is under the redaction marks; call off the main thread
 SharedDocumentLink.parse(text)?.let { PdfStudioViewer.openShared(context, it, name = user.name, server = "https://pdf.example.com") }   // a document shared from the web app; null = not a sharing link
 PdfStudio.editPages(pdf, outPdf, listOf(PageOp.Rotate(0), PageOp.Move(from = 2, to = 0), PageOp.Delete(3)))  // marks follow their page
 ```
@@ -130,9 +131,12 @@ colour row, Undo and Save. Tapping a mark opens its details: author, date, comme
 viewers show the comment). A **Form** button appears when the file has fillable fields; filled values show on the pages
 at once and are kept in the saved copy. `ViewerConfig(formsEnabled = false)` hides it. The **Pages** sheet has
 **Compare with another PDF…**; `ViewerConfig(compareEnabled = false)` hides it. The **Edit text**
-tool changes the text already on the page; `ViewerConfig(textEditingEnabled = false)` hides it.
+tool changes the text already on the page; `ViewerConfig(textEditingEnabled = false)` hides it. The **Redact** tool marks
+areas to remove. With `ViewerConfig.conversionServer`, **Apply** has the server remove them and the viewer goes on with the
+redacted copy, which **Save** returns like any other. Without a server the marks are saved in the file, for example
+to be applied on the web.
 
-`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, compareEnabled = false, textEditingEnabled = false, readOnly = true)` turns features off. Office files need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
+`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, compareEnabled = false, textEditingEnabled = false, readOnly = true)` turns features off. Office files, text recognition and applying redaction marks need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
 
 The library's consumer ProGuard rules (`consumer-rules.pro`) keep the PdfBox classes it loads by reflection. No extra rules are needed in the app.
 
@@ -151,7 +155,7 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 | Platform | Gap |
 |---|---|
 | iOS | Redaction marks, text recognition and Office files need a PDF Studio server (Office: convert with `/convert`, or keep using QuickLook). |
-| Android | Text recognition and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). Redaction is not available. |
+| Android | Applying redaction marks, text recognition and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). |
 | Both | No signing on the device; signed files keep their signature when marks or form values are added. Emoji are drawn correctly in saved marks but may be missing from copied text. |
 | Both | Shared documents can be joined, not started: sharing starts in the web app. The app decides how a link reaches it (paste, QR code, its own link handling). |
 | Both | Text editing works line by line: text does not wrap, and right-to-left lines, emoji and the text of scans can't be edited. |

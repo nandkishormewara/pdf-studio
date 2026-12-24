@@ -46,7 +46,7 @@ import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDoc
 import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import java.io.File
 
-/** The computer running the emulator (server/run.sh): text recognition is offered when a scan is searched. */
+/** The computer running the emulator (server/run.sh): text recognition is offered when a scan is searched, and redaction marks can be applied. */
 private const val SERVER = "http://10.0.2.2:8787"
 
 class MainActivity : ComponentActivity() {
@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize()) {
                     var joining by remember { mutableStateOf(false) }
-                    if (joining) LinkDialog { link -> joining = false; link?.let { PdfStudioViewer.openShared(this, it, server = SERVER) } }
+                    if (joining) LinkDialog { link -> joining = false; link?.let { PdfStudioViewer.openShared(this, it, server = SERVER, config = ViewerConfig(readOnly = false, conversionServer = SERVER)) } }
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("PDF Studio", style = MaterialTheme.typography.headlineLarge)
                         Text("Replacements for the PDFTron calls used by a typical app.", style = MaterialTheme.typography.bodyMedium)
@@ -113,14 +113,14 @@ class MainActivity : ComponentActivity() {
         PdfStudioViewer.open(this, Uri.fromFile(out), ViewerConfig(title = "Merged file"))
     }
 
-    private fun editable() = PdfStudioViewer.open(this, Uri.fromFile(samplePdf()), ViewerConfig(title = "Annotate", readOnly = false))
+    private fun editable() = PdfStudioViewer.open(this, Uri.fromFile(samplePdf()), ViewerConfig(title = "Annotate", readOnly = false, conversionServer = SERVER))
 
-    private fun form() = PdfStudioViewer.open(this, Uri.fromFile(FormSample.write(File(cacheDir, "form.pdf"))), ViewerConfig(title = "Sample form", readOnly = false))
+    private fun form() = PdfStudioViewer.open(this, Uri.fromFile(FormSample.write(File(cacheDir, "form.pdf"))), ViewerConfig(title = "Sample form", readOnly = false, conversionServer = SERVER))
 
     private fun shared(name: String) {
         val f = File(cacheDir, name.substringAfter('/') + ".pdf")
         assets.open("$name.pdf").use { i -> f.outputStream().use { i.copyTo(it) } }
-        PdfStudioViewer.open(this, Uri.fromFile(f), ViewerConfig(title = name.substringBefore('/').replaceFirstChar { it.uppercase() } + " sample", readOnly = false))
+        PdfStudioViewer.open(this, Uri.fromFile(f), ViewerConfig(title = name.substringBefore('/').replaceFirstChar { it.uppercase() } + " sample", readOnly = false, conversionServer = SERVER))
     }
 
     private fun imagesToPdf() {

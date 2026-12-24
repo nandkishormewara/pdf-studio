@@ -36,7 +36,7 @@ Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app
 - **Compare:** two versions of a PDF, by their text or laid on top of each other.
 - **Work together:** share a document from the web app, and several people can mark it up at the same time on the web, iOS and
   Android (needs the server).
-- **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction,
+- **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction (web, iOS and Android),
   PAdES sign and verify.
 
 ## Repository layout

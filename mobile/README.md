@@ -86,8 +86,7 @@ as for annotations. PdfBox's own y-down `TextPosition.getX/getY` are not used.
 
 See [docs/migrating-from-pdftron.md](../docs/migrating-from-pdftron.md) for the file-by-file mapping from PDFTron.
 
-Office files and text recognition on scanned pages need `ViewerConfig.conversionServer`. Redaction is not available on
-Android.
+Office files, text recognition on scanned pages and applying redaction marks need `ViewerConfig.conversionServer`.
 
 ### Known gaps (iOS)
 
