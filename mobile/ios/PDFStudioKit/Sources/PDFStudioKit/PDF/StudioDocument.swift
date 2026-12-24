@@ -24,6 +24,18 @@ public final class StudioDocument: ObservableObject {
     @Published public private(set) var permissions = PDFPermissions()
     /// Goes up whenever pages are added, removed, moved or turned (including undo), so viewers can lay out again.
     @Published public private(set) var pagesVersion = 0
+    /// Set while the document is one that several people have open (`openShared`), and after that has ended.
+    @Published public internal(set) var sharing: Sharing?
+    private(set) var session: SharedSession?
+    private var form: SharedForm?
+    private var formTimer: Timer?
+    private var remoteVersion = 0
+    var wake: NSObjectProtocol?
+
+    /// Marks can be added, changed and deleted.
+    public var canAnnotate: Bool { permissions.annotate && sharing?.isViewOnly != true }
+    /// Pages and their text can't change while the document is shared, as everyone has the same file.
+    private var isShared: Bool { sharing?.isActive == true }
 
     /// Pages in order, with how far each is turned. PDFKit's page objects are kept, so undo puts back the same page
     /// with its text, links and form fields.
@@ -45,8 +57,8 @@ public final class StudioDocument: ObservableObject {
     private var live: [String: PDFAnnotation] = [:]
     private static let historyLimit = 200
 
-    public var canUndo: Bool { !past.isEmpty }
-    public var canRedo: Bool { !future.isEmpty }
+    public var canUndo: Bool { !past.isEmpty && sharing?.isViewOnly != true }
+    public var canRedo: Bool { !future.isEmpty && sharing?.isViewOnly != true }
     public var pageCount: Int { pdf.pageCount }
 
     /// How the file is protected, to protect saved copies the same way. Nil for a protected file it can't be read from.
@@ -94,6 +106,13 @@ public final class StudioDocument: ObservableObject {
         if !pdf.isLocked { _ = unlock(password: "") }
     }
 
+    deinit {
+        formTimer?.invalidate()
+        if let wake { NotificationCenter.default.removeObserver(wake) }
+        // the last changes are still sent
+        if let session { Task { @MainActor in session.leave() } }
+    }
+
     public convenience init?(url: URL, password: String? = nil) {
         guard let data = try? Data(contentsOf: url) else { return nil }
         self.init(data: data, name: url.lastPathComponent, password: password)
@@ -133,7 +152,10 @@ public final class StudioDocument: ObservableObject {
 
     private func holdFields() {
         guard !permissions.fillForms else { return }
-        let fields = widgets.filter { !$0.isReadOnly }
+        hold(widgets.filter { !$0.isReadOnly })
+    }
+
+    private func hold(_ fields: [PDFAnnotation]) {
         for w in fields { w.isReadOnly = true }
         heldFields += fields
     }
@@ -157,13 +179,13 @@ public final class StudioDocument: ObservableObject {
     // MARK: - Editing
 
     public func add(_ a: Annotation) {
-        guard permissions.annotate else { return }
+        guard canAnnotate else { return }
         commit(annotations + [a])
         selectedID = a.id
     }
 
     public func update(_ id: String, live isLive: Bool = false, _ change: (inout Annotation) -> Void) {
-        guard permissions.annotate else { return }
+        guard canAnnotate else { return }
         let next = annotations.map { a -> Annotation in
             guard a.id == id else { return a }
             var c = a
@@ -187,13 +209,13 @@ public final class StudioDocument: ObservableObject {
     }
 
     public func undo() {
-        guard let prev = past.popLast() else { return }
+        guard canUndo, let prev = past.popLast() else { return }
         future.insert(snapshot, at: 0)
         restore(prev)
     }
 
     public func redo() {
-        guard !future.isEmpty else { return }
+        guard canRedo else { return }
         let next = future.removeFirst()
         past.append(snapshot)
         restore(next)
@@ -246,6 +268,7 @@ public final class StudioDocument: ObservableObject {
     /// gone from saved copies, and a digital signature is no longer valid. Throws `EditTextError`.
     @discardableResult
     public func replaceText(page: Int, line: EditableLine, with text: String) async throws -> TextEditResult {
+        guard !isShared else { throw SharedDocumentError() }
         guard !isLocked, permissions.modify else { throw EditTextError.notAllowed }
         guard (0..<pdf.pageCount).contains(page) else { throw EditTextError.changed }
         let key = textKey
@@ -293,6 +316,7 @@ public final class StudioDocument: ObservableObject {
 
     /// Rotates, deletes and moves pages in one undoable step. Marks follow their page.
     public func editPages(_ ops: [PageOp]) throws {
+        guard !isShared else { throw SharedDocumentError() }
         guard permissions.assemble else { throw PageEditError.notAllowed }
         let current = pageStates
         let result = try PageEdits.apply(ops, geometries: current.indices.map { geometry(page: $0) }, annotations: annotations)
@@ -305,6 +329,7 @@ public final class StudioDocument: ObservableObject {
 
     /// Adds an empty page at `index` (the size of the page before it, or of the first page). Undoable.
     public func insertBlankPage(at index: Int) throws {
+        guard !isShared else { throw SharedDocumentError() }
         guard permissions.assemble else { throw PageEditError.notAllowed }
         guard (0...pdf.pageCount).contains(index) else { throw PageEditError.noSuchPage(index) }
         let size = geometry(page: max(0, index - 1)).size
@@ -317,6 +342,7 @@ public final class StudioDocument: ObservableObject {
     /// Inserts every page of another PDF at `index`, with its editable marks. Undoable. Returns the number of pages.
     @discardableResult
     public func insertPages(from data: Data, at index: Int, password: String? = nil) throws -> Int {
+        guard !isShared else { throw SharedDocumentError() }
         guard permissions.assemble else { throw PageEditError.notAllowed }
         guard (0...pdf.pageCount).contains(index) else { throw PageEditError.noSuchPage(index) }
         guard let other = StudioDocument(data: data, name: "insert.pdf", password: password), !other.isLocked, other.pageCount > 0 else {
@@ -364,7 +390,7 @@ public final class StudioDocument: ObservableObject {
     }
 
     private func commit(_ next: [Annotation]) {
-        guard permissions.annotate else { return }
+        guard canAnnotate else { return }
         checkpoint()
         apply(next)
     }
@@ -383,7 +409,76 @@ public final class StudioDocument: ObservableObject {
         }
         annotations = next
         if let s = selectedID, !keep.contains(s) { selectedID = nil }
+        pushShared()
     }
+
+    // MARK: - Sharing (see Sharing/SharedDocument.swift)
+
+    /// From here on the file stays as it is, and its marks are those of the shared document.
+    func startSharing(_ s: SharedSession) {
+        endSession()
+        past = []; future = []
+        apply([])
+        remoteVersion = 0
+        session = s
+        sharing = Sharing()
+        form = SharedForm(widgets)
+        holdSharedFields()
+        guard form?.isEmpty == false else { return }
+        let timer = Timer(timeInterval: 0.4, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.pushForm() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        formTimer = timer
+    }
+
+    func endSession() {
+        pushForm()
+        formTimer?.invalidate()
+        formTimer = nil
+        if let wake { NotificationCenter.default.removeObserver(wake) }
+        wake = nil
+        session = nil
+        form = nil
+        releaseFields()
+    }
+
+    /// With a viewing link, nobody can type into the form.
+    func holdSharedFields() {
+        if sharing?.isViewOnly == true { hold(widgets.filter { !$0.isReadOnly }) } else { releaseFields() }
+    }
+
+    private func releaseFields() {
+        guard permissions.fillForms else { return }
+        for w in heldFields { w.isReadOnly = false }
+        heldFields = []
+    }
+
+    func pushForm() {
+        if form?.readChanges() == true { pushShared() }
+    }
+
+    private func pushShared() {
+        session?.push(annotations, form?.values ?? [:], version: remoteVersion)
+    }
+
+    /// Someone else's changes: not ours to undo.
+    func applyRemote(_ b: RemoteBatch) {
+        // what was typed just before is ours, and must not look like part of theirs
+        pushForm()
+        let (lists, keepPast, keepFuture) = RemoteMarks.rebase(past.map(\.annotations) + [annotations] + future.map(\.annotations), now: past.count, b.marks)
+        let steps = past + [snapshot] + future
+        func step(_ i: Int) -> Snapshot { Snapshot(annotations: lists[i], pages: steps[i].pages, pdf: steps[i].pdf) }
+        let now = past.count
+        past = keepPast.map(step)
+        future = keepFuture.map(step)
+        remoteVersion = b.version
+        for w in form?.apply(b.fields) ?? [] { if let page = w.page { changedFields.send(page) } }
+        apply(lists[now])
+    }
+
+    /// Pages whose form fields someone else filled in, for the view to draw again.
+    let changedFields = PassthroughSubject<PDFPage, Never>()
 
     private func materialize(_ a: Annotation) {
         guard let page = pdf.page(at: a.page) else { return }
@@ -521,6 +616,8 @@ public final class StudioDocument: ObservableObject {
 
     /// The document's bytes without password protection, whatever the file had.
     private func openData(_ mode: SaveMode, redactionMarks: Bool) -> Data? {
+        for w in heldFields { w.isReadOnly = false }
+        defer { for w in heldFields { w.isReadOnly = true } }
         for a in annotations {
             if let annot = live[a.id] { AnnotationBridge.attachJSON(a, to: annot) }
         }
@@ -608,6 +705,7 @@ public final class StudioDocument: ObservableObject {
                                 ocrLanguages: [String] = []) async throws -> (document: StudioDocument, report: PDFStudioServer.RedactReport) {
         let regions = redactionRegions()
         guard !regions.isEmpty else { throw PDFStudioServerError(message: "There are no redaction marks to apply.") }
+        guard !isShared else { throw SharedDocumentError() }
         guard permissions.modify else { throw PDFStudioServerError(message: "The owner of this PDF doesn't allow changes. The owner password is needed.") }
         guard let upload = openData(.editable, redactionMarks: false) else { throw PDFStudioServerError(message: "Couldn't write the document.") }
         let result = try await server.redact(pdf: upload, regions: regions, sanitize: sanitize, ocrLanguages: ocrLanguages)
@@ -629,6 +727,7 @@ public final class StudioDocument: ObservableObject {
     /// Sends the document with its marks to a PDF Studio server's `/ocr`, and opens the result: scanned pages can then be
     /// searched and copied from. This document is left unchanged. `languages` are Tesseract codes ("eng", "hin").
     public func recognizeText(using server: PDFStudioServer, languages: [String] = ["eng"]) async throws -> (document: StudioDocument, report: PDFStudioServer.OcrReport) {
+        guard !isShared else { throw SharedDocumentError() }
         guard permissions.modify else { throw PDFStudioServerError(message: "The owner of this PDF doesn't allow changes. The owner password is needed.") }
         guard let upload = openData(.editable, redactionMarks: true) else { throw PDFStudioServerError(message: "Couldn't write the document.") }
         let result = try await server.recognizeText(pdf: upload, languages: languages)
