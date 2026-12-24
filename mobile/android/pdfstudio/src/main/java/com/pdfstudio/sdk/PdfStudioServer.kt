@@ -1,5 +1,6 @@
 package com.pdfstudio.sdk
 
+import com.pdfstudio.sdk.sharing.SharedDocumentLink
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -64,6 +65,18 @@ class PdfStudioServer(baseUrl: String) {
         return OcrReport(list("ocrPages"), list("skippedPages"))
     }
 
+    /** `GET /shared/{id}/file`: writes the PDF of a shared document to [output] and returns its name. */
+    fun sharedFile(link: SharedDocumentLink, output: File): String {
+        val conn = (URL("$base/shared/${link.room}/file").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 20_000; readTimeout = 60_000; useCaches = false
+            setRequestProperty("X-Share-Key", link.key)
+        }
+        val report = answer(conn) { saved(it, output, ::hasPdfHeader) } // opening it says what is wrong, or asks for its password
+        return (report?.get("name") as? JsonPrimitive)?.contentOrNull ?: "document.pdf"
+    }
+
+    internal fun liveUrl(room: String) = "$base/shared/$room/live"
+
     /** Sends [source] as a form and writes the PDF that comes back; returns the server's report. */
     private fun post(path: String, source: File, name: String, type: String, fields: Map<String, String>, timeoutMs: Int, output: File): JsonObject? {
         val boundary = "pdfstudio-${UUID.randomUUID()}"
@@ -78,15 +91,20 @@ class PdfStudioServer(baseUrl: String) {
             line("--$boundary"); line("Content-Disposition: form-data; name=\"file\"; filename=\"$name\""); line("Content-Type: $type"); line("")
             source.inputStream().use { it.copyTo(out) }
             line(""); line("--$boundary--")
-        }) { c ->
-            output.absoluteFile.parentFile?.mkdirs()
-            c.inputStream.use { input -> FileOutputStream(output).use { input.copyTo(it) } }
-            if (!PdfStudio.isValidPdf(output)) { output.delete(); throw PdfStudioServerException("The server did not return a PDF.") }
-            c.getHeaderField("X-PDFStudio-Report")?.let { h ->
-                runCatching { Json.parseToJsonElement(android.util.Base64.decode(h, android.util.Base64.DEFAULT).decodeToString()) as JsonObject }.getOrNull()
-            }
+        }) { saved(it, output) }
+    }
+
+    /** Writes the PDF of an answer to [output]; returns the report sent with it. */
+    private fun saved(c: HttpURLConnection, output: File, valid: (File) -> Boolean = { PdfStudio.isValidPdf(it) }): JsonObject? {
+        output.absoluteFile.parentFile?.mkdirs()
+        c.inputStream.use { input -> FileOutputStream(output).use { input.copyTo(it) } }
+        if (!valid(output)) { output.delete(); throw PdfStudioServerException("The server did not return a PDF.") }
+        return c.getHeaderField("X-PDFStudio-Report")?.let { h ->
+            runCatching { Json.parseToJsonElement(android.util.Base64.decode(h, android.util.Base64.DEFAULT).decodeToString()) as JsonObject }.getOrNull()
         }
     }
+
+    private fun hasPdfHeader(f: File) = f.inputStream().use { s -> ByteArray(1024).let { b -> String(b, 0, maxOf(0, s.read(b)), Charsets.ISO_8859_1) } }.contains("%PDF-")
 
     private fun <T> answer(conn: HttpURLConnection, send: ((OutputStream) -> Unit)? = null, read: (HttpURLConnection) -> T): T {
         try {

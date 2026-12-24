@@ -35,6 +35,9 @@ dependencies {
     // Apache-2.0 port of Apache PDFBox: reading/writing annotations, forms and pages.
     api("com.tom-roush:pdfbox-android:2.0.27.0")
 
+    // Apache-2.0: the live connection of a shared document (Android has no WebSocket client of its own).
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:runner:1.7.0")

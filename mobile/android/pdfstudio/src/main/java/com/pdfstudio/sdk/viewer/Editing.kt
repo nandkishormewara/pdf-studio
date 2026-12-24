@@ -142,6 +142,10 @@ internal object Editing {
 internal class EditHistory<T>(private val limit: Int = 100) {
     private val past = ArrayDeque<T>()
     val canUndo get() = past.isNotEmpty()
+    /** oldest first */
+    val states: List<T> get() = past.toList()
+
+    fun replace(states: List<T>) { past.clear(); past.addAll(states) }
 
     fun record(before: T) {
         past.addLast(before)
