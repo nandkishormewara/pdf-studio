@@ -190,7 +190,7 @@ the server.
 
 ## 7. Not built
 
-These are **not** in PDF Studio today. They are listed in no particular order; contributions are welcome.
+These are **not** in PDF Studio today. They are listed in no particular order; contributions are welcome. Work that is planned is in the [issues](https://github.com/nandkishormewara/pdf-studio/issues).
 
 | Feature | What it would be | Apryse equivalent |
 |---|---|---|
