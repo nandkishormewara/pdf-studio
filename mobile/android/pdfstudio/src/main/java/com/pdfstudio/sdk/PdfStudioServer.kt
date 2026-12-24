@@ -33,6 +33,16 @@ class PdfStudioServer(baseUrl: String) {
     /** Pages (0-based) that got a text layer, and pages left as they were. */
     data class OcrReport(val ocrPages: List<Int>, val skippedPages: List<Int>)
 
+    /**
+     * What to remove from [page] (0-based): rectangles `[x1, y1, x2, y2]` in PDF user space (from the bottom left corner), and
+     * exact words near a rectangle, whose letters the server finds itself.
+     */
+    data class RedactRegion(val page: Int, val rects: List<List<Double>>, val texts: List<RedactText> = emptyList())
+    data class RedactText(val text: String, val near: List<Double>)
+
+    /** What `/redact` did: the redacted pages (0-based), the number of areas, annotations removed with them, and hidden information cleaned. */
+    data class RedactReport(val pages: List<Int>, val regions: Int, val annotationsRemoved: Int, val sanitized: List<String>, val ocrPages: List<Int>)
+
     /** `GET /health`. */
     fun health(timeoutMs: Int = 4_000): Health {
         val conn = (URL("$base/health").openConnection() as HttpURLConnection).apply { connectTimeout = timeoutMs; readTimeout = timeoutMs }
@@ -63,6 +73,23 @@ class PdfStudioServer(baseUrl: String) {
         val report = post("ocr", source, "doc.pdf", "application/pdf", fields, 600_000, output)
         fun list(key: String) = (report?.get(key) as? JsonArray).orEmpty().map { (it as JsonPrimitive).int }
         return OcrReport(list("ocrPages"), list("skippedPages"))
+    }
+
+    /**
+     * `POST /redact`: a copy of [source] without the content under [regions]; the pages they are on become pictures. [sanitize]
+     * also removes metadata, scripts, attachments and other hidden information. [ocrLanguages] make the rest of those pages
+     * searchable again. Send a file without redaction annotations; [PdfStudio.applyRedactions] does that.
+     */
+    fun redact(source: File, output: File, regions: List<RedactRegion>, sanitize: Boolean = true, ocrLanguages: List<String> = emptyList()): RedactReport {
+        val fields = buildMap {
+            put("regions", regionsJson(regions))
+            put("sanitize", sanitize.toString())
+            if (ocrLanguages.isNotEmpty()) put("ocr_languages", ocrLanguages.joinToString("+"))
+        }
+        val report = post("redact", source, "doc.pdf", "application/pdf", fields, 600_000, output)
+        fun list(key: String) = (report?.get(key) as? JsonArray).orEmpty().map { it as JsonPrimitive }
+        fun count(key: String) = (report?.get(key) as? JsonPrimitive)?.int ?: 0
+        return RedactReport(list("pages").map { it.int }, count("regions"), count("annotationsRemoved"), list("sanitized").map { it.content }, list("ocrPages").map { it.int })
     }
 
     /** `GET /shared/{id}/file`: writes the PDF of a shared document to [output] and returns its name. */
@@ -122,6 +149,16 @@ class PdfStudioServer(baseUrl: String) {
     }
 
     companion object {
+        internal fun regionsJson(regions: List<RedactRegion>): String {
+            fun box(b: List<Double>) = JsonArray(b.map { JsonPrimitive(it) })
+            return JsonArray(regions.map { r ->
+                JsonObject(mapOf(
+                    "page" to JsonPrimitive(r.page), "rects" to JsonArray(r.rects.map(::box)),
+                    "texts" to JsonArray(r.texts.map { JsonObject(mapOf("text" to JsonPrimitive(it.text), "near" to box(it.near))) }),
+                ))
+            }).toString()
+        }
+
         /** Languages offered first, by Tesseract code, with their names. */
         val LANGUAGE_NAMES: Map<String, String> = linkedMapOf(
             "eng" to "English", "hin" to "Hindi", "mar" to "Marathi", "guj" to "Gujarati", "ben" to "Bengali",
