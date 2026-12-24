@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.6.0 (2026-12-24)
 
 ### iOS and Android
 - **Live collaboration.** The viewers open a sharing link from the web app. An editing link lets you mark up the document
@@ -17,6 +17,12 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - Android: the clock and icons in the status bar can be read on the viewer's light screen.
 - **Android apps that use the AAR need one more dependency:** `com.squareup.okhttp3:okhttp:4.12.0`. Apps that include the
   module from source get it by themselves.
+
+### Server
+- The nginx site file in `deploy/ubuntu` is now tested on a real nginx with a shared document in every CI run.
+  `server/tests/check_proxy.py` runs the same check on your own deployment.
+
+The web app, the React viewer (1.1.0 on npm) and the server program (0.7.0) have no changes in this release.
 
 ## 1.5.0 (2026-12-24)
 
