@@ -38,7 +38,7 @@ describe('rotating a page', () => {
 
 describe('undo across page changes', () => {
   const base = (bytes: number) => ({ bytes: new Uint8Array(bytes) }) as unknown as LoadedDoc;
-  const start = (b: LoadedDoc) => ({ annotations: [], base: b, past: [], future: [], selectedId: null });
+  const start = (b: LoadedDoc) => ({ annotations: [], base: b, past: [], future: [], selectedId: null, remoteVersion: 0 });
 
   it('brings back the document version with its annotations', () => {
     const [one, two] = [base(1), base(1)];

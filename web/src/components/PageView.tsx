@@ -304,7 +304,7 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
       <div ref={textRef} className={`textLayer ${MARKUP_KINDS.has(tool) ? 'markup' : ''}`} />
       {error && <div className="page-error">{t('Couldn\'t render this page:')} {error}</div>}
       {inter && (inter.widgets.length > 0 || inter.links.length > 0) && (
-        <FormLayer data={inter} signedFields={ctx.signedFields} scale={scale} values={ctx.formValues} interactive={tool === 'select'}
+        <FormLayer data={inter} signedFields={ctx.signedFields} scale={scale} values={ctx.formValues} interactive={tool === 'select'} readOnly={store.readOnly}
           onChange={ctx.setFormValue} onLink={ctx.onLink} />
       )}
       <div className="hit-layer">

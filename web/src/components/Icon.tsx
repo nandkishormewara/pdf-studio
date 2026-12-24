@@ -44,6 +44,7 @@ const PATHS: Record<string, string> = {
   form: 'M4 5h16v4H4zM4 13h10M4 17h7M17 15l2 2 3-4',
   redact: 'M4 6h16v12H4zM7 9h10v2H7zM7 13h6v2H7z',
   tools: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
+  share: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 19c0-3 2.4-5 5.5-5s5.5 2 5.5 5M16 11.5a2.5 2.5 0 1 0 0-5M16.5 14.2c2.8.2 5 2 5 4.8',
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
   fitpage: 'M7 3h10v18H7zM10 7h4M10 11h4',
   continuous: 'M7 2h10v8H7zM7 14h10v8H7z',

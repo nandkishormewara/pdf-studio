@@ -59,8 +59,9 @@
 
 ```json
 {
-  "ok": true, "version": "0.6.0",
-  "features": { "convert": true, "ocr": true, "redact": true, "sign": true, "verify": true, "optimize": true, "extract": true },
+  "ok": true, "version": "0.7.0",
+  "features": { "convert": true, "ocr": true, "redact": true, "sign": true, "verify": true, "optimize": true, "extract": true, "share": false },
+  "shareDays": 7,
   "ocrLanguages": ["afr", "…", "eng", "hin", "…"],
   "convertExtensions": [".csv", ".doc", ".docx", "…"],
   "signer": { "subject": "…", "development": true, "timestamping": false },
@@ -68,7 +69,7 @@
 }
 ```
 
-`convert` / `ocr` are `false` when LibreOffice / Tesseract are not installed.
+`convert` / `ocr` are `false` when LibreOffice / Tesseract are not installed. `share` is `true` when `PDFSTUDIO_SHARING` is on.
 
 ### `POST /convert`
 
@@ -182,6 +183,19 @@ JSON answer (`format=json`):
 
 `pages`, `tables`, `images` and `fonts` appear only when asked for. `method` is `lattice` (found from ruling lines) or `stream` (found from aligned text); a merged cell's text is in its top-left `grid` position, the others are empty. Tables are found the same way as in the web app. The coordinates and the `pages` → `lines` → `words` shape are the same as the web SDK's *Text with positions* export and the iOS / Android `extractTextJson`. Server image files come from the decoded pixels without soft masks (no transparency). Text is read by PDFium, which handles Indic scripts in office-made PDFs better than the browser.
 
+### Shared documents
+
+Only with `PDFSTUDIO_SHARING=1`; otherwise 503. Keys go in the `X-Share-Key` header, never in the address. A wrong key and an unknown document give the same 404.
+
+| Request | Does |
+|---|---|
+| `POST /shared` | `file` (PDF) and optionally `changes` (a JSON file part: `[{"key": "a:<mark id>", "value": {…}}, {"key": "f:<field>", "value": "…"}]`). Returns `{"id", "ownerKey", "editKey", "viewKey", "days"}`. The keys are shown only here |
+| `GET /shared/{id}/file` | The PDF, with any of the three keys |
+| `DELETE /shared/{id}` | Stops sharing and deletes the document. Owner's key only, otherwise 403 |
+| `WS /shared/{id}/live` | The live connection; its first message carries the key. Messages: [developer guide](developer-guide.md#live-collaboration) |
+
+These are covered by `server/tests/test_sharing.py`, not by the Postman collection.
+
 ### `GET /certificate.pem`
 
 The current signing certificate (PEM). During development, add it as trusted in Acrobat (*Preferences ▸ Signatures ▸ Identities & Trusted Certificates*) so test signatures show as valid there.
@@ -192,7 +206,7 @@ Priority: P1 must pass for every server release; P2 when that endpoint changed; 
 
 | ID | Pri | Request | Sends | Expected |
 |---|---|---|---|---|
-| API-01 | P1 | **Health**<br>`GET /health` | — | 200. `ok: true`, `version: 0.6.0`, `features` has convert, ocr, redact, sign, verify, optimize, extract (true when the tool is installed); `ocrLanguages` includes eng and hin; `maxUploadMb` 100 unless configured. |
+| API-01 | P1 | **Health**<br>`GET /health` | — | 200. `ok: true`, `version: 0.7.0`, `features` has convert, ocr, redact, sign, verify, optimize, extract (true when the tool is installed); `ocrLanguages` includes eng and hin; `maxUploadMb` 100 unless configured. |
 | API-02 | P1 | **Convert HTML to PDF**<br>`POST /convert` | `file`=file test-kit/convert-test.html | 200, `application/pdf`, `Content-Disposition` filename convert-test.pdf. Hindi line and table visible when opened. |
 | API-03 | P2 | **Convert: unsupported type**<br>`POST /convert` | `file`=file test-kit/form.json | 415, `{"error": "Unsupported file type '.json'."}`. |
 | API-04 | P1 | **OCR a scanned page (English)**<br>`POST /ocr` | `file`=file test-kit/scanned.pdf, `languages`=eng | 200, PDF. Report header decodes to `{"ocrPages": [0], "skippedPages": []}`. Searching 'brown fox' in the result finds it. |

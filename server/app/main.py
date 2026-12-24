@@ -3,27 +3,38 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import json
 import logging
 import re
 from typing import Annotated
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile, WebSocket
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 
-from . import convert, extract, ocr, optimize, redact, signing
-from .config import settings
+from . import convert, extract, ocr, optimize, redact, sharing, signing
+from .config import DATA_DIR, settings
 from .errors import ToolError
 
 log = logging.getLogger("pdfstudio")
-app = FastAPI(title="PDF Studio server", version="0.6.0")
+
+
+@contextlib.asynccontextmanager
+async def lifespan(_: FastAPI):
+    task = asyncio.create_task(hub.keep_clean()) if hub else None
+    yield
+    if task:
+        task.cancel()
+
+
+app = FastAPI(lifespan=lifespan, title="PDF Studio server", version="0.7.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.allowed_origins if o.strip()],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
     expose_headers=["X-PDFStudio-Report", "Content-Disposition"],
 )
@@ -39,6 +50,8 @@ _limits = {
 }
 MAX_BYTES = settings.max_upload_mb * 1024 * 1024
 PDF = "application/pdf"
+hub = sharing.Hub(sharing.Store(DATA_DIR / "shared", days=settings.sharing_days, max_mb=settings.sharing_max_mb,
+                                max_people=settings.sharing_max_people)) if settings.sharing else None
 
 
 @app.exception_handler(ToolError)
@@ -115,7 +128,9 @@ async def health():
             "verify": True,
             "optimize": True,
             "extract": True,
+            "share": hub is not None,
         },
+        "shareDays": settings.sharing_days,
         "ocrLanguages": ocr.available_languages(),
         "convertExtensions": sorted(convert.SUPPORTED),
         "signer": {"subject": info.subject, "development": info.development, "timestamping": bool(settings.tsa_url)},
@@ -273,6 +288,63 @@ async def extract_route(
         blob = await run_in_threadpool(extract.as_zip, result, opts, stem)
         return Response(blob, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{stem}-extracted.zip"'})
     return extract.as_json(result, opts)
+
+
+# ------------------------------------------------------------------ shared documents
+
+def sharing_hub() -> sharing.Hub:
+    if hub is None:
+        raise HTTPException(503, "Sharing is not turned on for this server.")
+    return hub
+
+
+async def room_role(room: str, key: str | None) -> str:
+    access = await sharing_hub().run(hub.store.role, room, key)
+    if not access:
+        # the same answer for a wrong key, so links can't be guessed one half at a time
+        raise HTTPException(404, "This shared document doesn't exist any more, or the link is incomplete.")
+    return access[0]
+
+
+@app.post("/shared")
+async def share_route(
+    file: Annotated[UploadFile, File()],
+    # a file part, because form fields are limited to 1 MB and signatures carry their picture
+    changes: Annotated[UploadFile | None, File(description='JSON: the marks and form values to start with, [{"key": "a:<id>", "value": {…}}, {"key": "f:<field>", "value": "…"}]')] = None,
+):
+    """Keeps the document on the server for others to open. The keys are shown only here."""
+    h = sharing_hub()
+    data = await read_upload(file)
+    text = (await changes.read(MAX_BYTES + 1)) if changes else b"[]"
+    if len(text) > MAX_BYTES:
+        raise HTTPException(413, "This document has too many marks to share.")
+    start = sharing.check_changes(parse_json(text.decode("utf-8", "replace"), "changes") or [], sharing.MAX_ITEMS)
+    return await h.run(h.store.create, data, file.filename or "document.pdf", start)
+
+
+@app.get("/shared/{room}/file")
+async def shared_file_route(room: str, x_share_key: Annotated[str | None, Header()] = None):
+    await room_role(room, x_share_key)
+    name = (await hub.run(hub.store.role, room, x_share_key) or ("", "document.pdf"))[1]
+    report = base64.b64encode(json.dumps({"name": name}).encode()).decode()
+    return FileResponse(hub.store.file(room), media_type=PDF, headers={"Cache-Control": "no-store", "X-PDFStudio-Report": report})
+
+
+@app.delete("/shared/{room}")
+async def stop_sharing_route(room: str, x_share_key: Annotated[str | None, Header()] = None):
+    if await room_role(room, x_share_key) != "owner":
+        raise HTTPException(403, "Only the person who shared this document can stop sharing it.")
+    await hub.run(hub.store.remove, room)
+    hub.nudge(room)
+    return {"ok": True}
+
+
+@app.websocket("/shared/{room}/live")
+async def shared_live_route(ws: WebSocket, room: str):
+    if hub is None:
+        await ws.close(4503)
+        return
+    await hub.connect(ws, room)
 
 
 @app.get("/certificate.pem")
