@@ -120,7 +120,7 @@ struct StudioCanvas: UIViewRepresentable {
 
     private func update(_ v: StudioPDFView) {
         v.setDocument(document)
-        let readOnly = document.isLocked || !document.permissions.annotate
+        let readOnly = document.isLocked || !document.canAnnotate
         if v.isReadOnly != readOnly { v.isReadOnly = readOnly }
         if v.tool != tool { v.tool = tool }
         v.style = style
@@ -192,6 +192,10 @@ struct EditorContent: View {
     @State private var askOwner = false
     @State private var lineEdit: LineEdit?
     @State private var signedEdit: LineEdit?
+    @State private var showPeople = false
+
+    /// Everyone has the same file open, so the file itself can't change while it is shared.
+    private var isShared: Bool { document.sharing?.isActive == true }
 
     static let colors = ["#ffd84d", "#7ee081", "#5ab0ff", "#ff7aa8", "#e5484d", "#1f6feb", "#111111", "#7c3aed"]
     static let colorNames = ["#ffd84d": "Yellow", "#7ee081": "Light green", "#5ab0ff": "Light blue", "#ff7aa8": "Pink", "#e5484d": "Red", "#1f6feb": "Blue", "#111111": "Black", "#7c3aed": "Purple"]
@@ -203,6 +207,7 @@ struct EditorContent: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if let sharing = document.sharing, sharing.isActive { SharingBar(sharing: sharing) { showPeople = true } }
             ZStack(alignment: .top) {
                 StudioCanvas(document: document, tool: tool, style: style, author: author, signature: signature,
                              measureScale: measureScale, controller: controller, requestText: { title, initial, done in
@@ -220,7 +225,9 @@ struct EditorContent: View {
                     notePill(controller.hasEditableText ? "Tap a line to change its text." : "There is no text to edit on this page. The text of a scan is part of the picture.")
                 }
                 if tool == .redact || document.selectedID.flatMap(document.annotation(id:))?.kind == .redact {
-                    if server != nil, !document.redactionMarks.isEmpty, busy == nil {
+                    if isShared {
+                        notePill("Drag over content to remove. Marks can be applied once the document is no longer shared.")
+                    } else if server != nil, !document.redactionMarks.isEmpty, busy == nil {
                         Button("Apply \(document.redactionMarks.count) redaction(s)…", systemImage: "eraser.line.dashed") { confirmRedaction = true }
                             .font(.footnote.bold()).buttonStyle(.borderedProminent).tint(.red).clipShape(Capsule()).padding(.top, 8)
                     } else if busy == nil {
@@ -236,15 +243,18 @@ struct EditorContent: View {
             if showThumbnails {
                 HStack(spacing: 0) {
                     ThumbnailStrip(pdfView: controller.view?.pdfView)
-                    if document.permissions.assemble { Button { showPages = true } label: { Label("Edit", systemImage: "rectangle.stack").labelStyle(.titleAndIcon) }
+                    if document.permissions.assemble, !isShared { Button { showPages = true } label: { Label("Edit", systemImage: "rectangle.stack").labelStyle(.titleAndIcon) }
                         .font(.footnote).padding(.horizontal, 12).accessibilityLabel("Edit pages") }
                 }
                 .frame(height: 96).background(Color(uiColor: .secondarySystemBackground))
             }
             if !document.isLocked {
-                if document.permissions.annotate {
+                if document.canAnnotate {
                     if let id = document.selectedID, let a = document.annotation(id: id) { selectionBar(a) }
                     toolPalette
+                } else if document.permissions.annotate {
+                    Text(document.sharing?.role == nil ? "Getting the marks…" : "You can look at this shared document. Changing it needs an editing link.")
+                        .font(.footnote).frame(maxWidth: .infinity).padding(.horizontal, 16).padding(.vertical, 12).background(.bar)
                 } else {
                     ownerBar
                 }
@@ -252,6 +262,25 @@ struct EditorContent: View {
         }
         .pdfPasswordPrompt(document, askOwner: $askOwner)
         .toolbar { toolbar }
+        .sheet(isPresented: $showPeople) {
+            PeopleSheet(document: document) { if let page = document.pdf.page(at: $0) { controller.view?.pdfView.go(to: page) } } onLeave: { document.leaveSharing() }
+        }
+        .onChange(of: document.sharing) { _, now in
+            guard let now else { return }
+            if let why = now.refused {
+                failure = "A change could not be shared and was undone: \(why)"
+                document.sharing?.refused = nil
+            }
+            if now.isActive {
+                if tool == .editText || now.isViewOnly, tool != .select { tool = .select }
+            } else {
+                showPeople = false
+                if now.status == .full { failure = "Too many people have this document open. Try again later." } else {
+                    notice = "This document is no longer shared. What is on your screen stays until you close it."
+                }
+                document.sharing = nil
+            }
+        }
         .sheet(isPresented: $showSignaturePad) {
             SignaturePad { png in
                 signature = png
@@ -332,16 +361,16 @@ struct EditorContent: View {
             Button { showThumbnails.toggle() } label: { Label("Pages", systemImage: "square.grid.2x2") }
             Menu {
                 // shown only with a server and marks to apply (in this menu so it stays reachable on narrow screens)
-                if server != nil, !document.redactionMarks.isEmpty {
+                if server != nil, !document.redactionMarks.isEmpty, !isShared {
                     Button("Apply \(document.redactionMarks.count) redaction(s)…", systemImage: "eraser.line.dashed") { confirmRedaction = true }
                         .disabled(busy != nil)
                     Divider()
                 }
                 if document.pdf.outlineRoot != nil { Button("Outline…", systemImage: "list.bullet.indent") { outline = document.outline } }
                 Button("Compare with another PDF…", systemImage: "rectangle.split.2x1") { pickCompare = true }
-                Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble)
+                Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble || isShared)
                 if server != nil {
-                    Button("Recognise text…", systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify)
+                    Button("Recognise text…", systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify || isShared)
                 }
                 Divider()
                 if document.isSigned {
@@ -371,7 +400,7 @@ struct EditorContent: View {
         VStack(spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
-                    ForEach(StudioTool.allCases) { t in
+                    ForEach(StudioTool.allCases.filter { $0 != .editText || !isShared }) { t in
                         Button {
                             choose(t)
                         } label: {
