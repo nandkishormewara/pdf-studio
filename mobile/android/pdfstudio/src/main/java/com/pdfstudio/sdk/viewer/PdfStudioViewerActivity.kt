@@ -49,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -58,12 +59,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pdfstudio.sdk.Annotation
 import com.pdfstudio.sdk.AnnotationKind
@@ -159,6 +162,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.pdfstudio.sdk.PdfPasswordException
 import com.pdfstudio.sdk.PdfPermission
 import com.pdfstudio.sdk.PdfStudioServer
+import com.pdfstudio.sdk.PdfStudioServerException
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.runtime.SideEffect
@@ -225,9 +229,16 @@ class PdfStudioViewerActivity : ComponentActivity() {
                         }
                     }
                 }
-                ViewerScreen(state, onPassword = { password = it; attempt++ }, config, onBack = { finish() }, onRetry = { recreate() }, openRenderer = ::openRenderer,
+                // A redacted copy takes the place of the document, with nothing left to undo to. It is the user's own copy, so a shared
+                // document is left; the app's XFDF layers are in it already, and would bring back marks that were removed.
+                var redacted by remember { mutableStateOf<RedactedCopy?>(null) }
+                key(redacted) { ViewerScreen(redacted?.let { LoadState.Ready(it.doc) } ?: state, onPassword = { password = it; attempt++ },
+                    redacted?.let { config.copy(title = it.title) } ?: config, redacted, onRedact = { doc, file, anns, page ->
+                        val name = redacted?.title ?: config.title ?: "Document"
+                        redacted = withContext(Dispatchers.IO) { redact(doc, file, anns, config, name, page) }
+                    }, onBack = { finish() }, onRetry = { recreate() }, openRenderer = ::openRenderer,
                     render = ::render, onSave = { doc, file, anns, pagesEdited -> save(doc, file, anns, pagesEdited) }, workDir = workDir,
-                    session = if (link == null || server == null) null else ({ SharedSession(link.key, config.author, MainClock) { WebSocketConnection(PdfStudioServer(server).liveUrl(link.room)) } }))
+                    session = if (link == null || server == null || redacted != null) null else ({ SharedSession(link.key, config.author, MainClock) { WebSocketConnection(PdfStudioServer(server).liveUrl(link.room)) } })) }
             }
         }
     }
@@ -284,12 +295,27 @@ class PdfStudioViewerActivity : ComponentActivity() {
         signed
     }
 
+    /** Has the server remove what is under the redaction marks of [base] with [annotations], and opens the result. */
+    private fun redact(doc: LoadedDocument, base: File, annotations: List<Annotation>, config: ViewerConfig, title: String, page: Int): RedactedCopy {
+        val server = PdfStudioServer(config.conversionServer ?: throw PdfStudioServerException("No PDF Studio server is set."))
+        val id = java.util.UUID.randomUUID()
+        val plain = File(workDir, "redacted-$id.pdf"); val done = File(workDir, "redacted-$id-done.pdf")
+        val report = PdfStudio.applyRedactions(base, plain, server, annotations = annotations)
+        // the working copy is open, so the protection comes from the file it was made from
+        Documents.protectLike(doc.original, doc.password, plain, done)
+        plain.delete()
+        return RedactedCopy(DocumentLoader.open(done, config.copy(xfdfLayers = emptyList()), workDir, doc.password), Redaction.fileName(title), Redaction.describe(report), page)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         renderer?.close(); descriptor?.close(); renderThread.close()
         workDir.deleteRecursively()
     }
 }
+
+/** The document after its redaction marks were applied. */
+private class RedactedCopy(val doc: LoadedDocument, val title: String, val message: String, /** shown when they were applied */ val page: Int)
 
 internal sealed interface LoadState {
     data object Loading : LoadState
@@ -348,7 +374,7 @@ private data class TextPrompt(val tool: Tool, val page: Int, val at: Pt)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ViewerScreen(
-    state: LoadState, onPassword: (String) -> Unit, config: ViewerConfig, onBack: () -> Unit, onRetry: () -> Unit,
+    state: LoadState, onPassword: (String) -> Unit, config: ViewerConfig, redacted: RedactedCopy?, onRedact: suspend (LoadedDocument, File, List<Annotation>, Int) -> Unit, onBack: () -> Unit, onRetry: () -> Unit,
     openRenderer: suspend (File) -> Int, render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean,
     workDir: File, session: (() -> SharedSession)?,
 ) {
@@ -389,7 +415,7 @@ private fun ViewerScreen(
 
     Scaffold(topBar = {
         if (ui.searchOpen) SearchBar(ui) else TopAppBar(
-            title = { Text(config.title ?: "Document", maxLines = 1) },
+            title = { Text(config.title ?: "Document", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             navigationIcon = { TextButton(onClick = onBack) { Text("‹ Back") } },
             actions = {
                 if (doc != null && !asked.readOnly && PdfPermission.ANNOTATE !in doc.permissions) TextButton(onClick = { askOwner = true }) { Text("Edit", maxLines = 1) }
@@ -410,7 +436,7 @@ private fun ViewerScreen(
                     Button(onClick = onRetry) { Text("Retry") }
                 }
                 is LoadState.NeedsPassword -> PasswordDialog("This PDF is password-protected", state.wrong, onDismiss = onBack, onDone = onPassword)
-                is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir, session, onAskOwner = { askOwner = true })
+                is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir, session, redacted, onRedact, onAskOwner = { askOwner = true })
             }
             if (askOwner) PasswordDialog("The owner of this PDF doesn't allow changes. Enter the owner password to edit it.",
                 ((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0, onDismiss = { askOwner = false }) { askOwner = false; onPassword(it) }
@@ -423,7 +449,7 @@ private fun ViewerScreen(
 private fun DocumentPages(
     doc: LoadedDocument, config: ViewerConfig, ui: ViewerUi, openRenderer: suspend (File) -> Int,
     render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean, workDir: File,
-    session: (() -> SharedSession)?, onAskOwner: () -> Unit,
+    session: (() -> SharedSession)?, redacted: RedactedCopy?, onRedact: suspend (LoadedDocument, File, List<Annotation>, Int) -> Unit, onAskOwner: () -> Unit,
 ) {
     val file = ui.filled ?: doc.file
     val geometries = ui.geometries ?: doc.geometries
@@ -451,8 +477,9 @@ private fun DocumentPages(
     var poly by remember { mutableStateOf<Pair<Int, List<Pt>>?>(null) }
     var pageBusy by remember { mutableStateOf(false) }
     /** A short message over the page, gone after a few seconds. */
-    var note by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(note) { if (note != null) { delay(5000); note = null } }
+    var note by remember { mutableStateOf(redacted?.message) }
+    LaunchedEffect(note) { note?.let { delay(maxOf(5000L, it.length * 70L)); note = null } }
+    var redactOpen by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf<String?>(null) }
     /** A protected PDF picked to insert, waiting for its password: the file, where to insert it, and whether a try was wrong. */
     var locked by remember { mutableStateOf<Triple<File, Int, Boolean>?>(null) }
@@ -461,6 +488,7 @@ private fun DocumentPages(
     var askPages by remember { mutableStateOf<Int?>(null) }
     val context = LocalContext.current
     val listState = rememberLazyListState()
+    LaunchedEffect(pageCount > 0) { if (pageCount > 0 && redacted != null) listState.scrollToItem(redacted.page.coerceIn(0, pageCount - 1)) }
     val scope = rememberCoroutineScope()
     val painter = remember { AnnotationPainter() }
     val density = LocalDensity.current
@@ -881,13 +909,13 @@ private fun DocumentPages(
 
         // the hint goes after a few seconds, as it can cover the first line of the page
         var hint by remember { mutableStateOf(false) }
-        LaunchedEffect(tool) { hint = tool == Tool.EDIT_TEXT; delay(5000); hint = false }
+        LaunchedEffect(tool) { hint = tool == Tool.EDIT_TEXT || tool == Tool.REDACT; delay(5000); hint = false }
         val firstPage by remember { derivedStateOf { listState.firstVisibleItemIndex } }
-        if (tool == Tool.EDIT_TEXT && note == null && (hint || pagesWithText[firstPage] == false)) {
-            Surface(Modifier.align(Alignment.TopCenter).padding(8.dp), shape = RoundedCornerShape(20.dp), tonalElevation = 3.dp, shadowElevation = 6.dp) {
-                Text(if (pagesWithText[firstPage] == false) "There is no text to edit on this page. The text of a scan is part of the picture." else "Tap a line to change its text.",
-                    Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.labelLarge)
-            }
+        if (note == null && (tool == Tool.EDIT_TEXT && (hint || pagesWithText[firstPage] == false) || tool == Tool.REDACT && hint)) {
+            // not a Surface, which would keep a drag from starting on the page under it
+            Text(if (tool == Tool.REDACT) Redaction.hint(ui.isShared) else if (pagesWithText[firstPage] == false) "There is no text to edit on this page. The text of a scan is part of the picture." else "Tap a line to change its text.",
+                Modifier.align(Alignment.TopCenter).padding(8.dp).shadow(6.dp, RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 16.dp, vertical = 10.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
         }
 
         note?.let {
@@ -938,6 +966,9 @@ private fun DocumentPages(
             }
         }
 
+        val redactions = annotations.count { it.kind == AnnotationKind.REDACT }
+        if (redactOpen) RedactDialog(redactions, doc.signatures.signed, onDismiss = { redactOpen = false }) { onRedact(doc, file, annotations.toList(), listState.firstVisibleItemIndex) }
+
         if (scaleOpen) ScaleDialog(scaleSetting, onDismiss = { scaleOpen = false }) { scaleSetting = it; scaleOpen = false }
 
         if (!config.readOnly) {
@@ -958,7 +989,13 @@ private fun DocumentPages(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            if (canMark) MARK_COLORS.forEach { c ->
+                            // redaction marks have one colour, so their Apply button takes that place
+                            if (canMark && tool == Tool.REDACT) {
+                                if (redactions > 0 && config.conversionServer != null && !ui.isShared) TextButton(onClick = {
+                                    if (PdfPermission.MODIFY in doc.permissions) redactOpen = true
+                                    else note = "The owner of this PDF doesn't allow changes. The owner password is needed."
+                                }) { Text("Apply ${Redaction.count(redactions)}…", maxLines = 1) }
+                            } else if (canMark) MARK_COLORS.forEach { c ->
                                 val on = c == color
                                 Box(Modifier.padding(horizontal = 4.dp).size(if (on) 30.dp else 26.dp).clip(CircleShape)
                                     .background(Color(android.graphics.Color.parseColor(c)))

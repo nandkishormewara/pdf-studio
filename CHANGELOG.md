@@ -2,6 +2,15 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Android
+- **Redaction.** Choose **Redact** in the viewer, drag over what has to go, then **Apply**. A PDF Studio server removes the
+  content for good and cleans hidden information, and the viewer opens the redacted copy. The original file is not
+  changed, and a password-protected file stays protected. Apply is shown when `ViewerConfig.conversionServer` is set.
+- For code: `PdfStudio.applyRedactions(source, output, server)`, or `PdfStudioServer.redact` with your own areas.
+- The hint shown for a tool no longer blocks the part of the page under it, and long titles end with "…".
+
 ## 1.6.0 (2026-12-24)
 
 ### iOS and Android

@@ -383,8 +383,12 @@ Apps that embed PDF Studio's Android SDK use its viewer.
   colour row. **Undo** steps back over any change; **Save** keeps a copy.
 - **Select**, then tap a mark to see who made it and when, add a comment, set its status (accepted, rejected,
   completed) or delete it.
-- **Edit text** (the last tool): every line that can be changed gets a blue outline. Tap one, correct it and tap **Save text**,
+- **Edit text**: every line that can be changed gets a blue outline. Tap one, correct it and tap **Save text**,
   or tap **Delete line**. The limits are the same as [on the web](#correcting-the-text-of-a-pdf).
+- **Redact**: drag over what has to go. Nothing is removed yet, and **Undo** takes a mark back. When the app uses a PDF Studio
+  server, tap **Apply … redactions**, read the summary and confirm. The document is sent to the server and comes back
+  without the marked content, as [described for the web](#redaction-permanently-removing-content). You then work on the
+  redacted copy: tap **Save** to keep it. The original file stays as it was.
 - **Form** (shown when the file has form fields): fill text boxes, tick boxes and pick options, then **Apply**; the
   values appear on the page and are saved with the copy.
 - **Shared documents** (when the app opens sharing links): a bar above the page shows who else is there. Tap it to see

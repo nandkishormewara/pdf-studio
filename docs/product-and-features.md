@@ -66,7 +66,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | Autosave per document | ✅ | — | — | Browser storage; apps save through the host app |
 | Keyboard use and screen readers | ✅ | ◐ | ◐ | Web audited with axe-core; mobile relies on PDFKit / Compose defaults |
 | OCR (160+ languages) | ✅ server | ✅ server | ✅ server | iOS: *Recognise text…* in the share menu. Android: *Read scans…* in the search bar |
-| True redaction | ✅ server | ✅ server | — | iOS: draw marks, then *Apply* through a configured PDF Studio server (`StudioDocument.applyRedactions`); the result opens as a new “…-redacted.pdf” |
+| True redaction | ✅ server | ✅ server | ✅ server | iOS and Android: draw marks, then *Apply* through a configured PDF Studio server (`StudioDocument.applyRedactions`, `PdfStudio.applyRedactions`); the result opens as a new “…-redacted.pdf” |
 | Digital signatures (PAdES): sign, verify, tamper detection | ✅ server | — | — | |
 | Changes to a signed PDF keep the signature valid | ✅ | ✅ | ✅ | Marks and form values only, where the signature allows them |
 | Optimise for web (linearize, shrink images) | ✅ server | — | — | |
