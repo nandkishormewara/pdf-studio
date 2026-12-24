@@ -249,7 +249,7 @@ Live collaboration is off until you set `PDFSTUDIO_SHARING=1`, because it is the
 - **For how long:** until the person who shared the document stops sharing, or nobody has opened it for `PDFSTUDIO_SHARING_DAYS`. The link stops working at that moment, and the files are deleted within an hour, or when the server next starts.
 - **Who can open one:** anyone with a link. Links hold a random key that can't be guessed. The key is after the `#`, so browsers don't send it and it doesn't get into access logs. The server stores only a hash of it. Anyone who can reach the server can share a document, so keep it behind your normal authentication.
 - **Several workers** on one machine work together through the database. Several machines don't: `PDFSTUDIO_DATA_DIR` must be on a local disk, so send all `/shared` requests to one machine.
-- **Proxy:** the live connection is a WebSocket. nginx needs `proxy_http_version 1.1` and the `Upgrade` and `Connection` headers, as in `deploy/ubuntu/nginx-pdf-studio.conf`. Add them by hand to a site file installed from an earlier version.
+- **Proxy:** the live connection is a WebSocket. nginx needs `proxy_http_version 1.1` and the `Upgrade` and `Connection` headers, as in `deploy/ubuntu/nginx-pdf-studio.conf`. Add them by hand to a site file installed from an earlier version. To check a deployment, run `python server/tests/check_proxy.py https://SERVER` (needs `server/requirements-dev.txt`): it shares a made-up PDF, joins it as three people and deletes it.
 - **HTTPS** is needed for real documents, and for the *Copy* buttons.
 - **Backups:** shared documents are working copies. People save their own.
 
