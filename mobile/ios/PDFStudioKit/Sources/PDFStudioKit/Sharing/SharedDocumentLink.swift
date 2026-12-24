@@ -1,7 +1,7 @@
 import Foundation
 
 /// A link to a shared document, as the web app makes it: `https://…/#share=<document>.<key>`.
-public struct ShareLink: Hashable, Sendable {
+public struct SharedDocumentLink: Hashable, Sendable {
     public let room: String
     public let key: String
     /// The PDF Studio server the document is on. Nil when the link doesn't say: it is then the server your app uses.
@@ -29,7 +29,7 @@ public struct ShareLink: Hashable, Sendable {
 
 extension PDFStudioServer {
     /// `GET /shared/{id}/file`: the PDF of a shared document, and its name.
-    public func sharedFile(_ link: ShareLink) async throws -> (pdf: Data, name: String) {
+    public func sharedFile(_ link: SharedDocumentLink) async throws -> (pdf: Data, name: String) {
         struct Report: Decodable { let name: String }
         var request = URLRequest(url: baseURL.appendingPathComponent("shared/\(link.room)/file"), cachePolicy: .reloadIgnoringLocalCacheData)
         request.setValue(link.key, forHTTPHeaderField: "X-Share-Key")

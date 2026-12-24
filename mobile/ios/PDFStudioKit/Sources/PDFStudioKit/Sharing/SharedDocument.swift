@@ -33,7 +33,7 @@ extension StudioDocument {
     ///
     /// `name` is what the others see. `server` is used for links that don't say which server they belong to. The
     /// document stays connected until `leaveSharing()`, or until nothing holds it any more.
-    public static func openShared(_ link: ShareLink, name: String, server: PDFStudioServer? = nil) async throws -> StudioDocument {
+    public static func openShared(_ link: SharedDocumentLink, name: String, server: PDFStudioServer? = nil) async throws -> StudioDocument {
         guard let server = link.server.map({ PDFStudioServer(baseURL: $0, session: server?.session ?? .shared) }) ?? server else {
             throw PDFStudioServerError(message: "This link doesn't say which server the document is on.")
         }

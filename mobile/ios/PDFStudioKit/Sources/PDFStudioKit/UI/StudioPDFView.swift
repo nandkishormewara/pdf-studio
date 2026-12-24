@@ -247,7 +247,17 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
                 guard let self else { return }
                 self.onSelectionChanged?(self.pdfView.currentSelection?.string?.isEmpty == false)
             }.store(in: &bag)
+        // a shared document: tell the others which page this is, and show what they fill in
+        NotificationCenter.default.publisher(for: .PDFViewPageChanged, object: pdfView)
+            .sink { [weak self] _ in self?.tellPage() }.store(in: &bag)
+        doc?.changedFields.sink { [weak self] page in self?.pdfView.annotationsChanged(on: page) }.store(in: &bag)
+        tellPage()
         applyTextSelectionPolicy()
+    }
+
+    private func tellPage() {
+        guard let doc = document, let page = pdfView.currentPage else { return }
+        doc.showsPage(doc.pdf.index(for: page))
     }
 
     /// Another version of the same document, at the same place and zoom.

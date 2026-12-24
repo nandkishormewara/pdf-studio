@@ -384,14 +384,14 @@ private func mark(_ id: String, _ change: (inout Annotation) -> Void = { _ in })
 
     func testLinks() {
         let id = String(repeating: "r", count: 22), key = String(repeating: "k", count: 32)
-        let l = ShareLink(" https://pdf.example.com/app/#share=\(id).\(key)\n")
+        let l = SharedDocumentLink(" https://pdf.example.com/app/#share=\(id).\(key)\n")
         XCTAssertEqual(l?.room, id); XCTAssertEqual(l?.key, key); XCTAssertNil(l?.server)
-        let other = ShareLink(url: URL(string: "https://pdf.example.com/#share=\(id).\(key)&server=https%3A%2F%2Ftools.example.com%2Fpdf-api")!)
+        let other = SharedDocumentLink(url: URL(string: "https://pdf.example.com/#share=\(id).\(key)&server=https%3A%2F%2Ftools.example.com%2Fpdf-api")!)
         XCTAssertEqual(other?.server?.absoluteString, "https://tools.example.com/pdf-api")
         XCTAssertEqual(PDFStudioServer(baseURL: other!.server!).liveURL(room: id).absoluteString, "wss://tools.example.com/pdf-api/shared/\(id)/live")
         XCTAssertEqual(PDFStudioServer(string: "localhost:8787")!.liveURL(room: id).absoluteString, "ws://localhost:8787/shared/\(id)/live")
         for bad in ["", "https://x.test/", "https://x.test/#page=2", "https://x.test/#share=abc", "https://x.test/#share=../../xxxxxxxxxxxx.\(key)",
-                    "https://x.test/#share=\(id).\(key).\(key)", "https://x.test/#share=\(id).\(key)&server=javascript:alert(1)"] { XCTAssertNil(ShareLink(bad), bad) }
+                    "https://x.test/#share=\(id).\(key).\(key)", "https://x.test/#share=\(id).\(key)&server=javascript:alert(1)"] { XCTAssertNil(SharedDocumentLink(bad), bad) }
     }
 
     /// Against a real server with sharing on: PDFSTUDIO_SHARING_TEST=http://127.0.0.1:8787 swift test --filter SharingTests
@@ -404,7 +404,7 @@ private func mark(_ id: String, _ change: (inout Annotation) -> Void = { _ in })
         form.file("file", filename: "प्लान.pdf", type: "application/pdf", data: try Fixtures.data("form.pdf"))
         form.file("changes", filename: "c.json", type: "application/json", data: try JSONEncoder().encode([Start(key: "a:old", value: mark("old") { $0.comment = "नमस्ते" }), Start(key: "a:sig", value: big)]))
         let made = try JSONDecoder().decode(Made.self, from: try await server.send(form.request(url: server.baseURL.appendingPathComponent("shared"))).0)
-        func link(_ key: String) -> ShareLink { ShareLink("https://x.test/#share=\(made.id).\(key)")! }
+        func link(_ key: String) -> SharedDocumentLink { SharedDocumentLink("https://x.test/#share=\(made.id).\(key)")! }
         func until(_ what: String, _ ok: () -> Bool) async throws {
             for _ in 0..<100 where !ok() { try await Task.sleep(for: .milliseconds(50)) }
             XCTAssertTrue(ok(), what)
