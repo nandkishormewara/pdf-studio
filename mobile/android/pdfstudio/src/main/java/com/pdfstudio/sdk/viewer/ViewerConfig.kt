@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.pdfstudio.sdk.sharing.SharedDocumentLink
 import java.io.Serializable
 
 /**
@@ -47,6 +48,9 @@ data class ViewerConfig(
 object PdfStudioViewer {
     internal const val EXTRA_URI = "com.pdfstudio.viewer.URI"
     internal const val EXTRA_CONFIG = "com.pdfstudio.viewer.CONFIG"
+    internal const val EXTRA_LINK = "com.pdfstudio.viewer.LINK"
+    internal const val EXTRA_NAME = "com.pdfstudio.viewer.NAME"
+    internal const val EXTRA_SERVER = "com.pdfstudio.viewer.SERVER"
 
     /** Result extra (when `readOnly = false` and the user saved): URI of the annotated copy. */
     const val RESULT_SAVED_URI = "com.pdfstudio.viewer.SAVED_URI"
@@ -59,4 +63,19 @@ object PdfStudioViewer {
     /** For `startActivityForResult` / ActivityResult APIs. */
     fun createIntent(context: Context, uri: Uri, config: ViewerConfig = ViewerConfig()): Intent =
         Intent(context, PdfStudioViewerActivity::class.java).putExtra(EXTRA_URI, uri).putExtra(EXTRA_CONFIG, config)
+
+    /**
+     * Opens a document from a sharing link, with everyone's marks and form entries as they are made. An editing link
+     * lets the user mark it up, a viewing link only shows it.
+     *
+     * [name] is what the others see; without it the user is asked. [server] is used for links that don't say which PDF
+     * Studio server they belong to; before opening a document from any other server the user is asked.
+     */
+    fun openShared(context: Context, link: SharedDocumentLink, name: String? = null, server: String? = null, config: ViewerConfig = ViewerConfig(readOnly = false)) {
+        context.startActivity(createSharedIntent(context, link, name, server, config).apply { if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
+    }
+
+    /** For `startActivityForResult` / ActivityResult APIs. */
+    fun createSharedIntent(context: Context, link: SharedDocumentLink, name: String? = null, server: String? = null, config: ViewerConfig = ViewerConfig(readOnly = false)): Intent =
+        Intent(context, PdfStudioViewerActivity::class.java).putExtra(EXTRA_LINK, link).putExtra(EXTRA_NAME, name).putExtra(EXTRA_SERVER, server).putExtra(EXTRA_CONFIG, config)
 }

@@ -108,6 +108,18 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.graphics.PathEffect
 import com.pdfstudio.sdk.FormField
+import com.pdfstudio.sdk.pdf.FormFields
+import com.pdfstudio.sdk.sharing.FormValue
+import com.pdfstudio.sdk.sharing.MainClock
+import com.pdfstudio.sdk.sharing.ShareRole
+import com.pdfstudio.sdk.sharing.ShareStatus
+import com.pdfstudio.sdk.sharing.SharedDocumentLink
+import com.pdfstudio.sdk.sharing.SharedEditor
+import com.pdfstudio.sdk.sharing.SharedSession
+import com.pdfstudio.sdk.sharing.Sharing
+import com.pdfstudio.sdk.sharing.WebSocketConnection
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.pdfstudio.sdk.FormFieldKind
 import com.pdfstudio.sdk.ReviewStatus
 import com.pdfstudio.sdk.Measure
@@ -143,12 +155,15 @@ import com.pdfstudio.sdk.EditableLine
 import com.pdfstudio.sdk.pdf.text.LineReader
 import com.pdfstudio.sdk.pdf.text.TextEdits
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.pdfstudio.sdk.PdfPasswordException
 import com.pdfstudio.sdk.PdfPermission
 import com.pdfstudio.sdk.PdfStudioServer
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.core.view.WindowCompat
 
 /** Full-screen document viewer — the PDF Studio counterpart of PDFTron's `DocumentActivity`. */
 class PdfStudioViewerActivity : ComponentActivity() {
@@ -163,20 +178,42 @@ class PdfStudioViewerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val uri = intentUri() ?: return finish()
-        val config = intentConfig().let { if (it.title.isNullOrBlank()) it.copy(title = DocumentTitle.of(this, uri)) else it }
-        if (config.secure) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        val link = intentLink()
+        val appServer = intent.getStringExtra(PdfStudioViewer.EXTRA_SERVER)
+        val server = link?.let { it.server ?: appServer }
+        // the file of a shared document is fetched with its key, so this address is only for telling documents apart
+        val uri = if (link != null) Uri.parse("$server/shared/${link.room}/file") else intentUri() ?: return finish()
+        val given = intentConfig().let { if (it.title.isNullOrBlank() && link == null) it.copy(title = DocumentTitle.of(this, uri)) else it }
+        if (given.secure) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
 
         setContent {
             val dark = isSystemInDarkTheme()
+            // dark status bar icons on a light screen
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+            }
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                val names = remember { getSharedPreferences("pdfstudio", MODE_PRIVATE) }
+                val otherServer = link?.server?.takeIf { !SharedDocumentLink.sameServer(it, appServer) }?.let { SharedDocumentLink.host(it) }
+                var name by rememberSaveable { mutableStateOf(intent.getStringExtra(PdfStudioViewer.EXTRA_NAME)?.trim()?.ifEmpty { null }) }
+                var joined by rememberSaveable { mutableStateOf(link == null || (name != null && otherServer == null)) }
+                if (!joined) {
+                    JoinDialog(name ?: names.getString("shareName", "").orEmpty(), otherServer, onDismiss = { finish() }) {
+                        if (it != name) names.edit().putString("shareName", it).apply()
+                        name = it; joined = true
+                    }
+                    return@MaterialTheme
+                }
+                var title by remember { mutableStateOf(given.title) }
+                val config = given.copy(title = title, author = if (link != null) name ?: given.author else given.author)
                 var password by remember { mutableStateOf(config.password.orEmpty()) }
                 var attempt by remember { mutableStateOf(0) }
                 val state by produceState<LoadState>(LoadState.Loading, uri, password, attempt) {
                     val before = (value as? LoadState.Ready)?.doc
                     value = withContext(Dispatchers.IO) {
                         runCatching {
-                            val pdf = fetched ?: DocumentLoader.fetch(this@PdfStudioViewerActivity, uri, config, workDir).also { fetched = it }
+                            val pdf = fetched ?: (if (link != null) fetchShared(link, server) { title = given.title ?: it }
+                                else DocumentLoader.fetch(this@PdfStudioViewerActivity, uri, config, workDir)).also { fetched = it }
                             LoadState.Ready(DocumentLoader.open(pdf, config, workDir, password))
                         }.getOrElse {
                             when {
@@ -189,13 +226,27 @@ class PdfStudioViewerActivity : ComponentActivity() {
                     }
                 }
                 ViewerScreen(state, onPassword = { password = it; attempt++ }, config, onBack = { finish() }, onRetry = { recreate() }, openRenderer = ::openRenderer,
-                    render = ::render, onSave = { doc, file, anns, pagesEdited -> save(doc, file, anns, pagesEdited) }, workDir = workDir)
+                    render = ::render, onSave = { doc, file, anns, pagesEdited -> save(doc, file, anns, pagesEdited) }, workDir = workDir,
+                    session = if (link == null || server == null) null else ({ SharedSession(link.key, config.author, MainClock) { WebSocketConnection(PdfStudioServer(server).liveUrl(link.room)) } }))
             }
         }
     }
 
     @Suppress("DEPRECATION")
     private fun intentUri(): Uri? = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(PdfStudioViewer.EXTRA_URI, Uri::class.java) else intent.getParcelableExtra(PdfStudioViewer.EXTRA_URI)
+
+    @Suppress("DEPRECATION")
+    private fun intentLink(): SharedDocumentLink? =
+        if (Build.VERSION.SDK_INT >= 33) intent.getSerializableExtra(PdfStudioViewer.EXTRA_LINK, SharedDocumentLink::class.java)
+        else intent.getSerializableExtra(PdfStudioViewer.EXTRA_LINK) as? SharedDocumentLink
+
+    private suspend fun fetchShared(link: SharedDocumentLink, server: String?, onName: (String) -> Unit): File {
+        PdfStudio.init(this)
+        val file = File(workDir.also { it.mkdirs() }, "shared-${java.util.UUID.randomUUID()}.pdf")
+        val name = PdfStudioServer(server ?: throw DocumentLoadException("This link doesn't say which server the document is on.")).sharedFile(link, file)
+        withContext(Dispatchers.Main) { onName(name) }
+        return file
+    }
 
     @Suppress("DEPRECATION")
     private fun intentConfig(): ViewerConfig =
@@ -272,6 +323,9 @@ private class ViewerUi {
     var filled by mutableStateOf<File?>(null)
     /** The pages of [filled] after page edits; null while they are the loaded document's. */
     var geometries by mutableStateOf<List<PageGeometry>?>(null)
+    /** Set while the document is one that several people have open. */
+    var sharing by mutableStateOf<Sharing?>(null)
+    val isShared get() = sharing != null
 
     fun step(d: Int) {
         if (hits.isEmpty()) return
@@ -283,7 +337,7 @@ private class ViewerUi {
 private data class TextSel(val page: Int, val anchorStart: Int, val anchorEnd: Int, val start: Int, val end: Int)
 
 /** What Undo goes back to: the marks, and the edited copy of the file with its pages. */
-private data class Snapshot(val annotations: List<Annotation>, val file: File?, val geometries: List<PageGeometry>?)
+internal data class Snapshot(val annotations: List<Annotation>, val file: File?, val geometries: List<PageGeometry>?)
 
 /** A line of the page's own text that was tapped on [page]. */
 private data class LineEdit(val page: Int, val line: EditableLine)
@@ -296,7 +350,7 @@ private data class TextPrompt(val tool: Tool, val page: Int, val at: Pt)
 private fun ViewerScreen(
     state: LoadState, onPassword: (String) -> Unit, config: ViewerConfig, onBack: () -> Unit, onRetry: () -> Unit,
     openRenderer: suspend (File) -> Int, render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean,
-    workDir: File,
+    workDir: File, session: (() -> SharedSession)?,
 ) {
     val ui = remember { ViewerUi() }
     val doc = (state as? LoadState.Ready)?.doc
@@ -306,8 +360,9 @@ private fun ViewerScreen(
     val config = if (doc == null || PdfPermission.FILL_FORMS in doc.permissions) asked else asked.copy(readOnly = true)
     var askOwner by remember(state) { mutableStateOf(((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0) }
     val wantsText = config.searchEnabled || (!config.readOnly && config.textMarkupEnabled)
-    // Read again after page edits (page numbers and text boxes move with the pages) and form fills.
-    LaunchedEffect(doc, ui.filled) {
+    // Read again after page edits (page numbers and text boxes move with the pages) and form fills. In a shared document
+    // only form entries change, from anyone at any time, and they are not part of the page's text.
+    LaunchedEffect(doc, ui.filled.takeIf { !ui.isShared }) {
         val f = ui.filled ?: doc?.file
         if (doc != null && wantsText && f != null) {
             ui.pageText = null
@@ -338,7 +393,7 @@ private fun ViewerScreen(
             navigationIcon = { TextButton(onClick = onBack) { Text("‹ Back") } },
             actions = {
                 if (doc != null && !asked.readOnly && PdfPermission.ANNOTATE !in doc.permissions) TextButton(onClick = { askOwner = true }) { Text("Edit", maxLines = 1) }
-                if (doc != null && ui.formFields.any { !it.readOnly }) TextButton(onClick = { ui.formOpen = true }) { Text("Form", maxLines = 1) }
+                if (doc != null && ui.formFields.any { !it.readOnly } && ui.sharing?.isViewOnly != true) TextButton(onClick = { ui.formOpen = true }) { Text("Form", maxLines = 1) }
                 if (doc != null && config.searchEnabled) TextButton(onClick = { ui.searchOpen = true }) { Text("Search", maxLines = 1) }
                 if (doc != null && config.thumbnailsEnabled) TextButton(onClick = { ui.thumbsOpen = true }) { Text("Pages", maxLines = 1) }
             },
@@ -355,7 +410,7 @@ private fun ViewerScreen(
                     Button(onClick = onRetry) { Text("Retry") }
                 }
                 is LoadState.NeedsPassword -> PasswordDialog("This PDF is password-protected", state.wrong, onDismiss = onBack, onDone = onPassword)
-                is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir, onAskOwner = { askOwner = true })
+                is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir, session, onAskOwner = { askOwner = true })
             }
             if (askOwner) PasswordDialog("The owner of this PDF doesn't allow changes. Enter the owner password to edit it.",
                 ((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0, onDismiss = { askOwner = false }) { askOwner = false; onPassword(it) }
@@ -368,7 +423,7 @@ private fun ViewerScreen(
 private fun DocumentPages(
     doc: LoadedDocument, config: ViewerConfig, ui: ViewerUi, openRenderer: suspend (File) -> Int,
     render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean, workDir: File,
-    onAskOwner: () -> Unit,
+    session: (() -> SharedSession)?, onAskOwner: () -> Unit,
 ) {
     val file = ui.filled ?: doc.file
     val geometries = ui.geometries ?: doc.geometries
@@ -412,7 +467,7 @@ private fun DocumentPages(
     val clipboard = LocalClipboardManager.current
     val hitsByPage = remember(ui.hits) { ui.hits.withIndex().groupBy { it.value.page } }
     /** false when the owner of a protected PDF allows filling in the form but no marks */
-    val canMark = !config.readOnly && PdfPermission.ANNOTATE in doc.permissions
+    val canMark = !config.readOnly && PdfPermission.ANNOTATE in doc.permissions && ui.sharing?.isViewOnly != true
     val canSelect = canMark && config.textMarkupEnabled
     val transform = rememberTransformableState { z, p, _ ->
         zoom = (zoom * z).coerceIn(1f, 5f)
@@ -421,10 +476,62 @@ private fun DocumentPages(
 
     fun snapshot() = Snapshot(annotations.toList(), ui.filled, ui.geometries)
 
+    var peopleOpen by remember { mutableStateOf(false) }
+    val shared = remember(doc) {
+        session?.let { SharedEditor(it(), annotations, history, { s: Snapshot -> s.annotations }, { s: Snapshot, m: List<Annotation> -> s.copy(annotations = m) }) }
+    }
+
+    /** From here on the document is the user's own copy. */
+    fun endSharing() {
+        ui.sharing = null; peopleOpen = false
+        // the form isn't part of Undo in a shared document, so going back must not lose entries
+        history.replace(history.states.map { it.copy(file = ui.filled) })
+    }
+    if (shared != null) {
+        var entries by remember(doc) { mutableStateOf<Map<String, FormValue>>(emptyMap()) }
+        DisposableEffect(shared) {
+            ui.filled = null; ui.geometries = null
+            ui.sharing = shared.info
+            shared.onInfo = {
+                if (it.isActive) {
+                    ui.sharing = it
+                    if (tool == Tool.EDIT_TEXT || it.isViewOnly) tool = Tool.VIEW
+                } else if (ui.isShared) {
+                    endSharing()
+                    note = if (it.status == ShareStatus.FULL) "Too many people have this document open. Try again later."
+                        else "This document is no longer shared. What is on your screen stays until you close it."
+                }
+            }
+            shared.onMarks = { undoCount = history.states.size; saved = false }
+            shared.onFields = { entries = shared.fields; saved = false }
+            shared.onRefused = { note = "A change could not be shared and was undone: $it" }
+            val lifecycle = (context as? ComponentActivity)?.lifecycle
+            val back = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_START) shared.reconnect() }
+            shared.start()
+            lifecycle?.addObserver(back)
+            onDispose { lifecycle?.removeObserver(back); shared.leave() }
+        }
+        // every entry onto the file as it was shared, so one that is taken back shows the file's own value again
+        LaunchedEffect(shared, entries) {
+            if (entries.isEmpty() && ui.filled == null) return@LaunchedEffect
+            delay(400)
+            val out = File(workDir, "filled-${System.currentTimeMillis()}.pdf")
+            val old = ui.filled
+            if (withContext(Dispatchers.IO) { runCatching { FormFields.fillShared(doc.file, entries, out) }.isSuccess } && (ui.isShared || old == ui.filled)) {
+                ui.filled = out
+                if (!ui.isShared) history.replace(history.states.map { it.copy(file = out) })
+            }
+        }
+        val at by remember { derivedStateOf { listState.firstVisibleItemIndex } }
+        LaunchedEffect(shared, at) { shared.here(at) }
+    }
+
     /** Every edit goes through here, so Undo can step back over it. */
     fun change(edit: MutableList<Annotation>.() -> Unit) {
+        if (ui.sharing?.isViewOnly == true) return
         history.record(snapshot()); undoCount++
         annotations.edit(); saved = false
+        shared?.changed()
     }
 
     /** Turns, deletes or moves a page: a new copy of the file, the marks moved with their pages; undoable. */
@@ -586,7 +693,15 @@ private fun DocumentPages(
         listState.animateScrollToItem(hit.page, (y - heightPx / 3.0).toInt().coerceAtLeast(0))
     }
 
-    Box(Modifier.fillMaxSize().onSizeChanged { widthPx = it.width; heightPx = it.height }) {
+    if (peopleOpen) ui.sharing?.let { s ->
+        PeopleSheet(s, onDismiss = { peopleOpen = false }, onPage = { page ->
+            peopleOpen = false
+            if (page < pageCount) scope.launch { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; listState.scrollToItem(page) }
+        }, onLeave = { shared?.leave(); endSharing() })
+    }
+    Column(Modifier.fillMaxSize()) {
+    ui.sharing?.let { SharingBar(it) { peopleOpen = true } }
+    Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged { widthPx = it.width; heightPx = it.height }) {
         LazyColumn(
             state = listState,
             userScrollEnabled = !tool.drag,
@@ -669,7 +784,8 @@ private fun DocumentPages(
                         val scale = size.width / g.width.toFloat()
                         // The page is drawn on the same canvas as the marks, so highlights can multiply with the text under them.
                         // (until the renderer has a page-edited file open, the old page would show stretched)
-                        bitmap?.takeIf { opened == file }?.let { drawImage(it.asImageBitmap(), dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) }
+                        // (a form entry in a shared document leaves the page as it is, so the old one stays until then)
+                        bitmap?.takeIf { opened == file || ui.isShared }?.let { drawImage(it.asImageBitmap(), dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) }
                         fun rect(b: com.pdfstudio.sdk.Box) = Pair(
                             androidx.compose.ui.geometry.Offset((b.x * scale).toFloat(), (b.y * scale).toFloat()),
                             androidx.compose.ui.geometry.Size((b.w * scale).toFloat(), (b.h * scale).toFloat()),
@@ -790,7 +906,7 @@ private fun DocumentPages(
         }
         comparing?.let { CompareScreen(CompareDoc(file, config.title ?: "Document", geometries), it) { comparing = null } }
 
-        ui.canRecognize = config.conversionServer != null && PdfPermission.MODIFY in doc.permissions && ui.pageText?.any { it.text.isBlank() } == true
+        ui.canRecognize = !ui.isShared && config.conversionServer != null && PdfPermission.MODIFY in doc.permissions && ui.pageText?.any { it.text.isBlank() } == true
         if (ui.recognizeOpen && config.conversionServer != null) RecognizeDialog(config.conversionServer, onDismiss = { ui.recognizeOpen = false }) { languages ->
             ui.recognizeOpen = false
             if (!pageBusy) {
@@ -827,8 +943,11 @@ private fun DocumentPages(
         if (!config.readOnly) {
             Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), tonalElevation = 3.dp, shadowElevation = 6.dp) {
                 Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+                    if (ui.sharing?.isViewOnly == true) Text(
+                        if (ui.sharing?.role == ShareRole.VIEW) "You can look at this shared document. Changing it needs an editing link." else "Getting the marks…",
+                        Modifier.padding(8.dp), style = MaterialTheme.typography.bodyMedium)
                     if (canMark) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                        Tool.entries.filter { it != Tool.EDIT_TEXT || config.textEditingEnabled }.forEach { t ->
+                        Tool.entries.filter { it != Tool.EDIT_TEXT || (config.textEditingEnabled && !ui.isShared) }.forEach { t ->
                             FilterChip(selected = tool == t, onClick = {
                                 if (t == Tool.EDIT_TEXT && PdfPermission.MODIFY !in doc.permissions) {
                                     // the document is opened again with the owner password, without changes made until then
@@ -848,11 +967,12 @@ private fun DocumentPages(
                                     .semantics { contentDescription = MARK_COLOR_NAMES[c] ?: c; selected = on })
                             }
                         }
-                        TextButton(enabled = undoCount > 0 && history.canUndo, onClick = {
+                        if (ui.sharing?.isViewOnly != true) TextButton(enabled = undoCount > 0 && history.canUndo, onClick = {
                             history.undo()?.let { before ->
                                 annotations.clear(); annotations.addAll(before.annotations)
-                                ui.filled = before.file; ui.geometries = before.geometries
+                                if (!ui.isShared) { ui.filled = before.file; ui.geometries = before.geometries }
                                 undoCount--; saved = false; selectedId = null; poly = null
+                                shared?.changed()
                             }
                         }) { Text("Undo", maxLines = 1) }
                         Button(onClick = {
@@ -902,8 +1022,20 @@ private fun DocumentPages(
 
         if (ui.formOpen) {
             ModalBottomSheet(onDismissRequest = { ui.formOpen = false }) {
-                FormSheet(ui.formFields, onCancel = { ui.formOpen = false }) { values ->
-                    scope.launch {
+                // as they were when the sheet opened: someone else's entries must not wipe what is being typed
+                val fields = remember { ui.formFields }
+                FormSheet(fields, onCancel = { ui.formOpen = false }) { values ->
+                    if (ui.isShared) scope.launch {
+                        val several = withContext(Dispatchers.IO) { runCatching { FormFields.multiSelect(doc.file) }.getOrDefault(emptySet()) }
+                        shared?.fill(values.mapValues { (name, v) ->
+                            when {
+                                fields.any { it.name == name && it.kind == FormFieldKind.CHECKBOX } -> FormValue.Checked(v == "true")
+                                name in several -> FormValue.Choices(listOf(v).filter { it.isNotEmpty() })
+                                else -> FormValue.Text(v)
+                            }
+                        })
+                        ui.formOpen = false
+                    } else scope.launch {
                         val out = File(workDir, "filled-${System.currentTimeMillis()}.pdf").also { it.parentFile?.mkdirs() }
                         val fields = withContext(Dispatchers.IO) {
                             PdfStudio.fillForm(file, values, out)
@@ -934,13 +1066,14 @@ private fun DocumentPages(
                 }
                 if (showOutline && ui.outline.isNotEmpty()) OutlineList(ui.outline) { go(it.page!!, it.y ?: 0.0) }
                 else Thumbnails(geometries, opened?.takeIf { it == file }, pageCount, listState.firstVisibleItemIndex, render,
-                    editable = !config.readOnly && PdfPermission.ASSEMBLE in doc.permissions, busy = pageBusy, onEdit = { editPages(it) },
+                    editable = !config.readOnly && !ui.isShared && PdfPermission.ASSEMBLE in doc.permissions, busy = pageBusy, onEdit = { editPages(it) },
                     onBlank = { after -> addPages(after + 1) { out -> PageWriter.edit(file, out) { PageWriter.insertBlank(it, after + 1) }; emptyList<Annotation>() to 1 } },
                     onInsert = { after -> insertAt = after + 1; pickFile.launch(arrayOf("application/pdf", "image/*")) },
                     onExtract = if (config.secure) null else { page -> askPages = page }) { go(it) }
             }
         }
         LaunchedEffect(tool) { poly = null; if (tool == Tool.EDIT_TEXT) selection = null else if (tool != Tool.VIEW) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; selection = null } }
+    }
     }
 }
 

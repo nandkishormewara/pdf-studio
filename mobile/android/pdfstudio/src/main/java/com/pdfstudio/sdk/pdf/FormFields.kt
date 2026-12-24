@@ -3,6 +3,7 @@ package com.pdfstudio.sdk.pdf
 import com.pdfstudio.sdk.FormField
 import com.pdfstudio.sdk.FormFieldKind
 import com.pdfstudio.sdk.PdfPermission
+import com.pdfstudio.sdk.sharing.FormValue
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.cos.COSDictionary
 import com.tom_roush.pdfbox.cos.COSName
@@ -33,10 +34,38 @@ internal object FormFields {
      * Returns how many fields changed. With [flatten], the filled fields become page content.
      */
     fun fill(source: File, values: Map<String, String>, output: File, flatten: Boolean = false, password: String = ""): Int =
+        fill(source, output, flatten, password) { apply(it, values) }
+
+    /** The entries of a shared document; unlike [fill] with texts, a list keeps several choices. */
+    fun fillShared(source: File, values: Map<String, FormValue>, output: File, password: String = ""): Int = fill(source, output, false, password) { doc ->
+        val form = doc.documentCatalog.acroForm
+        values.mapNotNull { (name, value) ->
+            form?.getField(name)?.takeIf { f ->
+                !f.isReadOnly && runCatching {
+                    when (value) {
+                        is FormValue.Text -> set(f, value.text)
+                        is FormValue.Checked -> set(f, value.on.toString())
+                        is FormValue.Choices -> if (f is PDChoice && f.isMultiSelect && value.list.size > 1) {
+                            val before = f.valueAsString
+                            f.setValue(value.list.filter { it in f.optionsExportValues.ifEmpty { f.options } })
+                            f.valueAsString != before
+                        } else set(f, value.list.firstOrNull().orEmpty())
+                    }
+                }.getOrDefault(false)
+            }
+        }
+    }
+
+    /** Names of the lists that take several choices. */
+    fun multiSelect(file: File): Set<String> = Documents.load(file).use { doc ->
+        doc.documentCatalog.acroForm?.fieldTree?.filter { it is PDChoice && it.isMultiSelect }?.map { it.fullyQualifiedName }?.toSet().orEmpty()
+    }
+
+    private fun fill(source: File, output: File, flatten: Boolean, password: String, set: (PDDocument) -> List<PDField>): Int =
         Documents.load(source, password).use { doc ->
             Documents.require(doc, if (flatten) PdfPermission.MODIFY else PdfPermission.FILL_FORMS)
             val form = doc.documentCatalog.acroForm ?: return@use 0.also { Documents.save(doc, output) }
-            val filled = apply(doc, values)
+            val filled = set(doc)
             val changed = filled.size
             if (!flatten && Signatures.state(source, doc).run { signed && fillForms }) {
                 Signatures.append(doc, objects(filled), output)
