@@ -108,11 +108,11 @@ public struct PDFStudioServer: Sendable {
         return (try Self.pdf(data), Self.report(response) ?? OcrReport())
     }
 
-    private static func report<T: Decodable>(_ response: HTTPURLResponse) -> T? {
+    static func report<T: Decodable>(_ response: HTTPURLResponse) -> T? {
         response.value(forHTTPHeaderField: "X-PDFStudio-Report").flatMap { Data(base64Encoded: $0) }.flatMap { try? JSONDecoder().decode(T.self, from: $0) }
     }
 
-    private static func pdf(_ data: Data) throws -> Data {
+    static func pdf(_ data: Data) throws -> Data {
         guard data.prefix(1024).range(of: Data("%PDF".utf8)) != nil else { throw PDFStudioServerError(message: "The server did not return a PDF.") }
         return data
     }
@@ -144,7 +144,7 @@ public struct PDFStudioServer: Sendable {
 
     // MARK: - Transport
 
-    private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let data: Data, response: URLResponse
         do {
             (data, response) = try await session.data(for: request)
