@@ -1,10 +1,13 @@
+import type { SharedChange } from './sharing';
 import type { Rect } from './types';
 /** Client for the PDF Studio processing server (server/). All calls are optional features. */
 
 export interface ServerHealth {
   ok: boolean;
   version: string;
-  features: { convert: boolean; ocr: boolean; redact: boolean; sign: boolean; verify: boolean; optimize?: boolean; extract?: boolean };
+  features: { convert: boolean; ocr: boolean; redact: boolean; sign: boolean; verify: boolean; optimize?: boolean; extract?: boolean; share?: boolean };
+  /** how long a shared document stays after it was last open */
+  shareDays?: number;
   ocrLanguages: string[];
   convertExtensions: string[];
   signer: { subject: string; development: boolean; timestamping: boolean };
@@ -84,10 +87,14 @@ export class PdfServer {
     }
   }
 
-  private async post(path: string, form: FormData): Promise<Response> {
+  private post(path: string, form: FormData): Promise<Response> {
+    return this.request(path, { method: 'POST', body: form });
+  }
+
+  private async request(path: string, init: RequestInit): Promise<Response> {
     let r: Response;
     try {
-      r = await fetch(`${this.base}${path}`, { method: 'POST', body: form });
+      r = await fetch(`${this.base}${path}`, init);
     } catch {
       throw new ServerError(`Can't reach the PDF Studio server at ${this.base}. Is it running?`);
     }
@@ -189,6 +196,27 @@ export class PdfServer {
     form.append('file', PdfServer.file(bytes), 'doc.pdf');
     const r = await this.post('/verify', form);
     return (await r.json()).signatures;
+  }
+
+  /** Puts the document on the server for others to open. The keys are given only here. */
+  async share(bytes: Uint8Array, name: string, changes: SharedChange[]): Promise<{ id: string; ownerKey: string; editKey: string; viewKey: string; days: number }> {
+    const form = new FormData();
+    form.append('file', PdfServer.file(bytes), name);
+    form.append('changes', new Blob([JSON.stringify(changes)], { type: 'application/json' }), 'changes.json');
+    return (await this.post('/shared', form)).json();
+  }
+
+  async sharedFile(room: string, key: string) {
+    return PdfServer.pdfResult<{ name: string }>(await this.request(`/shared/${room}/file`, { headers: { 'X-Share-Key': key }, cache: 'no-store' }));
+  }
+
+  /** Deletes the shared document from the server; only the owner's key can. */
+  async stopSharing(room: string, key: string): Promise<void> {
+    await this.request(`/shared/${room}`, { method: 'DELETE', headers: { 'X-Share-Key': key } });
+  }
+
+  liveUrl(room: string) {
+    return new URL(`${this.base}/shared/${room}/live`, location.href).href.replace(/^http/, 'ws');
   }
 
   certificateUrl() {

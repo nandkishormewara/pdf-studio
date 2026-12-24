@@ -164,6 +164,33 @@ Everything is under **Save**:
 | Export JSON | PDF Studio's own lossless annotation format |
 | Import XFDF or JSON… | Adds annotations (and XFDF form values) from a file |
 
+## Working on a document together
+
+Needs a PDF Studio server with sharing turned on. The **Share** button in the top bar appears when it is.
+
+1. Open the document and choose **Share**. Enter your name, as others should see it, and choose **Upload and share**.
+   The PDF, its marks and form entries are uploaded to the server.
+2. Copy a link and send it. The **editing link** lets people mark up the document and fill in the form. The **viewing
+   link** only lets them look. Anyone who has a link can open the document.
+3. Whoever opens the link enters a name and sees the document. Marks, comments and form entries appear for everyone as
+   they are made. The coloured circles show who else is there. Click one to go to the page that person is on.
+
+**Undo** takes back your own changes, not other people's. If two people change the same mark, the later change stays.
+
+If the connection drops, **Connecting…** shows next to the button. You can keep working. Your changes are sent when the
+connection returns, so leave the page open until then.
+
+To end it, choose **Shared**, then:
+
+- **Leave** to stop taking part. The others can carry on, and you can come back with the link.
+- **Stop sharing** (only for the person who shared it, in the same browser) to delete the document from the server. The links stop
+  working. Everyone can still save what is on their screen.
+
+Save a copy with **Save ▸ Download** when you need one: the server deletes a shared document that nobody has opened for
+7 days (your server may use another time).
+
+Changing pages, editing text, OCR, applying redactions and digital signing are off while a document is shared.
+
 ## Extracting text, tables, images and fonts
 
 *Save ▸ Extract text, tables, images and fonts…* opens a dialog:
@@ -311,6 +338,9 @@ Everything can be done without a mouse. Press **Tab** once on a new page to see 
 | "Password-protected PDFs can't be signed yet." | Remove the password first, with the owner's permission |
 | A form field shows a warning about characters the built-in font can't draw | The value is saved; PDF viewers draw it themselves. Flattening is skipped for that document |
 | Annotations disappeared after clearing browser data | Autosave lives in the browser. Export JSON/XFDF or download the PDF to keep a copy |
+| There is no Share button | The server isn't reachable, or sharing isn't turned on there (`PDFSTUDIO_SHARING`) |
+| A shared document stays on "Connecting…" | Check the network. If it never connects, the server's proxy may not pass on WebSockets: see [Server and deployment](server-and-deployment.md#8a-shared-documents) |
+| "This shared document doesn't exist any more, or the link is incomplete." | Sharing was stopped or the time ran out, or part of the link was cut off. Ask for the link again |
 | Text can't be highlighted | The page is a scanned image without a text layer. Run *Tools ▸ Recognise text (OCR)* first |
 | Tools menu items are greyed out | The server isn't running or reachable. Check *Tools ▸ Server address* |
 | "Couldn't convert" when opening a Word file | The file may be password-protected or damaged. Try opening and re-saving it in Word or LibreOffice |

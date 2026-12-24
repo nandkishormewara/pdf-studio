@@ -12,10 +12,11 @@ interface Props {
   onChange: (name: string, value: string | boolean | string[]) => void;
   onLink: (link: PageLink) => void;
   signedFields?: string[];
+  readOnly?: boolean;
 }
 
 /** HTML form controls and link hot-spots positioned over the rendered page. */
-export function FormLayer({ data, scale, values, interactive, onChange, onLink, signedFields = [] }: Props) {
+export function FormLayer({ data, scale, values, interactive, onChange, onLink, signedFields = [], readOnly = false }: Props) {
   const t = useT();
   const box = (r: { x: number; y: number; w: number; h: number }): CSSProperties => ({
     left: r.x * scale, top: r.y * scale, width: r.w * scale, height: r.h * scale,
@@ -35,7 +36,7 @@ export function FormLayer({ data, scale, values, interactive, onChange, onLink, 
         const declared = w.fontSize && !(w.multiline && w.fontSize > 14) ? w.fontSize : 0;
         const fontSize = Math.min(declared || 12, w.rect.h * 0.75) * scale;
         const style: CSSProperties = { ...box(w.rect), fontSize, textAlign: w.align };
-        const common = { title: w.name, disabled: w.readOnly, 'aria-label': w.name, required: w.required, ...stop };
+        const common = { title: w.name, disabled: w.readOnly || readOnly, 'aria-label': w.name, required: w.required, ...stop };
         switch (w.type) {
           case 'text':
             return w.multiline ? (
