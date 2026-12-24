@@ -60,7 +60,8 @@ class Link {
         this.update();
         this.say({ type: 'ready', seq: this.seen });
         this.room.links.add(this);
-      } else if (m.type === 'changes') {
+      } else if (m.type === 'ping') this.say({ type: 'pong' });
+      else if (m.type === 'changes') {
         if (this.room.refuse || this.role === 'view') return this.say({ type: 'refused', n: m.n, error: this.room.refuse ?? 'view only' });
         this.say({ type: 'saved', n: m.n, seq: this.room.write(this.me, m.changes) });
         this.room.tell();
@@ -112,7 +113,7 @@ class User {
 const onServer = (r: Room, p = 'a:') => Object.fromEntries([...r.items].filter(([k, i]) => k.startsWith(p) && i.value !== null).map(([k, i]) => [k.slice(2), i.value]));
 
 beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 const pass = (ms = 500) => vi.advanceTimersByTimeAsync(ms);
 
 describe('a shared document', () => {
@@ -233,6 +234,8 @@ describe('a shared document', () => {
     for (let seed = 1; seed <= 60; seed++) {
       let x = seed * 7919;
       const rnd = (n: number) => { x = (x * 1103515245 + 12345) & 0x7fffffff; return Math.floor(x / 65536) % n; };
+      let y = seed;
+      vi.spyOn(Math, 'random').mockImplementation(() => (y = (y * 48271) % 0x7fffffff) / 0x7fffffff); // the wait before reconnecting
       const room = new Room();
       const users = [0, 1, 2].map(() => new User(room, { lag: () => 1 + rnd(200), redraw: () => rnd(12) }));
       await pass(1500);
