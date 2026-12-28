@@ -246,7 +246,7 @@ const strings: Record<string, string> = {
   'Rectangle': 'مستطيل',
   'Red was removed, blue was added.': 'الأحمر حُذف، والأزرق أُضيف.',
   'Redacted pages are converted to images. Annotations and form fields touching a marked area are removed.': 'تتحول الصفحات المحجوبة إلى صور. تُزال التعليقات التوضيحية وحقول النماذج التي تلامس منطقة محددة.',
-  'Redacted {regions} area(s) on {pages} page(s); removed {removed} overlapping annotation(s); hidden information cleaned: {cleaned}. Use Save to download the redacted file.': 'تم تنقيح {regions} منطقة في {pages} صفحة؛ وأُزيل {removed} تعليق توضيحي متداخل؛ والمعلومات المخفية المنظفة: {cleaned}. استخدم Save لتنزيل الملف المنقح.',
+  'Redacted {regions} area(s) on {pages} page(s); removed {removed} overlapping annotation(s); hidden information cleaned: {cleaned}. Use Save to download the redacted file.': 'تم حجب {regions} منطقة في {pages} صفحة؛ وأُزيل {removed} تعليق توضيحي متداخل؛ والمعلومات المخفية المنظفة: {cleaned}. استخدم Save لتنزيل الملف المحجوب.',
   'Redacting…': 'جارٍ الحجب…',
   'Redaction mark': 'علامة حجب',
   'Redo (Ctrl Shift Z)': 'إعادة (Ctrl Shift Z)',
