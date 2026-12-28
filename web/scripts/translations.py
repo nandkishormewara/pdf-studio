@@ -196,7 +196,7 @@ T = {
         'Halaman yang disunting ditukar kepada imej. Anotasi dan medan borang yang menyentuh kawasan bertanda dibuang.'),
     'Redacted {regions} area(s) on {pages} page(s); removed {removed} overlapping annotation(s); hidden information cleaned: {cleaned}. Use Save to download the redacted file.': (
         '{pages} पेज पर {regions} क्षेत्र रिडैक्ट किए गए; {removed} ओवरलैप करने वाले एनोटेशन हटाए गए; साफ़ की गई छिपी जानकारी: {cleaned}। रिडैक्ट की गई फ़ाइल डाउनलोड करने के लिए Save का उपयोग करें।',
-        'تم تنقيح {regions} منطقة في {pages} صفحة؛ وأُزيل {removed} تعليق توضيحي متداخل؛ والمعلومات المخفية المنظفة: {cleaned}. استخدم Save لتنزيل الملف المنقح.',
+        'تم حجب {regions} منطقة في {pages} صفحة؛ وأُزيل {removed} تعليق توضيحي متداخل؛ والمعلومات المخفية المنظفة: {cleaned}. استخدم Save لتنزيل الملف المحجوب.',
         '{regions} kawasan disunting pada {pages} halaman; {removed} anotasi bertindih dibuang; maklumat tersembunyi dibersihkan: {cleaned}. Gunakan Save untuk memuat turun fail yang disunting.'),
     'Redacting…': ('रिडैक्ट हो रहा है…', 'جارٍ الحجب…', 'Menyunting…'),
     'Redaction mark': ('रिडैक्शन चिह्न', 'علامة حجب', 'Tanda suntingan'),
