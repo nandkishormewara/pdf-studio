@@ -1,5 +1,5 @@
 /**
- * Editing the text that is already in a PDF, one line at a time.
+ * Editing the text that is already in a PDF: a line, or a paragraph whose words then go into lines anew.
  *
  * 1. A page's content stream (and the form XObjects it draws) is read into glyphs with their place on the page.
  * 2. Glyphs on one baseline that follow each other make a line, whatever pieces the file draws it in.
@@ -7,6 +7,9 @@
  *    in the same font when it has the characters, otherwise as whole words in a standard font of the same kind.
  * 4. Each text operator that is affected is replaced by one that draws its remaining glyphs where they belong now and
  *    leaves the text position as it was, so nothing else on the page moves. All other bytes stay the same.
+ *
+ * In a paragraph the unit is a word. Words that stay the same keep their glyphs, wherever they go: a glyph moves to another
+ * line with the text rise, so it never leaves its operator. See textFlow.ts for what makes a paragraph and how it wraps.
  */
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFStream } from 'pdf-lib';
 import type { PDFFont, PDFObject, PDFPage } from 'pdf-lib';
@@ -16,11 +19,13 @@ import { isStandardText, readFont, standardFontFor, streamBytes } from './pdfFon
 import type { FontInfo } from './pdfFonts';
 import { EmbeddedFonts, bidiRuns, bidiType, getTextShaper, glyphHex, loadShapingFonts, placeGlyphs, textHex } from './unicodeText';
 import type { ShapingFonts } from './unicodeText';
+import { breaksBetween, groupLines, matchWords, needsSpace, shapeOf, tokens, wrapWords } from './textFlow';
+import type { FlowLine, FlowWord, PlacedLine, Shape } from './textFlow';
 
 type M = [number, number, number, number, number, number];
 type Pt2 = [number, number];
 
-export type EditErrorCode = 'too-long' | 'no-font' | 'line-break' | 'not-editable' | 'changed';
+export type EditErrorCode = 'too-long' | 'no-room' | 'no-font' | 'line-break' | 'not-editable' | 'changed';
 export class EditTextError extends Error {
   code: EditErrorCode;
   /** the characters no font can write, for 'no-font' */
@@ -49,6 +54,24 @@ export interface EditableLine {
   /** #rrggbb of the first character */
   color: string;
   locked?: LockReason;
+}
+
+/** A paragraph, or a line that stands alone. */
+export interface EditableBlock extends Omit<EditableLine, 'id'> {
+  id: number;
+  /** ids of its lines, from top to bottom */
+  lines: number[];
+}
+
+/** What to change about the look of the text; what is left out stays as it is. */
+export interface TextLook {
+  /** in user space units, like `EditableLine.size` */
+  size?: number;
+  /** #rrggbb */
+  color?: string;
+  family?: 'sans' | 'serif' | 'mono';
+  bold?: boolean;
+  italic?: boolean;
 }
 
 export interface EditResult {
@@ -100,6 +123,8 @@ interface Show {
   /** user space length of one unit of advance; negative with a negative font size, which writes the other way */
   unit: number;
   color: string;
+  /** the operators that set its colour */
+  paint: string;
   /** marked content around it that says with /ActualText how it reads */
   actualText: Label[];
 }
@@ -136,10 +161,18 @@ interface Line {
   pub: EditableLine;
 }
 
+interface Area { x0: number; y0: number; x1: number; y1: number }
+
 interface PageData {
   shows: Show[];
   lines: Line[];
+  blocks: { pub: EditableBlock; shape: Shape }[];
+  /** around each picture and drawing, in user space */
+  drawn: Area[];
 }
+
+/** A word of a paragraph as it is on the page. */
+interface OldWord { text: string; items: Item[]; line: number; start: number; end: number; /** spaces before it on its line */ sep: Item[] }
 
 const isSpace = (s: string | null) => s !== null && /^[\s\u00a0]+$/.test(s);
 
@@ -162,13 +195,19 @@ export class TextEditSession {
     return this.read(page).lines.map((l) => l.pub);
   }
 
+  /** The paragraphs of a page, and the lines that belong to none. */
+  blocks(page: number): EditableBlock[] {
+    return this.read(page).blocks.map((b) => b.pub);
+  }
+
   // ------------------------------------------------------------ reading
 
   private read(index: number): PageData {
     let data = this.pages.get(index);
     if (!data) {
-      const shows = this.shows(this.doc.getPage(index));
-      data = { shows, lines: makeLines(shows) };
+      const drawn: Area[] = [];
+      const shows = this.shows(this.doc.getPage(index), drawn), lines = makeLines(shows);
+      data = { shows, lines, blocks: makeBlocks(lines), drawn };
       this.pages.set(index, data);
     }
     return data;
@@ -183,7 +222,7 @@ export class TextEditSession {
     return info;
   }
 
-  private shows(page: PDFPage): Show[] {
+  private shows(page: PDFPage, drawn: Area[]): Show[] {
     const contents = page.node.Contents();
     const parts = contents instanceof PDFArray ? contents.asArray().map((r) => this.doc.context.lookup(r)) : [contents];
     const chunks: Uint8Array[] = [];
@@ -192,15 +231,21 @@ export class TextEditSession {
     let o = 0;
     for (const c of chunks) { bytes.set(c, o); o += c.length; }
     const out: Show[] = [];
-    this.walk({ bytes, ops: parseContent(bytes), resources: page.node.Resources() }, [1, 0, 0, 1, 0, 0], '#000000', out, 0, []);
+    this.walk({ bytes, ops: parseContent(bytes), resources: page.node.Resources() }, [1, 0, 0, 1, 0, 0], ['#000000', '0 g'], out, 0, [], drawn);
     return out;
   }
 
-  private walk(stream: Stream, ctm0: M, color0: string, out: Show[], depth: number, outer: Label[]) {
-    let s = { ctm: ctm0, font: null as FontInfo | null, fontName: '', size: 0, tc: 0, tw: 0, th: 1, tl: 0, rise: 0, mode: 0, color: color0 };
+  private walk(stream: Stream, ctm0: M, [color0, paint0]: [string, string], out: Show[], depth: number, outer: Label[], drawn: Area[]) {
+    let s = { ctm: ctm0, font: null as FontInfo | null, fontName: '', size: 0, tc: 0, tw: 0, th: 1, tl: 0, rise: 0, mode: 0, color: color0, paint: paint0, space: '' };
     const stack: (typeof s)[] = [];
     let tm: M = [1, 0, 0, 1, 0, 0], tlm = tm;
     const marked: Label[] = [];
+    let path: Pt2[] = [];
+    const around = (pts: Pt2[]) => {
+      if (pts.length) drawn.push({ x0: Math.min(...pts.map((p) => p[0])), y0: Math.min(...pts.map((p) => p[1])), x1: Math.max(...pts.map((p) => p[0])), y1: Math.max(...pts.map((p) => p[1])) });
+    };
+    const square = (): Pt2[] => [at(s.ctm, 0, 0), at(s.ctm, 1, 0), at(s.ctm, 0, 1), at(s.ctm, 1, 1)];
+    const written = (op: Op) => latin1(stream.bytes.subarray(op.start, op.end));
     const v = (op: Op, i: number) => { const a = op.args[i]; return a?.t === 'num' ? a.v : 0; };
     const move = (x: number, y: number) => { tlm = mul([1, 0, 0, 1, x, y], tlm); tm = tlm; };
     const show = (op: Op, items: Operand[]) => {
@@ -208,7 +253,7 @@ export class TextEditSession {
       if (!font) return;
       const sh: Show = {
         stream, op, font, fontName: s.fontName, size: s.size, tc: s.tc, tw: s.tw, th: s.th, rise: s.rise, glyphs: [], advance: 0,
-        m: mul(tm, s.ctm), unit: 0, color: s.color, actualText: [...outer, ...marked].filter((x) => x.dict),
+        m: mul(tm, s.ctm), unit: 0, color: s.color, paint: s.paint, actualText: [...outer, ...marked].filter((x) => x.dict),
       };
       sh.unit = Math.hypot(sh.m[0], sh.m[1]) * (s.size < 0 ? -1 : 1);
       const dir: Pt2 = [sh.m[0] / (sh.unit || 1), sh.m[1] / (sh.unit || 1)];
@@ -270,16 +315,24 @@ export class TextEditSession {
         case 'TJ': if (op.args[0]?.t === 'arr') show(op, op.args[0].v); break;
         case "'": move(0, -s.tl); show(op, op.args); break;
         case '"': s.tw = v(op, 0); s.tc = v(op, 1); move(0, -s.tl); show(op, op.args.slice(2)); break;
-        case 'g': s.color = hexColor(v(op, 0), v(op, 0), v(op, 0)); break;
-        case 'rg': s.color = hexColor(v(op, 0), v(op, 1), v(op, 2)); break;
-        case 'k': { const k = 1 - v(op, 3); s.color = hexColor((1 - v(op, 0)) * k, (1 - v(op, 1)) * k, (1 - v(op, 2)) * k); break; }
-        case 'cs': s.color = '#000000'; break;
+        case 'g': s.paint = written(op); s.color = hexColor(v(op, 0), v(op, 0), v(op, 0)); break;
+        case 'rg': s.paint = written(op); s.color = hexColor(v(op, 0), v(op, 1), v(op, 2)); break;
+        case 'k': { s.paint = written(op); const k = 1 - v(op, 3); s.color = hexColor((1 - v(op, 0)) * k, (1 - v(op, 1)) * k, (1 - v(op, 2)) * k); break; }
+        case 'cs': s.paint = s.space = written(op); s.color = '#000000'; break;
         case 'sc': case 'scn': {
+          s.paint = `${s.space} ${written(op)}`;
           const c = op.args.filter((a) => a.t === 'num').map((_, i) => v(op, i));
           if (c.length === 1) s.color = hexColor(c[0], c[0], c[0]);
           else if (c.length === 3) s.color = hexColor(c[0], c[1], c[2]);
           break;
         }
+        case 'm': case 'l': path.push(at(s.ctm, v(op, 0), v(op, 1))); break;
+        case 'c': path.push(at(s.ctm, v(op, 0), v(op, 1)), at(s.ctm, v(op, 2), v(op, 3)), at(s.ctm, v(op, 4), v(op, 5))); break;
+        case 'v': case 'y': path.push(at(s.ctm, v(op, 0), v(op, 1)), at(s.ctm, v(op, 2), v(op, 3))); break;
+        case 're': for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) path.push(at(s.ctm, v(op, 0) + x * v(op, 2), v(op, 1) + y * v(op, 3))); break;
+        case 'S': case 's': case 'f': case 'F': case 'f*': case 'B': case 'B*': case 'b': case 'b*': around(path); path = []; break;
+        case 'n': path = []; break;
+        case 'BI': case 'EI': around(square()); break;
         case 'BMC': marked.push({ stream }); break;
         case 'BDC': {
           const d = op.args[1];
@@ -290,13 +343,14 @@ export class TextEditSession {
         case 'Do': {
           const name = op.args[0], xo = stream.resources?.lookup(nm('XObject'));
           const form = name?.t === 'name' && xo instanceof PDFDict ? xo.lookup(nm(name.v)) : undefined;
+          if (form instanceof PDFStream && form.dict.lookup(nm('Subtype')) === nm('Image')) around(square());
           if (!(form instanceof PDFStream) || form.dict.lookup(nm('Subtype')) !== nm('Form') || depth > 8) break;
           const own = form.dict.lookup(nm('Resources')), matrix = form.dict.lookup(nm('Matrix'));
           const bytes = streamBytes(form);
           this.walk({
             bytes, ops: parseContent(bytes), resources: own instanceof PDFDict ? own : stream.resources,
             parent: stream, via: { op, name: (name as { v: string }).v, form },
-          }, matrix instanceof PDFArray ? mul(matrix.asArray().map((x) => Number(String(this.doc.context.lookup(x)))) as M, s.ctm) : s.ctm, s.color, out, depth + 1, [...outer, ...marked]);
+          }, matrix instanceof PDFArray ? mul(matrix.asArray().map((x) => Number(String(this.doc.context.lookup(x)))) as M, s.ctm) : s.ctm, [s.color, /(?:^|\s)(?:g|rg|k)$/.test(s.paint) ? s.paint : rgb(s.color)], out, depth + 1, [...outer, ...marked], drawn);
           break;
         }
       }
@@ -331,10 +385,7 @@ export class TextEditSession {
     if (!line || line.pub.text !== was) throw new EditTextError('changed', 'The document has changed. Try again.');
     if (line.pub.locked) throw new EditTextError('not-editable', 'This line can\'t be edited.');
     if (/[\r\n\u2028\u2029]/.test(now)) throw new EditTextError('line-break', 'A line can\'t contain a line break.');
-    // eslint-disable-next-line no-control-regex -- control characters can't be drawn
-    const text = now.normalize('NFC').replace(/\t/g, ' ').replace(/[\u0000-\u001f\u007f]/g, '');
-    const rtl = Array.from(text).find((c) => { const t = bidiType(c.codePointAt(0)!); return t === 'R' || t === 'AL'; });
-    if (rtl) throw new EditTextError('no-font', 'Right-to-left text can\'t be added to a line.', rtl);
+    const text = clean(now);
     this.used = true;
 
     const items = line.items;
@@ -373,19 +424,18 @@ export class TextEditSession {
     const space = spaces.length ? spaces.reduce((x, y) => x + y, 0) / spaces.length : 0;
     const fonts = new Embedder(this.doc, sh.stream);
     const { draws, width } = await this.layOut(middle, sh, space, fonts);
-    const startOf = (i: Item) => (i.g ? i.g.pos : i.pos), endOf = (i: Item) => (i.g ? i.g.end : i.end);
-    const lineStart = startOf(items[0]), lineEnd = endOf(items[items.length - 1]);
-    const m0 = from < to ? startOf(items[from]) : from > 0 ? endOf(items[from - 1]) : lineStart;
+    const first = startOf(items[0]), last = endOf(items[items.length - 1]);
+    const m0 = from < to ? startOf(items[from]) : from > 0 ? endOf(items[from - 1]) : first;
     const oldEnd = from < to ? endOf(items[to - 1]) : m0;
     const shift = m0 + width - oldEnd;
-    const newEnd = to < items.length ? lineEnd + shift : m0 + width;
-    const limit = Math.max(lineEnd, this.room(this.doc.getPage(page), data, line));
+    const newEnd = to < items.length ? last + shift : m0 + width;
+    const limit = Math.max(last, this.room(this.doc.getPage(page), data, line));
     let narrow = 1;
     if (newEnd > limit + 0.01) {
-      narrow = (limit - lineStart) / (newEnd - lineStart);
+      narrow = (limit - first) / (newEnd - first);
       if (narrow < NARROWEST) throw new EditTextError('too-long', 'This text is too long for the line.');
     }
-    const place = (p: number) => lineStart + (p - lineStart) * narrow;
+    const place = (p: number) => first + (p - first) * narrow;
 
     // the new place of every glyph of the line; null: removed
     const target = new Map<Glyph, number | null>();
@@ -414,12 +464,172 @@ export class TextEditSession {
       if (!moved && narrow === 1 && !added.has(show)) continue;
       editsOf(show.stream).push({ start: show.op.start, end: show.op.end, text: writeShow(show, target, added.get(show) ?? [], narrow) });
       if (!added.has(show) && !show.glyphs.some((g) => target.get(g) === null)) continue; // moved, but reads the same
-      for (const { stream, dict } of show.actualText) {
-        if (!dict || stale.has(dict)) continue;
-        stale.add(dict);
-        const [start, end] = dict.at.get('ActualText')!;
-        editsOf(stream).push({ start, end, text: '' });
+      dropLabels(show, stale, editsOf);
+    }
+    if (edits.size) await this.write(page, edits, fonts);
+    return { bytes: await this.doc.save(), substitute: fonts.substitute, narrowed: narrow };
+  }
+
+  /**
+   * Replaces the text of paragraph `id` (from `blocks(page)`), its look, or both. The words go into lines anew from the
+   * change on; a line break in `now` stays one. The paragraph may grow into free space below it. Like `replace` otherwise.
+   */
+  async replaceBlock(page: number, id: number, was: string, now: string, look: TextLook = {}): Promise<EditResult> {
+    if (this.used) throw new EditTextError('changed', 'The document has changed. Try again.');
+    const data = this.read(page), block = data.blocks[id];
+    if (!block || block.pub.text !== was) throw new EditTextError('changed', 'The document has changed. Try again.');
+    if (block.pub.locked) throw new EditTextError('not-editable', 'This line can\'t be edited.');
+    const lines = block.pub.lines.map((i) => data.lines[i]), restyled = Object.values(look).some((v) => v !== undefined);
+    const text = clean(now);
+    if (lines.length === 1 && !restyled && !/\n/.test(text.trim())) {
+      try { return await this.replace(page, block.pub.lines[0], was, text.trim() ? text.replace(/\n/g, '') : ''); } catch (e) {
+        if (!(e instanceof EditTextError) || e.code !== 'too-long') throw e; // a longer text may take a second line
+        this.used = false;
       }
+    }
+    const old = oldWords(lines), next = tokens(text);
+    const kept = matchWords(old, next);
+    const main = lines[0], up = upOf(main), stream = old[0].items.find((i) => i.g)!.g!.show.stream;
+    const ratio = look.size ? look.size / main.height : 1;
+    const newFont = look.family !== undefined || look.bold !== undefined || look.italic !== undefined;
+    const fonts = new Embedder(this.doc, stream);
+    const as = (sh: Show): Show => ({
+      ...sh, size: sh.size * ratio,
+      font: newFont ? { ...sh.font, family: look.family ?? sh.font.family, bold: look.bold ?? sh.font.bold, italic: look.italic ?? sh.font.italic } : sh.font,
+    });
+
+    // the operator each new word goes into: that of the word it replaces, or of one next to it
+    const glyphOf = (w: OldWord | undefined, free: boolean) => w?.items.find((i) => i.g && i.text !== '' && !(free && i.g.show.actualText.length))?.g ?? undefined;
+    const anchors = next.map((_, j) => {
+      if (kept[j] >= 0) return glyphOf(old[kept[j]], false)!;
+      let p = j - 1, q = j + 1;
+      while (p >= 0 && kept[p] < 0) p--;
+      while (q < next.length && kept[q] < 0) q++;
+      const from = p < 0 ? 0 : kept[p] + 1, to = q < next.length ? kept[q] : old.length;
+      const near = [old[Math.min(from + (j - p - 1), to - 1)]].filter((w) => w && from < to);
+      for (let d = 1; d <= old.length && near.length < 40; d++) near.push(...[old[from - d], old[to + d - 1]].filter(Boolean));
+      return near.map((w) => glyphOf(w, true)).find(Boolean) ?? near.map((w) => glyphOf(w, false)).find(Boolean)!;
+    });
+
+    // measure
+    const gaps = lines.flatMap((_, l) => {
+      const of = old.filter((w) => w.line === l && w.sep.length);
+      return block.shape.align === 'justify' && l < lines.length - 1 ? [] : of.map((w) => w.start - startOf(w.sep[0]));
+    }).sort((x, y) => x - y);
+    const words: (FlowWord & { draws: Draw[] | null })[] = [];
+    for (const [j, w] of next.entries()) {
+      const o = kept[j] >= 0 ? old[kept[j]] : undefined, before = j && kept[j - 1] >= 0 ? old[kept[j - 1]] : undefined;
+      const sh = as(anchors[j].show);
+      let draws: Draw[] | null = null, width = o ? (o.end - o.start) * ratio : 0;
+      if (!o || newFont) ({ draws, width } = await this.layOut(w.text, sh, 0, fonts, !newFont));
+      const natural = gaps.length ? gaps[gaps.length >> 1] * ratio : (await this.layOut(' ', sh, 0, fonts, !newFont)).width || main.height * 0.25 * ratio;
+      const together = o && before && kept[j] === kept[j - 1] + 1 && o.line === before.line && !newFont && !(block.shape.align === 'justify' && o.line < lines.length - 1);
+      words.push({ draws, width, glue: w.glue, brk: w.brk, gap: together ? (o.start - before.end) * ratio : w.glue ? 0 : natural });
+    }
+
+    // the lines before the change stay, and so do those after it once a line starts where one started
+    const shape = { ...block.shape, spacing: block.shape.spacing * ratio };
+    if (lines.length === 1) shape.right = Math.max(shape.right, this.room(this.doc.getPage(page), data, main));
+    const firstOf = lines.map((_, l) => old.findIndex((w) => w.line === l));
+    const keep = (i: number) => {
+      const l = kept[i] >= 0 ? firstOf.indexOf(kept[i]) : -1;
+      if (l < 0 || restyled && (ratio !== 1 || newFont)) return null;
+      const end = firstOf[l + 1] ?? old.length, to = i + end - kept[i];
+      for (let j = i; j < to; j++) if (kept[j] !== kept[i] + j - i || (j > i && next[j].brk)) return null;
+      const goesOn = to === next.length ? end === old.length : next[to].brk || (end < old.length && kept[to] === end);
+      return goesOn ? { to, x: old.slice(kept[i], end).map((w) => w.start) } : null;
+    };
+    const h = main.height * ratio, y0 = main.base * up;
+    const area = (l: PlacedLine, n: number, s: number) => {
+      const start = l.x[0], end = l.x[l.x.length - 1] + words[l.to - 1].width * s;
+      return userArea(main, start, end, (y0 - n * shape.spacing) * up, h);
+    };
+    const taken = lines.map((l) => userArea(main, lineStart(l), lineEnd(l), l.base, l.height));
+    const whole = union(taken), box = this.doc.getPage(page).getCropBox();
+    const texts = data.lines.filter((l) => !lines.includes(l)).map((l) => userArea(l, lineStart(l), lineEnd(l), l.base, l.height)).filter((o) => !taken.some((t) => overlap(t, o)));
+    // a frame or ground around the paragraph holds its new lines too; a rule or marking on it is no obstacle
+    const drawings = data.drawn.map((o) => ({ o, on: taken.some((t) => overlap(t, o)), around: inside(whole, o) }));
+    const fits = (placed: PlacedLine[], s: number) => placed.every((l, n) => {
+      const a = area(l, n, s);
+      if (taken.some((t) => inside(a, t))) return true;
+      if (a.x0 < box.x - 0.5 || a.y0 < box.y + 6 || a.x1 > box.x + box.width + 0.5 || a.y1 > box.y + box.height + 0.5) return false;
+      return !texts.some((o) => overlap(a, o)) && !drawings.some(({ o, on, around }) => overlap(a, o) && (around ? !inside(a, o) : !on));
+    });
+    let narrow = 1, placed: PlacedLine[] = [];
+    if (words.length) for (; ; narrow = Math.round((narrow - 0.02) * 100) / 100) {
+      if (narrow < NARROWEST) throw new EditTextError('no-room', 'There is no room for this much text here.');
+      const s = narrow;
+      placed = wrapWords(words.map((w) => ({ ...w, width: w.width * s, gap: w.gap * s })), shape, s === 1 ? keep : () => null);
+      const wide = placed.some((l) => l.to - l.from === 1 && words[l.from].width * s > shape.right - shape.left + 0.5 && !(s === 1 && keep(l.from)));
+      if (!wide && fits(placed, s)) break;
+    }
+    this.used = true;
+
+    // what each operator draws now, in reading order
+    const draws = new Map<Show, (Draw & { squeeze: boolean })[]>();
+    const changed = new Set<Show>();
+    const home = new Set<Glyph>();
+    for (const l of lines) for (const i of l.items) if (i.g) home.add(i.g);
+    const shows = new Set<Show>();
+    for (const g of home) for (const x of [g, ...g.twins]) shows.add(x.show);
+    const put = (sh: Show, pos: number, base: number, d: Draw) => {
+      const across = sh.m[3] * main.dir[0] - sh.m[2] * main.dir[1], rise = (base - sh.glyphs[0].base) / across;
+      const lean = rise * (sh.m[2] * main.dir[0] + sh.m[3] * main.dir[1]);
+      const origin = sh.glyphs[0].pos - sh.glyphs[0].x * sh.unit;
+      const l = draws.get(sh) ?? [];
+      draws.set(sh, l);
+      const r = Math.abs(rise) < 1e-6 ? 0 : rise;
+      l.push({ ...d, x: (pos - lean - origin) / sh.unit, rise: d.rise + r, size: ratio === 1 ? undefined : sh.size * ratio, color: look.color, squeeze: true });
+    };
+    const putGlyph = (g: Glyph, pos: number, base: number) => {
+      for (const t of [g, ...g.twins]) {
+        const w = t.show.th ? t.w / t.show.th : 0, spacing = w - t.show.font.width(t.code) * t.show.size;
+        put(t.show, pos + (t.pos - g.pos) * ratio, base + (t.base - g.base) * ratio, { x: 0, hex: hex(t.raw), advance: w + (ratio - 1) * (w - spacing), font: null, rise: 0 });
+      }
+    };
+    const gone = (w: OldWord) => { for (const i of w.items) if (i.g) for (const t of [i.g, ...i.g.twins]) changed.add(t.show); };
+    placed.forEach((l, n) => {
+      const base = (y0 - n * shape.spacing) * up;
+      for (let j = l.from; j < l.to; j++) {
+        const x = l.x[j - l.from], o = kept[j] >= 0 ? old[kept[j]] : undefined, w = words[j];
+        // the space before it: the one that was there, or a new one
+        const p = j ? words[j - 1] : null, end = p && j > l.from ? l.x[j - 1 - l.from] + p.width * narrow : 0;
+        const same = o && j && kept[j - 1] === kept[j] - 1 && !newFont ? o.sep.filter((i) => i.g) : [];
+        if (same.length && j > l.from) {
+          const s0 = startOf(o!.sep[0]), k = (x - end) / Math.max(1e-6, o!.start - s0);
+          for (const i of same) putGlyph(i.g!, end + (startOf(i) - s0) * k, base);
+        } else if (j > l.from && !next[j].glue) {
+          const q = p!.draws ? undefined : old[kept[j - 1]].items.filter((i) => i.g).pop()?.g;
+          const sh = (q ?? anchors[j - 1]).show, code = newFont ? null : this.codeFor(sh.font, ' ');
+          if (code !== null) put(sh, end, base, { x: 0, hex: codeHex(sh.font, code), advance: sh.font.width(code) * sh.size * ratio + sh.tc + (sh.font.bytesPerCode === 1 && code === 32 ? sh.tw : 0), font: null, rise: 0 });
+        }
+        if (!w.draws) { for (const i of o!.items) if (i.g) putGlyph(i.g, x + (i.g.pos - o!.start) * ratio * narrow, base); continue; }
+        const g = anchors[j];
+        for (const t of [g, ...g.twins.filter((t) => t.show.stream === stream && t.show.font === g.show.font && t.show.size === g.show.size)]) {
+          changed.add(t.show);
+          for (const d of w.draws) put(t.show, x + d.x * narrow + (t === g ? 0 : t.pos - g.pos), base + (t === g ? 0 : t.base - g.base), d);
+        }
+        if (o) gone(o);
+      }
+    });
+    const stays = new Set(kept);
+    old.forEach((w, i) => { if (!stays.has(i)) gone(w); });
+
+    const edits = new Map<Stream, { start: number; end: number; text: string }[]>();
+    const editsOf = (s: Stream) => { let l = edits.get(s); if (!l) edits.set(s, l = []); return l; };
+    const stale = new Set<Operand>();
+    const mine = new Set<Glyph>();
+    for (const g of home) for (const x of [g, ...g.twins]) mine.add(x);
+    for (const sh of shows) {
+      const l = draws.get(sh) ?? [], origin = sh.glyphs[0].pos - sh.glyphs[0].x * sh.unit;
+      // glyphs of the operator that are not part of the paragraph stay; spaces at the end of a line go
+      const rest = sh.glyphs.filter((g) => !mine.has(g) && !isSpace(g.text)).map((g) => ({ x: (g.pos - origin) / sh.unit, hex: hex(g.raw), advance: g.w / sh.th, font: null, rise: 0, squeeze: false }));
+      const own = sh.glyphs.filter((g) => mine.has(g));
+      const still = !restyled && narrow === 1 && !changed.has(sh) && l.length === own.length && own.every((g, i) => l[i].rise === 0 && Math.abs(l[i].x - (g.pos - origin) / sh.unit) < 1e-4);
+      if (still) continue;
+      const before = rest.filter((d) => (d.x - (own[0].pos - origin) / sh.unit) * Math.sign(sh.unit) < 0);
+      editsOf(sh.stream).push({ start: sh.op.start, end: sh.op.end, text: emit(sh, [...before, ...l, ...rest.filter((d) => !before.includes(d))], narrow) });
+      if (changed.has(sh)) dropLabels(sh, stale, editsOf);
     }
     if (edits.size) await this.write(page, edits, fonts);
     return { bytes: await this.doc.save(), substitute: fonts.substitute, narrowed: narrow };
@@ -431,8 +641,7 @@ export class TextEditSession {
     const corners: Pt2[] = [[box.x, box.y], [box.x + box.width, box.y], [box.x, box.y + box.height], [box.x + box.width, box.y + box.height]];
     const side = corners.map((c) => c[0] * line.dir[0] + c[1] * line.dir[1]);
     const lo = Math.min(...side), hi = Math.max(...side);
-    const start = (l: Line) => { const i = l.items[0]; return i.g ? i.g.pos : i.pos; };
-    const end = (l: Line) => { const i = l.items[l.items.length - 1]; return i.g ? i.g.end : i.end; };
+    const start = lineStart, end = lineEnd;
     const same = data.lines.filter((l) => Math.abs(l.dir[0] - line.dir[0]) < 0.01 && Math.abs(l.dir[1] - line.dir[1]) < 0.01);
     const margin = Math.max(0, Math.min(...same.map(start)) - lo);
     let limit = Math.max(hi - margin, ...same.map(end).filter((e) => e <= hi));
@@ -442,12 +651,11 @@ export class TextEditSession {
   }
 
   /** Lays out new text from position 0 along the line, in user space. */
-  private async layOut(text: string, sh: Show, space: number, fonts: Embedder): Promise<{ draws: Draw[]; width: number }> {
+  private async layOut(text: string, sh: Show, space: number, fonts: Embedder, own = true): Promise<{ draws: Draw[]; width: number }> {
     const draws: Draw[] = [];
     let x = 0;
-    const own = Array.from(text).map((ch) => ({ ch, code: this.codeFor(sh.font, ch) }));
     const k = sh.th * sh.unit;
-    const blank = own.find((c) => c.ch === ' ')?.code ?? null;
+    const blank = own && text.includes(' ') ? this.codeFor(sh.font, ' ') : null;
     const addSpace = () => {
       const natural = blank === null ? 0.25 * sh.size : sh.font.width(blank) * sh.size + sh.tc + (sh.font.bytesPerCode === 1 && blank === 32 ? sh.tw : 0);
       if (blank !== null) draws.push({ x, hex: codeHex(sh.font, blank), advance: natural, font: null, rise: 0 });
@@ -457,9 +665,9 @@ export class TextEditSession {
     for (const word of text.split(/( )/)) {
       if (word === ' ') { addSpace(); continue; }
       if (!word) continue;
-      const codes = Array.from(word).map((ch) => ({ ch, code: this.codeFor(sh.font, ch) }));
+      const codes = Array.from(word).map((ch) => ({ ch, code: own ? this.codeFor(sh.font, ch) : null }));
       const complex = COMPLEX.test(word);
-      if (!complex && codes.every((c) => c.code !== null)) {
+      if (own && !complex && codes.every((c) => c.code !== null)) {
         for (const { code } of codes) {
           const adv = sh.font.width(code!) * sh.size + sh.tc;
           draws.push({ x, hex: codeHex(sh.font, code!), advance: adv, font: null, rise: 0 });
@@ -673,6 +881,63 @@ function finishLine(glyphs: Glyph[], dir: Pt2, base: number, height: number, id:
   };
 }
 
+const inside = (a: Area, b: Area) => a.x0 >= b.x0 - 0.5 && a.y0 >= b.y0 - 0.5 && a.x1 <= b.x1 + 0.5 && a.y1 <= b.y1 + 0.5;
+const overlap = (a: Area, b: Area) => a.x0 < b.x1 - 0.2 && b.x0 < a.x1 - 0.2 && a.y0 < b.y1 && b.y0 < a.y1;
+const union = (l: Area[]): Area => ({ x0: Math.min(...l.map((a) => a.x0)), y0: Math.min(...l.map((a) => a.y0)), x1: Math.max(...l.map((a) => a.x1)), y1: Math.max(...l.map((a) => a.y1)) });
+
+/** What a line covers in user space. */
+function userArea(l: Line, start: number, end: number, base: number, height: number): Area {
+  const up = upOf(l), pts = [start, end].flatMap((x) => [base - 0.2 * height * up, base + 0.75 * height * up].map((y): Pt2 => [x * l.dir[0] - y * l.dir[1], x * l.dir[1] + y * l.dir[0]]));
+  return union(pts.map(([x, y]) => ({ x0: x, y0: y, x1: x, y1: y })));
+}
+
+function oldWords(lines: Line[]): OldWord[] {
+  const out: OldWord[] = [];
+  lines.forEach((l, line) => {
+    let cur: OldWord | null = null, sep: Item[] = [];
+    for (const i of l.items) {
+      if (isSpace(i.text)) { cur = null; sep.push(i); continue; }
+      const text = i.text.replace(/\u00ad/g, '-');
+      if (cur && !(text && breaksBetween(cur.text, Array.from(text)[0]))) { cur.text += text; cur.items.push(i); cur.end = Math.max(cur.end, endOf(i)); continue; }
+      out.push(cur = { text, items: [i], line, start: startOf(i), end: endOf(i), sep });
+      sep = [];
+    }
+  });
+  return out;
+}
+
+const startOf = (i: Item) => (i.g ? i.g.pos : i.pos), endOf = (i: Item) => (i.g ? i.g.end : i.end);
+const lineStart = (l: Line) => startOf(l.items[0]), lineEnd = (l: Line) => endOf(l.items[l.items.length - 1]);
+/** -1 for text on a flipped page, whose lines go the other way. */
+const upOf = (l: Line) => { const m = l.items.find((i) => i.g)!.g!.show.m; return m[0] * m[3] - m[1] * m[2] < 0 ? -1 : 1; };
+
+function flowLine(l: Line, id: number): FlowLine {
+  const glyphs = l.items.flatMap((i) => (i.g && !isSpace(i.text) ? [i.g] : []));
+  const n = l.items.findIndex((i) => isSpace(i.text)), last = l.items[n > 0 ? n - 1 : l.items.length - 1];
+  const bold = glyphs.every((g) => g.show.font.bold);
+  return {
+    start: lineStart(l), end: lineEnd(l), y: l.base * upOf(l), height: l.height, text: l.pub.text, first: endOf(last) - lineStart(l),
+    key: `${Math.round(l.dir[0] * 100)},${Math.round(l.dir[1] * 100)},${upOf(l)}|${l.pub.locked || glyphs.some((g) => g.show.stream !== glyphs[0].show.stream) ? `alone${id}` : `${bold}`}`,
+  };
+}
+
+function makeBlocks(lines: Line[]): PageData['blocks'] {
+  const flow = lines.map(flowLine);
+  const stream = (l: Line) => l.items.find((i) => i.g)!.g!.show.stream;
+  const groups = groupLines(flow).flatMap(({ ids, right }) => (ids.every((i) => stream(lines[i]) === stream(lines[ids[0]])) ? [{ ids, right }] : ids.map((i) => ({ ids: [i], right }))));
+  return groups.sort((a, b) => a.ids[0] - b.ids[0]).map(({ ids, right }, id) => {
+    const own = ids.map((i) => lines[i]), first = own[0], last = own[own.length - 1], up = upOf(first);
+    const text = own.reduce((s, l) => { const t = l.pub.text.replace(/\u00ad/g, '-'); return s + (s && needsSpace(s, t) ? ' ' : '') + t; }, '');
+    const a = Math.min(...own.map(lineStart)), b = Math.max(...own.map(lineEnd));
+    const point = (along: number, base: number): Pt2 => [along * first.dir[0] - base * first.dir[1], along * first.dir[1] + base * first.dir[0]];
+    const low = last.base - 0.22 * last.height * up, high = first.base + 0.85 * first.height * up;
+    return {
+      pub: { ...first.pub, id, lines: ids, text: ids.length > 1 ? text : first.pub.text, quad: [point(a, low), point(b, low), point(b, high), point(a, high)] },
+      shape: shapeOf(ids.map((i) => flow[i]), ids.length > 1 ? right : b),
+    };
+  });
+}
+
 // ---------------------------------------------------------------- writing
 
 interface Draw {
@@ -684,8 +949,33 @@ interface Draw {
   /** resource name, or null for the operator's own font */
   font: string | null;
   rise: number;
+  /** font size and colour, when they are not the operator's own */
+  size?: number;
+  color?: string;
   /** shaped text it is part of, written as /ActualText so that other readers copy it exactly */
   span?: { text: string };
+}
+
+const latin1 = (b: Uint8Array) => Array.from(b, (c) => String.fromCharCode(c)).join('');
+const rgb = (hexColor: string) => [1, 3, 5].map((i) => f(parseInt(hexColor.slice(i, i + 2), 16) / 255)).join(' ') + ' rg';
+
+/** What was typed, as it can be drawn. */
+function clean(now: string): string {
+  // eslint-disable-next-line no-control-regex -- control characters can't be drawn
+  const text = now.normalize('NFC').replace(/\t/g, ' ').replace(/\r\n?|[\u2028\u2029]/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '');
+  const rtl = Array.from(text).find((c) => { const t = bidiType(c.codePointAt(0)!); return t === 'R' || t === 'AL'; });
+  if (rtl) throw new EditTextError('no-font', 'Right-to-left text can\'t be added to a line.', rtl);
+  return text;
+}
+
+/** Takes out what an /ActualText around the operator says, which is no longer true. */
+function dropLabels(show: Show, stale: Set<Operand>, editsOf: (s: Stream) => { start: number; end: number; text: string }[]) {
+  for (const { stream, dict } of show.actualText) {
+    if (!dict || stale.has(dict)) continue;
+    stale.add(dict);
+    const [start, end] = dict.at.get('ActualText')!;
+    editsOf(stream).push({ start, end, text: '' });
+  }
 }
 
 const codeHex = (font: FontInfo, code: number) => '<' + code.toString(16).padStart(font.bytesPerCode * 2, '0') + '>';
@@ -702,15 +992,20 @@ function writeShow(sh: Show, target: Map<Glyph, number | null>, added: { draws: 
   }
   for (const { draws, from } of added) for (const d of draws) all.push({ ...d, x: local(from + d.x * narrow), squeeze: true });
   all.sort((p, q) => (p.x - q.x) * Math.sign(sh.unit));
+  return emit(sh, all, narrow);
+}
 
-  let out = '', arr = '', font: string | null = null, rise = 0, th = sh.th, x = 0, span: Draw['span'];
+/** An operator that draws `all`, each at its `x` in text space, and ends where `sh` ended. */
+function emit(sh: Show, all: (Draw & { squeeze: boolean })[], narrow: number): string {
+  let out = '', arr = '', font: string | null = null, rise = 0, th = sh.th, x = 0, span: Draw['span'], size = sh.size, color: string | undefined;
   const flush = () => { if (arr) out += `[${arr}] TJ `; arr = ''; };
   const gap = (to: number) => {
-    const n = -((to - x) * 1000) / (sh.size * th);
-    if (Math.abs(n) > 0.05) { arr += `${f(n)} `; x -= (Number(f(n)) / 1000) * sh.size * th; }
+    const n = -((to - x) * 1000) / (size * th);
+    if (Math.abs(n) > 0.05) { arr += `${f(n)} `; x -= (Number(f(n)) / 1000) * size * th; }
   };
-  const state = (nextFont: string | null, nextRise: number, nextTh: number) => {
-    if (nextFont !== font) { flush(); out += `/${nextFont ?? escapeName(sh.fontName)} ${f(sh.size)} Tf `; font = nextFont; }
+  const state = (nextFont: string | null, nextRise: number, nextTh: number, nextSize: number, nextColor?: string) => {
+    if (nextFont !== font || nextSize !== size) { flush(); out += `/${nextFont ?? escapeName(sh.fontName)} ${f(nextSize)} Tf `; font = nextFont; size = nextSize; }
+    if (nextColor !== color) { flush(); out += `${nextColor ? rgb(nextColor) : sh.paint} `; color = nextColor; }
     if (nextRise !== rise) { flush(); out += `${f(sh.rise + nextRise)} Ts `; rise = nextRise; }
     if (nextTh !== th) { flush(); out += `${f(nextTh * 100)} Tz `; th = nextTh; }
   };
@@ -723,13 +1018,13 @@ function writeShow(sh: Show, target: Map<Glyph, number | null>, added: { draws: 
   };
   for (const d of all) {
     label(d.span);
-    state(d.font, d.rise, d.squeeze ? sh.th * narrow : sh.th);
+    state(d.font, d.rise, d.squeeze ? sh.th * narrow : sh.th, d.size ?? sh.size, d.color);
     gap(d.x);
     arr += d.hex;
     x += d.advance * th;
   }
   label(undefined);
-  state(null, 0, sh.th);
+  state(null, 0, sh.th, sh.size);
   gap(sh.advance);
   flush();
   const num = (i: number) => { const v = sh.op.args[i]; return v?.t === 'num' ? f(v.v) : '0'; };
