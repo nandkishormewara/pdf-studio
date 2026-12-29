@@ -113,6 +113,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     private var readingPages = Set<Int>()
     /// kept while nothing moves: VoiceOver asks for them one by one
     private var lineButtons: [LineElement]?
+    private var markElements: [String: MarkElement] = [:]
     private let linesLayer = CAShapeLayer(), lockedLinesLayer = CAShapeLayer()
     private let linkBlocker = LinkBlocker()
     private weak var hostDelegate: PDFViewDelegate?
@@ -499,6 +500,31 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         return made
     }
 
+    /// The annotations on the pages in view for VoiceOver. Double tap selects one, as a tap does.
+    fileprivate func marksForVoiceOver() -> [Any]? {
+        guard let doc = document else { return nil }
+        let pages = Set(visiblePages(doc))
+        let marks = doc.annotations.filter { pages.contains($0.page) }.sorted { ($0.page, $0.bounds.y, $0.bounds.x) < ($1.page, $1.bounds.y, $1.bounds.x) }
+        // the same element for the same mark, so VoiceOver keeps its place
+        var kept: [String: MarkElement] = [:]
+        let elements = marks.compactMap { a -> MarkElement? in
+            guard let r = viewRect(a.bounds, page: a.page) else { return nil }
+            // lines and small marks are thin: at least 24 points to find with a finger
+            let frame = overlay.convert(r, from: self).insetBy(dx: min(0, (r.width - 24) / 2), dy: min(0, (r.height - 24) / 2))
+            guard frame.intersects(overlay.bounds) else { return nil }
+            let e = markElements[a.id] ?? MarkElement(accessibilityContainer: overlay)
+            e.accessibilityLabel = a.spokenDescription
+            let canSelect = !isReadOnly && tool == .select
+            e.accessibilityTraits = !canSelect ? .staticText : doc.selectedID == a.id ? [.button, .selected] : .button
+            e.accessibilityFrameInContainerSpace = frame
+            e.activate = canSelect ? { [weak doc] in doc?.selectedID = a.id } : nil
+            kept[a.id] = e
+            return e
+        }
+        markElements = kept
+        return elements
+    }
+
     // MARK: - Measurements placed point by point
 
     /// Adds a vertex to the perimeter or area being placed (starting one if needed). Points on another page than
@@ -663,6 +689,8 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     }
 }
 
+private typealias MarkElement = LineElement
+
 private final class LineElement: UIAccessibilityElement {
     var activate: (() -> Void)?
     override func accessibilityActivate() -> Bool { activate?(); return activate != nil }
@@ -695,7 +723,7 @@ final class DrawingOverlay: UIView {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    override var accessibilityElements: [Any]? { get { host?.lineElements() } set {} }
+    override var accessibilityElements: [Any]? { get { host?.lineElements() ?? host?.marksForVoiceOver() } set {} }
 
     func resetPreview() { preview.path = nil; start = nil; path = []; screenPath = [] }
 

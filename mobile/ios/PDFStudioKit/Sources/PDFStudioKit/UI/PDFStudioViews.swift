@@ -219,6 +219,8 @@ struct EditorContent: View {
             if showThumbnails { thumbnails }
             if !document.isLocked { bottomBar }
         }
+        .onChange(of: busy) { _, text in announce(text) }
+        .onChange(of: notice) { _, text in announce(text) }
     }
 
     private var canvas: some View {
@@ -243,8 +245,14 @@ struct EditorContent: View {
                 ProgressView(busy).padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.top, 80)
             } else if let notice {
                 notePill(notice).onTapGesture { self.notice = nil }
+                    .accessibilityAddTraits(.isButton).accessibilityHint("Closes this message")
             }
         }
+    }
+
+    /// Messages over the page come and go by themselves, so VoiceOver has to be told.
+    private func announce(_ text: String?) {
+        if let text { UIAccessibility.post(notification: .announcement, argument: text) }
     }
 
     private var redacting: Bool {
@@ -479,11 +487,11 @@ struct EditorContent: View {
                         .font(.footnote).accessibilityLabel("Measurement scale \(measureScale.summary)")
                 }
                 if [.ink, .rect, .ellipse, .line, .arrow, .distance, .perimeter, .area].contains(tool) {
-                    Stepper(value: $style.strokeWidth, in: 0.5...12, step: 0.5) { Text("\(style.strokeWidth, specifier: "%.1f")").font(.footnote.monospacedDigit()) }
+                    Stepper(value: $style.strokeWidth, in: 0.5...12, step: 0.5) { Text("\(style.strokeWidth, specifier: "%.1f")").font(.footnote.monospacedDigit()).accessibilityLabel("Line width") }
                         .fixedSize()
                 }
             }
-            .padding(.horizontal, 16) }
+            .padding(.horizontal, 16).padding(.vertical, 4) } // room for the ring round the chosen colour
         }
         .padding(.vertical, 8)
         .background(.bar)
@@ -491,9 +499,9 @@ struct EditorContent: View {
 
     private func selectionBar(_ a: Annotation) -> some View {
         HStack {
-            Text(a.kind.rawValue.capitalized).font(.footnote.bold())
+            Text(a.kind.title).font(.footnote.bold())
             if a.kind.isMeasurement { Text(Measure.label(a)).font(.footnote.monospacedDigit()) }
-            Text("p.\(a.page + 1) · \(a.author)").font(.footnote).foregroundStyle(.secondary)
+            Text("p.\(a.page + 1) · \(a.author)").accessibilityLabel("Page \(a.page + 1), \(a.author)").font(.footnote).foregroundStyle(.secondary)
             Spacer()
             Button("Comment") {
                 textPrompt = TextPrompt(title: "Comment", text: a.comment ?? "") { t in
@@ -810,7 +818,7 @@ struct ThumbnailStrip: UIViewRepresentable {
     func makeUIView(context: Context) -> PDFThumbnailView {
         let v = PDFThumbnailView()
         v.layoutMode = .horizontal
-        v.thumbnailSize = CGSize(width: 56, height: 76)
+        v.thumbnailSize = CGSize(width: 44, height: 60) // the current page is drawn half as large again
         v.backgroundColor = .secondarySystemBackground
         v.pdfView = pdfView
         return v
@@ -846,8 +854,9 @@ struct SearchSheet: View {
             .onChange(of: query) { _, q in
                 results = q.count < 2 ? [] : document.pdf.findString(q, withOptions: [.caseInsensitive, .diacriticInsensitive])
                 pdfView?.highlightedSelections = results
+                if q.count >= 2 { UIAccessibility.post(notification: .announcement, argument: "\(results.count) results") }
             }
-            .navigationTitle("\(results.count) results")
+            .navigationTitle(query.count < 2 ? "Search" : "\(results.count) results")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
@@ -873,8 +882,8 @@ struct CommentsSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Circle().fill(Color(uiColor: UIColor(hex: a.color))).frame(width: 10, height: 10)
-                            Text(a.kind.rawValue.capitalized).bold()
-                            Text("p.\(a.page + 1) · \(a.author)").font(.caption).foregroundStyle(.secondary)
+                            Text(a.kind.title).bold()
+                            Text("p.\(a.page + 1) · \(a.author)").accessibilityLabel("Page \(a.page + 1), \(a.author)").font(.caption).foregroundStyle(.secondary)
                             Spacer()
                             Button { go(a) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.borderless).accessibilityLabel("Go to page \(a.page + 1)")
                         }
