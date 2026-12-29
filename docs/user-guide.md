@@ -30,7 +30,7 @@ its annotations and form entries. Nothing is uploaded anywhere.
 | Go to a page | Type the number in the page box and press Enter, click a thumbnail, or use the ‹ › buttons |
 | Next / previous page | Page Down / Page Up; in single and two-page layouts also → / ← |
 | Page layout | **Page layout** menu: *Continuous scroll*, *Single page*, *Two pages side by side*; *First page alone (cover)*; *Right-to-left page order* (for Arabic and Urdu books). Remembered in this browser |
-| Screen language | The language list in the top bar: English, हिन्दी, العربية, Bahasa Melayu. Arabic mirrors the screen; pages are never mirrored |
+| Screen language | The language list in the top bar has 23 languages. The app starts in the browser's language when it has it. Arabic and Urdu mirror the screen; pages are never mirrored |
 | Show or hide thumbnails | ☰ button at the top left |
 | Light / dark theme | Sun / moon button at the top right |
 | Outline (bookmarks) | When a document has an outline, a list button appears next to the comments button. Click an entry to jump to it |

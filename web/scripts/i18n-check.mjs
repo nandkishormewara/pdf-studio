@@ -1,6 +1,9 @@
 // Lists every translatable string in src/ and reports what each dictionary is missing.
 //   node scripts/i18n-check.mjs            → summary
+//   node scripts/i18n-check.mjs --missing  → also list the missing texts
+//   node scripts/i18n-check.mjs --write    → sort the files and drop texts that are no longer used
 //   node scripts/i18n-check.mjs --keys     → print all keys as JSON (for translators)
+// Fails when a translation lacks a {placeholder}; with --strict also when one is missing.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -42,14 +45,19 @@ for (const m of cp.matchAll(/^\s*(?:\w+: '[^']*',?\s*)+$/gm)) for (const v of m[
 
 const all = [...keys].sort();
 if (process.argv.includes('--keys')) { console.log(JSON.stringify(all, null, 2)); process.exit(0); }
-let missingTotal = 0;
-for (const code of ['hi', 'ar', 'ms']) {
-  const src = fs.readFileSync(path.join(root, 'i18n', `${code}.ts`), 'utf8');
-  const have = new Set([...src.matchAll(/^\s*'((?:[^'\\]|\\.)*)':/gm)].map((m) => m[1].replace(/\\(.)/g, '$1')));
-  const missing = all.filter((k) => !have.has(k));
-  const unused = [...have].filter((k) => !keys.has(k));
+const dir = path.join(root, 'i18n');
+const vars = (s) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
+let missingTotal = 0, wrong = 0;
+for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+  const p = path.join(dir, file), have = JSON.parse(fs.readFileSync(p, 'utf8'));
+  const missing = all.filter((k) => !have[k]), unused = Object.keys(have).filter((k) => !keys.has(k));
   missingTotal += missing.length;
-  console.log(`${code}: ${all.length - missing.length}/${all.length} translated` + (unused.length ? `, ${unused.length} unused` : ''));
+  console.log(`${path.basename(file, '.json')}: ${all.length - missing.length}/${all.length} translated` + (unused.length ? `, ${unused.length} unused` : ''));
   if (process.argv.includes('--missing')) missing.forEach((k) => console.log('   - ' + k));
+  for (const [k, v] of Object.entries(have)) {
+    const problem = vars(k) !== vars(v) ? 'placeholders differ' : /^\s|\s$/.test(v) && !/^\s|\s$/.test(k) ? 'space at the end' : /…$/.test(k) && !/(…|\.\.\.)[)"»”]?$/.test(v) ? '… is missing' : '';
+    if (problem) { wrong++; console.log(`   ! ${problem}: ${JSON.stringify(k)} → ${JSON.stringify(v)}`); }
+  }
+  if (process.argv.includes('--write')) fs.writeFileSync(p, JSON.stringify(Object.fromEntries(all.filter((k) => have[k]).map((k) => [k, have[k]])), null, 2) + '\n');
 }
-process.exit(missingTotal && process.argv.includes('--strict') ? 1 : 0);
+process.exit(wrong || (missingTotal && process.argv.includes('--strict')) ? 1 : 0);
