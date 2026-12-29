@@ -294,7 +294,7 @@ describe('a shared document', () => {
       }
       users.forEach((u) => u.session.close());
     }
-  });
+  }, 30_000); // 60 long sessions: more than the usual 5 seconds on a busy computer
 });
 
 describe('the history with someone else\'s changes', () => {

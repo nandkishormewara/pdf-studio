@@ -528,6 +528,10 @@ positions that follow are unchanged. Every other byte stays the same. Points to 
 - Resources, content streams and forms can be shared, so changed ones are written as copies. The originals are deleted
   when nothing uses them, so the old text does not stay in the file.
 - Text drawn twice for a bold look counts as one line, and both copies are changed.
+- `blocks(page)` gives paragraphs, `replaceBlock(page, id, was, now, look)` changes one. `textFlow.ts` decides which lines
+  belong together (same column, spacing, height and weight, and the next word would not have fitted) and wraps the words.
+  Words that stay keep their glyphs and move to another line with the text rise (`Ts`) inside their own operator. A paragraph
+  grows only where no other text, picture or drawing is (`no-room` otherwise).
 - The app opens the new bytes the same way as after a page change, which gives undo and redo.
 
 iOS (`TextEditing/`) and Android (`pdf/text/`) are the same algorithm and must write the same bytes. Change all three
