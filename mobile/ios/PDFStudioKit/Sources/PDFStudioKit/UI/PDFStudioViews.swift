@@ -138,7 +138,7 @@ struct StudioCanvas: UIViewRepresentable {
 ///
 /// With a `server`, redaction marks can be applied: the document goes to the PDF Studio server's `/redact` and the
 /// editor switches to the redacted copy (also passed to `onDocumentChange`, e.g. to save it). "Recognise text…" does the
-/// same with `/ocr` for scanned pages.
+/// same with `/ocr` for scanned pages, and "Sign digitally…" with `/sign`.
 public struct PDFStudioEditor: View {
     @ObservedObject var document: StudioDocument
     let author: String
@@ -184,6 +184,8 @@ struct EditorContent: View {
     @State private var showScale = false
     @State private var confirmRedaction = false
     @State private var showOcr = false
+    @State private var signing: SigningPage?
+    @State private var showSignatures = false
     @State private var pickCompare = false
     @State private var comparison: Comparison?
     @State private var busy: String?
@@ -329,6 +331,10 @@ struct EditorContent: View {
             OutlineSheet(entries: outline ?? []) { controller.view?.pdfView.open($0, in: document) }
         }
         .sheet(isPresented: $showOcr) { if let server { OcrSheet(server: server) { recognize($0) } } }
+        .sheet(item: $signing) { at in
+            if let server { SignSheet(server: server, document: document, page: at.id, author: author, handwritten: signature.flatMap(PDFStudioServer.png)) { sign($0) } }
+        }
+        .sheet(isPresented: $showSignatures) { if let server { SignaturesSheet(server: server, document: document) } }
     }
 
     private func withDialogs(_ view: some View) -> some View {
@@ -402,6 +408,11 @@ struct EditorContent: View {
                 Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble || isShared)
                 if server != nil {
                     Button("Recognise text…", systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify || isShared)
+                    Button("Sign digitally…", systemImage: "signature") {
+                        let view = controller.view?.pdfView
+                        signing = SigningPage(id: view?.currentPage.map(document.pdf.index(for:)) ?? 0)
+                    }.disabled(busy != nil || document.isPasswordProtected || isShared)
+                    Button("Check signatures…", systemImage: "checkmark.seal") { showSignatures = true }
                 }
                 Divider()
                 if document.isSigned {
@@ -543,6 +554,24 @@ struct EditorContent: View {
                 onRedacted(doc)
                 let cleaned = r.sanitized.isEmpty ? "—" : r.sanitized.joined(separator: ", ")
                 notice = "Redacted \(r.regions) area(s) on \(r.pages.count) page(s); removed \(r.annotationsRemoved) overlapping annotation(s); hidden information cleaned: \(cleaned). Share to save the redacted file."
+            } catch {
+                failure = error.localizedDescription
+            }
+        }
+    }
+
+    private struct SigningPage: Identifiable { let id: Int }
+
+    private func sign(_ options: PDFStudioServer.SignOptions) {
+        guard let server else { return }
+        busy = "Signing…"
+        Task {
+            defer { busy = nil }
+            do {
+                let (doc, r) = try await document.sign(using: server, options: options)
+                tool = .select
+                onRedacted(doc)
+                notice = "Signed by \(r.signer)\(r.development ? " (development certificate)" : ""). Share to save the signed file."
             } catch {
                 failure = error.localizedDescription
             }

@@ -35,7 +35,7 @@ public final class StudioDocument: ObservableObject {
     /// Marks can be added, changed and deleted.
     public var canAnnotate: Bool { permissions.annotate && sharing?.isViewOnly != true }
     /// Pages and their text can't change while the document is shared, as everyone has the same file.
-    private var isShared: Bool { sharing?.isActive == true }
+    var isShared: Bool { sharing?.isActive == true }
 
     /// Pages in order, with how far each is turned. PDFKit's page objects are kept, so undo puts back the same page
     /// with its text, links and form fields.
@@ -64,6 +64,10 @@ public final class StudioDocument: ObservableObject {
     /// How the file is protected, to protect saved copies the same way. Nil for a protected file it can't be read from.
     private var protection: PDFProtection?
     private var isProtected = false
+    /// The file was opened with a password, or its owner limits what may be done with it.
+    public var isPasswordProtected: Bool { isProtected }
+    /// The file as it was opened.
+    var fileData: Data? { protectedData ?? openedData }
     /// A protected file's bytes, for its encryption settings (PDFKit doesn't give them).
     private var protectedData: Data?
     /// The file as opened, without protection: for the drawings of its checkboxes.

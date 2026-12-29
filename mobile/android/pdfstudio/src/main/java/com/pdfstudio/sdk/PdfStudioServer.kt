@@ -28,7 +28,7 @@ class PdfStudioServer(baseUrl: String) {
     private val base = baseUrl.trimEnd('/')
 
     /** What the server can do. */
-    data class Health(val version: String, val convert: Boolean, val ocr: Boolean, val ocrLanguages: List<String>)
+    data class Health(val version: String, val convert: Boolean, val ocr: Boolean, val ocrLanguages: List<String>, val sign: Boolean = false)
 
     /** Pages (0-based) that got a text layer, and pages left as they were. */
     data class OcrReport(val ocrPages: List<Int>, val skippedPages: List<Int>)
@@ -51,7 +51,7 @@ class PdfStudioServer(baseUrl: String) {
             val o = Json.parseToJsonElement(text) as JsonObject
             val f = o["features"] as JsonObject
             Health(o["version"]?.jsonPrimitive?.contentOrNull.orEmpty(), f["convert"]?.jsonPrimitive?.booleanOrNull ?: false, f["ocr"]?.jsonPrimitive?.booleanOrNull ?: false,
-                (o["ocrLanguages"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull })
+                (o["ocrLanguages"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }, f["sign"]?.jsonPrimitive?.booleanOrNull ?: false)
         }.getOrElse { throw PdfStudioServerException("Not a PDF Studio server: $base") }
     }
 
@@ -92,6 +92,36 @@ class PdfStudioServer(baseUrl: String) {
         return RedactReport(list("pages").map { it.int }, count("regions"), count("annotationsRemoved"), list("sanitized").map { it.content }, list("ocrPages").map { it.int })
     }
 
+    /**
+     * How to sign. [signerName] is shown in the signature's box; the certificate says who really signed. [fieldName] is an empty
+     * signature field; without it a new one is made on [page] (0-based) at [box], `[x1, y1, x2, y2]` in PDF user space, or an
+     * invisible one when there is no box. [image] is a PNG of the handwritten signature. [certify] locks the document:
+     * afterwards only form filling is allowed.
+     */
+    class SignOptions(val signerName: String? = null, val reason: String? = null, val location: String? = null, val fieldName: String? = null,
+        val page: Int = 0, val box: List<Double>? = null, val image: ByteArray? = null, val certify: Boolean = false)
+
+    /** Whose certificate signed, and whether it is the server's own test certificate, which other readers don't trust. */
+    data class SignReport(val signer: String, val development: Boolean)
+
+    /** `POST /sign`: a copy of [source] with a digital signature (PAdES) by the server's certificate. Earlier signatures stay valid. */
+    fun sign(source: File, output: File, options: SignOptions = SignOptions()): SignReport {
+        val fields = buildMap {
+            for ((k, v) in listOf("signer_name" to options.signerName, "reason" to options.reason, "location" to options.location, "field_name" to options.fieldName)) if (!v.isNullOrEmpty()) put(k, v)
+            put("page", options.page.toString())
+            options.box?.let { put("box", JsonArray(it.map(::JsonPrimitive)).toString()) }
+            if (options.certify) put("certify", "true")
+        }
+        val report = post("sign", source, "doc.pdf", "application/pdf", fields, 120_000, output, options.image)
+        return SignReport((report?.get("signer") as? JsonPrimitive)?.contentOrNull.orEmpty(), (report?.get("development") as? JsonPrimitive)?.booleanOrNull == true)
+    }
+
+    /** `POST /verify`: what the server found out about each signature of [source]; empty when it has none. */
+    fun verify(source: File): List<SignatureCheck> {
+        val text = send("verify", source, "doc.pdf", "application/pdf", emptyMap(), 120_000) { c -> c.inputStream.use { it.readBytes().decodeToString() } }
+        return runCatching { SignatureCheck.list(Json.parseToJsonElement(text)) }.getOrElse { throw PdfStudioServerException("Unexpected answer from the server.") }
+    }
+
     /** `GET /shared/{id}/file`: writes the PDF of a shared document to [output] and returns its name. */
     fun sharedFile(link: SharedDocumentLink, output: File): String {
         val conn = (URL("$base/shared/${link.room}/file").openConnection() as HttpURLConnection).apply {
@@ -105,7 +135,10 @@ class PdfStudioServer(baseUrl: String) {
     internal fun liveUrl(room: String) = "$base/shared/$room/live"
 
     /** Sends [source] as a form and writes the PDF that comes back; returns the server's report. */
-    private fun post(path: String, source: File, name: String, type: String, fields: Map<String, String>, timeoutMs: Int, output: File): JsonObject? {
+    private fun post(path: String, source: File, name: String, type: String, fields: Map<String, String>, timeoutMs: Int, output: File, image: ByteArray? = null): JsonObject? =
+        send(path, source, name, type, fields, timeoutMs, image) { saved(it, output) }
+
+    private fun <T> send(path: String, source: File, name: String, type: String, fields: Map<String, String>, timeoutMs: Int, image: ByteArray? = null, read: (HttpURLConnection) -> T): T {
         val boundary = "pdfstudio-${UUID.randomUUID()}"
         val conn = (URL("$base/$path").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"; doOutput = true; connectTimeout = 20_000; readTimeout = timeoutMs
@@ -115,10 +148,11 @@ class PdfStudioServer(baseUrl: String) {
         return answer(conn, send = { out ->
             fun line(s: String) = out.write("$s\r\n".toByteArray())
             for ((k, v) in fields) { line("--$boundary"); line("Content-Disposition: form-data; name=\"$k\""); line(""); line(v) }
+            image?.let { line("--$boundary"); line("Content-Disposition: form-data; name=\"image\"; filename=\"signature.png\""); line("Content-Type: image/png"); line(""); out.write(it); line("") }
             line("--$boundary"); line("Content-Disposition: form-data; name=\"file\"; filename=\"$name\""); line("Content-Type: $type"); line("")
             source.inputStream().use { it.copyTo(out) }
             line(""); line("--$boundary--")
-        }) { saved(it, output) }
+        }, read = read)
     }
 
     /** Writes the PDF of an answer to [output]; returns the report sent with it. */
