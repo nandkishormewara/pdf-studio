@@ -98,7 +98,7 @@ export function RedactDialog({ health, marks, pages, onRun, onClose }: {
       <p className="warning">
         {t('{n} marked area(s) on page(s) {pages} will be permanently removed: text, images and drawings underneath are deleted from the file, not just covered.', { n: marks, pages: pages.map((p) => p + 1).join(', ') })}
       </p>
-      <p className="muted">{t('Redacted pages are converted to images. Annotations and form fields touching a marked area are removed.')}</p>
+      <p className="muted">{t("The rest of a marked page stays as it is. Where that isn't possible, the page becomes an image. Annotations and form fields touching a marked area are removed.")}</p>
       <label className="check-row">
         <input type="checkbox" checked={sanitize} onChange={(e) => setSanitize(e.target.checked)} />
         {t('Also remove hidden information (document properties, metadata, scripts, attachments)')}
@@ -107,7 +107,7 @@ export function RedactDialog({ health, marks, pages, onRun, onClose }: {
         <>
           <label className="check-row">
             <input type="checkbox" checked={ocr} onChange={(e) => setOcr(e.target.checked)} />
-            {t('Keep the rest of the redacted pages searchable (OCR)')}
+            {t('Make pages that become an image searchable (OCR)')}
           </label>
           {ocr && <LanguagePicker health={health} value={langs} onChange={setLangs} />}
         </>

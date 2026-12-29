@@ -66,6 +66,8 @@ public final class StudioDocument: ObservableObject {
     private var isProtected = false
     /// A protected file's bytes, for its encryption settings (PDFKit doesn't give them).
     private var protectedData: Data?
+    /// The file as opened, without protection: for the drawings of its checkboxes.
+    private var openedData: Data?
     /// Form fields made read-only because the owner doesn't allow filling them in.
     private var heldFields: [PDFAnnotation] = []
     /// The marks as opened: a file whose owner forbids marks can still be saved with the ones it has.
@@ -92,6 +94,7 @@ public final class StudioDocument: ObservableObject {
         self.pdf = pdf
         self.name = name
         guard pdf.isEncrypted else {
+            openedData = data
             revision = PDFRevision(signed: data)
             importExisting(names: AnnotationNames(data: data))
             opened = annotations
@@ -142,6 +145,7 @@ public final class StudioDocument: ObservableObject {
         if let open = pdf.dataRepresentation().flatMap({ PDFProtection.open($0, passwords: [password, ""]) }),
            let copy = PDFDocument(data: open), !copy.isLocked, copy.pageCount == pdf.pageCount {
             pdf = copy
+            openedData = open
         }
         holdFields()
         importExisting(names: AnnotationNames(data: data, password: password))
@@ -608,6 +612,19 @@ public final class StudioDocument: ObservableObject {
         }
     }
 
+    /// PDFKit's copy of the document with its checkboxes and radio buttons as other readers expect them.
+    private func correctingButtons(in saved: Data) -> Data {
+        var hasButtons = false
+        let ticked = (0..<pdf.pageCount).map { i in
+            (pdf.page(at: i)?.annotations ?? []).filter { $0.type == "Widget" }.map { w in
+                guard w.widgetFieldType == .button, w.widgetControlType != .pushButtonControl else { return false }
+                hasButtons = true
+                return w.buttonWidgetState == .onState
+            }
+        }
+        return hasButtons ? PDFRevision.correctingButtons(in: saved, ticked: ticked, original: openedData) : saved
+    }
+
     /// `plain` protected like the file that was opened.
     private func protected(_ plain: Data) -> Data? {
         guard isProtected else { return plain }
@@ -627,7 +644,7 @@ public final class StudioDocument: ObservableObject {
         defer { for (page, annot) in marks { pdf.page(at: page)?.addAnnotation(annot) } }
         switch mode {
         case .editable:
-            return pdf.dataRepresentation().map(AnnotationNames.restoringNames(in:))
+            return pdf.dataRepresentation().map { correctingButtons(in: AnnotationNames.restoringNames(in: $0)) }
         case .flattened:
             // PDFKit's burn-in never calls our `draw`: it drops stamp-type marks and redraws free text from its own
             // contents. So the marks we draw ourselves are taken out, the rest is burned in by PDFKit, and each page

@@ -11,15 +11,15 @@ import { Viewer } from './components/Viewer';
 import type { PageLayout, ViewerApi } from './components/Viewer';
 import { pageRows } from './components/Viewer';
 import { annotationsFromJson, annotationsToJson, download, exportPdf } from './sdk/export';
-import { collectFormData } from './sdk/forms';
+import { collectFormData, valuesInDocument } from './sdk/forms';
 import { bbox } from './sdk/geometry';
 import { DEFAULT_SCALE, PAPER_UNITS, WORLD_UNITS, calibrate, describeScale, toMeasureScale } from './sdk/measure';
 import type { ScaleSetting } from './sdk/measure';
-import { deletePages, extractPages, insertBlankPage, insertImages, insertPdf, movePage, rotatePages } from './sdk/pages';
+import { deletePages, extractPages, blankPdf, insertBlankPage, insertImages, insertPdf, movePage, rotatePages } from './sdk/pages';
 import type { PageOpResult } from './sdk/pages';
 import { createSamplePdf, fileNameFromUrl, loadPdf, streamPdf, UNSIGNED } from './sdk/pdf';
 import type { LoadedDoc } from './sdk/pdf';
-import type { Annotation, FormValues, PageLink, SearchHit, Tool, ToolStyle } from './sdk/types';
+import type { Annotation, FormValues, PageLink, Rect, SearchHit, Tool, ToolStyle } from './sdk/types';
 import { fromXfdf, mergeXfdf, toXfdf } from './sdk/xfdf';
 import { DEFAULT_SERVER, PdfServer } from './sdk/server';
 import type { RedactRegion, ServerHealth } from './sdk/server';
@@ -41,6 +41,11 @@ import { ExtractDialog } from './components/ExtractDialog';
 import { CompareView } from './components/CompareView';
 import { applyByName, applyLayerState, layerState, readLayers, stateByName } from './sdk/layers';
 import type { Layers } from './sdk/layers';
+import { addField, changeField, copyField, nearbyLabel, pageText, removeField } from './sdk/formBuilder';
+import type { BuildResult, FieldChange, FormBuilderError, NewFieldType } from './sdk/formBuilder';
+import type { FormBuildContext } from './components/FormBuildLayer';
+import { FieldPanel } from './components/FieldPanel';
+import { FIELD_LABELS } from './components/labels';
 import type { EditableLine, EditTextError, TextEditSession } from './sdk/editText';
 import './App.css';
 import { LANGUAGES, useLanguage, useT } from './i18n';
@@ -64,8 +69,16 @@ const TOOLS: { id: Tool; label: string; key?: string }[] = [
   { id: 'area', label: 'Measure area (double-click to finish)' },
   { id: 'redact', label: 'Mark area for redaction', key: 'x' },
   { id: 'edittext', label: 'Edit the text of the PDF', key: 'e' },
+  { id: 'formedit', label: 'Build a form', key: 'f' },
 ];
 
+const NEW_FIELDS: { type: NewFieldType; icon: string; name: string }[] = [
+  { type: 'text', icon: 'textfield', name: 'Text' },
+  { type: 'checkbox', icon: 'checkbox', name: 'Checkbox' },
+  { type: 'radio', icon: 'radio', name: 'Choice' },
+  { type: 'select', icon: 'dropdown', name: 'Dropdown' },
+  { type: 'signature', icon: 'signature', name: 'Signature' },
+];
 const MEASURE_TOOLS = new Set<Tool>(['distance', 'perimeter', 'area']);
 const COLORS = ['#ffd84d', '#7ee081', '#5ab0ff', '#ff7aa8', '#e5484d', '#1f6feb', '#111111', '#7c3aed'];
 const STAMPS = ['APPROVED', 'REJECTED', 'DRAFT', 'CONFIDENTIAL', 'REVIEWED', 'VOID', 'स्वीकृत'];
@@ -154,6 +167,13 @@ export default function App() {
   const annotationsRef = useRef<Annotation[]>([]);
   const [downloaded, setDownloaded] = useState<number | null>(null);
   annotationsRef.current = store.annotations;
+  /** the document on screen, also before React has drawn it */
+  const docRef = useRef<LoadedDoc | null>(null);
+  /** form building: the selected field */
+  const [buildField, setBuildField] = useState<{ id: string; page: number; name: string; radio: boolean } | null>(null);
+  const buildFieldRef = useRef(buildField);
+  /** names the form builder gave or took away: what is filled in under one that is gone is kept for undo, but not saved */
+  const builtNames = useRef(new Set<string>());
   const viewerApi = useRef<ViewerApi | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const annotInput = useRef<HTMLInputElement>(null);
@@ -186,17 +206,21 @@ export default function App() {
 
   // ------------------------------------------------------------ opening
   const showDoc = useCallback((loaded: LoadedDoc, annotations: Annotation[], keepView: boolean, undoable = false) => {
-    doc?.pdf.loadingTask.destroy();
+    docRef.current?.pdf.loadingTask.destroy();
+    docRef.current = loaded;
     setDoc(loaded);
     setHits([]);
     if (undoable) store.rebase(annotations, loaded);
     else store.reset(annotations, loaded);
     if (!keepView) {
+      buildFieldRef.current = null;
+      setBuildField(null);
+      builtNames.current.clear();
       setPage(0);
       const avail = (viewerApi.current?.containerWidth() ?? window.innerWidth - 400) - 48;
       setScale(Math.min(1.5, Math.max(0.5, avail / loaded.pageSizes[0].width)));
     }
-  }, [doc, store]);
+  }, [store]);
 
   const askPassword = (name: string) => (retry: boolean) =>
     window.prompt(retry ? t('Incorrect password. Try again:') : t('"{name}" is password protected. Enter password:', { name }));
@@ -412,12 +436,14 @@ export default function App() {
     setDialog(null);
     rename(name);
     const annotations = annotationsRef.current;
+    const values = await liveValues();
+    setFormValues(values);
     // A signed file goes as it is, so its signature can still be checked. Any other goes without the marks it came with,
     // which travel separately: one that was deleted here is then not hidden inside the shared file.
-    const { id, ownerKey, editKey, viewKey } = await server.share(doc!.signed ? doc!.original : doc!.bytes, doc!.name, toChanges(annotations, formValues));
+    const { id, ownerKey, editKey, viewKey } = await server.share(doc!.signed ? doc!.original : doc!.bytes, doc!.name, toChanges(annotations, values));
     const keys: ShareKeys = { owner: ownerKey, edit: editKey, view: viewKey };
     store$.set(`pdfstudio.shared.${id}`, JSON.stringify(keys));
-    startSession(doc!, server, id, ownerKey, name, keys, { annotations, formValues, seq: 1 });
+    startSession(doc!, server, id, ownerKey, name, keys, { annotations, formValues: values, seq: 1 });
     // the address bar holds the editing link: reloading comes back here, and copying it gives nobody the owner's key
     history.replaceState(null, '', linkFor(sharedRef.current!, editKey));
     setDialog('share');
@@ -598,6 +624,131 @@ export default function App() {
   useEffect(() => { writeTextRef.current = writeText; });
   const saveText = useCallback((i: number, line: EditableLine, text: string) => writeTextRef.current(i, line, text), []);
 
+  // ------------------------------------------------------------ building a form
+  const [buildKind, setBuildKind] = useState<NewFieldType | null>('text');
+  const selectField = (f: typeof buildField) => { buildFieldRef.current = f; setBuildField(f); };
+  const liveValues = async (): Promise<FormValues> => valuesInDocument(doc!.pdf, formValues, builtNames.current);
+  const buildMessage = (e: unknown): string => {
+    switch ((e as Partial<FormBuilderError>).code) {
+      case 'name-empty': return t('A field needs a name. Dots divide a name into groups, so there must be text on both sides.');
+      case 'name-taken': return t('Another field or group already has this name.');
+      case 'value-empty': return t('A radio button needs a value.');
+      case 'value-taken': return t('Another button of this group already has this value.');
+      case 'no-options': return t('Enter at least one option.');
+      case 'signed': return t('This field is signed, so it can\'t be changed.');
+      case 'not-found': return t('This field can\'t be changed.');
+      default: return errMsg(e);
+    }
+  };
+  const signedChangeAgreed = useRef('');
+  const formChange = async (op: (d: LoadedDoc) => Promise<BuildResult>): Promise<BuildResult | null> => {
+    const d = docRef.current;
+    if (!d || stillLoading() || fileLocked()) return null;
+    const viewKey = d.viewKey ?? d.key;
+    if (d.signature.signed && signedChangeAgreed.current !== viewKey) {
+      if (!window.confirm(t('This document is digitally signed. Changing its form makes the signature invalid. Continue?'))) return null;
+      signedChangeAgreed.current = viewKey;
+    }
+    if (!await allowed('modify')) return null;
+    try {
+      const res = await op(d);
+      const loaded: LoadedDoc = { ...await loadPdf(res.bytes, d.name, askPassword(d.name)), security: d.security, signedFields: d.signedFields, viewKey };
+      if (docRef.current !== d) { // another document was opened, or a step undone, in the meantime
+        loaded.pdf.loadingTask.destroy();
+        return null;
+      }
+      showDoc(loaded, [...annotationsRef.current, ...loaded.imported], true, true);
+      return res;
+    } catch (e) {
+      setError(buildMessage(e));
+      return null;
+    }
+  };
+  const formChangeRef = useRef(formChange);
+  useEffect(() => { formChangeRef.current = formChange; });
+  /** One change at a time, each made to the version the one before it left. */
+  const formQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const queueFormChange = useCallback((op: (d: LoadedDoc) => Promise<BuildResult>) => {
+    const next = formQueue.current.then(() => formChangeRef.current(op));
+    formQueue.current = next;
+    return next;
+  }, []);
+
+  const changeFormField = async (w: { id: string; name: string; exportValue?: string; type: string; options?: { value: string }[] }, c: FieldChange, p?: number) => {
+    const res = await queueFormChange((d) => changeField(d.bytes, w.id, c, p === undefined ? undefined : d.viewports[p]));
+    if (!res) return false;
+    if (res.name !== w.name) builtNames.current.add(w.name).add(res.name);
+    setFormValues((v) => {
+      if (!(w.name in v)) return v;
+      let value = v[w.name];
+      if (c.value !== undefined && value === w.exportValue) value = c.value.trim();
+      const next = { ...v, [res.name]: value };
+      // a choice that is no longer offered
+      if (c.options && !c.options.some((o) => o.trim() === value)) delete next[res.name];
+      return next;
+    });
+    if (buildFieldRef.current?.id === w.id) selectField({ ...buildFieldRef.current, name: res.name });
+    return true;
+  };
+  /** A new field starts empty, also when one with its name was removed before. */
+  const forgetValue = (name: string) => {
+    builtNames.current.add(name);
+    setFormValues((v) => (name in v ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== name)) : v));
+  };
+  const removeFormField = async (w: { id: string; name: string }) => {
+    const res = await queueFormChange((d) => removeField(d.bytes, w.id));
+    if (!res) return;
+    builtNames.current.add(w.name);
+    if (buildFieldRef.current?.id === w.id) selectField(null);
+  };
+  const copyFormField = async (w: { id: string; type: string; rect: Rect }, p: number) => {
+    const res = await queueFormChange((d) => {
+      const { height } = d.pageSizes[p];
+      const down = w.rect.y + w.rect.h + 8;
+      return copyField(d.bytes, w.id, p, { ...w.rect, y: down + w.rect.h <= height ? down : Math.max(0, w.rect.y - w.rect.h - 8) }, d.viewports[p]);
+    });
+    if (!res) return;
+    if (w.type !== 'radio') forgetValue(res.name);
+    selectField({ id: res.id, page: p, name: res.name, radio: w.type === 'radio' });
+  };
+  const formBuild: FormBuildContext = {
+    kind: buildKind,
+    selected: buildField?.id ?? null,
+    select: (p, w) => selectField(w && { id: w.id, page: p, name: w.name, radio: w.type === 'radio' }),
+    add: async (p, rect) => {
+      const kind = buildKind;
+      if (!kind) return false;
+      const res = await queueFormChange(async (d) => {
+        const label = nearbyLabel(await pageText(await d.pdf.getPage(p + 1), d.viewports[p]), rect, kind);
+        const base = NEW_FIELDS.find((f) => f.type === kind)!.name;
+        const chosen = buildFieldRef.current;
+        return addField(d.bytes, {
+          page: p, rect, type: kind, ...(kind === 'radio'
+            ? { name: base, value: label || undefined, group: chosen?.radio ? chosen.name : undefined }
+            : { name: label || base, label }),
+          options: [t('Option {n}', { n: 1 }), t('Option {n}', { n: 2 })],
+        }, d.viewports[p]);
+      });
+      if (res) {
+        if (kind !== 'radio') forgetValue(res.name);
+        selectField({ id: res.id, page: p, name: res.name, radio: kind === 'radio' });
+      }
+      return !!res;
+    },
+    place: (p, w, rect) => changeFormField(w, { rect }, p),
+    remove: (_, w) => { removeFormField(w); },
+  };
+  const formBuildRef = useRef(formBuild);
+  useEffect(() => { formBuildRef.current = formBuild; });
+  /** The same functions as long as what they show stays the same, so that pages are not drawn again for nothing. */
+  const pageBuild = useMemo<FormBuildContext>(() => ({
+    kind: buildKind, selected: buildField?.id ?? null,
+    select: (p, w) => formBuildRef.current.select(p, w),
+    add: (p, r) => formBuildRef.current.add(p, r),
+    place: (p, w, r) => formBuildRef.current.place(p, w, r),
+    remove: (p, w) => formBuildRef.current.remove(p, w),
+  }), [buildKind, buildField?.id]);
+
   /** Undo or redo. A step across a page change opens that version of the file again. */
   const travelling = useRef(false);
   const travel = async (dir: 'undo' | 'redo') => {
@@ -612,6 +763,7 @@ export default function App() {
       // the same object in the history and on screen, so later steps can tell which version is open
       to.base.pdf = pdf;
       if (doc.security?.isOwner) to.base.security = doc.security;
+      docRef.current = to.base;
       setDoc(to.base);
       setHits([]);
       store[dir]();
@@ -692,15 +844,16 @@ export default function App() {
 
   // ------------------------------------------------------------ tools & styles
   const chooseTool = (t: Tool) => {
-    if (t === 'edittext' && (stillLoading() || fileLocked())) return;
+    if ((t === 'edittext' || t === 'formedit') && (stillLoading() || fileLocked())) return;
     if (t !== 'select' && viewOnly) return;
     setTool(t);
+    selectField(null);
     window.getSelection()?.removeAllRanges();
     if (t === 'signature' && !signature) setSigDialog(true);
     if (t === 'highlight') setStyle((s) => ({ ...s, color: '#ffd84d', opacity: 0.4 }));
     else if (t === 'underline' || t === 'strikeout') setStyle((s) => ({ ...s, color: '#e5484d', opacity: 1, strokeWidth: 1.5 }));
     else if (MEASURE_TOOLS.has(t)) setStyle((s) => ({ ...s, color: '#1f6feb', opacity: 1, strokeWidth: 1.5 }));
-    else if (t !== 'select' && t !== 'edittext') setStyle((s) => ({ ...s, color: s.color === '#ffd84d' ? '#e5484d' : s.color, opacity: s.opacity < 0.6 ? 1 : s.opacity }));
+    else if (t !== 'select' && t !== 'edittext' && t !== 'formedit') setStyle((s) => ({ ...s, color: s.color === '#ffd84d' ? '#e5484d' : s.color, opacity: s.opacity < 0.6 ? 1 : s.opacity }));
   };
 
   const selected = store.annotations.find((a) => a.id === store.selectedId) ?? null;
@@ -759,9 +912,9 @@ export default function App() {
     try { await fn(); } catch (e) { setError(errMsg(e)); } finally { setBusy(null); }
   };
   /** forPrint: the printout always shows the layers that are on screen. */
-  const build = (mode: 'editable' | 'flatten', forPrint = false) =>
+  const build = async (mode: 'editable' | 'flatten', forPrint = false) =>
     exportPdf(doc!.bytes, doc!.viewports, store.annotations, {
-      annotations: mode, formValues, flattenForms,
+      annotations: mode, formValues: await liveValues(), flattenForms,
       annotationsChanged: store.annotations !== doc!.imported,
       signed: forPrint ? undefined : doc!,
       security: forPrint ? null : doc!.security, // the printer gets a plain copy; it is not saved
@@ -806,7 +959,7 @@ export default function App() {
   });
 
   const exportXfdf = () => withBusy(t('Exporting XFDF…'), async () => {
-    const fields = await collectFormData(doc!.pdf, doc!.viewports, formValues);
+    const fields = await collectFormData(doc!.pdf, doc!.viewports, await liveValues());
     download(toXfdf(store.annotations, doc!.viewports, fields), `${baseName}.xfdf`, 'application/vnd.adobe.xfdf');
   });
 
@@ -838,7 +991,7 @@ export default function App() {
   };
 
   const exportForm = () => withBusy(t('Exporting form data…'), async () => {
-    const fields = await collectFormData(doc!.pdf, doc!.viewports, formValues);
+    const fields = await collectFormData(doc!.pdf, doc!.viewports, await liveValues());
     download(JSON.stringify({ format: 'pdf-studio-form', version: 1, file: doc!.name, fields }, null, 2), `${baseName}-form.json`, 'application/json');
   });
 
@@ -880,7 +1033,7 @@ export default function App() {
     setDialog(null);
     if (!await allowed('modify')) return;
     const others = store.annotations.filter((a) => a.kind !== 'redact');
-    const { bytes } = await exportPdf(doc!.bytes, doc!.viewports, others, { annotations: 'editable', formValues });
+    const { bytes } = await exportPdf(doc!.bytes, doc!.viewports, others, { annotations: 'editable', formValues: await liveValues() });
     const byPage = new Map<number, RedactRegion>();
     for (const m of redactMarks) {
       const region = byPage.get(m.page) ?? { page: m.page, rects: [], texts: [] };
@@ -935,7 +1088,7 @@ export default function App() {
     setDialog(null);
     if (doc!.security) throw new Error(t('Password-protected PDFs can\'t be signed yet.'));
     const source = unchanged ? doc!.original : (await exportPdf(doc!.bytes, doc!.viewports, store.annotations,
-      { annotations: 'editable', formValues, flattenForms, signed: doc! })).bytes;
+      { annotations: 'editable', formValues: await liveValues(), flattenForms, signed: doc! })).bytes;
     const size = doc!.pageSizes[page];
     const box = c.placement === 'visible'
       ? toPdfBox(page, { x: size.width - 236, y: size.height - 96, w: 200, h: 64 })
@@ -993,8 +1146,8 @@ export default function App() {
     onNoteCreated: (id: string) => { setPanel('comments'); setFocusComment(id); },
     onToolDone: () => setTool('select'),
     measure, formValues, setFormValue, onLink, signedFields: doc.signedFields,
-    layerConfig: layers?.config ?? null, layerHash, textLines, saveText,
-  }, [textLines, saveText, doc, scale, tool, style, store, signature, author, editingId, measure, formValues, setFormValue, onLink, layers, layerHash, viewOnly]);
+    layerConfig: layers?.config ?? null, layerHash, textLines, saveText, build: pageBuild,
+  }, [pageBuild, textLines, saveText, doc, scale, tool, style, store, signature, author, editingId, measure, formValues, setFormValue, onLink, layers, layerHash, viewOnly]);
 
   const counts = useMemo(() => {
     const m = new Map<number, number>();
@@ -1005,7 +1158,13 @@ export default function App() {
   const jumpTo = (a: Annotation) => viewerApi.current?.scrollToPage(a.page, bbox(a).y);
   const onPageChange = useCallback((p: number) => setPage(p), []);
   const showMeasure = MEASURE_TOOLS.has(tool) || !!selected?.measure;
-  const editedFields = Object.keys(formValues).length;
+  const [editedFields, setEditedFields] = useState(0);
+  useEffect(() => {
+    let current = true;
+    const count = (v: FormValues) => { if (current) setEditedFields(Object.keys(v).length); };
+    if (doc) valuesInDocument(doc.pdf, formValues, builtNames.current).then(count, () => count(formValues));
+    return () => { current = false; };
+  }, [doc, formValues]);
 
   const hint =
     tool === 'highlight' || tool === 'underline' || tool === 'strikeout' ? t('Select text on the page to mark it.')
@@ -1014,6 +1173,7 @@ export default function App() {
           : tool === 'distance' ? t('Drag between two points to measure.')
             : tool === 'redact' ? t('Drag over content to remove. Nothing is removed until Tools ▸ Apply redactions.')
             : tool === 'edittext' ? t('Click a line to change its text.')
+            : tool === 'formedit' ? (buildKind ? t('Drag on the page to add a field. Click a field to change it, or drag it to move it.') : t('Click a field to change it, or drag it to move it.'))
             : tool === 'select' ? '' : t('Click or drag on the page.');
 
   return (
@@ -1241,6 +1401,21 @@ export default function App() {
         </div>
       )}
 
+      {doc && tool === 'formedit' && (
+        <div className="toolbar buildbar" role="toolbar" aria-label={t('Form fields')}>
+          <span className="muted">{t('Add')}</span>
+          {NEW_FIELDS.map((f) => (
+            <button key={f.type} className={buildKind === f.type ? 'on' : ''} aria-pressed={buildKind === f.type}
+              onClick={() => { setBuildKind(buildKind === f.type ? null : f.type); selectField(null); }}>
+              <Icon name={f.icon} size={16} /> {t(FIELD_LABELS[f.type])}
+            </button>
+          ))}
+          {buildKind === 'radio' && <span className="muted">{buildField?.radio ? t('The next button joins the group "{name}".', { name: buildField.name }) : t('The next button starts a new group.')}</span>}
+          <span className="spacer" />
+          <button onClick={() => chooseTool('select')}>{t('Fill in the form')}</button>
+        </div>
+      )}
+
       {doc && showMeasure && (
         <div className="toolbar measurebar" aria-label={t('Measurement scale')}>
           <Icon name="ruler" />
@@ -1287,6 +1462,7 @@ export default function App() {
               <div className="welcome-actions">
                 <button className="primary" onClick={() => fileInput.current?.click()}>{t('Choose PDF or images')}</button>
                 <button onClick={async () => openBytes(await createSamplePdf(), 'sample.pdf')}>{t('Try a sample document')}</button>
+                <button onClick={async () => openBytes(await blankPdf(), 'document.pdf')}>{t('Start with a blank page')}</button>
                 <button onClick={() => {
                   const link = window.prompt(t('Link to a PDF (large files open page by page):'));
                   if (link) openUrl(new URL(link, location.href).href);
@@ -1309,7 +1485,13 @@ export default function App() {
           {!loading && !busy && notice && <div className="toast" role="status">{notice}<button className="icon" onClick={() => setNotice(null)}>✕</button></div>}
           {error && <div className="toast error" role="alert">{error}<button className="icon" onClick={() => setError(null)}>✕</button></div>}
         </section>
-        {doc && panel && (
+        {doc && tool === 'formedit' && (
+          <aside className={`right ${buildField ? '' : 'idle'}`} aria-label={t('Field settings')}>
+            <FieldPanel pdf={doc.pdf} selected={buildField} signedFields={doc.signedFields} onChange={(w, c) => changeFormField(w, c)}
+              onCopy={(w) => copyFormField(w, w.page)} onRemove={removeFormField} onNewGroup={() => { setBuildKind('radio'); selectField(null); }} />
+          </aside>
+        )}
+        {doc && panel && tool !== 'formedit' && (
           <aside className="right" aria-label={panel === 'search' ? t('Search') : panel === 'layers' ? t('Layers') : panel === 'outline' ? t('Outline') : t('Annotations & comments')}>
             {panel === 'search'
               ? <SearchPanel doc={doc} hits={hits} active={activeHit} onResults={setHits} onActivate={activateHit} onRedact={markHitsForRedaction} />

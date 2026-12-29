@@ -28,6 +28,11 @@ enum PDFNode {
         self = .dict(d)
     }
 
+    mutating func remove(_ key: String) {
+        guard case .dict(let d) = self else { return }
+        self = .dict(d.filter { $0.0 != key })
+    }
+
     func write(to out: inout Data) {
         switch self {
         case .raw(let s): out.append(contentsOf: s.unicodeScalars.map { UInt8(truncatingIfNeeded: $0.value) })

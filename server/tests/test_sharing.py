@@ -104,6 +104,33 @@ def test_two_people_see_each_others_changes(share):
     a.close()
 
 
+def test_two_changes_to_one_mark_are_merged(share):
+    room = share.share([put("m", comment="", text="Old", richText=[{"text": "Old"}])])
+    a, b = Person(share, room), Person(share, room, name="Ben")
+    a.until("ready"), b.until("ready")
+    moved = {"x": 50, "y": 2, "w": 3, "h": 4}
+    a.change(1, {**put("m", comment="", text="Old", richText=[{"text": "Old"}], rect=moved), "only": ["rect"]})
+    assert "merged" not in a.until("saved")
+    b.until("changes")
+    # Ben had not seen the move yet
+    b.change(1, {**put("m", comment="Nice", text="New"), "only": ["comment", "text"]})
+    saved = b.until("saved")
+    both = mark("m", rect=moved, comment="Nice", text="New")
+    assert saved["merged"] == [{"key": "a:m", "value": both, "seq": saved["seq"]}]
+    assert a.until("changes")["changes"] == saved["merged"]
+    # someone with an older app, and a change to a mark that is gone: the whole mark counts
+    a.change(2, put("m"))
+    assert b.until("changes")["changes"][0]["value"] == mark("m")
+    b.change(2, {"key": "a:m", "value": None})
+    b.until("saved")
+    a.change(3, {**put("m", comment="Back"), "only": ["comment"]})
+    assert "merged" not in a.until("saved")
+    assert b.until("changes")["changes"][0]["value"] == mark("m", comment="Back")
+    a.change(4, {**put("m"), "only": "rect"})
+    assert a.until("refused")["n"] == 4
+    a.close(), b.close()
+
+
 def test_someone_who_was_away_gets_only_what_they_missed(share):
     room = share.share([put("one"), put("two")])
     a = Person(share, room)

@@ -159,7 +159,7 @@ The image runs 2 Uvicorn workers. The per-tool concurrency limits (convert 2, OC
 | `PDFSTUDIO_TESSERACT` | auto-detected | Path to `tesseract` |
 | `PDFSTUDIO_CONVERT_TIMEOUT` | `180` | Seconds before a conversion is stopped |
 | `PDFSTUDIO_OCR_DPI` | `300` | Rendering resolution for OCR |
-| `PDFSTUDIO_REDACT_DPI` | `200` | Resolution of redacted pages (higher = sharper, larger) |
+| `PDFSTUDIO_REDACT_DPI` | `200` | Resolution of pages that redaction turns into an image (higher = sharper, larger) |
 | `PDFSTUDIO_SIGN_P12` | — | PKCS#12 file with the organisation's signing certificate and key |
 | `PDFSTUDIO_SIGN_P12_PASSWORD` | — | Its password (secret) |
 | `PDFSTUDIO_TSA_URL` | — | RFC 3161 timestamp server; enables PAdES B-T |
@@ -265,6 +265,7 @@ Live collaboration is off until you set `PDFSTUDIO_SHARING=1`, because it is the
 
 | Version | Change | Action when upgrading |
 |---|---|---|
+| 0.8.0 | `/redact` removes only what is under the marks and keeps the rest of the page as text. A page becomes an image only when that isn't certain to work; the report lists those in `imagePages`, and `ocr_languages` applies to them. Shared documents: changes by two people to the same mark are merged | None. Callers that expect every redacted page to be an image, or in `ocrPages`, should read `imagePages` |
 | 0.7.0 | Shared documents (`/shared…`), off unless `PDFSTUDIO_SHARING=1`. `/health` has `features.share` and `shareDays`. CORS allows `DELETE` | To turn it on: set the variable, make sure the data folder is a volume, and pass WebSocket upgrades through the proxy (8a) |
 | 0.6.0 | `/verify` reports comments and drawings added after signing as `modification_level: ANNOTATIONS` with `docmdp_ok: true`, unless the document is certified against them (before: `OTHER`). HTML conversions keep their headings. The Docker image works with a data volume | Callers that treat every later change as a problem should check for `ANNOTATIONS` |
 | 0.5.0 | New `POST /extract`. **Fix:** `/redact` now cleans hidden information when `sanitize` is left out, as documented (before, leaving it out turned cleaning off; the web app always sent it, so only direct API callers were affected). All errors are `{"error": …}`. A mistyped `PDFSTUDIO_SOFFICE` now shows `convert: false` in `/health` | API callers that relied on omitting `sanitize` to keep metadata must now send `sanitize=false` |

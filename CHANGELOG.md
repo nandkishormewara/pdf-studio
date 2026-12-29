@@ -4,6 +4,32 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+### Web app
+- **Build a form.** The new *Build a form* tool (F) adds text fields, checkboxes, radio buttons, dropdowns and signature
+  fields to any PDF. Drag on the page to draw one. It takes its name from the words printed next to it. Drag a field to
+  move it, drag its corner to resize it, and set its name, options and other details in the side panel. Fields that are
+  already in a PDF can be changed too. Every step can be undone. The result can be filled in with PDF Studio on the web,
+  iOS and Android, and in other PDF readers. It runs in the browser, without the server.
+- **Start with a blank page** on the opening screen makes an empty A4 document.
+- Filling in a field no longer changes its font, and text that fits itself to the box keeps doing so when it is changed later.
+- Forms filled in with Hindi, Arabic, Hebrew or other text can be flattened. The text is drawn in the field with an embedded
+  font, so it looks the same in every reader. Values that an older copy left to the reader are drawn when flattening.
+- Arabic: clearer words for redaction, signatures and timestamps. Thanks to @zeyadsleem.
+- For code: `addField`, `changeField`, `copyField` and `removeField` in the web app's source (`web/src/sdk/formBuilder.ts`).
+
+### Server
+- **Redaction keeps the page.** Only the letters, drawings and image pixels under a mark are removed. The rest of the page
+  stays sharp and searchable, and the file stays small. The server checks each page afterwards. When it isn't certain that
+  nothing is left under a mark, the page becomes an image, as before.
+
+### Live collaboration (server, web app, iOS and Android)
+- When two people change the same mark, both changes are kept: one can move it while the other writes a comment. For the
+  same property, the later change stays. Update the server as well; with an older server the later change replaces the mark.
+
+### iOS
+- Checkboxes and radio buttons filled in with the viewer are saved the way other readers expect. Before, a ticked box looked
+  empty in many of them.
+
 ### Android
 - **Redaction.** Choose **Redact** in the viewer, drag over what has to go, then **Apply**. A PDF Studio server removes the
   content for good and cleans hidden information, and the viewer opens the redacted copy. The original file is not

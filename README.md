@@ -25,7 +25,7 @@ Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app
 - **Annotate:** highlight, underline, strikeout, squiggly, text boxes, notes, ink, shapes, arrows, clouds,
   stamps and signatures, with comments, replies and review status.
 - **Measure:** distance, perimeter and area, with scale and calibration.
-- **Forms:** fill all common field types, import/export JSON, flatten.
+- **Forms:** build a form in any PDF (web), fill all common field types, import/export JSON, flatten.
 - **Pages:** rotate, delete, reorder by drag, insert blank, merge PDFs, images to pages, extract pages.
 - **Save and exchange:** PDF with **editable** annotations (Acrobat- and Chrome-compatible) or flattened,
   print, XFDF (incl. Apryse `<add>/<modify>/<delete>` commands) and JSON.
