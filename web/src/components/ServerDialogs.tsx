@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { defaultLanguages } from '../sdk/server';
 import type { ServerHealth, SignatureCheck } from '../sdk/server';
 import { useT } from '../i18n';
+import { useDialog } from './useDialog';
 
 const LANG_NAMES: Record<string, string> = {
   eng: 'English', hin: 'Hindi', mar: 'Marathi', guj: 'Gujarati', ben: 'Bengali', tam: 'Tamil', tel: 'Telugu',
@@ -13,19 +14,30 @@ const LANG_NAMES: Record<string, string> = {
 const FEATURED = ['eng', 'hin', 'mar', 'guj', 'ben', 'tam', 'tel', 'kan', 'mal', 'pan', 'urd', 'san'];
 
 export function Modal({ title, children, onClose, actions }: { title: string; children: ReactNode; onClose: () => void; actions: ReactNode }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const box = useRef<HTMLDivElement>(null);
+  useDialog(box, onClose);
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+      <div className="modal" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         <h2>{title}</h2>
         <div className="modal-body">{children}</div>
         <div className="modal-actions"><span className="spacer" />{actions}</div>
       </div>
     </div>
+  );
+}
+
+export function ServerAddressDialog({ value, onSave, onClose }: { value: string; onSave: (url: string) => void; onClose: () => void }) {
+  const t = useT();
+  const [url, setUrl] = useState(value);
+  const save = () => { if (url.trim()) { onSave(url.trim()); onClose(); } };
+  return (
+    <Modal title={t('Server address')} onClose={onClose} actions={<>
+      <button onClick={onClose}>{t('Cancel')}</button>
+      <button className="primary" disabled={!url.trim()} onClick={save}>{t('Connect')}</button>
+    </>}>
+      <input className="server-address" type="url" value={url} aria-label={t('Server address')} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />
+    </Modal>
   );
 }
 
@@ -150,7 +162,7 @@ export function SignDialog({ health, author, emptyFields, hasHandwritten, willIn
         <p className="warning">{t('This document already has a digital signature and has been changed. Saving creates a new file, so the existing signatures won\'t validate. Sign the original, unchanged file to keep them.')}</p>
       )}
       <div className="form-grid">
-        <label>{t('Name')}<input value={c.signerName} onChange={(e) => set({ signerName: e.target.value })} /></label>
+        <label>{t('Signer\'s name')}<input value={c.signerName} onChange={(e) => set({ signerName: e.target.value })} /></label>
         <label>{t('Reason')}<input value={c.reason} onChange={(e) => set({ reason: e.target.value })} /></label>
         <label>{t('Location')}<input value={c.location} placeholder={t('e.g. London')} onChange={(e) => set({ location: e.target.value })} /></label>
         <label>{t('Placement')}

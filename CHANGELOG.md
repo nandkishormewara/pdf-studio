@@ -19,7 +19,13 @@ All notable changes are listed here. The project follows [semantic versioning](h
   first versions. Corrections are welcome: each language is one file in `web/src/i18n/`.
 - Only the chosen language is downloaded, so the app starts with less to load.
 - Menus stay inside the window when the toolbar takes two lines.
-- Hindi, Arabic and Malay: the redaction hints now use the translated menu names.
+- All translations were read a second time and about 330 texts corrected, most of them in Hindi, Arabic and Malay. This was
+  done with AI help. Reviews by native speakers are still welcome.
+- **Screen readers and keyboard.** Dialogs take the keyboard focus, keep it and give it back. Search results and comments can
+  be opened with the keyboard. Colours have names. The page number, the number of search results and the start and end of
+  long tasks are announced. Text that is already selected is marked when *Highlight*, *Underline* or *Strikeout* is chosen.
+- *Tools ▸ Server address* opens a small dialog.
+- Page ranges can be typed with Arabic, Urdu, Indian and full-width digits.
 - Filling in a field no longer changes its font, and text that fits itself to the box keeps doing so when it is changed later.
 - Forms filled in with Hindi, Arabic, Hebrew or other text can be flattened. The text is drawn in the field with an embedded
   font, so it looks the same in every reader. Values that an older copy left to the reader are drawn when flattening.

@@ -292,6 +292,14 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
     });
   }
 
+  // text that is already selected when the tool is chosen: the way to mark text without a mouse
+  const markSelection = useRef(onPageMouseUp);
+  useEffect(() => { markSelection.current = onPageMouseUp; });
+  useEffect(() => {
+    const at = window.getSelection()?.anchorNode;
+    if (MARKUP_KINDS.has(tool) && at && textRef.current?.contains(at)) markSelection.current();
+  }, [tool]);
+
   const preview: Annotation | null =
     drag?.mode === 'draw' && !(drag.start.x === drag.current.x && drag.start.y === drag.current.y)
       ? buildFromDrag(drag.start, drag.current, drag.path)
@@ -303,6 +311,8 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
     <div
       ref={pageRef}
       className="page"
+      role="region"
+      aria-label={t('Page {n}', { n: index + 1 })}
       data-page={index}
       style={{ width: size.width * scale, height: size.height * scale, ['--total-scale-factor' as string]: scale }}
       onMouseUp={onPageMouseUp}
@@ -343,7 +353,7 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
             data-annot={a.id}
             // Keyboard: Tab reaches each annotation, arrows move it (Shift = 10×), Enter edits, Delete removes.
             tabIndex={tool === 'select' ? 0 : undefined}
-            role={tool === 'select' ? 'button' : undefined}
+            role={tool === 'select' ? 'button' : 'img'}
             aria-label={annotationLabel(a)}
             aria-pressed={tool === 'select' ? store.selectedId === a.id : undefined}
             onFocus={() => tool === 'select' && store.select(a.id)}

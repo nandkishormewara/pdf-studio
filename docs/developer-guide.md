@@ -300,7 +300,8 @@ The web app has no automated UI tests yet: the shared fixtures in `mobile/shared
   mirrors by itself. PDF pages, thumbnails and the signature pad set `direction: ltr` and must not mirror.
 - **Accessibility:** every control has a visible label or `aria-label`; colours come from the theme tokens in
   `index.css` (text on `--accent` / `--danger` uses `--on-accent` / `--on-danger`); new interactive elements must work
-  with the keyboard. Check with axe-core.
+  with the keyboard. Check with axe-core. Dialogs use `useDialog` (focus goes in, stays in and returns); announcements go
+  through the `role="status"` elements in `App.tsx`, which are always on the page.
 - **Untrusted content:** annotation text, colours and XFDF come from other people's files. Escape text before it
   reaches HTML, and pass colours through `safeColor` (only `#rrggbb`).
 

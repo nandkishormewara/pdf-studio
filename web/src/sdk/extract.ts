@@ -618,10 +618,19 @@ export function fontsToCsv(fonts: FontInfo[]): string {
 
 // ------------------------------------------------------------------ pages
 
+/** Digits come in runs of ten: 0 to 9 of a script. */
+function digitValue(d: string): number {
+  let c = d.codePointAt(0)!, n = 0;
+  while (n < 9 && /\p{Nd}/u.test(String.fromCodePoint(c - 1))) { c--; n++; }
+  return n;
+}
+
 /** Parses "1-3, 7" (1-based, as people type it) into sorted 0-based indices; null when invalid. */
 export function parsePageRange(input: string, pageCount: number): number[] | null {
   const pages = new Set<number>();
-  for (const part of input.split(/[,;\s]+/).filter(Boolean)) {
+  // as other keyboards write it: full-width, Arabic, Urdu and Indian digits, their commas, dashes and direction marks
+  const plain = input.normalize('NFKC').replace(/\p{Nd}/gu, (d) => String(digitValue(d))).replace(/[،、؛]/g, ',').replace(/[‐-―−]/g, '-').replace(/\p{Cf}/gu, '');
+  for (const part of plain.split(/[,;\s]+/).filter(Boolean)) {
     const m = part.match(/^(\d+)(?:-(\d+))?$/);
     if (!m) return null;
     const a = Number(m[1]), b = m[2] ? Number(m[2]) : a;

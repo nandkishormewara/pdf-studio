@@ -51,6 +51,8 @@ export function CommentsPanel({ store, focusId, onJump }: Props) {
         <div
           key={a.id}
           data-id={a.id}
+          role="group"
+          aria-label={`${t(LABELS[a.kind])}, ${t('Page {n}', { n: a.page + 1 })}`}
           className={`comment ${a.id === store.selectedId ? 'selected' : ''} status-${a.status}`}
           onClick={() => {
             store.select(a.id);
@@ -59,15 +61,16 @@ export function CommentsPanel({ store, focusId, onJump }: Props) {
         >
           <div className="comment-head">
             <span className="swatch" style={{ background: a.color }} />
-            <strong>{t(LABELS[a.kind])}</strong>
-            <small>p.{a.page + 1} · {a.author} · {new Date(a.modifiedAt).toLocaleString()}</small>
-            {!store.readOnly && <button className="icon" title={t('Delete')} onClick={(e) => { e.stopPropagation(); store.remove(a.id); }}>✕</button>}
+            <button className="linkish" aria-current={a.id === store.selectedId}>{t(LABELS[a.kind])}</button>
+            <small>{t('Page {n}', { n: a.page + 1 })} · {a.author} · {new Date(a.modifiedAt).toLocaleString()}</small>
+            {!store.readOnly && <button className="icon" title={t('Delete')} aria-label={t('Delete')} onClick={(e) => { e.stopPropagation(); store.remove(a.id); }}>✕</button>}
           </div>
           {a.kind === 'freetext' && a.text && <p className="quote">{a.text}</p>}
           {a.measure && <p className="quote">{measureLabel(a)}</p>}
           <CommentBox comment={a.comment ?? ''} readOnly={store.readOnly} onChange={(comment) => store.update(a.id, { comment })} />
           <select
             value={a.status}
+            aria-label={t('Status')}
             disabled={store.readOnly}
             onClick={(e) => e.stopPropagation()}
             onChange={(e) => store.update(a.id, { status: e.target.value as ReviewStatus })}

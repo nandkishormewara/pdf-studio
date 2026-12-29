@@ -27,7 +27,7 @@ import { unlockAsOwner } from './sdk/encryption';
 import type { PdfPermissions } from './sdk/encryption';
 import { readPageInteractive } from './sdk/forms';
 import { dataUrlToBytes } from './sdk/textImage';
-import { OcrDialog, RedactDialog, SignDialog, VerifyDialog } from './components/ServerDialogs';
+import { OcrDialog, RedactDialog, ServerAddressDialog, SignDialog, VerifyDialog } from './components/ServerDialogs';
 import type { SignChoice } from './components/ServerDialogs';
 import { JoinDialog, People, SharingDialog, StartSharingDialog } from './components/ShareDialog';
 import { SharedSession, parseShareLink, shareLink, toChanges } from './sdk/sharing';
@@ -45,7 +45,7 @@ import { addField, changeField, copyField, nearbyLabel, pageText, removeField } 
 import type { BuildResult, FieldChange, FormBuilderError, NewFieldType } from './sdk/formBuilder';
 import type { FormBuildContext } from './components/FormBuildLayer';
 import { FieldPanel } from './components/FieldPanel';
-import { FIELD_LABELS } from './components/labels';
+import { COLOR_LABELS, FIELD_LABELS } from './components/labels';
 import type { EditableBlock, EditTextError, TextEditSession, TextLook } from './sdk/editText';
 import './App.css';
 import { LANGUAGES, useLanguage, useT } from './i18n';
@@ -80,7 +80,7 @@ const NEW_FIELDS: { type: NewFieldType; icon: string; name: string }[] = [
   { type: 'signature', icon: 'signature', name: 'Signature' },
 ];
 const MEASURE_TOOLS = new Set<Tool>(['distance', 'perimeter', 'area']);
-const COLORS = ['#ffd84d', '#7ee081', '#5ab0ff', '#ff7aa8', '#e5484d', '#1f6feb', '#111111', '#7c3aed'];
+const COLORS = { yellow: '#ffd84d', green: '#7ee081', lightBlue: '#5ab0ff', pink: '#ff7aa8', red: '#e5484d', blue: '#1f6feb', black: '#111111', purple: '#7c3aed' } as const;
 const STAMPS = ['APPROVED', 'REJECTED', 'DRAFT', 'CONFIDENTIAL', 'REVIEWED', 'VOID', 'स्वीकृत'];
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 const FILE_ORIGINS = ((import.meta.env.VITE_PDFSTUDIO_FILE_ORIGINS as string | undefined) ?? '').split(',').map((o) => o.trim()).filter(Boolean);
@@ -152,7 +152,7 @@ export default function App() {
   const [coverPage, setCoverPage] = useState(() => store$.get('pdfstudio.cover') !== '0');
   const [serverUrl, setServerUrl] = useState(() => store$.get('pdfstudio.server') ?? DEFAULT_SERVER);
   const [health, setHealth] = useState<ServerHealth | null | 'offline'>(null);
-  const [dialog, setDialog] = useState<'ocr' | 'redact' | 'sign' | 'verify' | 'extract' | 'share' | null>(null);
+  const [dialog, setDialog] = useState<'ocr' | 'redact' | 'sign' | 'verify' | 'extract' | 'share' | 'server' | null>(null);
   const [emptySigFields, setEmptySigFields] = useState<string[]>([]);
   const server = useMemo(() => new PdfServer(serverUrl), [serverUrl]);
   const online = health && health !== 'offline' ? health : null;
@@ -854,7 +854,7 @@ export default function App() {
     if (t !== 'select' && viewOnly) return;
     setTool(t);
     selectField(null);
-    window.getSelection()?.removeAllRanges();
+    if (t !== 'highlight' && t !== 'underline' && t !== 'strikeout') window.getSelection()?.removeAllRanges(); // those mark it
     if (t === 'signature' && !signature) setSigDialog(true);
     if (t === 'highlight') setStyle((s) => ({ ...s, color: '#ffd84d', opacity: 0.4 }));
     else if (t === 'underline' || t === 'strikeout') setStyle((s) => ({ ...s, color: '#e5484d', opacity: 1, strokeWidth: 1.5 }));
@@ -1163,6 +1163,14 @@ export default function App() {
 
   const jumpTo = (a: Annotation) => viewerApi.current?.scrollToPage(a.page, bbox(a).y);
   const onPageChange = useCallback((p: number) => setPage(p), []);
+  // the box is a new one for each page: keep the focus of someone who typed a number
+  const pageInput = useRef<HTMLInputElement>(null), refocusPage = useRef(false);
+  const [spokenPage, setSpokenPage] = useState<number | null>(null);
+  useEffect(() => {
+    if (refocusPage.current) { refocusPage.current = false; pageInput.current?.focus(); }
+    const later = setTimeout(() => setSpokenPage(page), 600);
+    return () => clearTimeout(later);
+  }, [page]);
   const showMeasure = MEASURE_TOOLS.has(tool) || !!selected?.measure;
   const [editedFields, setEditedFields] = useState(0);
   useEffect(() => {
@@ -1198,7 +1206,7 @@ export default function App() {
         {t('Skip to document')}
       </a>
       <header className="topbar">
-        <button className="icon" title={t('Toggle page panel')} onClick={() => setShowThumbs((v) => !v)} disabled={!doc}><Icon name="menu" /></button>
+        <button className="icon" title={t('Toggle page panel')} aria-pressed={showThumbs} onClick={() => setShowThumbs((v) => !v)} disabled={!doc}><Icon name="menu" /></button>
         <h1 className="brand">{t('PDF Studio')}</h1>
         <button onClick={() => fileInput.current?.click()} title={t('Open a PDF, or images to convert')}><Icon name="open" /> {t('Open')}</button>
         <input ref={fileInput} type="file" accept={["application/pdf", ".pdf", "image/*", ...(online?.convertExtensions ?? [])].join(",")} multiple hidden
@@ -1228,9 +1236,9 @@ export default function App() {
                         <Icon name={l} size={16} /> {label}{layout === l ? ' ✓' : ''}
                       </button>
                     ))}
-                    <label className="menu-check"><input type="checkbox" checked={coverPage} disabled={layout !== 'spread'}
+                    <label className="menu-check"><input type="checkbox" role="menuitemcheckbox" checked={coverPage} disabled={layout !== 'spread'}
                       onChange={(e) => { setCoverPage(e.target.checked); store$.set('pdfstudio.cover', e.target.checked ? '1' : '0'); }} /> {t('First page alone (cover)')}</label>
-                    <label className="menu-check"><input type="checkbox" checked={rtlPages} disabled={layout !== 'spread'}
+                    <label className="menu-check"><input type="checkbox" role="menuitemcheckbox" checked={rtlPages} disabled={layout !== 'spread'}
                       onChange={(e) => { setRtlPages(e.target.checked); store$.set('pdfstudio.rtlPages', e.target.checked ? '1' : '0'); }} /> {t('Right-to-left page order')}</label>
                   </>
                 )}
@@ -1238,12 +1246,12 @@ export default function App() {
             </div>
             <div className="group pager">
               <button className="icon" title={t('Previous page (Page Up)')} disabled={page === 0} onClick={() => stepPage(-1)}><Icon name="prev" /></button>
-              <input key={page} defaultValue={page + 1} aria-label={t('Page number')}
+              <input ref={pageInput} key={page} defaultValue={page + 1} aria-label={t('Page number')}
                 onKeyDown={(e) => {
                   e.stopPropagation();
                   if (e.key !== 'Enter') return;
                   const n = Number(e.currentTarget.value);
-                  if (n >= 1 && n <= doc.pdf.numPages) viewerApi.current?.scrollToPage(n - 1);
+                  if (n >= 1 && n <= doc.pdf.numPages) { viewerApi.current?.scrollToPage(n - 1); refocusPage.current = true; }
                 }} />
               <span>/ {doc.pdf.numPages}</span>
               <button className="icon" title={t('Next page (Page Down)')} disabled={page >= doc.pdf.numPages - 1} onClick={() => stepPage(1)}><Icon name="next" /></button>
@@ -1253,8 +1261,8 @@ export default function App() {
               <button className="icon" title={t('Redo (Ctrl Shift Z)')} disabled={!store.canRedo} onClick={() => travel('redo')}><Icon name="redo" /></button>
             </div>
             <div className="group">
-              <button className={`icon ${panel === 'search' ? 'on' : ''}`} title={t('Search (Ctrl F)')} onClick={() => setPanel(panel === 'search' ? null : 'search')}><Icon name="search" /></button>
-              <button className={`icon ${panel === 'comments' ? 'on' : ''}`} title={t('Annotations & comments')} onClick={() => setPanel(panel === 'comments' ? null : 'comments')}><Icon name="comments" /></button>
+              <button className={`icon ${panel === 'search' ? 'on' : ''}`} title={t('Search (Ctrl F)')} aria-pressed={panel === 'search'} onClick={() => setPanel(panel === 'search' ? null : 'search')}><Icon name="search" /></button>
+              <button className={`icon ${panel === 'comments' ? 'on' : ''}`} title={t('Annotations & comments')} aria-pressed={panel === 'comments'} onClick={() => setPanel(panel === 'comments' ? null : 'comments')}><Icon name="comments" /></button>
               {outline.length > 0 && (
                 <button className={`icon ${panel === 'outline' ? 'on' : ''}`} title={t('Outline')} aria-label={t('Outline')} aria-pressed={panel === 'outline'}
                   onClick={() => setPanel(panel === 'outline' ? null : 'outline')}><Icon name="outline" /></button>
@@ -1291,16 +1299,8 @@ export default function App() {
                     <button role="menuitem" disabled={!online} onClick={() => { close(); if (!stillLoading()) setDialog('verify'); }}>{t('Verify signatures')}</button>
                     <button role="menuitem" disabled={!online?.features.optimize} onClick={() => { close(); optimizeForWeb(false); }}>{t('Optimise for web (fast first page)')}</button>
                     <button role="menuitem" disabled={!online?.features.optimize} onClick={() => { close(); optimizeForWeb(true); }}>{t('Optimise and shrink images (150 dpi)')}</button>
-                    <div className="menu-heading">{t('Server address')}</div>
-                    <form className="server-url" onSubmit={(e) => {
-                      e.preventDefault();
-                      const v = new FormData(e.currentTarget).get('url');
-                      if (typeof v === 'string' && v.trim()) setServerUrl(v.trim());
-                    }}>
-                      <input name="url" defaultValue={serverUrl} aria-label={t('Server address')} onKeyDown={(e) => e.stopPropagation()} />
-                      <button type="submit">{t('Connect')}</button>
-                    </form>
-                    {online?.signer.development && <a className="menu-link" href={server.certificateUrl()}>{t('Download development signing certificate')}</a>}
+                    <button role="menuitem" onClick={() => { close(); setDialog('server'); }}>{t('Server address')}…</button>
+                    {online?.signer.development && <a className="menu-link" role="menuitem" href={server.certificateUrl()}>{t('Download development signing certificate')}</a>}
                   </>
                 )}
               </Menu>
@@ -1310,7 +1310,7 @@ export default function App() {
                     <div className="menu-heading">{t('PDF')}</div>
                     <button role="menuitem" onClick={() => { close(); doDownload('editable'); }}>{t('Download with editable annotations')}</button>
                     <button role="menuitem" onClick={() => { close(); doDownload('flatten'); }}>{t('Download flattened')}</button>
-                    <label className="menu-check"><input type="checkbox" checked={flattenForms} onChange={(e) => setFlattenForms(e.target.checked)} /> {t('Flatten form fields')}</label>
+                    <label className="menu-check"><input type="checkbox" role="menuitemcheckbox" checked={flattenForms} onChange={(e) => setFlattenForms(e.target.checked)} /> {t('Flatten form fields')}</label>
                     <button role="menuitem" onClick={() => { close(); doPrint(); }}><Icon name="print" size={16} /> {t('Print')}</button>
                     <div className="menu-heading">{t('Annotations')}</div>
                     <button role="menuitem" onClick={() => { close(); if (!stillLoading()) setDialog('extract'); }}><Icon name="extract" size={16} /> {t('Extract text, tables, images and fonts…')}</button>
@@ -1374,10 +1374,10 @@ export default function App() {
             </span>
           ))}
           <span className="divider" />
-          <div className="swatches" role="radiogroup" aria-label={t('Colour')}>
-            {COLORS.map((c) => (
+          <div className="swatches" role="group" aria-label={t('Colour')}>
+            {(Object.keys(COLORS) as (keyof typeof COLORS)[]).map((name) => [COLORS[name], t(COLOR_LABELS[name])]).map(([c, label]) => (
               <button key={c} className={`swatch ${shown.color === c ? 'on' : ''}`} style={{ background: c }}
-                aria-label={c} onClick={() => applyStyle({ color: c })} />
+                aria-label={label} title={label} aria-pressed={shown.color === c} onClick={() => applyStyle({ color: c })} />
             ))}
             <input type="color" value={shown.color} onChange={(e) => applyStyle({ color: e.target.value })} title={t('Custom colour')} aria-label={t('Custom colour')} />
           </div>
@@ -1488,8 +1488,11 @@ export default function App() {
           )}
           {doc && <div className="hint" aria-live="polite">{hint}</div>}
           {(loading || busy) && <div className="toast">{busy ?? t('Opening document…')}</div>}
-          {!loading && !busy && notice && <div className="toast" role="status">{notice}<button className="icon" onClick={() => setNotice(null)}>✕</button></div>}
-          {error && <div className="toast error" role="alert">{error}<button className="icon" onClick={() => setError(null)}>✕</button></div>}
+          {!loading && !busy && notice && <div className="toast">{notice}<button className="icon" aria-label={t('Close')} onClick={() => setNotice(null)}>✕</button></div>}
+          {/* always there, because screen readers miss a status that appears together with its text */}
+          <div className="sr-only" role="status">{busy ?? (loading ? t('Opening document…') : notice)}</div>
+          <div className="sr-only" role="status">{doc && spokenPage !== null ? t('Page {n} of {total}', { n: spokenPage + 1, total: doc.pdf.numPages }) : ''}</div>
+          {error && <div className="toast error" role="alert">{error}<button className="icon" aria-label={t('Close')} onClick={() => setError(null)}>✕</button></div>}
         </section>
         {doc && tool === 'formedit' && (
           <aside className={`right ${buildField ? '' : 'idle'}`} aria-label={t('Field settings')}>
@@ -1518,6 +1521,7 @@ export default function App() {
         <ExtractDialog pdf={doc.pdf} bytes={doc.bytes} baseName={baseName} pageCount={doc.pdf.numPages} currentPage={page}
           onClose={() => setDialog(null)} onDone={(msg) => { setDialog(null); setNotice(msg); }} />
       )}
+      {dialog === 'server' && <ServerAddressDialog value={serverUrl} onSave={setServerUrl} onClose={() => setDialog(null)} />}
       {doc && online && dialog === 'ocr' && (
         <OcrDialog health={online} pageCount={doc.pdf.numPages} onRun={runOcr} onClose={() => setDialog(null)} />
       )}
