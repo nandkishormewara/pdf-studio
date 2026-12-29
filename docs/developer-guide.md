@@ -43,6 +43,7 @@ pdf-studio/
 │   │   ├── render.py        PDFium rendering in unrotated user space
 │   │   ├── ocr.py           Tesseract text layer + placement
 │   │   ├── redact.py        True redaction, exact text targets, sanitising
+│   │   ├── redact_content.py  Takes what is under the marks out of the page's content, and checks the result
 │   │   ├── sharing.py       Shared documents: SQLite store, WebSocket hub
 │   │   ├── signing.py       pyHanko PAdES signing, verification, dev certificate
 │   │   ├── optimize.py      Linearize, recompress, downsample images
@@ -704,6 +705,11 @@ returned. The web app treats its output like any other document:
 | Sign | `doc.original` if nothing changed, otherwise an editable export (marks and form values are appended, so earlier signatures stay valid where they allow it) | downloaded and opened; the signed banner appears |
 | Verify | `doc.original` | results dialog |
 | Optimise | an *editable* export of the current state (refused if the document is signed) | downloaded as *name-web.pdf* |
+
+`redact_content.py` rewrites a page's content without what is under the marks. Anything it isn't sure about raises
+`Unsure`, and `redact.py` turns the page into a picture instead. `check` draws the new page without the black boxes and
+reads it with PDFium: under the marks it must be empty, and around them it must look as before. To support more kinds of
+content, handle them in `Content.run`; the check stays the same.
 
 Redaction and OCR share `render.render_unrotated`. Pages are rendered with the page's `/Rotate`
 undone, so pixel coordinates map directly onto PDF user space. The OCR text layer is then placed

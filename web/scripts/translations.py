@@ -134,7 +134,7 @@ T = {
     'Insert pages': ('पेज जोड़ें', 'إدراج صفحات', 'Sisip halaman'),
     'Inserting page…': ('पेज जोड़ा जा रहा है…', 'جارٍ إدراج الصفحة…', 'Menyisip halaman…'),
     'Invisible (signature panel only)': ('अदृश्य (केवल हस्ताक्षर पैनल में)', 'غير مرئي (في لوحة التوقيعات فقط)', 'Tidak kelihatan (panel tandatangan sahaja)'),
-    'Keep the rest of the redacted pages searchable (OCR)': ('रिडैक्ट किए गए पेजों का बाकी हिस्सा खोजने योग्य रखें (OCR)', 'إبقاء بقية الصفحات المحجوبة قابلة للبحث (OCR)', 'Kekalkan baki halaman yang disunting boleh dicari (OCR)'),
+    'Make pages that become an image searchable (OCR)': ('चित्र बन जाने वाले पेजों को खोजने योग्य बनाएँ (OCR)', 'جعل الصفحات التي تتحول إلى صور قابلة للبحث (OCR)', 'Jadikan halaman yang menjadi imej boleh dicari (OCR)'),
     'Language': ('भाषा', 'اللغة', 'Bahasa'),
     'Later changes': ('बाद के बदलाव', 'تغييرات لاحقة', 'Perubahan kemudian'),
     'Line': ('रेखा', 'خط', 'Garisan'),
@@ -190,10 +190,10 @@ T = {
     'Recognise text (OCR)…': ('टेक्स्ट पहचानें (OCR)…', 'التعرّف على النص (OCR)…', 'Kenal pasti teks (OCR)…'),
     'Recognising text… this can take a few seconds per page': ('टेक्स्ट पहचाना जा रहा है… इसमें प्रति पेज कुछ सेकंड लग सकते हैं', 'جارٍ التعرّف على النص… قد يستغرق ذلك بضع ثوانٍ لكل صفحة', 'Mengenal pasti teks… ini boleh mengambil beberapa saat setiap halaman'),
     'Rectangle': ('आयत', 'مستطيل', 'Segi empat tepat'),
-    'Redacted pages are converted to images. Annotations and form fields touching a marked area are removed.': (
-        'रिडैक्ट किए गए पेज चित्रों में बदल जाते हैं। चिह्नित क्षेत्र को छूने वाले एनोटेशन और फ़ॉर्म फ़ील्ड हटा दिए जाते हैं।',
-        'تتحول الصفحات المحجوبة إلى صور. تُزال التعليقات التوضيحية وحقول النماذج التي تلامس منطقة محددة.',
-        'Halaman yang disunting ditukar kepada imej. Anotasi dan medan borang yang menyentuh kawasan bertanda dibuang.'),
+    "The rest of a marked page stays as it is. Where that isn't possible, the page becomes an image. Annotations and form fields touching a marked area are removed.": (
+        'चिह्नित पेज का बाकी हिस्सा जैसा है वैसा ही रहता है। जहाँ यह संभव नहीं है, वहाँ पेज चित्र बन जाता है। चिह्नित क्षेत्र को छूने वाले एनोटेशन और फ़ॉर्म फ़ील्ड हटा दिए जाते हैं।',
+        'يبقى باقي الصفحة المحددة كما هو. وحين يتعذر ذلك تتحول الصفحة إلى صورة. تُزال التعليقات التوضيحية وحقول النماذج التي تلامس منطقة محددة.',
+        'Bahagian lain halaman yang bertanda kekal seperti asal. Jika itu tidak mungkin, halaman itu menjadi imej. Anotasi dan medan borang yang menyentuh kawasan bertanda dibuang.'),
     'Redacted {regions} area(s) on {pages} page(s); removed {removed} overlapping annotation(s); hidden information cleaned: {cleaned}. Use Save to download the redacted file.': (
         '{pages} पेज पर {regions} क्षेत्र रिडैक्ट किए गए; {removed} ओवरलैप करने वाले एनोटेशन हटाए गए; साफ़ की गई छिपी जानकारी: {cleaned}। रिडैक्ट की गई फ़ाइल डाउनलोड करने के लिए Save का उपयोग करें।',
         'تم حجب {regions} منطقة في {pages} صفحة؛ وأُزيل {removed} تعليق توضيحي متداخل؛ والمعلومات المخفية المنظفة: {cleaned}. استخدم Save لتنزيل الملف المحجوب.',

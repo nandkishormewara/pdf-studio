@@ -64,7 +64,7 @@ internal fun RedactDialog(count: Int, signed: Boolean, onDismiss: () -> Unit, on
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("The document is sent to the PDF Studio server, which permanently removes the text, images and drawings under the marks and cleans hidden information. " +
-                    "Marked pages become pictures, so their text can no longer be selected. You then get a redacted copy. The original file is not changed.")
+                    "The rest of a marked page stays as it is. Where that isn't possible, the page becomes a picture. You then get a redacted copy. The original file is not changed.")
                 if (signed) Text("This document is digitally signed. The redacted copy has no valid signature.", Modifier.padding(top = 12.dp))
                 if (job != null) Row(Modifier.padding(top = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(24.dp)); Text("Redacting…", Modifier.padding(start = 12.dp))
