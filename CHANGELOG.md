@@ -25,6 +25,11 @@ All notable changes are listed here. The project follows [semantic versioning](h
   be opened with the keyboard. Colours have names. The page number, the number of search results and the start and end of
   long tasks are announced. Text that is already selected is marked when *Highlight*, *Underline* or *Strikeout* is chosen.
 - *Tools ▸ Server address* opens a small dialog.
+- **Android with TalkBack.** The text of the page is read paragraph by paragraph, each page is a heading, and marks can be
+  opened. Before, only the buttons around the page were read.
+- **iPhone and iPad with VoiceOver.** Marks on the page are read and can be selected. Messages, the state of long tasks and the
+  number of search results are announced. The line width has a name.
+- iPhone and iPad: the current page's thumbnail and the ring round the chosen colour are no longer cut off.
 - Page ranges can be typed with Arabic, Urdu, Indian and full-width digits.
 - Filling in a field no longer changes its font, and text that fits itself to the box keeps doing so when it is changed later.
 - Forms filled in with Hindi, Arabic, Hebrew or other text can be flattened. The text is drawn in the field with an embedded

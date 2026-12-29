@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
@@ -141,6 +142,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
@@ -403,7 +406,9 @@ private fun ViewerScreen(
     @Suppress("NAME_SHADOWING")
     val config = if (doc == null || PdfPermission.FILL_FORMS in doc.permissions) asked else asked.copy(readOnly = true)
     var askOwner by remember(state) { mutableStateOf(((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0) }
-    val wantsText = config.searchEnabled || (!config.readOnly && config.textMarkupEnabled)
+    val spokenContext = LocalContext.current
+    val wantsText = config.searchEnabled || (!config.readOnly && config.textMarkupEnabled) ||
+        remember { spokenContext.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isEnabled == true } // TalkBack reads it
     // Read again after page edits (page numbers and text boxes move with the pages) and form fills. In a shared document
     // only form entries change, from anyone at any time, and they are not part of the page's text.
     LaunchedEffect(doc, ui.filled.takeIf { !ui.isShared }) {
@@ -828,7 +833,8 @@ private fun DocumentPages(
                             )
                         } else Modifier)
                 }
-                Box(Modifier.fillMaxWidth().padding(bottom = 12.dp).aspectRatio((g.width / g.height).toFloat()).background(Color.White)) {
+                Box(Modifier.fillMaxWidth().padding(bottom = 12.dp).aspectRatio((g.width / g.height).toFloat()).background(Color.White)
+                    .semantics { isTraversalGroup = true }) {
                     Canvas(Modifier.fillMaxSize().then(gestures)) {
                         val scale = size.width / g.width.toFloat()
                         // The page is drawn on the same canvas as the marks, so highlights can multiply with the text under them.
@@ -867,6 +873,11 @@ private fun DocumentPages(
                             text!!.lineRects(sel.start, sel.end).forEach { b -> val (o, s) = rect(b); drawRect(Color(0x553B82F6), o, s) }
                         }
                     }
+                    // its own heading: TalkBack skips what is inside an element that has a name
+                    Box(Modifier.fillMaxWidth().height(12.dp).semantics { heading(); contentDescription = "Page ${index + 1} of $pageCount" })
+                    if (tool != Tool.EDIT_TEXT) SpokenPage(
+                        text, annotations.filter { it.page == index }, selectedId, (widthPx - with(density) { 24.dp.toPx() }) / g.width,
+                    ) { id -> selectedId = id; selection = null }
                     if (tool == Tool.EDIT_TEXT) {
                         val px = (widthPx - with(density) { 24.dp.toPx() }) / g.width
                         CompositionLocalProvider(LocalViewConfiguration provides ExactTargets(LocalViewConfiguration.current)) {
@@ -888,7 +899,7 @@ private fun DocumentPages(
         if (config.showPageIndicator && pageCount > 0) {
             val page by remember { derivedStateOf { listState.firstVisibleItemIndex + 1 } }
             Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = if (config.readOnly) 16.dp else 124.dp), shape = RoundedCornerShape(50), tonalElevation = 3.dp, shadowElevation = 3.dp) {
-                Text("$page / $pageCount", Modifier.padding(horizontal = 14.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
+                Text("$page / $pageCount", Modifier.padding(horizontal = 14.dp, vertical = 6.dp).semantics { contentDescription = "Page $page of $pageCount" }, style = MaterialTheme.typography.labelLarge)
             }
         }
 
@@ -975,7 +986,7 @@ private fun DocumentPages(
             }
         }
         working?.let {
-            Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(12.dp), tonalElevation = 6.dp, shadowElevation = 6.dp) {
+            Surface(Modifier.align(Alignment.Center).semantics { liveRegion = LiveRegionMode.Polite }, shape = RoundedCornerShape(12.dp), tonalElevation = 6.dp, shadowElevation = 6.dp) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(24.dp)); Text(it, Modifier.padding(start = 12.dp)) }
             }
         }
