@@ -294,7 +294,7 @@
   "Required": "필수",
   "Reset": "재설정",
   "Reset {n} edited field(s)": "편집한 필드 {n}개 재설정",
-  "Right-to-left page order": "오른쪽에서 왼쪽 페이지 순서",
+  "Right-to-left page order": "페이지를 오른쪽에서 왼쪽 순서로 표시",
   "Right-to-left text can't be edited yet.": "오른쪽에서 왼쪽으로 쓰는 텍스트는 아직 편집할 수 없습니다.",
   "Rotate left": "왼쪽으로 회전",
   "Rotate right": "오른쪽으로 회전",
@@ -465,7 +465,7 @@
   "{n} fonts": "글꼴 {n}개",
   "{n} images": "이미지 {n}개",
   "{n} layer(s)": "레이어 {n}개",
-  "{n} marked area(s) on page(s) {pages} will be permanently removed: text, images and drawings underneath are deleted from the file, not just covered.": "{pages}페이지에 표시한 영역 {n}개가 영구적으로 제거됩니다. 아래에 있는 텍스트, 이미지, 그림은 덮어씌우는 것이 아니라 파일에서 삭제됩니다.",
+  "{n} marked area(s) on page(s) {pages} will be permanently removed: text, images and drawings underneath are deleted from the file, not just covered.": "{pages}페이지에 표시한 영역 {n}개가 영구적으로 제거됩니다. 아래에 있는 텍스트, 이미지, 그림은 단순히 덮는 것이 아니라 파일에서 삭제됩니다.",
   "{n} tables": "표 {n}개",
   "{n} words": "단어 {n}개"
 }
