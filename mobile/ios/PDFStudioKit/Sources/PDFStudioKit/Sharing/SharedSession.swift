@@ -73,8 +73,9 @@ struct RemoteBatch {
 /// `SharedSession` (web/src/sdk/sharing.ts), with the same rules.
 ///
 /// The server keeps the current value of each mark and field and numbers every change. This side sends what the user
-/// changed, applies what others changed, and after a break asks for what it missed. For each mark the last change wins;
-/// while a change of ours is on its way, the server's older value for that mark is ignored.
+/// changed, applies what others changed, and after a break asks for what it missed. A change to a mark
+/// says which of its properties it is about, so two people can change different things about it. For each property the
+/// last change wins; while a change of ours is on its way, the server's older value for that mark is ignored.
 @MainActor final class SharedSession {
     struct Handlers {
         var remote: (RemoteBatch) -> Void = { _ in }
@@ -105,6 +106,9 @@ struct RemoteBatch {
     private var revs: [String: Int] = [:]
     private var waiting: [String: SharedValue?] = [:]
     private var sent: [Int: [String: SharedValue?]] = [:]
+    /// for each change to a mark that is not confirmed yet: the properties it is about; none for a new or deleted mark
+    private var edits: [String: Set<String>] = [:]
+    private var sentEdits: [Int: [String: Set<String>]] = [:]
     private var n = 0
     private var ready = false
     private var leaving = false
@@ -180,6 +184,14 @@ struct RemoteBatch {
         ready = false
         beat?(); beat = nil
         guard !over else { return }
+        for n in sent.keys.sorted() {
+            for k in sent[n]!.keys {
+                let later = edits[k]
+                if let was = sentEdits[n]?[k], later != nil || !waiting.keys.contains(k) { edits[k] = was.union(later ?? []) } else { edits[k] = nil }
+                waiting.updateValue(known[k], forKey: k) // counts as waiting for the next batch in this loop
+            }
+        }
+        sentEdits = [:]
         // whatever was not confirmed goes out again; several unconfirmed batches can hold the same key, and the newest
         // is what the document shows
         for key in Set(sent.values.flatMap(\.keys)).union(waiting.keys) { waiting.updateValue(known[key], forKey: key) }
@@ -223,9 +235,12 @@ struct RemoteBatch {
             on.people(m.people ?? [], me)
         case "saved":
             for (k, v) in sent.removeValue(forKey: m.n ?? 0) ?? [:] { confirm(k, v, m.seq ?? 0) }
+            sentEdits[m.n ?? 0] = nil
+            remote(m.merged ?? [], merged: true) // what the server made of our change and someone else's
             if leaving, !unsaved { close() }
         case "refused":
             let batch = sent.removeValue(forKey: m.n ?? 0) ?? [:]
+            sentEdits[m.n ?? 0] = nil
             // put back what the server has, except where a newer change of ours is on its way
             hand(batch.keys.filter { !pending($0) }.sorted().map { ($0, server[$0]) })
             on.refused(m.error ?? "")
@@ -244,10 +259,10 @@ struct RemoteBatch {
         server[key] = value
     }
 
-    private func remote(_ changes: [Message.Change]) {
+    private func remote(_ changes: [Message.Change], merged: Bool = false) {
         var news: [(String, SharedValue?)] = []
         for c in changes {
-            guard c.seq > revs[c.key] ?? 0, !c.malformed else { continue } // our own change, heard again after a reconnection
+            guard c.seq >= (revs[c.key] ?? 0) + (merged ? 0 : 1), !c.malformed else { continue } // our own change, heard again after a reconnection
             confirm(c.key, c.value, c.seq)
             if !pending(c.key) { news.append((c.key, c.value)) }
         }
@@ -283,8 +298,13 @@ struct RemoteBatch {
         for a in annotations { now["a:" + a.id] = .mark(a) }
         for (k, v) in fields { now["f:" + k] = .field(v) }
         if !over, role != .view {
-            for (k, v) in now where known[k] != v { waiting.updateValue(v, forKey: k) }
-            for k in known.keys where now[k] == nil { waiting.updateValue(nil, forKey: k) }
+            for (k, v) in now where known[k] != v {
+                if case .mark(let old)? = known[k], case .mark(let new) = v, edits[k] != nil || !waiting.keys.contains(k) {
+                    edits[k, default: []].formUnion(Self.differences(old, new))
+                } else { edits[k] = nil }
+                waiting.updateValue(v, forKey: k)
+            }
+            for k in known.keys where now[k] == nil { waiting.updateValue(nil, forKey: k); edits[k] = nil }
         }
         known = now
         flush()
@@ -300,15 +320,16 @@ struct RemoteBatch {
             var parts: [String] = []
             var size = 0
             for (k, v) in self.waiting {
-                let part = Self.json(Outgoing(key: k, value: v))
+                let part = Self.json(Outgoing(key: k, value: v, only: self.edits[k]?.sorted()))
                 if !batch.isEmpty, batch.count >= Self.maxBatch || size + part.utf8.count > Self.maxBatchBytes { break }
                 batch.updateValue(v, forKey: k)
                 parts.append(part)
                 size += part.utf8.count
             }
             guard !batch.isEmpty else { return }
-            for k in batch.keys { self.waiting.removeValue(forKey: k) }
             self.n += 1
+            self.sentEdits[self.n] = self.edits.filter { batch.keys.contains($0.key) }
+            for k in batch.keys { self.waiting.removeValue(forKey: k); self.edits[k] = nil }
             self.sent[self.n] = batch
             self.nextSend = self.clock.now + max(Self.minGap, Double(size) / Self.bytesPerSecond)
             socket.send(#"{"type":"changes","n":\#(self.n),"changes":[\#(parts.joined(separator: ","))]}"#)
@@ -329,6 +350,8 @@ struct RemoteBatch {
         (timer, retry, beat) = (nil, nil, nil)
         waiting = [:]
         sent = [:]
+        edits = [:]
+        sentEdits = [:]
         ready = false
         let old = socket
         socket = nil
@@ -353,16 +376,26 @@ struct RemoteBatch {
     private struct Outgoing: Encodable {
         let key: String
         let value: SharedValue?
-        enum CodingKeys: CodingKey { case key, value }
+        /// the properties of a mark that this change is about
+        let only: [String]?
+        enum CodingKeys: CodingKey { case key, value, only }
         func encode(to encoder: Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(key, forKey: .key)
+            if value != nil { try c.encodeIfPresent(only, forKey: .only) }
             switch value {
             case .mark(let a): try c.encode(a, forKey: .value)
             case .field(let f): try c.encode(f, forKey: .value)
             case nil: try c.encodeNil(forKey: .value)
             }
         }
+    }
+
+    /// The properties in which two versions of a mark differ.
+    private static func differences(_ a: Annotation, _ b: Annotation) -> Set<String> {
+        func properties(_ m: Annotation) -> [String: Any] { (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(m))) as? [String: Any] ?? [:] }
+        let (x, y) = (properties(a), properties(b))
+        return Set(x.keys).union(y.keys).filter { (x[$0] as? NSObject) != (y[$0] as? NSObject) }
     }
 
     private static func json(_ v: some Encodable) -> String {
@@ -399,6 +432,7 @@ struct RemoteBatch {
         var error: String?
         var people: [SharedPerson]?
         var changes: [Change]?
+        var merged: [Change]?
     }
 }
 

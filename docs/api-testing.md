@@ -97,11 +97,11 @@ Report: `{"ocrPages": [0], "skippedPages": [1, 2]}`.
 | `file` | PDF |
 | `regions` | JSON: `[{"page": 0, "rects": [[x1,y1,x2,y2]], "texts": [{"text": "…", "near": [x1,y1,x2,y2]}]}]` |
 | `sanitize` | `true` (default): also remove document info, XMP metadata, JavaScript, open actions, attachments |
-| `ocr_languages` | optional: recognise the remaining text on redacted pages again, e.g. `eng` |
+| `ocr_languages` | optional: recognise the text on pages that became an image, e.g. `eng` |
 
 `texts` entries are found with exact glyph boxes. Only occurrences overlapping `near` are removed, and always whole: a slightly short mark can't leave half a word.
 
-Report: `{"pages": [0], "regions": 1, "annotationsRemoved": 0, "sanitized": ["document info", …], "ocrPages": []}`.
+Report: `{"pages": [0], "regions": 1, "annotationsRemoved": 0, "sanitized": ["document info", …], "ocrPages": [], "imagePages": []}`. `imagePages` are the pages that were replaced by an image because the rest could not be kept with certainty.
 
 ### `POST /sign`
 
@@ -206,7 +206,7 @@ Priority: P1 must pass for every server release; P2 when that endpoint changed; 
 
 | ID | Pri | Request | Sends | Expected |
 |---|---|---|---|---|
-| API-01 | P1 | **Health**<br>`GET /health` | — | 200. `ok: true`, `version: 0.7.0`, `features` has convert, ocr, redact, sign, verify, optimize, extract (true when the tool is installed); `ocrLanguages` includes eng and hin; `maxUploadMb` 100 unless configured. |
+| API-01 | P1 | **Health**<br>`GET /health` | — | 200. `ok: true`, `version: 0.8.0`, `features` has convert, ocr, redact, sign, verify, optimize, extract (true when the tool is installed); `ocrLanguages` includes eng and hin; `maxUploadMb` 100 unless configured. |
 | API-02 | P1 | **Convert HTML to PDF**<br>`POST /convert` | `file`=file test-kit/convert-test.html | 200, `application/pdf`, `Content-Disposition` filename convert-test.pdf. Hindi line and table visible when opened. |
 | API-03 | P2 | **Convert: unsupported type**<br>`POST /convert` | `file`=file test-kit/form.json | 415, `{"error": "Unsupported file type '.json'."}`. |
 | API-04 | P1 | **OCR a scanned page (English)**<br>`POST /ocr` | `file`=file test-kit/scanned.pdf, `languages`=eng | 200, PDF. Report header decodes to `{"ocrPages": [0], "skippedPages": []}`. Searching 'brown fox' in the result finds it. |
@@ -214,8 +214,8 @@ Priority: P1 must pass for every server release; P2 when that endpoint changed; 
 | API-06 | P2 | **OCR: language not installed**<br>`POST /ocr` | `file`=file test-kit/scanned.pdf, `languages`=xxx | 400, error starts `OCR language(s) not installed: xxx. Available: …`. |
 | API-07 | P1 | **OCR: not a PDF**<br>`POST /ocr` | `file`=file test-kit/form.json | 415, `{"error": "Not a PDF file."}` (same for every PDF endpoint). |
 | API-08 | P2 | **OCR: pages that already have text are skipped**<br>`POST /ocr` | `file`=file test-kit/redaction.pdf, `languages`=eng | 200; ocrPages [], skippedPages [0,1,2,3]. With `force=true` all four are processed. |
-| API-09 | P1 | **Redact an area**<br>`POST /redact` | `file`=file test-kit/redaction.pdf, `regions`=[{"page": 0, "rects": [[60, 690, 400, 705]]}] | 200, PDF; report `{"pages": [0], "regions": 1, "annotationsRemoved": 0, "sanitized": [...], "ocrPages": []}`. The name on page 1 can't be found in the result; pages 2–4 unchanged. |
-| API-10 | P1 | **Redact exact words everywhere (text targets)**<br>`POST /redact` | `file`=file test-kit/redaction.pdf, `regions`=[{"page": 0, "texts": [{"text": "Ravi Test-Kumar", "near"…, `ocr_languages`=eng | 200; pages [0, 1], ocrPages [0, 1]: the name is gone from pages 1–2 and the rest of those pages is searchable again. |
+| API-09 | P1 | **Redact an area**<br>`POST /redact` | `file`=file test-kit/redaction.pdf, `regions`=[{"page": 0, "rects": [[60, 690, 400, 705]]}] | 200, PDF; report `{"pages": [0], "regions": 1, "annotationsRemoved": 0, "sanitized": [...], "ocrPages": [], "imagePages": []}`. The rest of page 1 is still text. The name on page 1 can't be found in the result; pages 2–4 unchanged. |
+| API-10 | P1 | **Redact exact words everywhere (text targets)**<br>`POST /redact` | `file`=file test-kit/redaction.pdf, `regions`=[{"page": 0, "texts": [{"text": "Ravi Test-Kumar", "near"…, `ocr_languages`=eng | 200; pages [0, 1], imagePages [], ocrPages []: the name is gone from pages 1–2 and the rest of those pages is still text. |
 | API-11 | P2 | **Redact: no regions**<br>`POST /redact` | `file`=file test-kit/redaction.pdf, `regions`=[] | 400, `{"error": "No redaction regions given."}`. |
 | API-12 | P2 | **Redact: regions not JSON**<br>`POST /redact` | `file`=file test-kit/redaction.pdf, `regions`={bad | 400, `{"error": "'regions' is not valid JSON."}`. |
 | API-13 | P1 | **Sign: visible box**<br>`POST /sign` | `file`=file test-kit/redaction.pdf, `reason`=Approved, `location`=Head office, `page`=0, `box`=[400, 60, 580, 130] | 200, PDF with one signature; report `{"signer": "…", "development": true}` while the development certificate is used. Save the response as a file to use it in API-14. |

@@ -175,7 +175,7 @@ Needs a PDF Studio server with sharing turned on. The **Share** button in the to
 3. Whoever opens the link enters a name and sees the document. Marks, comments and form entries appear for everyone as
    they are made. The coloured circles show who else is there. Click one to go to the page that person is on.
 
-**Undo** takes back your own changes, not other people's. If two people change the same mark, the later change stays.
+**Undo** takes back your own changes, not other people's. If two people change the same mark, both changes are kept, for example when one moves it and the other writes a comment. If they change the same thing about it, the later change stays.
 
 If the connection drops, **Connecting…** shows next to the button. You can keep working. Your changes are sent when the
 connection returns, so leave the page open until then.
@@ -192,7 +192,7 @@ On a phone or tablet, open the link in an app that uses PDF Studio's viewer and 
 Save a copy with **Save ▸ Download** when you need one: the server deletes a shared document that nobody has opened for
 7 days (your server may use another time).
 
-Changing pages, editing text, OCR, applying redactions and digital signing are off while a document is shared.
+Changing pages, editing text, building a form, OCR, applying redactions and digital signing are off while a document is shared.
 
 ## Extracting text, tables, images and fonts
 
@@ -228,6 +228,22 @@ Text does not wrap: a line that becomes a little too long is made narrower, and 
 font lacks a letter, that word is written in a similar standard font. Lines with a dashed outline can't be changed; point at one to see why.
 
 A scanned page is a picture, so it has no lines to edit. To hide something for good, use redaction instead.
+
+## Building a form
+
+Turn any PDF into a form that people can fill in. To begin from nothing, choose **Start with a blank page** on the opening screen.
+
+1. Choose **Build a form** (F) in the tool bar.
+2. Pick a kind of field: **Text field**, **Checkbox**, **Radio button**, **Dropdown** or **Signature field**.
+3. Drag on the page to draw it, or click to place one of the usual size. It is named after the words printed next to it.
+4. Set the details on the right: the name, a description for screen readers, *Required*, *Read only*, the border, the options of a dropdown, the text size and so on.
+5. Choose **Fill in the form** to try it, then **Save ▸ Download with editable annotations**.
+
+- **Move** a field by dragging it, or with the arrow keys (Shift: 10 times as far). **Resize** it with the handle at its corner, or with Alt and the arrow keys. Edges snap to those of other fields. Hold Alt while dragging to turn that off.
+- **Radio buttons** drawn one after the other form a group, in which only one can be chosen. **Start a new group** begins the next question.
+- **Duplicate** makes a copy just below. **Delete field** or the Delete key removes a field. **Undo** covers all of it.
+- A dot in a name makes a group: `address.city` and `address.country` belong together in exported form data.
+- Fields that were already in the PDF can be changed in the same way.
 
 ## Comparing two PDFs
 
@@ -273,8 +289,12 @@ What happens:
 
 - The content under each mark is **deleted from the file**. It is not just covered with a box, so it
   can't be copied, searched or recovered.
-- Pages with marks are turned into images. With *Keep the rest of the redacted pages searchable* on,
-  their remaining text is recognised again.
+- The rest of the page stays as it is: text, links and pictures. Lines and boxes are cut at the mark, and in a
+  picture the marked part is painted over.
+- Where that can't be done with certainty, the page becomes an image. This happens for example when a curved drawing or
+  an unusual font lies under a mark. With *Make pages that become an image searchable* on, their remaining text is
+  recognised again.
+- A mark shows how much space the removed text took. Make the mark longer if the length alone could give it away.
 - Annotations and form fields touching a mark are removed.
 - *Also remove hidden information* clears the title, author and other properties, metadata,
   scripts and attachments.
@@ -322,7 +342,7 @@ Everything can be done without a mouse. Press **Tab** once on a new page to see 
 | ← → ↑ ↓ (annotation focused) | Move it by one step; with Shift by ten |
 | Enter (annotation focused) | Edit a text box, or open its comment |
 | Enter / ↓ on a menu button, then ↑ ↓ Home End | Open a menu and move through it; Esc closes it |
-| V H U K T N P R O L A S G M X E | Select tools (see tables above; X = redact, E = edit the text of the PDF) |
+| V H U K T N P R O L A S G M X E F | Select tools (see tables above; X = redact, E = edit the text of the PDF, F = build a form) |
 | Esc | Back to Select / cancel a shape in progress |
 | Delete, Backspace | Delete selected annotation |
 | Ctrl/⌘ Z, Ctrl/⌘ Shift Z (or Ctrl Y) | Undo, redo |
@@ -339,7 +359,7 @@ Everything can be done without a mouse. Press **Tab** once on a new page to see 
 | Only one page shows at a time | *Page layout ▸ Continuous scroll* |
 | You are asked for the owner password | The PDF's owner doesn't allow this change. Enter the owner password, or ask the owner for a copy that allows it |
 | "Password-protected PDFs can't be signed yet." | Remove the password first, with the owner's permission |
-| A form field shows a warning about characters the built-in font can't draw | The value is saved; PDF viewers draw it themselves. Flattening is skipped for that document |
+| A warning says that form fields contain characters that couldn't be drawn | The value is saved; PDF viewers draw it themselves. Flattening is skipped for that document |
 | Annotations disappeared after clearing browser data | Autosave lives in the browser. Export JSON/XFDF or download the PDF to keep a copy |
 | There is no Share button | The server isn't reachable, or sharing isn't turned on there (`PDFSTUDIO_SHARING`) |
 | A shared document stays on "Connecting…" | Check the network. If it never connects, the server's proxy may not pass on WebSockets: see [Server and deployment](server-and-deployment.md#8a-shared-documents) |

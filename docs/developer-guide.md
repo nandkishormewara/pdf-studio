@@ -43,6 +43,7 @@ pdf-studio/
 │   │   ├── render.py        PDFium rendering in unrotated user space
 │   │   ├── ocr.py           Tesseract text layer + placement
 │   │   ├── redact.py        True redaction, exact text targets, sanitising
+│   │   ├── redact_content.py  Takes what is under the marks out of the page's content, and checks the result
 │   │   ├── sharing.py       Shared documents: SQLite store, WebSocket hub
 │   │   ├── signing.py       pyHanko PAdES signing, verification, dev certificate
 │   │   ├── optimize.py      Linearize, recompress, downsample images
@@ -73,6 +74,8 @@ pdf-studio/
         │   ├── CommentsPanel.tsx  Annotation list, comments, review status
         │   ├── ExtractDialog.tsx  Extract text / tables / images / fonts: options, progress, single file or ZIP
         │   ├── TextEditLayer.tsx  Edit the text of the PDF: outlined lines and the text field
+        │   ├── FormBuildLayer.tsx Build a form: draw, move and resize fields
+        │   ├── FieldPanel.tsx     Build a form: settings of the selected field
         │   ├── CompareView.tsx    Compare with another PDF: change list, both documents with marks, overlay
         │   ├── LayersPanel.tsx    Layer list (optional content) with show / hide, headings, radio groups
         │   ├── RichTextEditor.tsx In-place text-box editor with B / I / U / colour
@@ -87,6 +90,8 @@ pdf-studio/
             ├── pdfAnnots.ts       Appearance streams, writeAnnotations(), extractAnnotations()
             ├── export.ts          exportPdf(), JSON helpers, download()
             ├── forms.ts           readPageInteractive(), collectFormData(), applyFormValues()
+            ├── formBuilder.ts     addField(), changeField(), copyField(), removeField(); names and lines up new fields
+            ├── fieldText.ts       Draws form values Helvetica can't write (Hindi, Arabic…) into their fields
             ├── pages.ts           rotate/delete/move/insert/extract page operations
             ├── xfdf.ts            toXfdf(), fromXfdf()
             ├── search.ts          searchDocument()
@@ -201,6 +206,19 @@ const session = await TextEditSession.open(doc.bytes);
 const lines = session.lines(0);   // [{ id, text, quad, size, font, bold, italic, color, locked }]; quad is in PDF user space
 const { bytes, substitute, narrowed } = await session.replace(0, lines[3].id, lines[3].text, 'The corrected line');
 // throws EditTextError with code 'too-long' | 'no-font' | 'line-break' | 'not-editable' | 'changed'; open a new session after replace()
+```
+
+### Build a form
+
+```ts
+import { addField, changeField, removeField, FormBuilderError } from './sdk/formBuilder';
+
+// rect is in page units, as displayed; the viewport is the page's, at scale 1
+let { bytes, id } = await addField(doc.bytes, { page: 0, rect: { x: 180, y: 90, w: 200, h: 22 }, type: 'text', name: 'Full name' }, doc.viewports[0]);
+({ bytes } = await changeField(bytes, id, { name: 'applicant.name', required: true, maxLen: 80 }));
+// radio buttons: a second one joins the first with { type: 'radio', group: 'Mode', value: 'Classroom' }
+// id is the field's `FormWidget.id` from readPageInteractive(); each call returns a new version of the file
+// throws FormBuilderError with code 'name-empty' | 'name-taken' | 'value-empty' | 'value-taken' | 'no-options' | 'signed' | 'not-found'
 ```
 
 ### Compare
@@ -653,7 +671,10 @@ one a person is connected to. Changes made through another worker are noticed wi
   then goes back over the user's own changes only.
 - Store actions are computed from the state at that moment (`edit` takes a function), so a change that arrives between a
   redraw and a click is kept.
-- For one mark, the last write wins. While a change is on its way, the server's older value for that mark is ignored.
+- A change to a mark carries the whole mark and, in `only`, the names of the properties the change is about. The server
+  puts those into the mark it has and keeps the rest (`merge` in `server/app/sharing.py`; text and its styling, and the
+  properties that describe the shape, go together). When the result is not what was sent, `saved` returns it as `merged`.
+  For one property, and for apps that don't send `only`, the last write wins. While a change is on its way, the server's older value for that mark is ignored.
 - `isValidMark` checks everything that comes in, as it is drawn and saved like the user's own marks.
 
 Messages from the client: `hello` (key, name, since), `changes` (n, changes), `here` (page, name), `ping`. From the
@@ -665,7 +686,8 @@ and checks that all of them end up with what the server has.
 
 The iOS SDK (`Sharing/SharedSession.swift`) and the Android SDK (`sharing/SharedSession.kt`) follow the same rules, and
 their tests run the same random check. Change all three together. `mobile/shared/shared-marks.json` has marks that every
-SDK must accept or ignore, and `mobile/shared/form.pdf` is the form their tests fill in. With
+SDK must accept or ignore, and `mobile/shared/form.pdf` is the form their tests fill in
+(`built-form.pdf` is one made with the web app's form builder). With
 `PDFSTUDIO_SHARING_TEST=http://127.0.0.1:8787` set, `swift test` and `testDebugUnitTest` also connect to a running server
 that has sharing on. Form values travel as the web app has them: a radio button's value is its entry in the form's option
 list, which PDFKit reports as a number, so the iOS SDK translates it.
@@ -683,6 +705,11 @@ returned. The web app treats its output like any other document:
 | Sign | `doc.original` if nothing changed, otherwise an editable export (marks and form values are appended, so earlier signatures stay valid where they allow it) | downloaded and opened; the signed banner appears |
 | Verify | `doc.original` | results dialog |
 | Optimise | an *editable* export of the current state (refused if the document is signed) | downloaded as *name-web.pdf* |
+
+`redact_content.py` rewrites a page's content without what is under the marks. Anything it isn't sure about raises
+`Unsure`, and `redact.py` turns the page into a picture instead. `check` draws the new page without the black boxes and
+reads it with PDFium: under the marks it must be empty, and around them it must look as before. To support more kinds of
+content, handle them in `Content.run`; the check stays the same.
 
 Redaction and OCR share `render.render_unrotated`. Pages are rendered with the page's `/Rotate`
 undone, so pixel coordinates map directly onto PDF user space. The OCR text layer is then placed

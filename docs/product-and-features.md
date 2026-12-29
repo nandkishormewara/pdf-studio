@@ -58,6 +58,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | Comments, review status, author | ✅ | ✅ | ✅ | |
 | Measurement: distance, perimeter, area, scale, calibration | ✅ | ✅ | ◐ | Same JSON on every platform. Android: no calibrate-from-a-line, and the scale isn't remembered between sessions |
 | Forms: fill, JSON in / out, reset, flatten | ✅ | ◐ | ◐ | iOS: PDFKit form filling. Android: fill text, checkbox, radio and choice fields (viewer Form sheet or `PdfStudio.fillForm`), flatten from the API |
+| Build a form: add, move, change and remove fields | ✅ | — | — | Text, checkbox, radio button, dropdown and signature fields. iOS and Android fill in the result |
 | Pages: rotate, delete, reorder, insert, merge, extract | ✅ | ✅ | ✅ | Undoable on every platform; marks follow and turn with their page |
 | Outline (bookmarks) | ✅ | ✅ | ✅ | Shown and followed; it can't be edited |
 | Save editable (Acrobat-compatible) / flattened | ✅ | ✅ | ✅ | |
@@ -87,7 +88,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 - **Signed PDFs:** marks and form values are added after the signed part of the file, which is left untouched, so the signature stays valid and readers list what was added. Page changes, and changes a certified document forbids, make a new version without a valid signature. The app says so.
 - **Password-protected PDFs** can be marked, filled in and saved. The copy keeps the same passwords and permissions. If the owner forbids a change, the owner password is asked for.
 - **Rich text** in text boxes is saved in the same format Acrobat and Apryse use (`/RC` in the PDF, `contents-richtext` in XFDF).
-- **Redaction removes content.** Every page with a redaction mark is rebuilt as an image with the marked area painted out. The page's text, fonts and drawings are deleted from the file. Annotations and form fields under a mark are removed. Hidden information (title, author, metadata, scripts, attachments) can also be removed. Remaining text can be recognised again so the page stays searchable.
+- **Redaction removes content.** The letters, drawings and image pixels under a mark are taken out of the file, and the rest of the page stays text. The server then draws and reads the page again to check that nothing is left. If it isn't certain, the page is rebuilt as an image with the marked area painted out. Annotations and form fields under a mark are removed. Hidden information (title, author, metadata, scripts, attachments) can also be removed. The text of a page that became an image can be recognised again.
 - **Digital signatures** are PAdES (the European / Adobe standard for PDF signatures), made with the server's certificate. Until the organisation's own certificate is installed, the server uses a *development certificate*, which other readers show as "not trusted" ([server and deployment](server-and-deployment.md#7-signing-certificates)).
 - **Without the server**, everything works except Office files, OCR, applying redactions, digital signatures, *Optimise for web* and live collaboration, and files never leave the device.
 
@@ -154,6 +155,17 @@ the server.
 - Changing the text of a signed PDF makes its signature invalid. The app asks first.
 - Protected PDFs whose owner forbids changes need the owner password.
 
+## 5c.1 Building a form
+
+The web app can add form fields to any PDF, and change or remove the ones it has. It works on the device, without the server.
+
+- Fields: text (one or several lines), checkbox, radio button, dropdown and signature. Lists that are already in a PDF can be changed, but not added.
+- A new field is named after the words printed next to it, and lines up with the fields around it.
+- Each change makes a new version of the file, so it can be undone together with marks and page changes.
+- Fields are written the way Acrobat writes them. The same test form is filled in by the tests of the iOS and Android SDKs.
+- Changing the form of a signed PDF makes its signature invalid. The app asks first. A field that is already signed can't be changed.
+- Protected PDFs whose owner forbids changes need the owner password.
+
 ## 5d. Live collaboration
 
 *Share* puts the open document on the PDF Studio server and gives two links. The editing link lets people add, change and delete marks and fill in the form. The viewing link only lets them look.
@@ -164,17 +176,18 @@ the server.
 - **A lost connection is repaired.** Changes made meanwhile are sent when it returns. Closing the page before that loses them, and the browser asks first.
 - **The document is on the server while it is shared.** It is deleted when the person who shared it stops sharing, or after 7 days in which nobody opened it (the server's setting). Anyone who has a link can open it, so treat links like the document.
 - **Phones and tablets join with the same links.** The iOS and Android viewers open a link, follow the same rules and show who else is there. Sharing is started and stopped in the web app.
-- **The file itself stays as it is.** Page changes, text editing, OCR, applying redactions and digital signing are off while it is shared.
+- **The file itself stays as it is.** Page changes, text editing, building a form, OCR, applying redactions and digital signing are off while it is shared.
 
 ## 6. Known limitations (partly built)
 
 | Area | Limitation | Possible fix |
 |---|---|---|
 | Non-Latin text in saved annotations | Web: right-to-left lines are left-aligned in their box; bidi control characters and bracket pairing are not handled; PDF.js may not find a search that crosses from Arabic into Latin on one line, and in vowelled Arabic it can show a stray space before a final mark (PDFium and Apple PDFKit read both correctly). Scripts other than Latin, Hindi, Arabic and Hebrew are a 4x picture with invisible text. Readers built on PDFium (Chrome) lose an emoji inside an Arabic or Hebrew line when the text is copied. Emoji drawn by the mobile SDKs are correct on the page but may be missing from copied text | Fonts for more scripts |
-| Non-Latin form values | Saved correctly but drawn by the reader (`NeedAppearances`); such forms can't be flattened | Same |
+| Non-Latin form values | Drawn with embedded fonts by the web app, so these forms can be flattened. Values filled in with the mobile SDKs are drawn by the system. Scripts other than Latin, Hindi, Arabic and Hebrew are a picture with invisible text | Fonts for more scripts |
+| Building a form | No calculations, checks on what is typed (dates, numbers), buttons or fields that show and hide others. *Required* is stored in the file, but PDF Studio itself doesn't insist on it. A field can't be moved to another page. Tab goes through the fields in the order they were added | Field formats and a tab order editor |
 | Encrypted PDFs | Can't be signed or optimised for the web. Files where only some parts are encrypted, or that use another kind of protection than a password, can be viewed but not saved | Decrypt on the server with the owner's password |
 | Editing a signed PDF | Page changes, redaction and flattening break earlier signatures (the app warns). Certified documents allow only what the certificate allows | None: a signature covers the pages as signed |
-| Redacted pages | Become 200 dpi images (other pages untouched) | Vector-preserving glyph removal |
+| Redacted pages | Stay text where possible. A page becomes a 200 dpi image when a curved drawing, a shading or a font that can't be measured lies under a mark. An embedded font can still contain the shapes of letters that only the removed text used | Cutting curved drawings |
 | Signing certificate | Development certificate until an organisation one is configured | Install an AATL / eSign certificate ([server and deployment](server-and-deployment.md#7-signing-certificates)) |
 | Long-term signature validation | PAdES B-B (B-T with a timestamp server); no embedded revocation data | PAdES B-LT / LTA |
 | Page operations | Extracted pages leave out the outline; form fields with the same name in two joined files are renamed | Copy the matching outline entries |
@@ -183,7 +196,7 @@ the server.
 | Translations | Hindi, Arabic and Malay screens are first versions, not yet reviewed by native speakers | Native-speaker review (contributions welcome) |
 | Extraction | Reading order is worked out from positions: columns that share a row with a heading or table below them across the whole page, columns whose section breaks line up, and layouts like sidebars can still come out in an unexpected order (switch reading order off to get the file's own order). On iPhone and Android, tables drawn with lines are read column by column unless their text also lines up (PDFKit and PdfBox give no ruling lines; the server and the web read them). Word boxes inside a run are estimates in the browser (exact on the server, iOS and Android). Hindi and other Indic text from office-made PDFs depends on the file's character map: the browser can produce broken words where the server (PDFium) reads them correctly. Scanned pages need OCR first. Server images lose transparency (soft masks); browser PNGs keep it. Extracted font files are usually licensed. Tables: borderless tables need three or more rows with two or more columns; a cell whose text wraps onto a second line without lines around it becomes its own row; tables split across pages come out as one table per page; scanned tables need OCR first | Reading-order analysis; use the server for Indic text; join tables across pages |
 | Editing text | Text does not wrap to the next line. Right-to-left lines, lines whose letters the PDF doesn't name, and the text of scans can't be edited. New characters must be in the PDF's font, Western European, or Hindi; iOS and Android write every left-to-right script their fonts have, but no emoji. Underlines and links are drawn separately and don't follow the text. A centred or right-aligned line keeps its start, not its centre or end | Wrap paragraphs; Arabic and Hebrew |
-| Live collaboration | The mobile SDKs join a shared document but can't start sharing one. On iPhone and iPad a list that allows several choices shows only the first. No accounts: names are what people type, and anyone with the editing link can change or delete every mark. Two people changing the same mark at the same moment: the later change replaces the earlier one, also when they changed different things about it. Password-protected PDFs can't be shared. A signed PDF is shared exactly as opened, including marks that were in the file and have since been deleted on screen | Sign-in through the host's own system; merging changes inside a mark |
+| Live collaboration | The mobile SDKs join a shared document but can't start sharing one. On iPhone and iPad a list that allows several choices shows only the first. No accounts: names are what people type, and anyone with the editing link can change or delete every mark. Two people changing the same thing about a mark at the same moment, such as its position or its comment: the later change stays. Password-protected PDFs can't be shared. A signed PDF is shared exactly as opened, including marks that were in the file and have since been deleted on screen | Sign-in through the host's own system |
 | Comparing PDFs | Only the text of the pages is compared: not annotations, form entries, pictures or formatting (a word that only became bold is not a change). Pages without text need OCR first, or *Overlay*. Text that moved to another place is shown as removed and added. Thai, Lao and Khmer are compared in runs between spaces, not word by word. *Overlay* does not line up pages that were shifted or scanned at an angle | Compare formatting; align pages before laying them on top of each other |
 | SDK error messages | A few low-level messages (e.g. "This file is not valid XFDF.") are English only | Route them through translations |
 | Accessibility | Automated audit clean and keyboard tested; no full screen-reader session yet | VoiceOver / NVDA pass |

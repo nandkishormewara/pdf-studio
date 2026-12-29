@@ -139,7 +139,7 @@ export function Viewer({ doc, ctx, hits, activeHit, onPageChange, apiRef, layout
 
   const renderPage = (i: number) => (
     <PageView
-      key={`${doc.key}-${i}`}
+      key={`${doc.viewKey ?? doc.key}-${i}`}
       ctx={ctx}
       index={i}
       size={doc.pageSizes[i]}

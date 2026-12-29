@@ -1,6 +1,8 @@
 import { PDFDocument } from 'pdf-lib';
+import type { PDFField } from 'pdf-lib';
 import type { PageViewport } from 'pdfjs-dist';
-import { applyFormValues, markNeedAppearances } from './forms';
+import { applyFormValues, markNeedAppearances, redrawField } from './forms';
+import { drawFieldTexts, needsShaping, undrawn } from './fieldText';
 import { writeDefaultLayerState } from './layers';
 import type { LayerState } from './layers';
 import { reviseAnnotations, writeAnnotations } from './pdfAnnots';
@@ -60,7 +62,7 @@ export async function exportPdf(
       const warnings: string[] = [];
       try {
         const bytes = await appendRevision(opts.signed.original, async (doc) => {
-          if (formChanges) fillForms(doc, opts, warnings);
+          if (formChanges) await fillForms(doc, opts, warnings);
           if (marks) await reviseAnnotations(doc, viewports, imported, annotations);
         });
         return { bytes, warnings, signaturesKept: true };
@@ -79,7 +81,7 @@ export async function exportPdf(
     if ((opts.annotationsChanged !== false && annotations.length && !can.annotate) || (formChanges && !can.fillForms) || (opts.flattenForms && !can.modify))
       throw new Error('The owner of this PDF doesn\'t allow these changes. The owner password is needed to save them.');
   }
-  if (formChanges || opts.flattenForms) fillForms(doc, opts, warnings);
+  if (formChanges || opts.flattenForms) await fillForms(doc, opts, warnings);
 
   await writeAnnotations(doc, viewports, annotations, { mode: opts.annotations });
   if (opts.layers) writeDefaultLayerState(doc, opts.layers);
@@ -88,31 +90,30 @@ export async function exportPdf(
   return { bytes: opts.security ? await encryptPdf(bytes, opts.security) : bytes, warnings, signaturesKept: false };
 }
 
-function fillForms(doc: PDFDocument, opts: ExportOptions, warnings: string[]) {
-  let canUpdateAppearances = true;
+async function fillForms(doc: PDFDocument, opts: ExportOptions, warnings: string[]) {
   const failed = applyFormValues(doc, opts.formValues ?? {});
   if (failed.length) warnings.push(`Couldn't set ${failed.length} form field(s): ${failed.slice(0, 5).join(', ')}`);
-  // Regenerate appearances field by field, so one field the built-in font can't draw
-  // (e.g. Hindi text) doesn't stop the others from being updated.
+  // Regenerate appearances field by field: what the built-in font can't draw (e.g. Hindi) is drawn with embedded fonts.
   const form = doc.getForm();
   const font = form.getDefaultFont();
+  const shaped: PDFField[] = opts.flattenForms ? undrawn(form) : [];
   const undrawable: string[] = [];
   for (const field of form.getFields()) {
-    if (!form.fieldIsDirty(field.ref)) continue;
+    if (!form.fieldIsDirty(field.ref) || shaped.includes(field)) continue;
+    if (needsShaping(field)) { shaped.push(field); continue; }
     try {
-      field.defaultUpdateAppearances(font);
-      form.markFieldAsClean(field.ref);
+      redrawField(form, field, font);
     } catch {
       undrawable.push(field.getName());
     }
   }
+  undrawable.push(...await drawFieldTexts(doc, shaped));
   if (undrawable.length) {
-    canUpdateAppearances = false;
     markNeedAppearances(doc);
-    warnings.push(`Field(s) ${undrawable.join(', ')} contain characters the built-in font can't draw; PDF viewers will render them instead.`);
+    warnings.push(`Field(s) ${undrawable.join(', ')} contain characters that couldn't be drawn; PDF viewers will render them instead.`);
   }
   if (opts.flattenForms) {
-    if (canUpdateAppearances) doc.getForm().flatten();
+    if (!undrawable.length) form.flatten();
     else warnings.push('Forms were not flattened because some values could not be drawn.');
   }
 }

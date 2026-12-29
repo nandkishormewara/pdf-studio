@@ -17,6 +17,8 @@ import type { ResolvedWatermark } from '../sdk/watermark';
 import { WatermarkOverlay } from './WatermarkOverlay';
 import { TextEditLayer } from './TextEditLayer';
 import type { EditableLine } from '../sdk/editText';
+import { FormBuildLayer } from './FormBuildLayer';
+import type { FormBuildContext } from './FormBuildLayer';
 import { useT } from '../i18n';
 
 export interface PageContext {
@@ -44,6 +46,7 @@ export interface PageContext {
   /** the lines of a page that the text editing tool offers, and how a changed one is written */
   textLines: (page: number) => Promise<EditableLine[]>;
   saveText: (page: number, line: EditableLine, text: string) => Promise<string | null>;
+  build: FormBuildContext;
 }
 
 interface Props {
@@ -78,22 +81,28 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
   const [drag, setDrag] = useState<Drag | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [inter, setInter] = useState<PageInteractive | null>(null);
+  const interOf = useRef<PDFDocumentProxy | null>(null); // the version of the document they were read from
   const [poly, setPoly] = useState<Pt[] | null>(null);
   const [hover, setHover] = useState<Pt | null>(null);
 
   // Abandon an unfinished polygon when the tool changes.
   useEffect(() => setPoly(null), [tool]);
 
-  // Form fields and links (read once per page).
+  // Form fields and links (read once per page and version of the document).
   useEffect(() => {
-    if (!visible || inter) return;
+    if (!visible || interOf.current === pdf) return;
     let cancelled = false;
+    const show = (d: PageInteractive) => {
+      if (cancelled) return;
+      interOf.current = pdf;
+      setInter(d);
+    };
     pdf.getPage(index + 1)
       .then((page) => readPageInteractive(pdf, page, index, page.getViewport({ scale: 1 })))
-      .then((d) => !cancelled && setInter(d))
-      .catch(() => !cancelled && setInter({ widgets: [], links: [] }));
+      .then(show)
+      .catch(() => show({ widgets: [], links: [] }));
     return () => { cancelled = true; };
-  }, [pdf, index, visible, inter]);
+  }, [pdf, index, visible]);
 
   // --- Rendering: canvas + selectable text layer, only while near the viewport.
   useEffect(() => {
@@ -157,7 +166,7 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
     };
   };
 
-  const drawing = tool !== 'select' && tool !== 'edittext' && !MARKUP_KINDS.has(tool);
+  const drawing = tool !== 'select' && tool !== 'edittext' && tool !== 'formedit' && !MARKUP_KINDS.has(tool);
 
   function onSvgPointerDown(e: RPointerEvent<SVGSVGElement>) {
     if (!drawing || e.button !== 0) return;
@@ -303,7 +312,7 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
       <canvas ref={canvasRef} className="page-canvas" />
       <div ref={textRef} className={`textLayer ${MARKUP_KINDS.has(tool) ? 'markup' : ''}`} />
       {error && <div className="page-error">{t('Couldn\'t render this page:')} {error}</div>}
-      {inter && (inter.widgets.length > 0 || inter.links.length > 0) && (
+      {inter && tool !== 'formedit' && (inter.widgets.length > 0 || inter.links.length > 0) && (
         <FormLayer data={inter} signedFields={ctx.signedFields} scale={scale} values={ctx.formValues} interactive={tool === 'select'} readOnly={store.readOnly}
           onChange={ctx.setFormValue} onLink={ctx.onLink} />
       )}
@@ -383,6 +392,9 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
         })()}
       </svg>
       {tool === 'edittext' && visible && <TextEditLayer pdf={pdf} page={index} size={size} scale={scale} load={ctx.textLines} save={ctx.saveText} />}
+      {tool === 'formedit' && visible && inter && (
+        <FormBuildLayer page={index} size={size} scale={scale} widgets={inter.widgets} signedFields={ctx.signedFields} build={ctx.build} />
+      )}
       {editing?.rect && (
         <RichTextEditor
           annotation={editing}

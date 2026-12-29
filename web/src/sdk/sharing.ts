@@ -2,8 +2,10 @@
  * Live collaboration: keeps one document's marks and form values the same for everyone who has it open.
  *
  * The server (server/app/sharing.py) keeps the current value of each mark and field and numbers every change. This side
- * sends what the user changed, applies what others changed, and after a break asks for what it missed. For each mark the
- * last change wins; while a change of ours is on its way, the server's older value for that mark is ignored.
+ * sends what the user changed, applies what others changed, and after a break asks for what it missed. A change to a mark
+ * says which of its properties it is about (`only`), and the server keeps the others as they are: two people can change
+ * different things about the same mark. For each property the last change wins. While a change of ours is on its way, the
+ * server's older value for that mark is ignored.
  */
 import type { Annotation, AnnotationKind, FormValues, Pt, Rect } from './types';
 
@@ -81,6 +83,12 @@ export function toChanges(annotations: Annotation[], formValues: FormValues): Sh
   return [...annotations.map((a) => ({ key: `a:${a.id}`, value: a })), ...Object.entries(formValues).map(([k, value]) => ({ key: `f:${k}`, value }))];
 }
 
+/** The properties in which two versions of a mark differ. */
+function differences(a: Annotation, b: Annotation): string[] {
+  const text = (v: unknown) => JSON.stringify(v);
+  return ([...new Set([...Object.keys(a), ...Object.keys(b)])] as (keyof Annotation)[]).filter((k) => a[k] !== b[k] && text(a[k]) !== text(b[k]));
+}
+
 const MIN_GAP_MS = 80;
 /** Dragging a mark sends it many times a second; bigger ones (a signature's picture) go less often. */
 const BYTES_PER_MS = 100;
@@ -103,6 +111,9 @@ export class SharedSession {
   private revs = new Map<string, number>();
   private waiting = new Map<string, SharedValue | null>();
   private sent = new Map<number, Map<string, SharedValue | null>>();
+  /** for each change to a mark that is not confirmed yet: the properties it is about; none for a new or deleted mark */
+  private edits = new Map<string, Set<string>>();
+  private sentEdits = new Map<number, Map<string, Set<string>>>();
   private n = 0;
   private ready = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -168,6 +179,16 @@ export class SharedSession {
     if (this.beat) clearInterval(this.beat);
     if (this.over) return;
     // whatever was not confirmed goes out again, unless the same mark has changed since
+    for (const [n, batch] of this.sent) {
+      for (const k of batch.keys()) {
+        const [was, later] = [this.sentEdits.get(n)?.get(k), this.edits.get(k)];
+        if (!was || (this.waiting.has(k) && !later)) this.edits.delete(k);
+        else this.edits.set(k, new Set([...was, ...later ?? []]));
+        // counts as waiting for the next batch in this loop
+        if (!this.waiting.has(k)) this.waiting.set(k, batch.get(k)!);
+      }
+    }
+    this.sentEdits.clear();
     for (const batch of this.sent.values()) for (const [k, v] of batch) if (!this.waiting.has(k)) this.waiting.set(k, v);
     // several unconfirmed batches can hold the same key: the newest is the state the app shows
     for (const k of this.waiting.keys()) this.waiting.set(k, this.current(k));
@@ -209,12 +230,14 @@ export class SharedSession {
         break;
       case 'saved': {
         for (const [k, v] of this.sent.get(m.n as number) ?? []) this.confirm(k, v, m.seq as number);
-        this.sent.delete(m.n as number);
+        this.forget(m.n as number);
+        // what the server made of our change and someone else's
+        this.remote((m.merged ?? []) as { key: string; value: unknown; seq: number }[], true);
         break;
       }
       case 'refused': {
         const batch = this.sent.get(m.n as number);
-        this.sent.delete(m.n as number);
+        this.forget(m.n as number);
         // put back what the server has, except where a newer change of ours is on its way
         this.hand([...(batch?.keys() ?? [])].filter((k) => !this.pending(k)).map((k) => [k, this.server.get(k) ?? null]));
         this.o.onRefused(String(m.error));
@@ -225,6 +248,11 @@ export class SharedSession {
         this.finish(m.type);
         break;
     }
+  }
+
+  private forget(n: number) {
+    this.sent.delete(n);
+    this.sentEdits.delete(n);
   }
 
   private pending(key: string) {
@@ -238,10 +266,10 @@ export class SharedSession {
     else this.server.set(key, value);
   }
 
-  private remote(changes: { key: string; value: unknown; seq: number }[]) {
+  private remote(changes: { key: string; value: unknown; seq: number }[], merged = false) {
     const news: [string, SharedValue | null][] = [];
     for (const { key, value, seq } of changes) {
-      if (seq <= (this.revs.get(key) ?? 0)) continue; // our own change, heard again after a reconnection
+      if (seq < (this.revs.get(key) ?? 0) + (merged ? 0 : 1)) continue; // our own change, heard again after a reconnection
       if (value !== null && !(key.startsWith('a:') ? isValidMark(value) && value.id === key.slice(2) : isField(value))) continue;
       this.confirm(key, value as SharedValue | null, seq);
       if (!this.pending(key)) news.push([key, value as SharedValue | null]);
@@ -273,8 +301,19 @@ export class SharedSession {
     }
     const now = new Map(toChanges(annotations, formValues).map((c) => [c.key, c.value!]));
     if (!this.over && this.role !== 'view') {
-      for (const [k, v] of now) if (this.known.get(k) !== v) this.waiting.set(k, v);
-      for (const k of this.known.keys()) if (!now.has(k)) this.waiting.set(k, null);
+      for (const [k, v] of now) {
+        const was = this.known.get(k);
+        if (was === v) continue;
+        const [first, sofar] = [!this.waiting.has(k), this.edits.get(k)];
+        if (was && k.startsWith('a:') && (first || sofar)) this.edits.set(k, new Set([...sofar ?? [], ...differences(was as Annotation, v as Annotation)]));
+        else this.edits.delete(k);
+        this.waiting.set(k, v);
+      }
+      for (const k of this.known.keys()) {
+        if (now.has(k)) continue;
+        this.waiting.set(k, null);
+        this.edits.delete(k);
+      }
     }
     this.known = now;
     this.flush();
@@ -287,17 +326,22 @@ export class SharedSession {
       if (!this.ready || !this.socket) return;
       const batch = new Map<string, SharedValue | null>();
       const parts: string[] = [];
+      const edits = new Map<string, Set<string>>();
       let size = 0;
       for (const [k, v] of this.waiting) {
-        const part = JSON.stringify({ key: k, value: v });
+        const only = this.edits.get(k);
+        const part = JSON.stringify({ key: k, value: v, ...(only && v !== null ? { only: [...only] } : {}) });
         if (batch.size && (batch.size >= MAX_BATCH || size + part.length > MAX_BATCH_CHARS)) break;
         batch.set(k, v);
         parts.push(part);
         size += part.length;
         this.waiting.delete(k);
+        if (only) edits.set(k, only);
+        this.edits.delete(k);
       }
       if (!batch.size) return;
       this.sent.set(++this.n, batch);
+      this.sentEdits.set(this.n, edits);
       this.nextSend = Date.now() + Math.max(MIN_GAP_MS, size / BYTES_PER_MS);
       this.socket.send(`{"type":"changes","n":${this.n},"changes":[${parts.join(',')}]}`);
       this.flush();
@@ -317,6 +361,8 @@ export class SharedSession {
     if (this.beat) clearInterval(this.beat);
     this.waiting.clear();
     this.sent.clear();
+    this.edits.clear();
+    this.sentEdits.clear();
     this.ready = false;
     const s = this.socket;
     this.socket = null;

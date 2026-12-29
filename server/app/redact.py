@@ -1,10 +1,11 @@
 """
 True redaction.
 
-Covering text with a black box (what many tools do) leaves the text in the file. Here every page
-that has a redaction region is *replaced* by a raster image of itself with the regions painted
-out, so the underlying text, vector graphics and images are gone from the file. Optionally the
-page is OCR'd again so the remaining text stays searchable.
+Covering text with a black box (what many tools do) leaves the text in the file. Here the text,
+vector graphics and image pixels under a region are taken out of the page, and the rest of the
+page stays as it is (redact_content.py). When that can't be done with certainty, the page is
+*replaced* by a raster image of itself with the regions painted out. Optionally such a page is
+OCR'd again so the remaining text stays searchable.
 
 Other leaks closed at the same time:
   * annotations / form widgets overlapping a region are removed (their text would survive);
@@ -25,6 +26,7 @@ from pikepdf import Array, Dictionary, Name
 
 from .config import settings
 from .errors import ToolError
+from .redact_content import Unsure, redact_in_place
 from .render import render_unrotated
 
 Box = tuple[float, float, float, float]  # x1, y1, x2, y2 in PDF user space
@@ -80,6 +82,7 @@ class RedactionReport:
     annotations_removed: int = 0
     sanitized: list[str] = field(default_factory=list)
     ocr_pages: list[int] = field(default_factory=list)
+    image_pages: list[int] = field(default_factory=list)  # replaced by a picture
 
 
 def _norm(b: Box) -> Box:
@@ -89,6 +92,32 @@ def _norm(b: Box) -> Box:
 
 def _intersects(a: Box, b: Box) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _replace_by_picture(pdf: pikepdf.Pdf, page: pikepdf.Page, src: pdfium.PdfPage, boxes: list[Box], fill: tuple[int, int, int]) -> None:
+    """Rasterises the page content (without annotations), paints the regions out and makes that the page."""
+    rendered = render_unrotated(src, settings.redact_dpi, draw_annots=False)
+    left, bottom, _, top = rendered.crop
+    s = rendered.scale
+    draw = ImageDraw.Draw(rendered.image)
+    for x1, y1, x2, y2 in boxes:
+        draw.rectangle([(x1 - left) * s, (top - y2) * s, (x2 - left) * s, (top - y1) * s], fill=fill)
+    jpeg = io.BytesIO()
+    rendered.image.save(jpeg, format="JPEG", quality=88, optimize=True)
+
+    w_px, h_px = rendered.image.size
+    image = pikepdf.Stream(pdf, jpeg.getvalue())
+    image.Type, image.Subtype = Name.XObject, Name.Image
+    image.Width, image.Height = w_px, h_px
+    image.ColorSpace, image.BitsPerComponent = Name.DeviceRGB, 8
+    image.Filter = Name.DCTDecode
+    crop_w = rendered.crop[2] - left
+    crop_h = top - bottom
+    content = f"q {crop_w:.4f} 0 0 {crop_h:.4f} {left:.4f} {bottom:.4f} cm /Redacted Do Q".encode()
+    page.obj.Contents = pikepdf.Stream(pdf, content)
+    page.obj.Resources = Dictionary(XObject=Dictionary(Redacted=image))
+    if "/Group" in page.obj:
+        del page.obj["/Group"]
 
 
 def redact_pdf(
@@ -119,34 +148,18 @@ def redact_pdf(
                 continue
             boxes = [(_b[0] - pad, _b[1] - pad, _b[2] + pad, _b[3] + pad) for _b in map(_norm, boxes)]
 
-            # 1. Rasterise page content (without annotations) and paint the regions out.
-            rendered = render_unrotated(src[page_index], settings.redact_dpi, draw_annots=False)
-            left, bottom, _, top = rendered.crop
-            s = rendered.scale
-            draw = ImageDraw.Draw(rendered.image)
-            for x1, y1, x2, y2 in boxes:
-                draw.rectangle([(x1 - left) * s, (top - y2) * s, (x2 - left) * s, (top - y1) * s], fill=fill)
-            jpeg = io.BytesIO()
-            rendered.image.save(jpeg, format="JPEG", quality=88, optimize=True)
-
-            # 2. Replace the page's content and resources with that image.
+            # 1. Take out what is under the regions; where that is not certain to work, make the page a picture.
             page = pdf.pages[page_index]
-            w_px, h_px = rendered.image.size
-            image = pikepdf.Stream(pdf, jpeg.getvalue())
-            image.Type, image.Subtype = Name.XObject, Name.Image
-            image.Width, image.Height = w_px, h_px
-            image.ColorSpace, image.BitsPerComponent = Name.DeviceRGB, 8
-            image.Filter = Name.DCTDecode
-            crop_w = rendered.crop[2] - left
-            crop_h = top - bottom
-            content = f"q {crop_w:.4f} 0 0 {crop_h:.4f} {left:.4f} {bottom:.4f} cm /Redacted Do Q".encode()
-            page.obj.Contents = pikepdf.Stream(pdf, content)
-            page.obj.Resources = Dictionary(XObject=Dictionary(Redacted=image))
-            for key in ("/Thumb", "/PieceInfo", "/StructParents", "/Group", "/AA"):
+            try:
+                redact_in_place(pdf, page.obj, src[page_index], boxes, fill)
+            except Unsure:
+                _replace_by_picture(pdf, page, src[page_index], boxes, fill)
+                report.image_pages.append(page_index)
+            for key in ("/Thumb", "/PieceInfo", "/StructParents", "/AA", "/Metadata"):
                 if key in page.obj:
                     del page.obj[key]
 
-            # 3. Drop annotations that touch a region (keep links etc. elsewhere on the page).
+            # 2. Drop annotations that touch a region (keep links etc. elsewhere on the page).
             if "/Annots" in page.obj:
                 keep = Array()
                 for annot in page.obj.Annots:
@@ -181,10 +194,10 @@ def redact_pdf(
         src.close()
 
     result = out.getvalue()
-    if ocr_languages and report.pages and settings.tesseract:
+    if ocr_languages and report.image_pages and settings.tesseract:
         from .ocr import ocr_pdf  # local import: OCR is optional
 
-        ocr = ocr_pdf(result, ocr_languages, pages=report.pages, force=True)
+        ocr = ocr_pdf(result, ocr_languages, pages=report.image_pages, force=True)
         result = ocr.pdf
         report.ocr_pages = ocr.pages_ocrd
     return result, report
