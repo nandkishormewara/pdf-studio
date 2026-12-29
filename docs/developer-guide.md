@@ -73,6 +73,8 @@ pdf-studio/
         │   ├── CommentsPanel.tsx  Annotation list, comments, review status
         │   ├── ExtractDialog.tsx  Extract text / tables / images / fonts: options, progress, single file or ZIP
         │   ├── TextEditLayer.tsx  Edit the text of the PDF: outlined lines and the text field
+        │   ├── FormBuildLayer.tsx Build a form: draw, move and resize fields
+        │   ├── FieldPanel.tsx     Build a form: settings of the selected field
         │   ├── CompareView.tsx    Compare with another PDF: change list, both documents with marks, overlay
         │   ├── LayersPanel.tsx    Layer list (optional content) with show / hide, headings, radio groups
         │   ├── RichTextEditor.tsx In-place text-box editor with B / I / U / colour
@@ -87,6 +89,7 @@ pdf-studio/
             ├── pdfAnnots.ts       Appearance streams, writeAnnotations(), extractAnnotations()
             ├── export.ts          exportPdf(), JSON helpers, download()
             ├── forms.ts           readPageInteractive(), collectFormData(), applyFormValues()
+            ├── formBuilder.ts     addField(), changeField(), copyField(), removeField(); names and lines up new fields
             ├── pages.ts           rotate/delete/move/insert/extract page operations
             ├── xfdf.ts            toXfdf(), fromXfdf()
             ├── search.ts          searchDocument()
@@ -201,6 +204,19 @@ const session = await TextEditSession.open(doc.bytes);
 const lines = session.lines(0);   // [{ id, text, quad, size, font, bold, italic, color, locked }]; quad is in PDF user space
 const { bytes, substitute, narrowed } = await session.replace(0, lines[3].id, lines[3].text, 'The corrected line');
 // throws EditTextError with code 'too-long' | 'no-font' | 'line-break' | 'not-editable' | 'changed'; open a new session after replace()
+```
+
+### Build a form
+
+```ts
+import { addField, changeField, removeField, FormBuilderError } from './sdk/formBuilder';
+
+// rect is in page units, as displayed; the viewport is the page's, at scale 1
+let { bytes, id } = await addField(doc.bytes, { page: 0, rect: { x: 180, y: 90, w: 200, h: 22 }, type: 'text', name: 'Full name' }, doc.viewports[0]);
+({ bytes } = await changeField(bytes, id, { name: 'applicant.name', required: true, maxLen: 80 }));
+// radio buttons: a second one joins the first with { type: 'radio', group: 'Mode', value: 'Classroom' }
+// id is the field's `FormWidget.id` from readPageInteractive(); each call returns a new version of the file
+// throws FormBuilderError with code 'name-empty' | 'name-taken' | 'value-empty' | 'value-taken' | 'no-options' | 'signed' | 'not-found'
 ```
 
 ### Compare
@@ -665,7 +681,8 @@ and checks that all of them end up with what the server has.
 
 The iOS SDK (`Sharing/SharedSession.swift`) and the Android SDK (`sharing/SharedSession.kt`) follow the same rules, and
 their tests run the same random check. Change all three together. `mobile/shared/shared-marks.json` has marks that every
-SDK must accept or ignore, and `mobile/shared/form.pdf` is the form their tests fill in. With
+SDK must accept or ignore, and `mobile/shared/form.pdf` is the form their tests fill in
+(`built-form.pdf` is one made with the web app's form builder). With
 `PDFSTUDIO_SHARING_TEST=http://127.0.0.1:8787` set, `swift test` and `testDebugUnitTest` also connect to a running server
 that has sharing on. Form values travel as the web app has them: a radio button's value is its entry in the form's option
 list, which PDFKit reports as a number, so the iOS SDK translates it.

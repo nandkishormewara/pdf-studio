@@ -1,5 +1,6 @@
 import { resolveDestination } from './outline';
 import { PDFBool, PDFCheckBox, PDFDocument, PDFDropdown, PDFName, PDFOptionList, PDFRadioGroup, PDFSignature, PDFTextField } from 'pdf-lib';
+import type { PDFField, PDFFont, PDFForm } from 'pdf-lib';
 import type { PDFDocumentProxy, PDFPageProxy, PageViewport } from 'pdfjs-dist';
 import { normRect } from './geometry';
 import type { FormValues, FormWidget, PageLink } from './types';
@@ -51,6 +52,7 @@ export async function readPageInteractive(pdf: PDFDocumentProxy, page: PDFPagePr
       id: it.id, page: pageIndex, name: it.fieldName as string, rect: toRect(it.rect),
       readOnly: !!it.readOnly, required: !!it.required, fontSize: it.defaultAppearanceData?.fontSize || undefined,
       align: (['left', 'center', 'right'] as const)[it.textAlignment ?? 0],
+      label: it.alternativeText || undefined, border: !!it.borderColor && it.borderStyle?.width !== 0,
     };
     switch (it.fieldType) {
       case 'Tx':
@@ -94,6 +96,31 @@ export async function collectFormData(pdf: PDFDocumentProxy, viewports: PageView
     }
   }
   return { ...out, ...edited };
+}
+
+/** `values` without those under one of `names` that the document has no field for. Other unknown names are kept, so that saving reports them. */
+export async function valuesInDocument(pdf: PDFDocumentProxy, values: FormValues, names: ReadonlySet<string>): Promise<FormValues> {
+  if (!Object.keys(values).some((name) => names.has(name))) return values;
+  const fields = await pdf.getFieldObjects();
+  return Object.fromEntries(Object.entries(values).filter(([name]) => !names.has(name) || fields?.has(name)));
+}
+
+/**
+ * Draws a field's value again. pdf-lib also replaces the field's font and turns "fit the text to the box" into the size
+ * that fits now; both stay as they were, so the next entry is drawn right as well, here and in other readers.
+ */
+export function redrawField(form: PDFForm, field: PDFField, font: PDFFont) {
+  const DA = PDFName.of('DA');
+  const inherits = !field.acroField.dict.has(DA) && field.acroField.getInheritableAttribute(DA) === undefined && form.acroForm.dict.has(DA);
+  const dicts = [...new Set([field.acroField.dict, ...field.acroField.getWidgets().map((w) => w.dict)])];
+  const was = dicts.map((d) => d.get(DA));
+  field.defaultUpdateAppearances(font);
+  form.markFieldAsClean(field.ref);
+  dicts.forEach((d, i) => {
+    const before = was[i];
+    if (before) d.set(DA, before);
+    else if (i > 0 || inherits) d.delete(DA);
+  });
 }
 
 /** Writes edited values into the AcroForm. Returns field names that could not be set. */

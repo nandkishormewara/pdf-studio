@@ -58,6 +58,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | Comments, review status, author | ✅ | ✅ | ✅ | |
 | Measurement: distance, perimeter, area, scale, calibration | ✅ | ✅ | ◐ | Same JSON on every platform. Android: no calibrate-from-a-line, and the scale isn't remembered between sessions |
 | Forms: fill, JSON in / out, reset, flatten | ✅ | ◐ | ◐ | iOS: PDFKit form filling. Android: fill text, checkbox, radio and choice fields (viewer Form sheet or `PdfStudio.fillForm`), flatten from the API |
+| Build a form: add, move, change and remove fields | ✅ | — | — | Text, checkbox, radio button, dropdown and signature fields. iOS and Android fill in the result |
 | Pages: rotate, delete, reorder, insert, merge, extract | ✅ | ✅ | ✅ | Undoable on every platform; marks follow and turn with their page |
 | Outline (bookmarks) | ✅ | ✅ | ✅ | Shown and followed; it can't be edited |
 | Save editable (Acrobat-compatible) / flattened | ✅ | ✅ | ✅ | |
@@ -154,6 +155,17 @@ the server.
 - Changing the text of a signed PDF makes its signature invalid. The app asks first.
 - Protected PDFs whose owner forbids changes need the owner password.
 
+## 5c.1 Building a form
+
+The web app can add form fields to any PDF, and change or remove the ones it has. It works on the device, without the server.
+
+- Fields: text (one or several lines), checkbox, radio button, dropdown and signature. Lists that are already in a PDF can be changed, but not added.
+- A new field is named after the words printed next to it, and lines up with the fields around it.
+- Each change makes a new version of the file, so it can be undone together with marks and page changes.
+- Fields are written the way Acrobat writes them. The same test form is filled in by the tests of the iOS and Android SDKs.
+- Changing the form of a signed PDF makes its signature invalid. The app asks first. A field that is already signed can't be changed.
+- Protected PDFs whose owner forbids changes need the owner password.
+
 ## 5d. Live collaboration
 
 *Share* puts the open document on the PDF Studio server and gives two links. The editing link lets people add, change and delete marks and fill in the form. The viewing link only lets them look.
@@ -164,7 +176,7 @@ the server.
 - **A lost connection is repaired.** Changes made meanwhile are sent when it returns. Closing the page before that loses them, and the browser asks first.
 - **The document is on the server while it is shared.** It is deleted when the person who shared it stops sharing, or after 7 days in which nobody opened it (the server's setting). Anyone who has a link can open it, so treat links like the document.
 - **Phones and tablets join with the same links.** The iOS and Android viewers open a link, follow the same rules and show who else is there. Sharing is started and stopped in the web app.
-- **The file itself stays as it is.** Page changes, text editing, OCR, applying redactions and digital signing are off while it is shared.
+- **The file itself stays as it is.** Page changes, text editing, building a form, OCR, applying redactions and digital signing are off while it is shared.
 
 ## 6. Known limitations (partly built)
 
@@ -172,6 +184,8 @@ the server.
 |---|---|---|
 | Non-Latin text in saved annotations | Web: right-to-left lines are left-aligned in their box; bidi control characters and bracket pairing are not handled; PDF.js may not find a search that crosses from Arabic into Latin on one line, and in vowelled Arabic it can show a stray space before a final mark (PDFium and Apple PDFKit read both correctly). Scripts other than Latin, Hindi, Arabic and Hebrew are a 4x picture with invisible text. Readers built on PDFium (Chrome) lose an emoji inside an Arabic or Hebrew line when the text is copied. Emoji drawn by the mobile SDKs are correct on the page but may be missing from copied text | Fonts for more scripts |
 | Non-Latin form values | Saved correctly but drawn by the reader (`NeedAppearances`); such forms can't be flattened | Same |
+| Building a form | No calculations, checks on what is typed (dates, numbers), buttons or fields that show and hide others. *Required* is stored in the file, but PDF Studio itself doesn't insist on it. A field can't be moved to another page. Tab goes through the fields in the order they were added | Field formats and a tab order editor |
+| Ticks and radio choices saved on iOS | PDFKit stores them in a way other readers don't see: a box ticked on an iPhone looks empty elsewhere. Text and dropdown choices are fine | Write them again when saving |
 | Encrypted PDFs | Can't be signed or optimised for the web. Files where only some parts are encrypted, or that use another kind of protection than a password, can be viewed but not saved | Decrypt on the server with the owner's password |
 | Editing a signed PDF | Page changes, redaction and flattening break earlier signatures (the app warns). Certified documents allow only what the certificate allows | None: a signature covers the pages as signed |
 | Redacted pages | Become 200 dpi images (other pages untouched) | Vector-preserving glyph removal |

@@ -77,8 +77,8 @@ export interface Annotation {
   modifiedAt: string;
 }
 
-/** `edittext` changes the text of the PDF itself, not an annotation */
-export type Tool = 'select' | 'edittext' | AnnotationKind;
+/** `edittext` and `formedit` change the PDF itself, not an annotation */
+export type Tool = 'select' | 'edittext' | 'formedit' | AnnotationKind;
 
 export interface ToolStyle {
   color: string;
@@ -125,6 +125,9 @@ export interface FormWidget {
   password?: boolean;
   fontSize?: number;
   align?: 'left' | 'center' | 'right';
+  /** what the document calls the field for screen readers and tooltips */
+  label?: string;
+  border?: boolean;
 }
 
 /** field name -> value. checkbox: boolean; listbox(multi): string[]; others: string */

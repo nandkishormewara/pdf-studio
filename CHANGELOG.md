@@ -4,6 +4,17 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+### Web app
+- **Build a form.** The new *Build a form* tool (F) adds text fields, checkboxes, radio buttons, dropdowns and signature
+  fields to any PDF. Drag on the page to draw one. It takes its name from the words printed next to it. Drag a field to
+  move it, drag its corner to resize it, and set its name, options and other details in the side panel. Fields that are
+  already in a PDF can be changed too. Every step can be undone. The result can be filled in with PDF Studio on the web,
+  iOS and Android, and in other PDF readers. It runs in the browser, without the server.
+- **Start with a blank page** on the opening screen makes an empty A4 document.
+- Filling in a field no longer changes its font, and text that fits itself to the box keeps doing so when it is changed later.
+- Arabic: clearer words for redaction, signatures and timestamps. Thanks to @zeyadsleem.
+- For code: `addField`, `changeField`, `copyField` and `removeField` in the web app's source (`web/src/sdk/formBuilder.ts`).
+
 ### Android
 - **Redaction.** Choose **Redact** in the viewer, drag over what has to go, then **Apply**. A PDF Studio server removes the
   content for good and cleans hidden information, and the viewer opens the redacted copy. The original file is not
