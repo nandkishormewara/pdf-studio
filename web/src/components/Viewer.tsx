@@ -151,7 +151,7 @@ export function Viewer({ doc, ctx, hits, activeHit, onPageChange, apiRef, layout
   );
 
   return (
-    <div ref={scrollRef} className={`viewer layout-${layout}`} tabIndex={-1} role="document" aria-label={t('Document pages')}>
+    <div ref={scrollRef} className={`viewer layout-${layout}`} tabIndex={0} role="document" aria-label={t('Document pages')}>
       <div className="pages">
         {layout === 'continuous'
           ? doc.pageSizes.map((_, i) => renderPage(i))

@@ -25,7 +25,7 @@ button:hover:not(:disabled) { background: var(--surface-2); }
 button:disabled { opacity: 0.4; cursor: default; }
 button.icon { border-color: transparent; background: transparent; padding: 6px; }
 button.icon:hover:not(:disabled) { background: var(--surface-2); }
-button.on, button.icon.on { background: var(--accent-soft); color: var(--accent); }
+button.on, button.icon.on { background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 75%, var(--text)); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
 button.danger { color: var(--danger); }
@@ -178,16 +178,19 @@ button.edit-line:hover:not(:disabled), button.edit-line:focus-visible { border-c
 .search-opts label { display: flex; gap: 4px; align-items: center; }
 .search-count { font-size: 12px; color: var(--muted); margin-bottom: 6px; min-height: 16px; }
 .search-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.search-results li { padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.search-results li { border-radius: 6px; }
+.search-results li button { display: block; width: 100%; padding: 6px 8px; border: none; background: none; color: inherit; font-size: 13px; text-align: start; white-space: normal; }
 .search-results li:hover { background: var(--surface-2); }
 .search-results li.active { background: var(--accent-soft); }
+.search-results li.active small { color: var(--text); }
 .search-results small { display: block; color: var(--muted); font-size: 11px; }
-.search-results mark { background: rgb(255 190 0 / 0.55); color: inherit; border-radius: 2px; }
+.search-results mark { background: #ffd84d; color: #111; border-radius: 2px; }
 
 .comments { display: flex; flex-direction: column; gap: 8px; }
 .comment { border: 1px solid var(--border); border-radius: 8px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
 .comment.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .comment-head { display: flex; align-items: center; gap: 6px; }
+.comment-head .linkish { font-size: inherit; font-weight: 700; color: inherit; padding: 0; }
 .comment-head small { color: var(--muted); font-size: 11px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .comment-head .swatch { width: 12px; height: 12px; flex: none; }
 .comment .quote { margin: 0; padding-inline-start: 8px; border-inline-start: 3px solid var(--border); white-space: pre-wrap; color: var(--muted); }
@@ -277,9 +280,6 @@ button.edit-line:hover:not(:disabled), button.edit-line:focus-visible { border-c
 .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-inline-end: 6px; vertical-align: middle; }
 .status-dot.on { background: #2da44e; }
 .status-dot.off { background: var(--danger); }
-.server-url { display: flex; gap: 4px; padding: 4px 10px 8px; }
-.server-url input { flex: 1; min-width: 0; font-size: 12px; }
-.menu-panel .server-url button { width: auto; border: 1px solid var(--border); padding: 4px 8px; }
 .menu-link { padding: 6px 10px 8px; font-size: 12px; color: var(--accent); }
 .signed-banner {
   position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 7; display: flex; gap: 10px; align-items: center;
@@ -341,6 +341,7 @@ select.lang { max-width: 130px; }
 /* Accessibility */
 .skip-link { position: absolute; inset-inline-start: 8px; top: -48px; z-index: 1000; padding: 8px 12px; background: var(--accent); color: var(--on-accent); border-radius: 6px; }
 .skip-link:focus { top: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .annot:focus { outline: none; }
 .annot:focus-visible > * { filter: drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent)); }
 
@@ -438,3 +439,4 @@ select.lang { max-width: 130px; }
 .share-name { display: flex; flex-direction: column; gap: 4px; }
 .share-people { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .share-people li { display: flex; align-items: center; gap: 8px; }
+.server-address { width: 100%; }
