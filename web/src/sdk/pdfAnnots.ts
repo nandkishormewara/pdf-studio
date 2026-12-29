@@ -55,13 +55,13 @@ const rgbOp = (hex: string, stroke: boolean) => {
 const path = (pts: Pt[], close: boolean) =>
   pts.map((p, i) => `${f(p.x)} ${f(p.y)} ${i ? 'l' : 'm'}`).join(' ') + (close ? ' h' : '');
 
-interface Built {
+export interface Built {
   content: string[];
   points: Pt[]; // PDF-space points that the appearance covers (for BBox)
   resources: { ExtGState: Record<string, unknown>; Font: Record<string, PDFRef>; XObject: Record<string, PDFRef> };
 }
 
-interface Env {
+export interface Env {
   doc: PDFDocument;
   vp: PageViewport;
   helv: PDFFont;
@@ -85,7 +85,7 @@ interface Piece { text: string; bold?: boolean; italic?: boolean; underline?: bo
  * right). A run no font covers (Chinese, emoji, or anything without a shaper) is drawn by the browser as a picture, with
  * its text written invisibly behind it so readers can select, search and copy it. Returns the drawn size.
  */
-async function drawLines(env: Env, b: Built, lines: Piece[][], topLeft: Pt, size: number): Promise<{ w: number; h: number }> {
+export async function drawLines(env: Env, b: Built, lines: Piece[][], topLeft: Pt, size: number): Promise<{ w: number; h: number }> {
   const shaping = env.shaping;
   type Item =
     | { picture: RunImage; ref: PDFRef; piece: Piece; w: number }

@@ -61,6 +61,20 @@ private class Room(val clock: FakeClock) {
         for ((k, v) in changes) items[k] = Item(v, seq, by)
         return seq
     }
+    /** Stores what someone sent; returns what it made of their changes and someone else's. */
+    fun receive(by: String, changes: JsonArray): List<JsonObject> {
+        val merged = ArrayList<JsonObject>()
+        val stored = changes.map { it.jsonObject }.map { c ->
+            val key = c["key"]!!.jsonPrimitive.content; val value = c["value"]!!
+            val was = items[key]?.value as? JsonObject; val only = c["only"]?.jsonArray?.map { it.jsonPrimitive.content }
+            if (was == null || only == null || value !is JsonObject) return@map key to value
+            val result = JsonObject(was.filterKeys { it !in only } + value.filterKeys { it in only })
+            if (result != value) merged += JsonObject(mapOf("key" to JsonPrimitive(key), "value" to result, "seq" to JsonPrimitive(seq + 1)))
+            key to result
+        }
+        write(by, *stored.toTypedArray())
+        return merged
+    }
     fun put(vararg marks: Annotation) = write("", *marks.map { "a:${it.id}" to AnnotationJson.toJson(it) }.toTypedArray())
     fun tell() = links.toList().forEach { it.update() }
     val marks get() = items.filter { it.key.startsWith("a:") && it.value.value !is JsonNull }.map { (k, i) -> k.drop(2) to AnnotationJson.fromJson(i.value as JsonObject) }.toMap()
@@ -101,8 +115,8 @@ private class Link(val room: Room, val role: String, val lag: () -> Double) : Sh
                 "changes" -> {
                     val n = m["n"]!!.jsonPrimitive.int
                     if (room.refuse != null || role == "view") say("""{"type":"refused","n":$n,"error":"${room.refuse ?: "view only"}"}""") else {
-                        val seq = room.write(me, *m["changes"]!!.jsonArray.map { it.jsonObject["key"]!!.jsonPrimitive.content to it.jsonObject["value"]!! }.toTypedArray())
-                        say("""{"type":"saved","n":$n,"seq":$seq}""")
+                        val merged = JsonArray(room.receive(me, m["changes"]!!.jsonArray))
+                        say("""{"type":"saved","n":$n,"seq":${room.seq},"merged":$merged}""")
                         room.tell()
                     }
                 }
@@ -153,6 +167,23 @@ class SharingTest {
     private fun mark(id: String) = Annotation(id = id, page = 0, kind = AnnotationKind.RECT, color = "#e5484d", rect = Box(1.0, 2.0, 30.0, 40.0), author = "User 1", createdAt = "2026-12-24T06:00:00.000Z")
     private val clock = FakeClock()
     private val room = Room(clock)
+
+    @Test fun keepsWhatTwoPeopleChangeAboutTheSameMark() {
+        room.put(mark("m"))
+        val a = User(room, lag = { 0.05 }); val b = User(room, lag = { 0.05 })
+        clock.pass()
+        val moved = Box(90.0, 90.0, 30.0, 40.0)
+        a.update("m") { it.copy(rect = moved) }
+        b.update("m") { it.copy(comment = "Second") }
+        b.update("m") { it.copy(color = "#00ff00") }
+        clock.pass()
+        for (u in listOf(a, b)) assertEquals(mark("m").copy(rect = moved, comment = "Second", color = "#00ff00"), u.marks["m"])
+        a.link.cut()
+        a.update("m") { it.copy(comment = null) }
+        b.update("m") { it.copy(strokeWidth = 7.0) }
+        clock.pass(20.0)
+        for (u in listOf(a, b)) assertEquals(mark("m").copy(rect = moved, color = "#00ff00", strokeWidth = 7.0), u.marks["m"])
+    }
 
     @Test fun everyoneSeesTheOthersChanges() {
         room.put(mark("old"))

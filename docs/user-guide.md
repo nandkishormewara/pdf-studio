@@ -175,7 +175,7 @@ Needs a PDF Studio server with sharing turned on. The **Share** button in the to
 3. Whoever opens the link enters a name and sees the document. Marks, comments and form entries appear for everyone as
    they are made. The coloured circles show who else is there. Click one to go to the page that person is on.
 
-**Undo** takes back your own changes, not other people's. If two people change the same mark, the later change stays.
+**Undo** takes back your own changes, not other people's. If two people change the same mark, both changes are kept, for example when one moves it and the other writes a comment. If they change the same thing about it, the later change stays.
 
 If the connection drops, **Connecting…** shows next to the button. You can keep working. Your changes are sent when the
 connection returns, so leave the page open until then.
@@ -355,7 +355,7 @@ Everything can be done without a mouse. Press **Tab** once on a new page to see 
 | Only one page shows at a time | *Page layout ▸ Continuous scroll* |
 | You are asked for the owner password | The PDF's owner doesn't allow this change. Enter the owner password, or ask the owner for a copy that allows it |
 | "Password-protected PDFs can't be signed yet." | Remove the password first, with the owner's permission |
-| A form field shows a warning about characters the built-in font can't draw | The value is saved; PDF viewers draw it themselves. Flattening is skipped for that document |
+| A warning says that form fields contain characters that couldn't be drawn | The value is saved; PDF viewers draw it themselves. Flattening is skipped for that document |
 | Annotations disappeared after clearing browser data | Autosave lives in the browser. Export JSON/XFDF or download the PDF to keep a copy |
 | There is no Share button | The server isn't reachable, or sharing isn't turned on there (`PDFSTUDIO_SHARING`) |
 | A shared document stays on "Connecting…" | Check the network. If it never connects, the server's proxy may not pass on WebSockets: see [Server and deployment](server-and-deployment.md#8a-shared-documents) |

@@ -89,7 +89,8 @@ internal object MainClock : ShareClock {
  * `SharedSession` (web/src/sdk/sharing.ts) and the one in the iOS SDK, with the same rules. Used on one thread.
  *
  * The server keeps the current value of each mark and field and numbers every change. This side sends what the user
- * changed, applies what others changed, and after a break asks for what it missed. For each mark the last change wins;
+ * changed, applies what others changed, and after a break asks for what it missed. A change to a mark says which of its
+ * properties it is about, so two people can change different things about it. For each property the last change wins;
  * while a change of ours is on its way, the server's older value for that mark is ignored.
  */
 internal class SharedSession(private val key: String, private val name: String, private val clock: ShareClock, private val connect: () -> ShareSocket) {
@@ -121,6 +122,9 @@ internal class SharedSession(private val key: String, private val name: String, 
     /** a null value removes the key */
     private val waiting = LinkedHashMap<String, SharedValue?>()
     private val sent = LinkedHashMap<Int, Map<String, SharedValue?>>()
+    /** for each change to a mark that is not confirmed yet: the properties it is about; none for a new or deleted mark */
+    private val edits = HashMap<String, Set<String>>()
+    private val sentEdits = HashMap<Int, Map<String, Set<String>>>()
     private var n = 0
     private var ready = false
     private var leaving = false
@@ -176,6 +180,12 @@ internal class SharedSession(private val key: String, private val name: String, 
         ready = false
         beat?.invoke(); beat = null
         if (over) return
+        for ((n, batch) in sent) for (k in batch.keys) {
+            val was = sentEdits[n]?.get(k); val later = edits[k]
+            if (was != null && (later != null || k !in waiting)) edits[k] = was + later.orEmpty() else edits.remove(k)
+            waiting[k] = known[k] // counts as waiting for the next batch in this loop
+        }
+        sentEdits.clear()
         // whatever was not confirmed goes out again; several unconfirmed batches can hold the same key, and the newest
         // is what the document shows
         for (k in sent.values.flatMap { it.keys }.toSet() + waiting.keys) waiting[k] = known[k]
@@ -223,10 +233,13 @@ internal class SharedSession(private val key: String, private val name: String, 
             "people" -> listener.people((m["people"] as? JsonArray).orEmpty().mapNotNull(::person), me)
             "saved" -> {
                 sent.remove(int("n"))?.forEach { (k, v) -> confirm(k, v, int("seq")) }
+                sentEdits.remove(int("n"))
+                (m["merged"] as? JsonArray)?.let { remote(it, merged = true) } // what the server made of our change and someone else's
                 if (leaving && !unsaved) close()
             }
             "refused" -> {
                 val batch = sent.remove(int("n")).orEmpty()
+                sentEdits.remove(int("n"))
                 // put back what the server has, except where a newer change of ours is on its way
                 hand(batch.keys.filter { !pending(it) }.map { it to server[it] })
                 listener.refused(str("error").orEmpty())
@@ -251,13 +264,13 @@ internal class SharedSession(private val key: String, private val name: String, 
         if (value == null) server.remove(key) else server[key] = value
     }
 
-    private fun remote(changes: JsonArray) {
+    private fun remote(changes: JsonArray, merged: Boolean = false) {
         val news = ArrayList<Pair<String, SharedValue?>>()
         for (e in changes) {
             val c = e as? JsonObject ?: continue
             val key = (c["key"] as? JsonPrimitive)?.contentOrNull ?: continue
             val seq = (c["seq"] as? JsonPrimitive)?.intOrNull ?: continue
-            if (seq <= (revs[key] ?: 0)) continue // our own change, heard again after a reconnection
+            if (seq < (revs[key] ?: 0) + (if (merged) 0 else 1)) continue // our own change, heard again after a reconnection
             val raw = c["value"]
             // marks from others are drawn and saved like our own, so a malformed one must not get in
             val value = if (raw == null || raw is JsonNull) null else
@@ -292,8 +305,14 @@ internal class SharedSession(private val key: String, private val name: String, 
         for (a in annotations) now["a:${a.id}"] = SharedMark(a)
         for ((k, v) in fields) now["f:$k"] = v
         if (!over && role != ShareRole.VIEW) {
-            for ((k, v) in now) if (known[k] != v) waiting[k] = v
-            for (k in known.keys) if (k !in now) waiting[k] = null
+            for ((k, v) in now) {
+                val was = known[k]
+                if (was == v) continue
+                if (was is SharedMark && v is SharedMark && (k in edits || k !in waiting)) edits[k] = edits[k].orEmpty() + differences(was.mark, v.mark)
+                else edits.remove(k)
+                waiting[k] = v
+            }
+            for (k in known.keys) if (k !in now) { waiting[k] = null; edits.remove(k) }
         }
         known = now
         flush()
@@ -310,7 +329,8 @@ internal class SharedSession(private val key: String, private val name: String, 
             var size = 0
             for ((k, v) in waiting) {
                 val json = when (v) { null -> JsonNull; is SharedMark -> AnnotationJson.toJson(v.mark); is FormValue -> v.toJson() }
-                val part = JsonObject(mapOf("key" to JsonPrimitive(k), "value" to json)).toString()
+                val only = edits[k]?.takeIf { v != null }?.let { mapOf("only" to JsonArray(it.map(::JsonPrimitive))) }.orEmpty()
+                val part = JsonObject(mapOf("key" to JsonPrimitive(k), "value" to json) + only).toString()
                 if (batch.isNotEmpty() && (batch.size >= MAX_BATCH || size + part.length > MAX_BATCH_CHARS)) break
                 batch[k] = v
                 parts += part
@@ -320,10 +340,18 @@ internal class SharedSession(private val key: String, private val name: String, 
             waiting.keys.removeAll(batch.keys)
             n++
             sent[n] = batch
+            sentEdits[n] = edits.filterKeys { it in batch }
+            edits.keys.removeAll(batch.keys)
             nextSend = clock.now + max(MIN_GAP, size / CHARS_PER_SECOND)
             socket.send(parts.joinToString(",", """{"type":"changes","n":$n,"changes":[""", "]}"))
             flush()
         }
+    }
+
+    /** The properties in which two versions of a mark differ. */
+    private fun differences(a: Annotation, b: Annotation): Set<String> {
+        val x = AnnotationJson.toJson(a); val y = AnnotationJson.toJson(b)
+        return (x.keys + y.keys).filterTo(HashSet()) { x[it] != y[it] }
     }
 
     private fun sendPage() { socket?.send("""{"type":"here","page":$page}""") }
@@ -341,6 +369,8 @@ internal class SharedSession(private val key: String, private val name: String, 
         timer = null; retry = null; beat = null
         waiting.clear()
         sent.clear()
+        edits.clear()
+        sentEdits.clear()
         ready = false
         val old = socket
         socket = null

@@ -62,6 +62,43 @@ def clean_name(name: Any) -> str:
     return text[:60] or "Guest"
 
 
+# Properties of a mark that only make sense together: one person's text with the other's styling would not fit.
+TOGETHER = [{"text", "richText"}, {"page", "rect", "rects", "points", "paths", "rotation", "inset", "callout", "calloutEnd", "measure"}]
+
+
+def check_only(changes: Any) -> dict[str, list[str]]:
+    """The properties each change is about, for changes to marks that say so. The rest of such a mark is left as it is."""
+    out = {}
+    for c in changes:
+        only = c.get("only")
+        if only is None:
+            out.pop(c["key"], None)
+        elif not isinstance(only, list) or len(only) > 100 or not all(isinstance(p, str) for p in only):
+            raise ToolError("Invalid change.")
+        else:
+            out[c["key"]] = only
+    return out
+
+
+def merge(stored: str | None, value: str | None, only: list[str]) -> str | None:
+    """The stored mark with the `only` properties of the new one. The new one as it is when there is nothing to merge."""
+    if stored is None or value is None or stored == value:
+        return value
+    old, new = json.loads(stored), json.loads(value)
+    if old.get("kind") != new.get("kind"):
+        return value
+    changed = set(only)
+    for group in TOGETHER:
+        if changed & group:
+            changed |= group
+    for p in changed:
+        if new.get(p) is None:
+            old.pop(p, None)
+        else:
+            old[p] = new[p]
+    return value if old == new else json.dumps(old, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
 def check_changes(changes: Any, most: int = MAX_BATCH) -> list[tuple[str, str | None]]:
     """Changes as (key, JSON or None). Keys: `a:<mark id>` and `f:<form field name>`; a null value removes it."""
     if not isinstance(changes, list) or len(changes) > most:
@@ -155,16 +192,28 @@ class Store:
         if n + len(changes) > MAX_ITEMS or size + sum(len(v or "") for _, v in changes) > MAX_ROOM_JSON:
             raise ToolError("This shared document has too many marks.", status=413)
 
-    def write(self, room: str, by: str, changes: list[tuple[str, str | None]]) -> int | None:
-        """Stores the changes under the room's next number and returns it; None when the room is gone."""
+    def write(self, room: str, by: str, changes: list[tuple[str, str | None]], only: dict[str, list[str]] | None = None) -> tuple[int, dict[str, str]] | None:
+        """Stores the changes under the room's next number. Returns it, and what was stored where that is not what was
+        sent, because it was merged with someone else's change (see `merge`). None when the room is gone."""
+        merged: dict[str, str] = {}
         with self._write():
             row = self.db.execute("UPDATE rooms SET seq=seq+1, active=? WHERE id=? RETURNING seq", (time.time(), room)).fetchone()
             if not row:
                 return None
+            for i, (key, value) in enumerate(changes):
+                if value is None or not key.startswith("a:") or key not in (only or {}):
+                    continue
+                found = self.db.execute("SELECT value FROM items WHERE room=? AND key=?", (room, key)).fetchone()
+                result = merge(found[0] if found else None, value, only[key])
+                if result != value:
+                    if len(result) > MAX_ITEM:
+                        raise ToolError("This mark is too large to share.", status=413)
+                    merged[key] = result
+                    changes[i] = (key, result)
             self._check_space(room, changes)
             self.db.executemany("INSERT INTO items(room, key, value, seq, by) VALUES(?,?,?,?,?) ON CONFLICT(room, key) DO UPDATE SET "
                                 "value=excluded.value, seq=excluded.seq, by=excluded.by", [(room, k, v, row[0], by) for k, v in changes])
-            return row[0]
+            return row[0], merged
 
     def heads(self, room: str) -> tuple[int, int] | None:
         return self.db.execute("SELECT seq, people_seq FROM rooms WHERE id=?", (room,)).fetchone()
@@ -376,14 +425,18 @@ class Hub:
             try:
                 if role == "view":
                     raise ToolError("This link is for viewing only.", status=403)
-                seq = await self.run(self.store.write, room, me.person, check_changes(m.get("changes")))
+                changes = check_changes(m.get("changes"))
+                saved = await self.run(self.store.write, room, me.person, changes, check_only(m["changes"]))
             except ToolError as e:
                 async with me.lock:
                     await me.send({"type": "refused", "n": n, "error": e.message})
                 return
-            if seq is not None:
+            if saved is not None:
+                answer = {"type": "saved", "n": n, "seq": saved[0]}
+                if saved[1]:
+                    answer["merged"] = [{"key": k, "value": json.loads(v), "seq": saved[0]} for k, v in saved[1].items()]
                 async with me.lock:
-                    await me.send({"type": "saved", "n": n, "seq": seq})
+                    await me.send(answer)
         elif kind == "here":
             page = m.get("page")
             await self.run(self.store.here, room, me.person, clean_name(m["name"]) if "name" in m else None,
