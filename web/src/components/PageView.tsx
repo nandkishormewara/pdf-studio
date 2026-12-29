@@ -16,7 +16,8 @@ import type { LayerConfig } from '../sdk/layers';
 import type { ResolvedWatermark } from '../sdk/watermark';
 import { WatermarkOverlay } from './WatermarkOverlay';
 import { TextEditLayer } from './TextEditLayer';
-import type { EditableLine } from '../sdk/editText';
+import type { EditableBlock, TextLook } from '../sdk/editText';
+import type { PageText } from './TextEditLayer';
 import { FormBuildLayer } from './FormBuildLayer';
 import type { FormBuildContext } from './FormBuildLayer';
 import { useT } from '../i18n';
@@ -44,8 +45,8 @@ export interface PageContext {
   /** per-user watermark over every page (null: none) */
   watermark?: ResolvedWatermark | null;
   /** the lines of a page that the text editing tool offers, and how a changed one is written */
-  textLines: (page: number) => Promise<EditableLine[]>;
-  saveText: (page: number, line: EditableLine, text: string) => Promise<string | null>;
+  textLines: (page: number) => Promise<PageText>;
+  saveText: (page: number, was: { block: EditableBlock } | { line: number; text: string }, text: string, look: TextLook) => Promise<string | null>;
   build: FormBuildContext;
 }
 
