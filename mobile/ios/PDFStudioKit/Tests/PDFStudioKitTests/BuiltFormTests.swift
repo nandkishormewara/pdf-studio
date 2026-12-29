@@ -23,7 +23,9 @@ import XCTest
         XCTAssertEqual(fields(back, "address.country")[0].widgetStringValue, "Oman")
         // stored on the field itself, where other readers look
         let catalog = try XCTUnwrap(back.pdf.documentRef?.catalog)
-        XCTAssertEqual(values(catalog), ["Full name": "Asha Rao", "country": "Oman"])
+        // (older systems write the whole name into the field, and an empty value into the ones that were not filled in)
+        let stored = values(catalog).filter { !$0.value.isEmpty }.map { ($0.key.components(separatedBy: ".").last!, $0.value) }
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: stored), ["Full name": "Asha Rao", "country": "Oman"])
     }
 
     /// The text and choice fields that have a value, by the last part of their name.
