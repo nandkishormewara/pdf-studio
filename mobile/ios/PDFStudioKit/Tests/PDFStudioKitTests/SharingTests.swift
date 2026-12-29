@@ -36,11 +36,23 @@ import XCTest
     let clock: FakeClock
     init(_ clock: FakeClock) { self.clock = clock }
 
-    func write(_ by: String, _ changes: [[String: Any]]) -> Int {
+    @discardableResult func write(_ by: String, _ changes: [[String: Any]]) -> Int {
         seq += 1
-        for c in changes { items[c["key"] as! String] = (c["value"]!, seq, by) }
+        merged = []
+        for c in changes {
+            let key = c["key"] as! String
+            var value = c["value"]!
+            if let only = c["only"] as? [String], var was = items[key]?.value as? [String: Any], let new = value as? [String: Any] {
+                for p in only { was[p] = new[p] }
+                if was as NSDictionary != new as NSDictionary { merged.append(["key": key, "value": was, "seq": seq]) }
+                value = was
+            }
+            items[key] = (value, seq, by)
+        }
         return seq
     }
+    /// what the last `write` made of a change and someone else's
+    private(set) var merged: [[String: Any]] = []
     func put(_ marks: Annotation...) {
         _ = write("", marks.map { ["key": "a:\($0.id)", "value": try! JSONSerialization.jsonObject(with: JSONEncoder().encode($0))] })
     }
@@ -94,7 +106,8 @@ import XCTest
                 room.links.append(self)
             case "changes":
                 if room.refuse != nil || role == "view" { return say(["type": "refused", "n": m["n"]!, "error": room.refuse ?? "view only"]) }
-                say(["type": "saved", "n": m["n"]!, "seq": room.write(me, m["changes"] as! [[String: Any]])])
+                let seq = room.write(me, m["changes"] as! [[String: Any]])
+                say(["type": "saved", "n": m["n"]!, "seq": seq, "merged": room.merged])
                 room.tell()
             case "ping": say(["type": "pong"])
             default: break
@@ -159,6 +172,31 @@ private func mark(_ id: String, _ change: (inout Annotation) -> Void = { _ in })
         clock.pass()
         XCTAssertEqual(b.doc.annotations.map(\.id), ["new"])
         XCTAssertFalse(a.doc.hasUnsharedChanges || b.doc.hasUnsharedChanges)
+    }
+
+    func testKeepsWhatTwoPeopleChangeAboutTheSameMark() {
+        let clock = FakeClock(), room = Room(clock)
+        room.put(mark("m"))
+        let a = User(room, lag: { 0.05 }), b = User(room, lag: { 0.05 })
+        clock.pass()
+        let moved = Box(x: 90, y: 90, w: 30, h: 40)
+        a.doc.update("m") { $0.rect = moved }
+        b.doc.update("m") { $0.comment = "Second" }
+        b.doc.update("m") { $0.color = "#00ff00" }
+        clock.pass()
+        for u in [a, b] {
+            XCTAssertEqual(u.marks["m"]?.rect, moved)
+            XCTAssertEqual(u.marks["m"]?.comment, "Second")
+            XCTAssertEqual(u.marks["m"]?.color, "#00ff00")
+        }
+        a.current.cut()
+        a.doc.update("m") { $0.comment = nil }
+        b.doc.update("m") { $0.strokeWidth = 7 }
+        clock.pass(20)
+        XCTAssertEqual(a.marks, b.marks)
+        XCTAssertNil(a.marks["m"]?.comment)
+        XCTAssertEqual(a.marks["m"]?.strokeWidth, 7)
+        XCTAssertEqual(a.marks["m"]?.rect, moved)
     }
 
     func testUndoTakesBackOnlyOwnChanges() {

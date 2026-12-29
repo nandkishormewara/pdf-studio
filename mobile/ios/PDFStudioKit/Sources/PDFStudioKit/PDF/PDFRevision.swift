@@ -338,7 +338,7 @@ struct PDFRevision {
             }
         }
 
-        private func current(_ n: Int) -> PDFNode? { objects[n]?.node ?? base.object(n)?.node }
+        func current(_ n: Int) -> PDFNode? { objects[n]?.node ?? base.object(n)?.node }
 
         /// The object that holds a widget's value: the widget itself, or the field it belongs to.
         private static func field(_ widget: Int, in file: PDFObjects) -> Int {
@@ -408,6 +408,110 @@ struct PDFRevision {
             }
             out.append(contentsOf: "startxref\n\(start)\n%%EOF\n".utf8)
             return out
+        }
+    }
+}
+
+/// Ticks as other readers expect them.
+///
+/// PDFKit saves a checkbox or radio button that was changed with its value as text (`/V (Yes)` instead of `/V /Yes`) and
+/// its state still `/Off`, and puts one drawing in place of the ones for on and off. PDFKit reads that back; other readers
+/// show an empty box.
+extension PDFRevision {
+    /// `saved` (written by PDFKit, not protected) with its buttons corrected, added at the end. `ticked` says which buttons
+    /// are on: for each page, one entry per form widget. The drawings come from `original`, the file as it was opened.
+    static func correctingButtons(in saved: Data, ticked: [[Bool]], original: Data?) -> Data {
+        guard let file = PDFObjects(saved), let pages = file.pages(), pages.count == ticked.count else { return saved }
+        let first = original.flatMap { PDFObjects($0) }
+        var drawings: [String: PDFNode]?
+        var writer = Writer(base: file, copy: first ?? file, numbers: [:])
+        for (page, ticks) in zip(pages, ticked) where !ticks.isEmpty {
+            guard let widgets = widgets(file, page), widgets.count == ticks.count else { continue }
+            for (widget, isOn) in zip(widgets, ticks) {
+                guard let button = Button(widget, in: file), button.isMisstated(isOn) else { continue }
+                if drawings == nil { drawings = first.map(Self.drawings) ?? [:] }
+                var node = button.node
+                node.set("/AS", .raw(isOn ? button.on : "/Off"))
+                if button.field != widget { node.remove("/V") }
+                if !button.hasStates {
+                    // PDFKit's one drawing shows the current state, the "pressed" ones stand in for the other
+                    let pressed = file.resolve(file.resolve(node["/AP"])?["/D"])
+                    let current = file.resolve(node["/AP"])?["/N"]
+                    var states: [(String, PDFNode)] = []
+                    for (name, now) in [(button.on, isOn), ("/Off", !isOn)] {
+                        if let drawing = now ? current : pressed?[name] { states.append((name, drawing)) }
+                    }
+                    var ap = file.resolve(node["/AP"]) ?? .dict([])
+                    ap.set("/N", drawings?[button.key].map { writer.take($0) } ?? .dict(states))
+                    node.set("/AP", ap)
+                }
+                if button.field == widget {
+                    node.set("/V", .raw(isOn ? button.on : "/Off"))
+                } else if var field = writer.current(button.field) {
+                    if isOn { field.set("/V", .raw(button.on)) }
+                    else if field["/V"].map({ $0.bytes != nil || $0.text == button.on }) ?? false, !button.siblingIsOn(ticks, widgets, file) { field.set("/V", .raw("/Off")) }
+                    writer.objects[button.field] = (field, nil)
+                }
+                writer.objects[widget] = (node, nil)
+            }
+        }
+        return writer.objects.isEmpty ? saved : writer.write()
+    }
+
+    /// The on and off drawings of every button of a file that has both.
+    private static func drawings(_ file: PDFObjects) -> [String: PDFNode] {
+        var out: [String: PDFNode] = [:]
+        for page in file.pages() ?? [] {
+            for widget in widgets(file, page) ?? [] {
+                guard let b = Button(widget, in: file), b.hasStates, let n = file.resolve(b.node["/AP"])?["/N"] else { continue }
+                out[b.key] = file.resolve(n)
+            }
+        }
+        return out
+    }
+
+    /// A checkbox or radio button of a file.
+    private struct Button {
+        let node: PDFNode
+        /// the object that holds the value: the widget itself, or its field
+        let field: Int
+        /// the state that means on, e.g. "/Yes"
+        let on: String
+        /// the drawings for on and off are kept apart
+        let hasStates: Bool
+        /// the same for one button in two versions of a file
+        let key: String
+        private let value: PDFNode?
+
+        init?(_ widget: Int, in file: PDFObjects) {
+            guard let node = file.object(widget)?.node else { return nil }
+            var chain: [(n: Int, node: PDFNode)] = [(widget, node)]
+            while let up = chain.last?.node["/Parent"]?.reference, chain.count < 32, let next = file.object(up)?.node { chain.append((up, next)) }
+            let inherited = { (entry: String) in chain.lazy.compactMap { file.resolve($0.node[entry]) }.first }
+            guard inherited("/FT")?.text == "/Btn", (inherited("/Ff")?.int ?? 0) & 1 << 16 == 0, let ap = file.resolve(node["/AP"]) else { return nil }
+            var states: [String] = []
+            for look in ["/N", "/D"] {
+                if case .dict(let entries)? = file.resolve(ap[look]), file.resolve(ap[look])?["/Subtype"] == nil { states += entries.map(\.0) }
+            }
+            guard let on = states.first(where: { $0 != "/Off" }) else { return nil }
+            self.node = node
+            self.on = on
+            hasStates = file.resolve(ap["/N"])?["/BBox"] == nil
+            let holder = node["/T"] == nil && chain.count > 1 ? chain[1].n : widget
+            field = holder
+            value = file.resolve(chain.first { $0.n == holder }?.node["/V"])
+            var rect = ""
+            if case .array(let r)? = file.resolve(node["/Rect"]) { rect = r.compactMap { file.resolve($0)?.text.flatMap(Double.init) }.map { "\(Int($0.rounded()))" }.joined(separator: " ") }
+            key = chain.compactMap { file.resolve($0.node["/T"])?.string }.joined(separator: "\n") + "|" + on + "|" + rect
+        }
+
+        /// The file says something else than `isOn`, or says it in PDFKit's way.
+        func isMisstated(_ isOn: Bool) -> Bool {
+            !hasStates || node["/V"]?.bytes != nil || value?.bytes != nil || (node["/AS"]?.text ?? "/Off") != (isOn ? on : "/Off")
+        }
+
+        func siblingIsOn(_ ticks: [Bool], _ widgets: [Int], _ file: PDFObjects) -> Bool {
+            zip(widgets, ticks).contains { $1 && file.object($0)?.node["/Parent"]?.reference == field }
         }
     }
 }

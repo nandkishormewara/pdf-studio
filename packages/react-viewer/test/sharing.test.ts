@@ -16,10 +16,20 @@ class Room {
   seq = 0;
   links = new Set<Link>();
   refuse: string | null = null;
-  write(by: string, changes: { key: string; value: unknown }[]) {
+  write(by: string, changes: { key: string; value: unknown; only?: string[] }[]) {
     this.seq++;
-    for (const c of changes) this.items.set(c.key, { value: c.value, seq: this.seq, by });
-    return this.seq;
+    const merged: { key: string; value: unknown; seq: number }[] = [];
+    for (const c of changes) {
+      const was = this.items.get(c.key)?.value as Record<string, unknown> | null | undefined;
+      let { value } = c;
+      if (c.only && was && value) {
+        value = { ...was, ...Object.fromEntries(c.only.map((p) => [p, (c.value as Record<string, unknown>)[p]])) };
+        const text = (v: unknown) => JSON.stringify(Object.entries(v as object).filter(([, x]) => x !== undefined).sort());
+        if (text(value) !== text(c.value)) merged.push({ key: c.key, value, seq: this.seq });
+      }
+      this.items.set(c.key, { value, seq: this.seq, by });
+    }
+    return { seq: this.seq, ...(merged.length ? { merged } : {}) };
   }
   tell() { for (const l of this.links) l.update(); }
 }
@@ -63,7 +73,7 @@ class Link {
       } else if (m.type === 'ping') this.say({ type: 'pong' });
       else if (m.type === 'changes') {
         if (this.room.refuse || this.role === 'view') return this.say({ type: 'refused', n: m.n, error: this.room.refuse ?? 'view only' });
-        this.say({ type: 'saved', n: m.n, seq: this.room.write(this.me, m.changes) });
+        this.say({ type: 'saved', n: m.n, ...this.room.write(this.me, m.changes) });
         this.room.tell();
       }
     });
@@ -117,6 +127,28 @@ afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 const pass = (ms = 500) => vi.advanceTimersByTimeAsync(ms);
 
 describe('a shared document', () => {
+  it('keeps what two people change about the same mark at the same time', async () => {
+    const room = new Room();
+    room.write('', [{ key: 'a:m', value: mark('m', { comment: 'First' }) }]);
+    const [a, b] = [new User(room, { lag: () => 50 }), new User(room, { lag: () => 50 })];
+    await pass();
+    const rect = { x: 90, y: 90, w: 30, h: 40 };
+    a.set('m', { rect });
+    b.set('m', { comment: 'Second' });
+    b.set('m', { color: '#00ff00' });
+    await pass(2000);
+    for (const u of [a, b]) expect(u.marks.m).toMatchObject({ rect, comment: 'Second', color: '#00ff00' });
+    // also when one of them was away, and a property was taken away
+    a.link.cut();
+    a.set('m', { comment: undefined });
+    b.set('m', { strokeWidth: 7 });
+    await pass(5000);
+    expect(a.marks.m).toEqual(b.marks.m);
+    expect(a.marks.m).toMatchObject({ rect, strokeWidth: 7 });
+    expect(a.marks.m.comment).toBeUndefined();
+    expect(a.session.unsaved || b.session.unsaved).toBe(false);
+  });
+
   it('shows each person the other\'s marks, changes, deletions and form entries', async () => {
     const room = new Room();
     room.write('', [{ key: 'a:old', value: mark('old') }]);

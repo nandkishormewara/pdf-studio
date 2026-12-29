@@ -90,6 +90,7 @@ pdf-studio/
             ├── export.ts          exportPdf(), JSON helpers, download()
             ├── forms.ts           readPageInteractive(), collectFormData(), applyFormValues()
             ├── formBuilder.ts     addField(), changeField(), copyField(), removeField(); names and lines up new fields
+            ├── fieldText.ts       Draws form values Helvetica can't write (Hindi, Arabic…) into their fields
             ├── pages.ts           rotate/delete/move/insert/extract page operations
             ├── xfdf.ts            toXfdf(), fromXfdf()
             ├── search.ts          searchDocument()
@@ -669,7 +670,10 @@ one a person is connected to. Changes made through another worker are noticed wi
   then goes back over the user's own changes only.
 - Store actions are computed from the state at that moment (`edit` takes a function), so a change that arrives between a
   redraw and a click is kept.
-- For one mark, the last write wins. While a change is on its way, the server's older value for that mark is ignored.
+- A change to a mark carries the whole mark and, in `only`, the names of the properties the change is about. The server
+  puts those into the mark it has and keeps the rest (`merge` in `server/app/sharing.py`; text and its styling, and the
+  properties that describe the shape, go together). When the result is not what was sent, `saved` returns it as `merged`.
+  For one property, and for apps that don't send `only`, the last write wins. While a change is on its way, the server's older value for that mark is ignored.
 - `isValidMark` checks everything that comes in, as it is drawn and saved like the user's own marks.
 
 Messages from the client: `hello` (key, name, since), `changes` (n, changes), `here` (page, name), `ping`. From the
