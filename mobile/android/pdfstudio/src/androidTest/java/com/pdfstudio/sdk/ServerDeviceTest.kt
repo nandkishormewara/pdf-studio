@@ -66,6 +66,37 @@ class ServerDeviceTest {
         assertEquals(pdf.length(), out.length())
     }
 
+    @Test fun signsAndChecksSignatures() {
+        val pdf = scan(); val out = File(dir, "signed.pdf")
+        val report = android.util.Base64.encodeToString("""{"signer":"CN=Test","development":true}""".toByteArray(), android.util.Base64.NO_WRAP)
+        val (port, got) = answer("200 OK", pdf.readBytes(), "X-PDFStudio-Report: $report\r\n")
+        val options = PdfStudioServer.SignOptions("Asha", reason = "", page = 1, box = listOf(1.0, 2.0, 3.0, 4.5), image = byteArrayOf(65, 66), certify = true)
+        assertEquals(PdfStudioServer.SignReport("CN=Test", true), PdfStudioServer("http://127.0.0.1:$port").sign(pdf, out, options))
+        val sent = got()
+        assertTrue(sent.startsWith("POST /sign "))
+        for (part in listOf("name=\"signer_name\"\r\n\r\nAsha\r\n", "name=\"page\"\r\n\r\n1\r\n", "name=\"box\"\r\n\r\n[1.0,2.0,3.0,4.5]\r\n", "name=\"certify\"\r\n\r\ntrue\r\n", "Content-Type: image/png\r\n\r\nAB\r\n")) assertTrue(part, part in sent)
+        assertTrue("name=\"reason\"" !in sent)
+
+        val (port2, _) = answer("200 OK", """{"signatures":[{"field":"S1","intact":true,"valid":true,"trusted":true,"signer":"CN=Test","coverage":"ENTIRE_FILE","error":null},
+            {"field":"S2","intact":true,"valid":true,"trusted":true,"coverage":"ENTIRE_REVISION","modification_level":"OTHER","docmdp_ok":false},{"field":"S3","intact":true,"valid":true,"trusted":false,"coverage":"ENTIRE_FILE"}]}""".toByteArray())
+        val found = PdfStudioServer("http://127.0.0.1:$port2").verify(pdf)
+        assertEquals(listOf(SignatureCheck.State.GOOD, SignatureCheck.State.BAD, SignatureCheck.State.WARNING), found.map { it.state })
+        assertEquals(listOf(null, "Other content", null), found.map { it.laterChanges })
+    }
+
+    @Test fun aRunningServerSigns() {
+        val server = InstrumentationRegistry.getArguments().getString("server")
+        assumeTrue("no server given", server != null)
+        val out = File(dir, "signed.pdf")
+        PdfStudioServer(server!!).sign(scan(), out, PdfStudioServer.SignOptions("Asha", box = listOf(350.0, 40.0, 550.0, 104.0)))
+        assertTrue(PdfStudio.keepsSignatures(out))
+        assertEquals(SignatureCheck.State.GOOD, PdfStudioServer(server).verify(out).single().state)
+        // a mark added on the phone keeps the signature valid
+        val marked = File(dir, "signed-marked.pdf")
+        PdfStudio.writeAnnotations(out, PdfStudio.readAnnotations(out) + Annotation(id = "later", page = 0, kind = AnnotationKind.RECT, color = "#1f6feb", rect = Box(150.0, 50.0, 60.0, 60.0), author = "User 1"), marked)
+        PdfStudioServer(server).verify(marked).single().let { assertTrue(it.intact && it.valid); assertEquals("Comments or markup", it.laterChanges) }
+    }
+
     @Test fun errorsSayWhatTheServerSaid() {
         val (port, _) = answer("400 Bad Request", """{"error": "OCR language(s) not installed: xx"}""".toByteArray())
         val e = assertThrows(PdfStudioServerException::class.java) { PdfStudioServer("http://127.0.0.1:$port").recognizeText(scan(), File(dir, "x.pdf"), listOf("xx")) }

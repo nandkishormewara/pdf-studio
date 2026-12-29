@@ -44,7 +44,7 @@ struct ContentView: View {
                 } header: {
                     Text("PDF Studio server (optional)")
                 } footer: {
-                    Text("With a server, the editor can apply redaction marks and recognise text on scanned pages (run server/run.sh on this Mac for the simulator).")
+                    Text("With a server, the editor can apply redaction marks, recognise text on scanned pages, and sign documents (run server/run.sh on this Mac for the simulator).")
                 }
                 Section {
                     NavigationLink("Reviewer-checked copy") { CheckedCopyScreen() }

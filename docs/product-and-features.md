@@ -68,7 +68,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | Keyboard use and screen readers | ✅ | ◐ | ◐ | Web audited with axe-core; mobile relies on PDFKit / Compose defaults |
 | OCR (160+ languages) | ✅ server | ✅ server | ✅ server | iOS: *Recognise text…* in the share menu. Android: *Read scans…* in the search bar |
 | True redaction | ✅ server | ✅ server | ✅ server | iOS and Android: draw marks, then *Apply* through a configured PDF Studio server (`StudioDocument.applyRedactions`, `PdfStudio.applyRedactions`); the result opens as a new “…-redacted.pdf” |
-| Digital signatures (PAdES): sign, verify, tamper detection | ✅ server | — | — | |
+| Digital signatures (PAdES): sign, verify, tamper detection | ✅ server | ✅ server | ✅ server | iOS and Android: `StudioDocument.sign` and `verifySignatures`, `PdfStudioServer.sign` and `verify`; the viewers offer both when a server is set |
 | Changes to a signed PDF keep the signature valid | ✅ | ✅ | ✅ | Marks and form values only, where the signature allows them |
 | Optimise for web (linearize, shrink images) | ✅ server | — | — | |
 | Extract text: plain, lines and words with positions and fonts (JSON), word table (CSV) | ✅ (+ server) | ✅ | ✅ | Same JSON on every platform; positions in page units |
@@ -200,7 +200,7 @@ The web app can add form fields to any PDF, and change or remove the ones it has
 | Comparing PDFs | Only the text of the pages is compared: not annotations, form entries, pictures or formatting (a word that only became bold is not a change). Pages without text need OCR first, or *Overlay*. Text that moved to another place is shown as removed and added. Thai, Lao and Khmer are compared in runs between spaces, not word by word. *Overlay* does not line up pages that were shifted or scanned at an angle | Compare formatting; align pages before laying them on top of each other |
 | SDK error messages | A few low-level messages (e.g. "This file is not valid XFDF.") are English only | Route them through translations |
 | Accessibility | Automated audit clean and keyboard tested; no full screen-reader session yet | VoiceOver / NVDA pass |
-| iOS and Android | No reading modes from the web's *Page layout*, no layer list, no embedded image or font export, no signing | Port, or call the server |
+| iOS and Android | No reading modes from the web's *Page layout*, no layer list, no embedded image or font export. On Android a digital signature can't show a drawn signature from the viewer, only through `PdfStudioServer.sign` | Port, or call the server |
 
 ## 7. Not built
 
