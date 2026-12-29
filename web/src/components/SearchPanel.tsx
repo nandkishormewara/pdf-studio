@@ -50,21 +50,22 @@ export function SearchPanel({ doc, hits, active, onResults, onActivate, onRedact
           ref={inputRef}
           value={query}
           placeholder={t('Search document')}
+          aria-label={t('Search document')}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') step(e.shiftKey ? -1 : 1);
             e.stopPropagation();
           }}
         />
-        <button onClick={() => step(-1)} disabled={!hits.length} title={t('Previous (Shift+Enter)')}>↑</button>
-        <button onClick={() => step(1)} disabled={!hits.length} title={t('Next (Enter)')}>↓</button>
+        <button onClick={() => step(-1)} disabled={!hits.length} title={t('Previous (Shift+Enter)')} aria-label={t('Previous (Shift+Enter)')}>↑</button>
+        <button onClick={() => step(1)} disabled={!hits.length} title={t('Next (Enter)')} aria-label={t('Next (Enter)')}>↓</button>
       </div>
       <div className="search-opts">
         <label><input type="checkbox" checked={opts.caseSensitive} onChange={() => toggle('caseSensitive')} /> {t('Match case')}</label>
         <label><input type="checkbox" checked={opts.wholeWord} onChange={() => toggle('wholeWord')} /> {t('Whole word')}</label>
         <label><input type="checkbox" checked={opts.regex} onChange={() => toggle('regex')} /> {t('Regex')}</label>
       </div>
-      <div className="search-count">
+      <div className="search-count" role="status">
         {busy ? t('Searching…') : query ? t('{current} of {total} results', { current: hits.length ? active + 1 : 0, total: `${hits.length}${hits.length >= 2000 ? '+' : ''}` }) : ''}
       </div>
       {onRedact && hits.length > 0 && (
@@ -77,10 +78,10 @@ export function SearchPanel({ doc, hits, active, onResults, onActivate, onRedact
           const [before, rest = ''] = h.context.split('\u0001');
           const [match, after] = rest.split('\u0002');
           return (
-            <li key={i} className={i === active ? 'active' : ''} onClick={() => onActivate(i)}>
+            <li key={i} className={i === active ? 'active' : ''}><button aria-current={i === active} onClick={() => onActivate(i)}>
               <small>{t('Page {n}', { n: h.page + 1 })}</small>
               <span>{before}<mark>{match}</mark>{after}</span>
-            </li>
+            </button></li>
           );
         })}
       </ol>

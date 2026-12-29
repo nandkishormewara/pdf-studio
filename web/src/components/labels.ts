@@ -11,3 +11,7 @@ export const LABELS: Record<Annotation['kind'], string> = {
 export const FIELD_LABELS: Record<FieldType, string> = {
   text: 'Text field', checkbox: 'Checkbox', radio: 'Radio button', select: 'Dropdown', listbox: 'List', signature: 'Signature field',
 };
+
+export const COLOR_LABELS = {
+  yellow: 'Yellow', green: 'Green', lightBlue: 'Light blue', pink: 'Pink', red: 'Red', blue: 'Blue', black: 'Black', purple: 'Purple',
+};

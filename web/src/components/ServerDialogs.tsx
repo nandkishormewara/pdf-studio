@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { defaultLanguages } from '../sdk/server';
 import type { ServerHealth, SignatureCheck } from '../sdk/server';
 import { useT } from '../i18n';
+import { useDialog } from './useDialog';
 
 const LANG_NAMES: Record<string, string> = {
   eng: 'English', hin: 'Hindi', mar: 'Marathi', guj: 'Gujarati', ben: 'Bengali', tam: 'Tamil', tel: 'Telugu',
@@ -13,14 +14,11 @@ const LANG_NAMES: Record<string, string> = {
 const FEATURED = ['eng', 'hin', 'mar', 'guj', 'ben', 'tam', 'tel', 'kan', 'mal', 'pan', 'urd', 'san'];
 
 export function Modal({ title, children, onClose, actions }: { title: string; children: ReactNode; onClose: () => void; actions: ReactNode }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const box = useRef<HTMLDivElement>(null);
+  useDialog(box, onClose);
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+      <div className="modal" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         <h2>{title}</h2>
         <div className="modal-body">{children}</div>
         <div className="modal-actions"><span className="spacer" />{actions}</div>

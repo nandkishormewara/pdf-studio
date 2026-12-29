@@ -19,6 +19,7 @@ const Thumb = memo(function Thumb({ pdf, index, size, active, onClick, count, la
   pdf: PDFDocumentProxy; index: number; size: PageSize; active: boolean; onClick: () => void; count: number;
   layerConfig: LayerConfig | null; layerHash: string;
 }) {
+  const t = useT();
   const ref = useRef<HTMLCanvasElement>(null);
   const [seen, setSeen] = useState(false);
   const scale = WIDTH / size.width;
@@ -46,12 +47,14 @@ const Thumb = memo(function Thumb({ pdf, index, size, active, onClick, count, la
     // eslint-disable-next-line react-hooks/exhaustive-deps -- layerHash stands for layerConfig's (mutable) state
   }, [seen, pdf, index, scale, layerHash]);
 
+  const marks = count > 0 ? t('{n} annotation(s)', { n: count }) : '';
   return (
-    <button className={`thumb ${active ? 'active' : ''}`} onClick={onClick} aria-label={`Page ${index + 1}`}>
+    <button className={`thumb ${active ? 'active' : ''}`} onClick={onClick} aria-current={active ? 'page' : undefined}
+      aria-label={`${t('Page {n}', { n: index + 1 })}${marks && `, ${marks}`}`}>
       <canvas ref={ref} style={{ width: WIDTH, height: size.height * scale }} />
       <span>
         {index + 1}
-        {count > 0 && <em title={`${count} annotations`}>{count}</em>}
+        {count > 0 && <em title={marks}>{count}</em>}
       </span>
     </button>
   );
@@ -98,7 +101,7 @@ export function Thumbnails({ pdf, sizes, current, onSelect, counts, actions, bus
           onDragEnd={() => { setDragFrom(null); setDropAt(null); }}
         >
           <Thumb pdf={pdf} index={i} size={s} active={i === current} onClick={() => onSelect(i)} count={counts.get(i) ?? 0} layerConfig={layerConfig} layerHash={layerHash} />
-          <div className="thumb-actions" role="toolbar" aria-label={`Page ${i + 1} actions`}>
+          <div className="thumb-actions" role="toolbar" aria-label={t('Page {n}', { n: i + 1 })}>
             <button className="icon" title={t('Rotate left')} disabled={busy} onClick={() => actions.rotate(i, false)}><Icon name="rotl" size={14} /></button>
             <button className="icon" title={t('Rotate right')} disabled={busy} onClick={() => actions.rotate(i, true)}><Icon name="rotr" size={14} /></button>
             <button className="icon" title={t('Insert blank page after')} disabled={busy} onClick={() => actions.insertBlank(i + 1)}><Icon name="plus" size={14} /></button>
