@@ -17,6 +17,11 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - Arabic: clearer words for redaction, signatures and timestamps. Thanks to @zeyadsleem.
 - For code: `addField`, `changeField`, `copyField` and `removeField` in the web app's source (`web/src/sdk/formBuilder.ts`).
 
+### Server
+- **Redaction keeps the page.** Only the letters, drawings and image pixels under a mark are removed. The rest of the page
+  stays sharp and searchable, and the file stays small. The server checks each page afterwards. When it isn't certain that
+  nothing is left under a mark, the page becomes an image, as before.
+
 ### Live collaboration (server, web app, iOS and Android)
 - When two people change the same mark, both changes are kept: one can move it while the other writes a comment. For the
   same property, the later change stays. Update the server as well; with an older server the later change replaces the mark.

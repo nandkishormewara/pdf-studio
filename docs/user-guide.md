@@ -289,8 +289,12 @@ What happens:
 
 - The content under each mark is **deleted from the file**. It is not just covered with a box, so it
   can't be copied, searched or recovered.
-- Pages with marks are turned into images. With *Keep the rest of the redacted pages searchable* on,
-  their remaining text is recognised again.
+- The rest of the page stays as it is: text, links and pictures. Lines and boxes are cut at the mark, and in a
+  picture the marked part is painted over.
+- Where that can't be done with certainty, the page becomes an image. This happens for example when a curved drawing or
+  an unusual font lies under a mark. With *Make pages that become an image searchable* on, their remaining text is
+  recognised again.
+- A mark shows how much space the removed text took. Make the mark longer if the length alone could give it away.
 - Annotations and form fields touching a mark are removed.
 - *Also remove hidden information* clears the title, author and other properties, metadata,
   scripts and attachments.

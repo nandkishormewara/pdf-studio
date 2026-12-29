@@ -30,7 +30,7 @@ async def lifespan(_: FastAPI):
         task.cancel()
 
 
-app = FastAPI(lifespan=lifespan, title="PDF Studio server", version="0.7.0")
+app = FastAPI(lifespan=lifespan, title="PDF Studio server", version="0.8.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.allowed_origins if o.strip()],
@@ -187,7 +187,7 @@ async def redact_route(
         pdf, report = await run_in_threadpool(redact.redact_pdf, data, by_page, texts=texts, sanitize=flag(sanitize, True), ocr_languages=langs)
     return pdf_response(pdf, "redacted.pdf", {
         "pages": report.pages, "regions": report.regions, "annotationsRemoved": report.annotations_removed,
-        "sanitized": report.sanitized, "ocrPages": report.ocr_pages,
+        "sanitized": report.sanitized, "ocrPages": report.ocr_pages, "imagePages": report.image_pages,
     })
 
 

@@ -76,7 +76,7 @@ class PdfStudioServer(baseUrl: String) {
     }
 
     /**
-     * `POST /redact`: a copy of [source] without the content under [regions]; the pages they are on become pictures. [sanitize]
+     * `POST /redact`: a copy of [source] without the content under [regions]; a page where the rest can't be kept as it is becomes a picture. [sanitize]
      * also removes metadata, scripts, attachments and other hidden information. [ocrLanguages] make the rest of those pages
      * searchable again. Send a file without redaction annotations; [PdfStudio.applyRedactions] does that.
      */
