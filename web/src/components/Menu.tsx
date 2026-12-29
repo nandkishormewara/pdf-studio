@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
-const ITEMS = '[role^="menuitem"]:not(:disabled)';
+const ITEMS = ':is([role^="menuitem"], input, form button):not(:disabled)';
 
 /**
  * Small dropdown menu that closes on outside click / Escape.

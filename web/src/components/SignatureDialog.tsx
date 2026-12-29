@@ -1,4 +1,5 @@
 import { useT } from '../i18n';
+import { useDialog } from './useDialog';
 import { useEffect, useRef, useState } from 'react';
 
 interface Props {
@@ -55,11 +56,8 @@ export function SignatureDialog({ onSave, onClose }: Props) {
     ctx.fillText(name, 20 * dpr, (H / 2) * dpr);
   }, [mode, name, color]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const box = useRef<HTMLDivElement>(null);
+  useDialog(box, onClose);
 
   const pos = (e: React.PointerEvent) => {
     const r = canvasRef.current!.getBoundingClientRect();
@@ -68,15 +66,15 @@ export function SignatureDialog({ onSave, onClose }: Props) {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('Create signature')}>
+      <div className="modal" ref={box} tabIndex={-1} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t('Create signature')}>
         <h2>{t('Create signature')}</h2>
         <div className="tabs">
-          <button className={mode === 'draw' ? 'on' : ''} onClick={() => { setMode('draw'); clear(); }}>{t('Draw')}</button>
-          <button className={mode === 'type' ? 'on' : ''} onClick={() => setMode('type')}>{t('Type')}</button>
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} title={t('Ink colour')} />
+          <button className={mode === 'draw' ? 'on' : ''} aria-pressed={mode === 'draw'} onClick={() => { setMode('draw'); clear(); }}>{t('Draw')}</button>
+          <button className={mode === 'type' ? 'on' : ''} aria-pressed={mode === 'type'} onClick={() => setMode('type')}>{t('Type')}</button>
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} title={t('Ink colour')} aria-label={t('Ink colour')} />
         </div>
         {mode === 'type' && (
-          <input className="sig-name" placeholder={t('Type your name')} value={name} autoFocus
+          <input className="sig-name" placeholder={t('Type your name')} aria-label={t('Type your name')} value={name} autoFocus
             onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
         )}
         <canvas

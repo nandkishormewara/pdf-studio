@@ -178,7 +178,8 @@ button.edit-line:hover:not(:disabled), button.edit-line:focus-visible { border-c
 .search-opts label { display: flex; gap: 4px; align-items: center; }
 .search-count { font-size: 12px; color: var(--muted); margin-bottom: 6px; min-height: 16px; }
 .search-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.search-results li { padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.search-results li { border-radius: 6px; }
+.search-results li button { display: block; width: 100%; padding: 6px 8px; border: none; background: none; color: inherit; font-size: 13px; text-align: start; white-space: normal; }
 .search-results li:hover { background: var(--surface-2); }
 .search-results li.active { background: var(--accent-soft); }
 .search-results small { display: block; color: var(--muted); font-size: 11px; }
@@ -188,6 +189,7 @@ button.edit-line:hover:not(:disabled), button.edit-line:focus-visible { border-c
 .comment { border: 1px solid var(--border); border-radius: 8px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
 .comment.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .comment-head { display: flex; align-items: center; gap: 6px; }
+.comment-head .linkish { font-size: inherit; font-weight: 700; color: inherit; padding: 0; }
 .comment-head small { color: var(--muted); font-size: 11px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .comment-head .swatch { width: 12px; height: 12px; flex: none; }
 .comment .quote { margin: 0; padding-inline-start: 8px; border-inline-start: 3px solid var(--border); white-space: pre-wrap; color: var(--muted); }
@@ -341,6 +343,7 @@ select.lang { max-width: 130px; }
 /* Accessibility */
 .skip-link { position: absolute; inset-inline-start: 8px; top: -48px; z-index: 1000; padding: 8px 12px; background: var(--accent); color: var(--on-accent); border-radius: 6px; }
 .skip-link:focus { top: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .annot:focus { outline: none; }
 .annot:focus-visible > * { filter: drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent)); }
 
