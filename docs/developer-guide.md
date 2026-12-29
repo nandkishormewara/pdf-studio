@@ -55,11 +55,10 @@ pdf-studio/
 └── web/
     ├── index.html
     ├── scripts/
-    │   ├── i18n-check.mjs   Finds untranslated screen texts (TypeScript AST)
-    │   └── translations.py  English → Hindi / Arabic / Malay table; writes src/i18n/{hi,ar,ms}.ts
+    │   └── i18n-check.mjs   Finds untranslated screen texts (TypeScript AST)
     └── src/
         ├── main.tsx         React entry (wraps App in I18nProvider)
-        ├── i18n/            index.tsx (useT, useLanguage, I18nProvider), hi.ts, ar.ts, ms.ts (generated)
+        ├── i18n/            index.tsx (LANGUAGES, useT, useLanguage, I18nProvider) and one JSON file per language, loaded when it is chosen
         ├── App.tsx          Shell: toolbars, menus, panels, document lifecycle, export/import
         ├── App.css          Component styles (light/dark tokens in index.css)
         ├── state/
@@ -263,7 +262,7 @@ Coordinates sent to the server are PDF user space. Convert from page units with
 6. **Import:** if third-party files use that subtype, add it to `IMPORTABLE` and `rawToAnnotations`.
 7. **Exchange:** map it in `TAG` and in the `fromXfdf` switch in `sdk/xfdf.ts`.
 8. **Labels:** add it to `LABELS` in `CommentsPanel.tsx`.
-9. **Translations:** add any new screen text to `web/scripts/translations.py`, run it, then `npm run i18n:check -- --strict`.
+9. **Translations:** add any new screen text to every file in `web/src/i18n/`, then `npm run i18n:check -- --strict --write`, which also sorts the files. For a new language add `xx.json` and a line in `LANGUAGES`.
 10. **Docs:** update the [user guide](user-guide.md), the feature table in [product and features](product-and-features.md) and the file-format section below.
 
 TypeScript's exhaustive `Record<AnnotationKind, …>` maps will point out most of the places you missed.
