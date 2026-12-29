@@ -64,7 +64,8 @@ server/.venv/bin/python server/tests/make_tables_fixture.py
 - Keep each pull request to one change, with a short description of what it does and how you tested it.
 - Add or update tests for behaviour you change.
 - Update the docs in `docs/` when you change a public API or a user-visible feature.
-- New text in the web app needs translations in `web/src/i18n/` (`npm run i18n:check` lists what's missing).
+- New text in the web app needs translations in `web/src/i18n/`, one JSON file per language (`npm run i18n:check -- --missing` lists what's missing).
+- You can correct a translation right in its file. You don't need to run anything. A new language needs a file and a line in `web/src/i18n/index.tsx`.
 - Use made-up data in tests and samples (for example John Doe, User 1). Never use real people's names or
   documents.
 - New dependencies must have a permissive licence (MIT, BSD, Apache-2.0 or similar), and their licence

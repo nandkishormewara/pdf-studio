@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import { I18nProvider } from './i18n'
+import { I18nProvider, loadInitial } from './i18n'
 import { harfBuzzShaper } from './sdk/hbShaper'
 import { setTextShaper } from './sdk/unicodeText'
 import devanagariRegular from '@expo-google-fonts/noto-sans-devanagari/400Regular/NotoSansDevanagari_400Regular.ttf?url'
@@ -21,10 +21,10 @@ setTextShaper(harfBuzzShaper({
   hebrew: { regular: hebrewRegular, bold: hebrewBold, name: 'NotoSansHebrew' },
 }))
 
-createRoot(document.getElementById('root')!).render(
+void loadInitial().then((initial) => createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <I18nProvider>
+    <I18nProvider initial={initial}>
       <App />
     </I18nProvider>
   </StrictMode>,
-)
+))
