@@ -29,6 +29,8 @@ internal object Documents {
         }
 
     /** What the owner allows; everything for an unprotected file, or one opened with the owner password. */
+    fun isProtected(file: File, password: String): Boolean = load(file, password).use { it.isEncrypted }
+
     fun permissions(doc: PDDocument): Set<PdfPermission> {
         val p = doc.currentAccessPermission
         if (!doc.isEncrypted || p.isOwnerPermission) return PdfPermission.entries.toSet()

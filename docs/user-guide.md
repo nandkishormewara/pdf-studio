@@ -383,6 +383,8 @@ Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's 
 - **Compare with another PDF…** (share menu): lists the changed text and marks it in both, or lays the pages on top of each other.
 - **Edit pages…** (share menu): rotate, move, delete, extract and insert pages. Every step can be undone.
 - **Recognise text…** (share menu, when the app uses a PDF Studio server): makes scanned pages searchable.
+- **Sign digitally…** and **Check signatures…** (share menu, when the app uses a PDF Studio server): the same as
+  [on the web](#digital-signatures). After signing you work on the signed copy: share it to keep it.
 - **Shared documents** (when the app opens sharing links): a bar above the page shows who else is there. Tap it to see
   everyone, go to the page someone is on, or **Leave**. Your marks and form entries appear for the others as you make
   them, and undo takes back only your own. **Connecting…** means the connection is down: keep working and leave the
@@ -409,6 +411,8 @@ Apps that embed PDF Studio's Android SDK use its viewer.
   server, tap **Apply … redactions**, read the summary and confirm. The document is sent to the server and comes back
   without the marked content, as [described for the web](#redaction-permanently-removing-content). You then work on the
   redacted copy: tap **Save** to keep it. The original file stays as it was.
+- **Sign digitally…** and **Check signatures…** (in **Pages**, when the app uses a PDF Studio server): the same as
+  [on the web](#digital-signatures). After signing you work on the signed copy: tap **Save** to keep it.
 - **Form** (shown when the file has form fields): fill text boxes, tick boxes and pick options, then **Apply**; the
   values appear on the page and are saved with the copy.
 - **Shared documents** (when the app opens sharing links): a bar above the page shows who else is there. Tap it to see
