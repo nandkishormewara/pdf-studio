@@ -1,6 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import type { PageViewport } from 'pdfjs-dist';
-import { applyFormValues, markNeedAppearances } from './forms';
+import { applyFormValues, markNeedAppearances, redrawField } from './forms';
 import { writeDefaultLayerState } from './layers';
 import type { LayerState } from './layers';
 import { reviseAnnotations, writeAnnotations } from './pdfAnnots';
@@ -100,8 +100,7 @@ function fillForms(doc: PDFDocument, opts: ExportOptions, warnings: string[]) {
   for (const field of form.getFields()) {
     if (!form.fieldIsDirty(field.ref)) continue;
     try {
-      field.defaultUpdateAppearances(font);
-      form.markFieldAsClean(field.ref);
+      redrawField(form, field, font);
     } catch {
       undrawable.push(field.getName());
     }

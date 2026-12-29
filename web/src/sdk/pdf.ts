@@ -39,6 +39,8 @@ export interface LoadedDoc {
   viewports: PageViewport[];
   /** SHA-256 of the opened bytes, used as the autosave key */
   key: string;
+  /** set on versions whose pages can stay on screen while this one replaces them: the `key` of the version before them */
+  viewKey?: string;
 }
 
 /** `LoadedDoc.signature` of a file without signatures */

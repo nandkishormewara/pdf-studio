@@ -192,7 +192,7 @@ On a phone or tablet, open the link in an app that uses PDF Studio's viewer and 
 Save a copy with **Save ▸ Download** when you need one: the server deletes a shared document that nobody has opened for
 7 days (your server may use another time).
 
-Changing pages, editing text, OCR, applying redactions and digital signing are off while a document is shared.
+Changing pages, editing text, building a form, OCR, applying redactions and digital signing are off while a document is shared.
 
 ## Extracting text, tables, images and fonts
 
@@ -228,6 +228,22 @@ Text does not wrap: a line that becomes a little too long is made narrower, and 
 font lacks a letter, that word is written in a similar standard font. Lines with a dashed outline can't be changed; point at one to see why.
 
 A scanned page is a picture, so it has no lines to edit. To hide something for good, use redaction instead.
+
+## Building a form
+
+Turn any PDF into a form that people can fill in. To begin from nothing, choose **Start with a blank page** on the opening screen.
+
+1. Choose **Build a form** (F) in the tool bar.
+2. Pick a kind of field: **Text field**, **Checkbox**, **Radio button**, **Dropdown** or **Signature field**.
+3. Drag on the page to draw it, or click to place one of the usual size. It is named after the words printed next to it.
+4. Set the details on the right: the name, a description for screen readers, *Required*, *Read only*, the border, the options of a dropdown, the text size and so on.
+5. Choose **Fill in the form** to try it, then **Save ▸ Download with editable annotations**.
+
+- **Move** a field by dragging it, or with the arrow keys (Shift: 10 times as far). **Resize** it with the handle at its corner, or with Alt and the arrow keys. Edges snap to those of other fields. Hold Alt while dragging to turn that off.
+- **Radio buttons** drawn one after the other form a group, in which only one can be chosen. **Start a new group** begins the next question.
+- **Duplicate** makes a copy just below. **Delete field** or the Delete key removes a field. **Undo** covers all of it.
+- A dot in a name makes a group: `address.city` and `address.country` belong together in exported form data.
+- Fields that were already in the PDF can be changed in the same way.
 
 ## Comparing two PDFs
 
@@ -322,7 +338,7 @@ Everything can be done without a mouse. Press **Tab** once on a new page to see 
 | ← → ↑ ↓ (annotation focused) | Move it by one step; with Shift by ten |
 | Enter (annotation focused) | Edit a text box, or open its comment |
 | Enter / ↓ on a menu button, then ↑ ↓ Home End | Open a menu and move through it; Esc closes it |
-| V H U K T N P R O L A S G M X E | Select tools (see tables above; X = redact, E = edit the text of the PDF) |
+| V H U K T N P R O L A S G M X E F | Select tools (see tables above; X = redact, E = edit the text of the PDF, F = build a form) |
 | Esc | Back to Select / cancel a shape in progress |
 | Delete, Backspace | Delete selected annotation |
 | Ctrl/⌘ Z, Ctrl/⌘ Shift Z (or Ctrl Y) | Undo, redo |

@@ -13,6 +13,7 @@ const PATHS: Record<string, string> = {
   ink: 'M3 17c3-5 5-9 7-9s0 8 3 8 3-6 5-6 2 3 3 4',
   freetext: 'M5 6V4h14v2M12 4v16M9 20h6',
   edittext: 'M4 6V4h11v2M9.5 4v13M7 17h5M14 20l1-3.5 5-5 2.5 2.5-5 5z',
+  formedit: 'M3 6h18v5H3zM6 8v1M3 15h8M3 19h6M18 14v7M14.5 17.5h7',
   note: 'M5 4h14v11l-5 5H5zM14 20v-5h5',
   stamp: 'M9 4h6l-1 7h4l1 4H5l1-4h4zM5 19h14',
   signature: 'M3 17c2-1 3-6 5-6s0 6 2 6 3-4 4-4 1 3 3 3M15 20h6M17 5l2 2-7 7-3 1 1-3z',
@@ -52,6 +53,10 @@ const PATHS: Record<string, string> = {
   spread: 'M2 5h9v14H2zM13 5h9v14h-9z',
   prev: 'M15 18l-6-6 6-6',
   next: 'M9 18l6-6-6-6',
+  checkbox: 'M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5',
+  radio: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+  dropdown: 'M3 7h18v10H3zM14 11l2 2 2-2',
+  textfield: 'M3 7h18v10H3zM6.5 10v4',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
 };
 
