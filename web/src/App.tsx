@@ -46,7 +46,7 @@ import type { BuildResult, FieldChange, FormBuilderError, NewFieldType } from '.
 import type { FormBuildContext } from './components/FormBuildLayer';
 import { FieldPanel } from './components/FieldPanel';
 import { FIELD_LABELS } from './components/labels';
-import type { EditableLine, EditTextError, TextEditSession } from './sdk/editText';
+import type { EditableBlock, EditTextError, TextEditSession, TextLook } from './sdk/editText';
 import './App.css';
 import { LANGUAGES, useLanguage, useT } from './i18n';
 
@@ -593,27 +593,33 @@ export default function App() {
     if (textSession.current?.doc !== d) textSession.current = { doc: d, session: import('./sdk/editText').then((m) => m.TextEditSession.open(d.bytes)) };
     return textSession.current.session;
   }, []);
-  const textLines = useCallback(async (i: number) => (doc && !doc.partial ? (await openTextSession(doc)).lines(i) : []), [doc, openTextSession]);
+  const textLines = useCallback(async (i: number) => {
+    if (!doc || doc.partial) return { blocks: [], lines: [] };
+    const s = await openTextSession(doc);
+    return { blocks: s.blocks(i), lines: s.lines(i) };
+  }, [doc, openTextSession]);
   const editMessage = (e: unknown): string => {
     const { code, chars } = e as Partial<EditTextError>;
     switch (code) {
       case 'too-long': return t('This text is too long for the line. Shorten it, or put part of it on another line.');
+      case 'no-room': return t('There is no room for this much text here. Shorten it, or choose a smaller size.');
       case 'no-font': return t('These characters can\'t be written into this PDF: {chars}', { chars: chars ?? '' });
       case 'line-break': return t('A line can\'t contain a line break.');
       case 'changed': return t('The document has changed. Try again.');
       default: return errMsg(e);
     }
   };
-  const writeText = async (i: number, line: EditableLine, text: string): Promise<string | null> => {
+  const writeText = async (i: number, was: { block: EditableBlock } | { line: number; text: string }, text: string, look: TextLook): Promise<string | null> => {
     if (!doc || stillLoading() || fileLocked()) return '';
     if (doc.signature.signed && !window.confirm(t('This document is digitally signed. Changing its text makes the signature invalid. Continue?'))) return '';
     if (!await allowed('modify')) return '';
     try {
-      const res = await (await openTextSession(doc)).replace(i, line.id, line.text, text);
+      const session = await openTextSession(doc);
+      const res = 'block' in was ? await session.replaceBlock(i, was.block.id, was.block.text, text, look) : await session.replace(i, was.line, was.text, text);
       const loaded = { ...await loadPdf(res.bytes, doc.name, askPassword(doc.name)), security: doc.security };
       showDoc(loaded, [...store.annotations, ...loaded.imported], true, true);
-      if (res.substitute) setNotice(t('The PDF\'s own font lacks some of these characters, so part of the line is in {font}.', { font: res.substitute }));
-      else if (res.narrowed < 1) setNotice(t('The line was made narrower to fit.'));
+      if (res.substitute && !('family' in look || 'bold' in look || 'italic' in look)) setNotice(t('The PDF\'s own font lacks some of these characters, so part of the text is in {font}.', { font: res.substitute }));
+      else if (res.narrowed < 1) setNotice(t('The text was made narrower to fit.'));
       return null;
     } catch (e) {
       textSession.current = null; // a session is good for one change
@@ -622,7 +628,7 @@ export default function App() {
   };
   const writeTextRef = useRef(writeText);
   useEffect(() => { writeTextRef.current = writeText; });
-  const saveText = useCallback((i: number, line: EditableLine, text: string) => writeTextRef.current(i, line, text), []);
+  const saveText = useCallback((...a: Parameters<typeof writeText>) => writeTextRef.current(...a), []);
 
   // ------------------------------------------------------------ building a form
   const [buildKind, setBuildKind] = useState<NewFieldType | null>('text');
@@ -1172,7 +1178,7 @@ export default function App() {
         : tool === 'perimeter' || tool === 'area' ? t('Click to add points, double-click to finish, Esc to cancel.')
           : tool === 'distance' ? t('Drag between two points to measure.')
             : tool === 'redact' ? t('Drag over content to remove. Nothing is removed until Tools ▸ Apply redactions.')
-            : tool === 'edittext' ? t('Click a line to change its text.')
+            : tool === 'edittext' ? t('Click a paragraph or line to change its text.')
             : tool === 'formedit' ? (buildKind ? t('Drag on the page to add a field. Click a field to change it, or drag it to move it.') : t('Click a field to change it, or drag it to move it.'))
             : tool === 'select' ? '' : t('Click or drag on the page.');
 

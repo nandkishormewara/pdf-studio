@@ -11,6 +11,9 @@ All notable changes are listed here. The project follows [semantic versioning](h
   already in a PDF can be changed too. Every step can be undone. The result can be filled in with PDF Studio on the web,
   iOS and Android, and in other PDF readers. It runs in the browser, without the server.
 - **Start with a blank page** on the opening screen makes an empty A4 document.
+- **Edit whole paragraphs.** *Edit the text of the PDF* now opens a paragraph as a whole, and its words go into lines again
+  after a change. Alignment, indent and line spacing stay. The size, colour and font can be changed too. *Only this line*
+  changes a single line as before. In dark mode, pointing at a line no longer hides its text.
 - Filling in a field no longer changes its font, and text that fits itself to the box keeps doing so when it is changed later.
 - Forms filled in with Hindi, Arabic, Hebrew or other text can be flattened. The text is drawn in the field with an embedded
   font, so it looks the same in every reader. Values that an older copy left to the reader are drawn when flattening.

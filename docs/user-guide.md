@@ -219,13 +219,17 @@ with broken words. The server's extraction reads those better (ask your administ
 
 ## Correcting the text of a PDF
 
-1. Choose **Edit the text of the PDF** (E) in the tool bar. Every line that can be changed gets a blue outline.
-2. Click a line, or reach it with Tab and press Enter. Correct the text and choose **Save text** (Enter). **Cancel** (Esc) leaves it as it was.
-3. Clear the text and choose **Delete line** to remove the line.
-4. **Undo** brings the earlier text back.
+1. Choose **Edit the text of the PDF** (E) in the tool bar. Every paragraph, and every line that stands alone, gets a blue outline.
+2. Click one, or reach it with Tab and press Enter. Correct the text and choose **Save text** (Ctrl/⌘+Enter, for a single line also Enter). **Cancel** (Esc) leaves it as it was.
+3. Set another **Size**, **Colour** or **Font**, or bold and italic, for the whole paragraph if you like.
+4. Clear the text and choose **Delete paragraph** or **Delete line** to remove it.
+5. **Undo** brings the earlier text back.
 
-Text does not wrap: a line that becomes a little too long is made narrower, and a much longer one has to be shortened. If the PDF's
-font lacks a letter, that word is written in a similar standard font. Lines with a dashed outline can't be changed; point at one to see why.
+The words of a paragraph go into lines again from your change on. Enter starts a new line. A paragraph can grow into the free space
+below it, but never over other text or drawings. When there is too little room it is made a little narrower, and beyond that you have
+to shorten it. What is below the paragraph stays where it is. To change one line and leave the others alone, choose **Only this line**.
+
+If the PDF's font lacks a letter, that word is written in a similar standard font. Lines with a dashed outline can't be changed; point at one to see why.
 
 A scanned page is a picture, so it has no lines to edit. To hide something for good, use redaction instead.
 
@@ -377,7 +381,7 @@ Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's 
   rectangle, ellipse, line, arrow, stamp, signature and redaction marks, with colour, undo and redo. Tap an annotation
   with *Select* to move it, comment on it, set its review status or delete it.
 - **Edit text** (the last tool): every line that can be changed gets a blue outline. Tap one, correct it and tap **Save text**,
-  or tap **Delete line**. The limits are the same as [on the web](#correcting-the-text-of-a-pdf).
+  or tap **Delete line**. One line is changed at a time and text does not wrap; [the web app](#correcting-the-text-of-a-pdf) can change whole paragraphs.
 - Distance, perimeter and area can be measured, with a scale setting and calibration.
 - **Outline…** (share menu, when the document has one): tap an entry to jump to it.
 - **Compare with another PDF…** (share menu): lists the changed text and marks it in both, or lays the pages on top of each other.
@@ -406,7 +410,7 @@ Apps that embed PDF Studio's Android SDK use its viewer.
 - **Select**, then tap a mark to see who made it and when, add a comment, set its status (accepted, rejected,
   completed) or delete it.
 - **Edit text**: every line that can be changed gets a blue outline. Tap one, correct it and tap **Save text**,
-  or tap **Delete line**. The limits are the same as [on the web](#correcting-the-text-of-a-pdf).
+  or tap **Delete line**. One line is changed at a time and text does not wrap; [the web app](#correcting-the-text-of-a-pdf) can change whole paragraphs.
 - **Redact**: drag over what has to go. Nothing is removed yet, and **Undo** takes a mark back. When the app uses a PDF Studio
   server, tap **Apply … redactions**, read the summary and confirm. The document is sent to the server and comes back
   without the marked content, as [described for the web](#redaction-permanently-removing-content). You then work on the
