@@ -236,6 +236,9 @@ class PdfStudioViewerActivity : ComponentActivity() {
                     redacted?.let { config.copy(title = it.title) } ?: config, redacted, onRedact = { doc, file, anns, page ->
                         val name = redacted?.title ?: config.title ?: "Document"
                         redacted = withContext(Dispatchers.IO) { redact(doc, file, anns, config, name, page) }
+                    }, onSign = { doc, file, anns, pagesEdited, options, page ->
+                        val name = redacted?.title ?: config.title ?: "Document"
+                        redacted = withContext(Dispatchers.IO) { sign(doc, file, anns, pagesEdited, options, config, name, page) }
                     }, onBack = { finish() }, onRetry = { recreate() }, openRenderer = ::openRenderer,
                     render = ::render, onSave = { doc, file, anns, pagesEdited -> save(doc, file, anns, pagesEdited) }, workDir = workDir,
                     session = if (link == null || server == null || redacted != null) null else ({ SharedSession(link.key, config.author, MainClock) { WebSocketConnection(PdfStudioServer(server).liveUrl(link.room)) } })) }
@@ -307,6 +310,18 @@ class PdfStudioViewerActivity : ComponentActivity() {
         return RedactedCopy(DocumentLoader.open(done, config.copy(xfdfLayers = emptyList()), workDir, doc.password), Redaction.fileName(title), Redaction.describe(report), page)
     }
 
+    /** Has the server sign [base] with [annotations], as it would be saved, and opens the signed copy. */
+    private fun sign(doc: LoadedDocument, base: File, annotations: List<Annotation>, pagesEdited: Boolean, options: PdfStudioServer.SignOptions, config: ViewerConfig, title: String, page: Int): RedactedCopy {
+        val server = PdfStudioServer(config.conversionServer ?: throw PdfStudioServerException("No PDF Studio server is set."))
+        val id = java.util.UUID.randomUUID()
+        val upload = File(workDir, "sign-$id.pdf"); val done = File(workDir, "signed-$id.pdf")
+        try {
+            DocumentLoader.save(doc, base, annotations, upload, pagesEdited, workDir)
+            val report = server.sign(upload, done, options)
+            return RedactedCopy(DocumentLoader.open(done, config.copy(xfdfLayers = emptyList()), workDir, ""), Signing.fileName(title), Signing.describe(report), page)
+        } finally { upload.delete() }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         renderer?.close(); descriptor?.close(); renderThread.close()
@@ -314,8 +329,11 @@ class PdfStudioViewerActivity : ComponentActivity() {
     }
 }
 
-/** The document after its redaction marks were applied. */
-private class RedactedCopy(val doc: LoadedDocument, val title: String, val message: String, /** shown when they were applied */ val page: Int)
+/** The document after its redaction marks were applied, or after it was signed. */
+private class RedactedCopy(val doc: LoadedDocument, val title: String, val message: String, /** shown when that was done */ val page: Int)
+
+/** The document, its working file, the marks, whether pages were changed, how to sign, and the page on screen. */
+private typealias SignAction = suspend (LoadedDocument, File, List<Annotation>, Boolean, PdfStudioServer.SignOptions, Int) -> Unit
 
 internal sealed interface LoadState {
     data object Loading : LoadState
@@ -374,7 +392,7 @@ private data class TextPrompt(val tool: Tool, val page: Int, val at: Pt)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ViewerScreen(
-    state: LoadState, onPassword: (String) -> Unit, config: ViewerConfig, redacted: RedactedCopy?, onRedact: suspend (LoadedDocument, File, List<Annotation>, Int) -> Unit, onBack: () -> Unit, onRetry: () -> Unit,
+    state: LoadState, onPassword: (String) -> Unit, config: ViewerConfig, redacted: RedactedCopy?, onRedact: suspend (LoadedDocument, File, List<Annotation>, Int) -> Unit, onSign: SignAction, onBack: () -> Unit, onRetry: () -> Unit,
     openRenderer: suspend (File) -> Int, render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean,
     workDir: File, session: (() -> SharedSession)?,
 ) {
@@ -436,7 +454,7 @@ private fun ViewerScreen(
                     Button(onClick = onRetry) { Text("Retry") }
                 }
                 is LoadState.NeedsPassword -> PasswordDialog("This PDF is password-protected", state.wrong, onDismiss = onBack, onDone = onPassword)
-                is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir, session, redacted, onRedact, onAskOwner = { askOwner = true })
+                is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir, session, redacted, onRedact, onSign, onAskOwner = { askOwner = true })
             }
             if (askOwner) PasswordDialog("The owner of this PDF doesn't allow changes. Enter the owner password to edit it.",
                 ((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0, onDismiss = { askOwner = false }) { askOwner = false; onPassword(it) }
@@ -449,7 +467,7 @@ private fun ViewerScreen(
 private fun DocumentPages(
     doc: LoadedDocument, config: ViewerConfig, ui: ViewerUi, openRenderer: suspend (File) -> Int,
     render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean, workDir: File,
-    session: (() -> SharedSession)?, redacted: RedactedCopy?, onRedact: suspend (LoadedDocument, File, List<Annotation>, Int) -> Unit, onAskOwner: () -> Unit,
+    session: (() -> SharedSession)?, redacted: RedactedCopy?, onRedact: suspend (LoadedDocument, File, List<Annotation>, Int) -> Unit, onSign: SignAction, onAskOwner: () -> Unit,
 ) {
     val file = ui.filled ?: doc.file
     val geometries = ui.geometries ?: doc.geometries
@@ -480,6 +498,9 @@ private fun DocumentPages(
     var note by remember { mutableStateOf(redacted?.message) }
     LaunchedEffect(note) { note?.let { delay(maxOf(5000L, it.length * 70L)); note = null } }
     var redactOpen by remember { mutableStateOf(false) }
+    /** the page a visible signature goes on, and the empty signature fields */
+    var signing by remember { mutableStateOf<Pair<Int, List<String>>?>(null) }
+    var checkingSignatures by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf<String?>(null) }
     /** A protected PDF picked to insert, waiting for its password: the file, where to insert it, and whether a try was wrong. */
     var locked by remember { mutableStateOf<Triple<File, Int, Boolean>?>(null) }
@@ -969,6 +990,16 @@ private fun DocumentPages(
         val redactions = annotations.count { it.kind == AnnotationKind.REDACT }
         if (redactOpen) RedactDialog(redactions, doc.signatures.signed, onDismiss = { redactOpen = false }) { onRedact(doc, file, annotations.toList(), listState.firstVisibleItemIndex) }
 
+        signing?.let { (page, fields) ->
+            val g = geometries[page]
+            val at = g.toPdf(Box(maxOf(0.0, g.width - 236), maxOf(0.0, g.height - 96), 200.0, 64.0))
+            val breaks = doc.signatures.run { signed && (ui.geometries != null || !annotate && annotations.toList() != doc.inFile || !fillForms && file != doc.file) }
+            SignDialog(config.conversionServer!!, config.author, page, fields, breaks, listOf(at.left, at.bottom, at.right, at.top), onDismiss = { signing = null }) {
+                onSign(doc, file, annotations.toList(), ui.geometries != null, it, page)
+            }
+        }
+        if (checkingSignatures) SignaturesDialog({ withContext(Dispatchers.IO) { PdfStudioServer(config.conversionServer!!).verify(doc.original) } }) { checkingSignatures = false }
+
         if (scaleOpen) ScaleDialog(scaleSetting, onDismiss = { scaleOpen = false }) { scaleSetting = it; scaleOpen = false }
 
         if (!config.readOnly) {
@@ -1100,6 +1131,18 @@ private fun DocumentPages(
                 }
                 if (!config.readOnly && config.compareEnabled) TextButton(onClick = { ui.thumbsOpen = false; pickCompare.launch(arrayOf("application/pdf")) }, Modifier.padding(horizontal = 8.dp)) {
                     Text("Compare with another PDF…")
+                }
+                if (config.conversionServer != null) Row(Modifier.padding(horizontal = 8.dp).horizontalScroll(rememberScrollState())) {
+                    if (!config.readOnly && !ui.isShared) TextButton(onClick = {
+                        ui.thumbsOpen = false
+                        scope.launch {
+                            val page = listState.firstVisibleItemIndex
+                            // null: protected
+                            val fields = withContext(Dispatchers.IO) { runCatching { if (Documents.isProtected(doc.original, doc.password)) null else FormFields.emptySignatures(file) }.getOrDefault(emptyList()) }
+                            if (fields == null) note = "A password-protected PDF can't be signed." else signing = page to fields
+                        }
+                    }) { Text("Sign digitally…") }
+                    TextButton(onClick = { ui.thumbsOpen = false; checkingSignatures = true }) { Text("Check signatures…") }
                 }
                 if (showOutline && ui.outline.isNotEmpty()) OutlineList(ui.outline) { go(it.page!!, it.y ?: 0.0) }
                 else Thumbnails(geometries, opened?.takeIf { it == file }, pageCount, listState.firstVisibleItemIndex, render,

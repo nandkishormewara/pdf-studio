@@ -26,6 +26,13 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - When two people change the same mark, both changes are kept: one can move it while the other writes a comment. For the
   same property, the later change stays. Update the server as well; with an older server the later change replaces the mark.
 
+### iOS and Android
+- **Digital signatures.** With a PDF Studio server, the viewers can sign a document (*Sign digitally…*) and check the
+  signatures in it (*Check signatures…*). Sign in a field of the document, in a box at the bottom right of the page, or
+  invisibly. The viewer then shows the signed copy. Marks added afterwards keep the signature valid.
+- For code: `StudioDocument.sign(using:options:)` and `verifySignatures(using:)` on iOS, `PdfStudioServer.sign` and
+  `verify` on Android.
+
 ### iOS
 - Checkboxes and radio buttons filled in with the viewer are saved the way other readers expect. Before, a ticked box looked
   empty in many of them.

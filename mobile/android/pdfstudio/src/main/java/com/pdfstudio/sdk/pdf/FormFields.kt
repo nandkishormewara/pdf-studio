@@ -118,6 +118,11 @@ internal object FormFields {
         }
     }
 
+    /** Names of the signature fields nobody has signed yet. */
+    fun emptySignatures(file: File): List<String> = Documents.load(file).use { doc ->
+        doc.documentCatalog.acroForm?.fieldTree?.filterIsInstance<PDSignatureField>()?.filter { it.signature == null }?.map { it.fullyQualifiedName }.orEmpty()
+    }
+
     private fun set(f: PDField, value: String): Boolean {
         val before = f.valueAsString
         when (f) {

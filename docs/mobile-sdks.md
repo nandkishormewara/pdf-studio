@@ -43,6 +43,8 @@ PDFStudioEditor(document: doc, author: currentUser.name, server: PDFStudioServer
                                                                   // with a server: an Apply action for redaction marks
 let (redacted, report) = try await doc.applyRedactions(using: PDFStudioServer(string: "https://pdf.example.com")!)
 let (searchable, ocr) = try await doc.recognizeText(using: server, languages: ["eng", "hin"])   // text on scanned pages
+let (signed, by) = try await doc.sign(using: server, options: .init(signerName: "Jane Doe", page: 0, box: doc.signatureBox(page: 0)))
+let checks = try await doc.verifySignatures(using: server)      // state, headline, signer, date
 let bookmarks = doc.outline                    // title, level, page
 try doc.insertBlankPage(at: 1); try doc.insertPages(from: otherPDF, at: 2)   // page changes can be undone
 let part = try doc.extractPages([0, 1])
@@ -122,6 +124,7 @@ PdfStudio.readOutline(pdf)                                           // bookmark
 PdfStudio.keepsSignatures(pdf)                                       // true: marks can be added without breaking a signature
 PdfStudioServer("https://pdf.example.com").recognizeText(scan, outPdf, listOf("eng", "hin"))   // text on scanned pages; call off the main thread
 PdfStudio.applyRedactions(pdf, outPdf, PdfStudioServer("https://pdf.example.com"))   // removes what is under the redaction marks; call off the main thread
+PdfStudioServer("https://pdf.example.com").sign(pdf, outPdf, PdfStudioServer.SignOptions(signerName = "Jane Doe", box = listOf(376.0, 32.0, 576.0, 96.0)))   // digital signature; verify(pdf) checks them
 SharedDocumentLink.parse(text)?.let { PdfStudioViewer.openShared(context, it, name = user.name, server = "https://pdf.example.com") }   // a document shared from the web app; null = not a sharing link
 PdfStudio.editPages(pdf, outPdf, listOf(PageOp.Rotate(0), PageOp.Move(from = 2, to = 0), PageOp.Delete(3)))  // marks follow their page
 ```
@@ -134,9 +137,9 @@ at once and are kept in the saved copy. `ViewerConfig(formsEnabled = false)` hid
 tool changes the text already on the page; `ViewerConfig(textEditingEnabled = false)` hides it. The **Redact** tool marks
 areas to remove. With `ViewerConfig.conversionServer`, **Apply** has the server remove them and the viewer goes on with the
 redacted copy, which **Save** returns like any other. Without a server the marks are saved in the file, for example
-to be applied on the web.
+to be applied on the web. With a server the **Pages** sheet also has **Sign digitally…** and **Check signatures…**.
 
-`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, compareEnabled = false, textEditingEnabled = false, readOnly = true)` turns features off. Office files, text recognition and applying redaction marks need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
+`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, compareEnabled = false, textEditingEnabled = false, readOnly = true)` turns features off. Office files, text recognition, digital signatures and applying redaction marks need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
 
 The library's consumer ProGuard rules (`consumer-rules.pro`) keep the PdfBox classes it loads by reflection. No extra rules are needed in the app.
 
@@ -154,8 +157,8 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 
 | Platform | Gap |
 |---|---|
-| iOS | Redaction marks, text recognition and Office files need a PDF Studio server (Office: convert with `/convert`, or keep using QuickLook). |
-| Android | Applying redaction marks, text recognition and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). |
+| iOS | Redaction marks, text recognition, digital signatures and Office files need a PDF Studio server (Office: convert with `/convert`, or keep using QuickLook). |
+| Android | Applying redaction marks, text recognition, digital signatures and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). |
 | Both | No signing on the device; signed files keep their signature when marks or form values are added. Emoji are drawn correctly in saved marks but may be missing from copied text. |
 | Both | Shared documents can be joined, not started: sharing starts in the web app. The app decides how a link reaches it (paste, QR code, its own link handling). |
 | Both | Text editing works line by line: text does not wrap, and right-to-left lines, emoji and the text of scans can't be edited. |
