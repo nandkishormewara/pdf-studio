@@ -14,6 +14,12 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - **Edit whole paragraphs.** *Edit the text of the PDF* now opens a paragraph as a whole, and its words go into lines again
   after a change. Alignment, indent and line spacing stay. The size, colour and font can be changed too. *Only this line*
   changes a single line as before. In dark mode, pointing at a line no longer hides its text.
+- **19 more screen languages:** Bengali, Chinese (Simplified and Traditional), French, German, Gujarati, Indonesian, Italian,
+  Japanese, Korean, Marathi, Portuguese (Brazil), Russian, Spanish, Tamil, Telugu, Turkish, Urdu and Vietnamese. They are
+  first versions. Corrections are welcome: each language is one file in `web/src/i18n/`.
+- Only the chosen language is downloaded, so the app starts with less to load.
+- Menus stay inside the window when the toolbar takes two lines.
+- Hindi, Arabic and Malay: the redaction hints now use the translated menu names.
 - Filling in a field no longer changes its font, and text that fits itself to the box keeps doing so when it is changed later.
 - Forms filled in with Hindi, Arabic, Hebrew or other text can be flattened. The text is drawn in the field with an embedded
   font, so it looks the same in every reader. Values that an older copy left to the reader are drawn when flattening.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 const ITEMS = '[role^="menuitem"]:not(:disabled)';
@@ -13,6 +13,21 @@ export function Menu({ label, title, children, disabled }: { label: ReactNode; t
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+
+  // a button near the edge of a wrapped toolbar: move the panel back into the window
+  useLayoutEffect(() => {
+    const p = panel.current;
+    if (!open || !p) return;
+    const fit = () => {
+      p.style.translate = '';
+      const { left, right } = p.getBoundingClientRect(), edge = document.documentElement.clientWidth - 8;
+      const dx = left < 8 ? 8 - left : right > edge ? Math.max(edge - right, 8 - left) : 0;
+      if (dx) p.style.translate = `${dx}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
