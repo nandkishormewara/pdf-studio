@@ -263,7 +263,7 @@ readable first with *Tools ▸ Recognise text (OCR)*.
 ## Tools (needs the PDF Studio server)
 
 The **Tools** menu shows a green dot when the server is connected. If it says *not reachable*,
-start the server (see [Server and deployment](server-and-deployment.md)) or enter its address under *Server address*.
+start the server (see [Server and deployment](server-and-deployment.md)) or enter its address under *Tools ▸ Server address*.
 
 ### Optimise for the web
 
@@ -338,7 +338,12 @@ is signed.
 
 ## Keyboard shortcuts
 
-Everything can be done without a mouse. Press **Tab** once on a new page to see *Skip to document*.
+Reading, searching, filling in forms, marking text, comments, pages and saving work without a mouse. Drawing a shape and
+placing a stamp, note or measurement need a mouse, pen or finger. Press **Tab** once on a new page to see *Skip to document*.
+
+To highlight, underline or strike out text with the keyboard, select it first (most browsers: F7 turns on the text cursor,
+then Shift with the arrow keys), then press H, U or K. Screen readers announce the page you are on, the number of search
+results, and when a long task starts or ends.
 
 | Keys | Action |
 |---|---|

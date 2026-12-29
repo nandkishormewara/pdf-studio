@@ -27,6 +27,20 @@ export function Modal({ title, children, onClose, actions }: { title: string; ch
   );
 }
 
+export function ServerAddressDialog({ value, onSave, onClose }: { value: string; onSave: (url: string) => void; onClose: () => void }) {
+  const t = useT();
+  const [url, setUrl] = useState(value);
+  const save = () => { if (url.trim()) { onSave(url.trim()); onClose(); } };
+  return (
+    <Modal title={t('Server address')} onClose={onClose} actions={<>
+      <button onClick={onClose}>{t('Cancel')}</button>
+      <button className="primary" disabled={!url.trim()} onClick={save}>{t('Connect')}</button>
+    </>}>
+      <input className="server-address" type="url" value={url} aria-label={t('Server address')} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />
+    </Modal>
+  );
+}
+
 function LanguagePicker({ health, value, onChange }: { health: ServerHealth; value: string[]; onChange: (v: string[]) => void }) {
   const t = useT();
   const [showAll, setShowAll] = useState(false);
@@ -148,7 +162,7 @@ export function SignDialog({ health, author, emptyFields, hasHandwritten, willIn
         <p className="warning">{t('This document already has a digital signature and has been changed. Saving creates a new file, so the existing signatures won\'t validate. Sign the original, unchanged file to keep them.')}</p>
       )}
       <div className="form-grid">
-        <label>{t('Name')}<input value={c.signerName} onChange={(e) => set({ signerName: e.target.value })} /></label>
+        <label>{t('Signer\'s name')}<input value={c.signerName} onChange={(e) => set({ signerName: e.target.value })} /></label>
         <label>{t('Reason')}<input value={c.reason} onChange={(e) => set({ reason: e.target.value })} /></label>
         <label>{t('Location')}<input value={c.location} placeholder={t('e.g. London')} onChange={(e) => set({ location: e.target.value })} /></label>
         <label>{t('Placement')}

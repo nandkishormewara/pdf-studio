@@ -353,7 +353,7 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
             data-annot={a.id}
             // Keyboard: Tab reaches each annotation, arrows move it (Shift = 10×), Enter edits, Delete removes.
             tabIndex={tool === 'select' ? 0 : undefined}
-            role={tool === 'select' ? 'button' : undefined}
+            role={tool === 'select' ? 'button' : 'img'}
             aria-label={annotationLabel(a)}
             aria-pressed={tool === 'select' ? store.selectedId === a.id : undefined}
             onFocus={() => tool === 'select' && store.select(a.id)}

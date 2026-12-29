@@ -27,7 +27,7 @@ import { unlockAsOwner } from './sdk/encryption';
 import type { PdfPermissions } from './sdk/encryption';
 import { readPageInteractive } from './sdk/forms';
 import { dataUrlToBytes } from './sdk/textImage';
-import { OcrDialog, RedactDialog, SignDialog, VerifyDialog } from './components/ServerDialogs';
+import { OcrDialog, RedactDialog, ServerAddressDialog, SignDialog, VerifyDialog } from './components/ServerDialogs';
 import type { SignChoice } from './components/ServerDialogs';
 import { JoinDialog, People, SharingDialog, StartSharingDialog } from './components/ShareDialog';
 import { SharedSession, parseShareLink, shareLink, toChanges } from './sdk/sharing';
@@ -152,7 +152,7 @@ export default function App() {
   const [coverPage, setCoverPage] = useState(() => store$.get('pdfstudio.cover') !== '0');
   const [serverUrl, setServerUrl] = useState(() => store$.get('pdfstudio.server') ?? DEFAULT_SERVER);
   const [health, setHealth] = useState<ServerHealth | null | 'offline'>(null);
-  const [dialog, setDialog] = useState<'ocr' | 'redact' | 'sign' | 'verify' | 'extract' | 'share' | null>(null);
+  const [dialog, setDialog] = useState<'ocr' | 'redact' | 'sign' | 'verify' | 'extract' | 'share' | 'server' | null>(null);
   const [emptySigFields, setEmptySigFields] = useState<string[]>([]);
   const server = useMemo(() => new PdfServer(serverUrl), [serverUrl]);
   const online = health && health !== 'offline' ? health : null;
@@ -1299,16 +1299,7 @@ export default function App() {
                     <button role="menuitem" disabled={!online} onClick={() => { close(); if (!stillLoading()) setDialog('verify'); }}>{t('Verify signatures')}</button>
                     <button role="menuitem" disabled={!online?.features.optimize} onClick={() => { close(); optimizeForWeb(false); }}>{t('Optimise for web (fast first page)')}</button>
                     <button role="menuitem" disabled={!online?.features.optimize} onClick={() => { close(); optimizeForWeb(true); }}>{t('Optimise and shrink images (150 dpi)')}</button>
-                    <div className="menu-heading">{t('Server address')}</div>
-                    <form className="server-url" onSubmit={(e) => {
-                      e.preventDefault();
-                      const v = new FormData(e.currentTarget).get('url');
-                      if (typeof v === 'string' && v.trim()) setServerUrl(v.trim());
-                    }}>
-                      <input name="url" defaultValue={serverUrl} aria-label={t('Server address')}
-                        onKeyDown={(e) => { if (!['Escape', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.stopPropagation(); }} />
-                      <button type="submit">{t('Connect')}</button>
-                    </form>
+                    <button role="menuitem" onClick={() => { close(); setDialog('server'); }}>{t('Server address')}…</button>
                     {online?.signer.development && <a className="menu-link" role="menuitem" href={server.certificateUrl()}>{t('Download development signing certificate')}</a>}
                   </>
                 )}
@@ -1530,6 +1521,7 @@ export default function App() {
         <ExtractDialog pdf={doc.pdf} bytes={doc.bytes} baseName={baseName} pageCount={doc.pdf.numPages} currentPage={page}
           onClose={() => setDialog(null)} onDone={(msg) => { setDialog(null); setNotice(msg); }} />
       )}
+      {dialog === 'server' && <ServerAddressDialog value={serverUrl} onSave={setServerUrl} onClose={() => setDialog(null)} />}
       {doc && online && dialog === 'ocr' && (
         <OcrDialog health={online} pageCount={doc.pdf.numPages} onRun={runOcr} onClose={() => setDialog(null)} />
       )}
