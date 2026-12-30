@@ -49,6 +49,23 @@ public enum AnnotationKind: String, Codable, CaseIterable, Sendable {
 
     public var isTextMarkup: Bool { self == .highlight || self == .underline || self == .strikeout }
     public var isMeasurement: Bool { self == .distance || self == .perimeter || self == .area }
+
+    /// The name shown in the viewer and read by VoiceOver.
+    var title: String {
+        switch self {
+        case .rect: "Rectangle"; case .freetext: "Text"; case .redact: "Redaction mark"; case .ink: "Drawing"
+        default: rawValue.prefix(1).uppercased() + rawValue.dropFirst()
+        }
+    }
+}
+
+extension Annotation {
+    /// What VoiceOver says for the mark on the page: "Note by Asha. Please check".
+    var spokenDescription: String {
+        let measured = kind.isMeasurement ? Measure.label(self) : nil
+        let more = [measured, text, comment].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        return (["\(kind.title)\(author.isEmpty ? "" : " by \(author)")"] + more).joined(separator: ". ")
+    }
 }
 
 public enum ReviewStatus: String, Codable, Sendable, CaseIterable {
