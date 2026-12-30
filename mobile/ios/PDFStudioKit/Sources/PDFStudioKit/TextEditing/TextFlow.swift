@@ -182,6 +182,10 @@ enum TextFlow {
         let glue: Bool
         /// starts a new line because the text has a line break here
         let brk: Bool
+        /// part of the same word as the one before: no line ends between them
+        var tied = false
+        /// direction of the space before it (UAX #9), in lines with right-to-left text
+        var space: Int?
     }
 
     static func tokens(_ text: String) -> [Token] {
@@ -231,10 +235,11 @@ enum TextFlow {
         /// space before it when it isn't the first of its line
         var gap: Double
         let glue: Bool, brk: Bool
+        var tied = false
     }
 
-    /// Words `from..<to`, and where each starts.
-    struct Placed { let from: Int, to: Int, x: [Double] }
+    /// Words `from..<to`, and where each starts. `was`: the old line it still is.
+    struct Placed { let from: Int, to: Int; var x: [Double]; var was: Int? }
 
     /// Puts words into lines. `keep(i)` gives the line that starts at word `i` and stays as it was, if there is one.
     static func wrap(_ words: [Word], _ shape: Shape, keep: (Int) -> Placed?) -> [Placed] {
@@ -245,6 +250,10 @@ enum TextFlow {
             let start = aligned || !out.isEmpty ? shape.left : shape.first, room = shape.right - start
             var to = i + 1, width = words[i].width
             while to < words.count, !words[to].brk, width + words[to].gap + words[to].width <= room + 0.01 { width += words[to].gap + words[to].width; to += 1 }
+            // a word in several pieces goes to the next line as a whole, unless it is alone on this one
+            var whole = to
+            while whole > i, whole < words.count, words[whole].tied { whole -= 1 }
+            if whole > i { while to > whole { to -= 1; width -= words[to].gap + words[to].width } }
             var x = shape.align == .center ? (shape.left + shape.right - width) / 2 : shape.align == .right ? shape.right - width : start
             let spaces = words[(i + 1)..<to].filter { !$0.glue }.count
             let extra = shape.align == .justify && to < words.count && !words[to].brk && spaces > 0 ? (room - width) / Double(spaces) : 0
