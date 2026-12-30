@@ -19,9 +19,11 @@ data class EditableLine(
     val color: String,
     /** set when the line can't be edited */
     val locked: Lock? = null,
+    /** it reads from right to left */
+    val rtl: Boolean = false,
 ) {
     /** Why a line can be seen but not edited. */
-    enum class Lock { RIGHT_TO_LEFT, UNREADABLE }
+    enum class Lock { /** it has right-to-left letters other than Arabic and Hebrew ones, for example Syriac */ RIGHT_TO_LEFT, UNREADABLE }
 }
 
 /** A paragraph on a page, or a line that stands alone, as [PdfStudio.readTextBlocks] finds it. */
@@ -43,6 +45,8 @@ data class EditableBlock(
     val color: String,
     /** set when it can't be edited */
     val locked: EditableLine.Lock? = null,
+    /** it reads from right to left */
+    val rtl: Boolean = false,
 )
 
 /** What to change about the look of a paragraph; what is left out stays as it is. */

@@ -1,18 +1,26 @@
 package com.pdfstudio.sdk
 
+import com.pdfstudio.sdk.pdf.text.TextDirection
 import com.pdfstudio.sdk.pdf.text.TextEditSession
+import com.pdfstudio.sdk.pdf.text.WordDrawer
 import com.pdfstudio.sdk.pdf.text.content
 import com.pdfstudio.sdk.pdf.text.dict
 import com.pdfstudio.sdk.pdf.text.get
 import com.pdfstudio.sdk.pdf.text.nameOf
+import com.pdfstudio.sdk.pdf.text.points
+import com.pdfstudio.sdk.pdf.text.string
 import com.tom_roush.pdfbox.cos.COSArray
+import com.tom_roush.pdfbox.cos.COSBase
 import com.tom_roush.pdfbox.cos.COSDictionary
+import com.tom_roush.pdfbox.cos.COSInteger
+import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.cos.COSStream
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
@@ -59,6 +67,8 @@ class TextEditTest {
         return out
     }
 
+    private fun look(o: JsonObject) = TextLook(o["size"]?.jsonPrimitive?.double, o.text("color"), o.text("family")?.let { FontFamilyKind.valueOf(it.uppercase()) }, o["bold"]?.jsonPrimitive?.boolean, o["italic"]?.jsonPrimitive?.boolean)
+
     /** Runs what the web engine recorded for lines, or for paragraphs; returns how many edits were compared. */
     private fun compare(cases: JsonElement, blocks: Boolean, pdf: (JsonObject) -> ByteArray): Int {
         var count = 0
@@ -67,7 +77,7 @@ class TextEditTest {
             val want = c[if (blocks) "blocks" else "lines"]!!.jsonArray.map { it.jsonObject }
             val found = PDDocument.load(bytes).use { doc ->
                 val s = TextEditSession(doc, null)
-                if (blocks) s.blocks(page) else s.lines(page).map { EditableBlock(it.id, it.text, listOf(it.id), it.quad, it.size, it.font, it.family, it.bold, it.italic, it.color, it.locked) }
+                if (blocks) s.blocks(page) else s.lines(page).map { EditableBlock(it.id, it.text, listOf(it.id), it.quad, it.size, it.font, it.family, it.bold, it.italic, it.color, it.locked, it.rtl) }
             }
             check(name, want.map { it.text("text") }, found.map { it.text })
             if (want.size != found.size) continue
@@ -86,8 +96,7 @@ class TextEditTest {
                 try {
                     PDDocument.load(bytes).use { doc ->
                         val s = TextEditSession(doc, null)
-                        val r = if (blocks) s.replaceBlock(page, id, was, now, TextLook(look!!["size"]?.jsonPrimitive?.double, look.text("color"),
-                            look.text("family")?.let { FontFamilyKind.valueOf(it.uppercase()) }, look["bold"]?.jsonPrimitive?.boolean, look["italic"]?.jsonPrimitive?.boolean)) else s.replace(page, id, was, now)
+                        val r = if (blocks) s.replaceBlock(page, id, was, now, look(look!!)) else s.replace(page, id, was, now)
                         check(what, e.text("error"), null)
                         if (e.text("error") != null) return@use
                         check(what, e.text("substitute"), r.substitute)
@@ -118,6 +127,107 @@ class TextEditTest {
     @Test fun writesTheSameParagraphsAsTheWeb() {
         val n = shared("edit-paragraph.json", true)
         assertTrue("$n", n > 50)
+    }
+
+    private val rightToLeft = Json.parseToJsonElement(File(shared, "edit-rtl.json").readText()).jsonObject
+
+    @Test fun readsLinesInTheOrderTheWebDoes() {
+        val orders = rightToLeft["orders"]!!.jsonArray.map { it.jsonObject }
+        for (o in orders) {
+            val r = TextDirection.readingOrder(o.text("shown")!!.points().mapIndexed { i, c -> TextDirection.Mark(string(c), i.toDouble(), i + 1.0) })
+            check(o.text("shown")!!, o.text("read") to o["rtl"]!!.jsonPrimitive.booleanOrNull, r?.text to r?.rtl)
+        }
+        assertTrue("${failures.size} of ${orders.size}\n" + failures.take(12).joinToString("\n"), failures.isEmpty() && orders.size == 250)
+    }
+
+    /** Stands in for the fonts of a device: letters 50 wide in the order they are seen, which only their label names. */
+    private fun drawer(doc: PDDocument) = WordDrawer { word, _, _, bold, _, _ ->
+        fun dict(vararg e: Pair<String, COSBase>) = COSDictionary().apply { for ((k, v) in e) setItem(COSName.getPDFName(k), v) }
+        fun name(s: String) = COSName.getPDFName(s)
+        val part = dict("Type" to name("Font"), "Subtype" to name("CIDFontType2"), "BaseFont" to name(if (bold) "Device-Bold" else "Device"), "DW" to COSInteger.get(500))
+        val font = dict("Type" to name("Font"), "Subtype" to name("Type0"), "BaseFont" to name(if (bold) "Device-Bold" else "Device"), "Encoding" to name("Identity-H"), "DescendantFonts" to COSArray().apply { add(part) })
+        val form = doc.document.createCOSStream()
+        for ((k, v) in dict("Type" to name("XObject"), "Subtype" to name("Form"), "Resources" to dict("Font" to dict("F0" to font))).entrySet()) form.setItem(k, v)
+        val n = word.points().size
+        // two operators, as a device may write a word in several
+        form.createOutputStream().use { it.write("BT /F0 100 Tf <${"0001".repeat(n - n / 2)}> Tj <${"0001".repeat(n / 2)}> Tj ET".toByteArray()) }
+        WordDrawer.Word(form, 50.0 * n, "Device")
+    }
+
+    private fun edited(pdf: ByteArray, change: (TextEditSession) -> TextEditResult): Pair<ByteArray, TextEditResult> = PDDocument.load(pdf).use { doc ->
+        val r = change(TextEditSession(doc, drawer(doc)))
+        ByteArrayOutputStream().also { doc.save(it) }.toByteArray() to r
+    }
+    private fun <T> read(pdf: ByteArray, what: TextEditSession.() -> T): T = PDDocument.load(pdf).use { TextEditSession(it, null).what() }
+
+    /**
+     * Words the PDF's own font can't write have the widths of [drawer] here and of another font on the web: only what the page reads
+     * as is compared for them, and not the number of lines. Everything else is the same, byte for byte.
+     */
+    @Test fun editsRightToLeftTextLikeTheWeb() {
+        var count = 0; var exact = 0
+        for (c in rightToLeft["cases"]!!.jsonArray.map { it.jsonObject }) {
+            val name = c.text("name")!!; val pdf = Base64.getDecoder().decode(c.text("pdf")!!)
+            val lines = read(pdf) { lines(0) }; val blocks = read(pdf) { blocks(0) }
+            fun same(what: String, want: List<JsonObject>, have: List<Triple<String, Boolean, List<Double>>>) {
+                check("$name $what", want.map { it.text("text") to it["rtl"]!!.jsonPrimitive.boolean }, have.map { it.first to it.second })
+                for ((w, h) in want.zip(have)) {
+                    val numbers = w["quad"]!!.jsonArray.map { it.jsonPrimitive.double } + w["size"]!!.jsonPrimitive.double
+                    if (numbers.zip(h.third).any { (a, b) -> abs(a - b) > 0.002 }) failures += "$name $what\n  want $numbers\n  have ${h.third}"
+                }
+            }
+            fun numbers(quad: List<PdfPoint>, size: Double) = quad.flatMap { listOf(it.x, it.y) } + size
+            same("lines", c["lines"]!!.jsonArray.map { it.jsonObject }, lines.map { Triple(it.text, it.rtl, numbers(it.quad, it.size)) })
+            same("blocks", c["blocks"]!!.jsonArray.map { it.jsonObject }, blocks.map { Triple(it.text, it.rtl, numbers(it.quad, it.size)) })
+            check("$name blocks", c["blocks"]!!.jsonArray.map { b -> b.jsonObject["lines"]!!.jsonArray.map { it.jsonPrimitive.int } }, blocks.map { it.lines })
+            for (e in c["edits"]!!.jsonArray.map { it.jsonObject }) {
+                count++
+                val id = e["id"]!!.jsonPrimitive.int; val now = e.text("now")!!; val what = "$name: $now ${e["look"]}"; val content = e.text("content")
+                val (out, r) = runCatching { edited(pdf) { if (e.text("kind") == "line") it.replace(0, id, lines[id].text, now) else it.replaceBlock(0, id, blocks[id].text, now, look(e["look"]!!.jsonObject)) } }
+                    .getOrElse { failures += "$what: $it"; null } ?: continue
+                val after = read(out) { blocks(0) }
+                check(what, e["text"]!!.jsonArray.map { it.jsonPrimitive.content }, after.map { it.text })
+                check(what, e["rtl"]!!.jsonArray.map { it.jsonPrimitive.boolean }, after.map { it.rtl })
+                check(what, content == null, r.substitute != null)
+                if (content == null) continue
+                exact++
+                check(what, e["lines"]!!.jsonPrimitive.int, read(out) { lines(0) }.size)
+                check(what, e["narrowed"]!!.jsonPrimitive.double.toFloat(), r.narrowed.toFloat())
+                check(what, content, PDDocument.load(out).use { contents(it, 0) }[""])
+            }
+        }
+        assertTrue("${failures.size} of $count\n" + failures.take(12).joinToString("\n") { it.take(1500) }, failures.isEmpty())
+        assertTrue("$count $exact", count > 25 && exact > 20)
+    }
+
+    /** Changes the first paragraph of a shared case again and again; each time it has to read back as it was typed. */
+    @Test fun drawnWordsCanBeEditedAgain() {
+        for (c in rightToLeft["cases"]!!.jsonArray.map { it.jsonObject }) {
+            // nothing tells which way a line goes that has only the "Hello, world!" of this one
+            if (c.text("name") == "Latin at the start and end") continue
+            var pdf = Base64.getDecoder().decode(c.text("pdf")!!)
+            fun step(what: String, look: TextLook = TextLook(), change: (String) -> String) {
+                if (failures.isNotEmpty()) return
+                val b = read(pdf) { blocks(0).first() }; val now = change(b.text)
+                pdf = edited(pdf) { it.replaceBlock(0, b.id, b.text, now, look) }.first
+                val after = read(pdf) { blocks(0).first() }
+                if (failures.isEmpty()) check("${c.text("name")}: $what", now to b.rtl, after.text to after.rtl)
+            }
+            if (failures.isNotEmpty()) continue
+            // a line of an English paragraph with more Arabic than Latin letters would count as right to left
+            val rtl = read(pdf) { blocks(0).first().rtl }
+            fun String.words(change: MutableList<String>.() -> Unit) = split(' ').toMutableList().apply(change).joinToString(" ")
+            step("bold", TextLook(bold = true)) { it }
+            repeat(if (rtl) 10 else 1) { n -> step("replaced $n") { it.words { this[if (rtl) n % 3 else 4] = if (n % 2 == 0) "\u062C\u062F\u064A\u062F" else "\u05D7\u05D3\u05E9" } } }
+            step("removed") { it.words { removeAt(1) } }
+            step("smaller", TextLook(size = 9.0)) { it }
+            val content = PDDocument.load(pdf).use { contents(it, 0) }
+            for (form in content.keys) if (form != "" && "/$form Do" !in content.getValue("")) failures += "${c.text("name")}: $form is left behind"
+            if (!rtl) continue
+            step("Latin in it") { it.words { add(2, "PDF"); add(4, "\u0643\u062A\u0627\u0628") } }
+            step("moved") { it.words { add(3, "\u05E1\u05E4\u05E8") } }
+        }
+        assertTrue("${failures.size}\n" + failures.take(12).joinToString("\n"), failures.isEmpty())
     }
 
     /** See edit-text-fixtures.test.ts for making the file from your own PDFs. Folders are separated by commas. */

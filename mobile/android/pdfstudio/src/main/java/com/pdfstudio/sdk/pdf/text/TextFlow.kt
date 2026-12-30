@@ -125,6 +125,8 @@ internal object TextFlow {
     class Token(
         var text: String, /** follows the one before without a space */ val glue: Boolean,
         /** starts a new line because the text has a line break here */ val brk: Boolean,
+        /** part of the same word as the one before: no line ends between them */ val tied: Boolean = false,
+        /** direction (UAX #9) of it and of the space before it, in lines with right-to-left text */ val level: Int = 0, val space: Int = 0,
     )
 
     fun tokens(text: String): List<Token> {
@@ -137,6 +139,44 @@ internal object TextFlow {
             brk = false
         }
         return out
+    }
+
+    /** Cuts words where the direction changes, as in "world!" at the end of a right-to-left sentence: each piece has a place of its own. */
+    fun byDirection(list: List<Token>, base: Int): List<Token> {
+        val parts = arrayListOf(ArrayList<Int>())
+        for ((i, w) in list.withIndex()) {
+            if (w.brk) parts.add(ArrayList())
+            if (i > 0 && !w.glue) parts.last().add(32)
+            parts.last().addAll(w.text.points())
+        }
+        val levels = parts.flatMap { TextDirection.bidiLevels(it, base).levels.toList() }
+        val out = ArrayList<Token>(); var p = 0
+        for ((i, w) in list.withIndex()) {
+            val space = if (i > 0 && !w.glue) levels[p++] else base
+            var current: Token? = null
+            for (c in w.text.points()) {
+                val level = levels[p++]; val t = current
+                if (t != null && t.level == level) { t.text += string(c); continue }
+                current = if (t != null) Token(string(c), true, false, true, level) else Token(string(c), w.glue, w.brk, false, level, space)
+                out.add(current)
+            }
+        }
+        return out
+    }
+
+    /** Puts the words of a line where they are seen: words that go from left to right stand that way round inside right-to-left text. */
+    fun inSight(l: Placed, words: List<Token>, widths: List<Double>, base: Int): Placed {
+        // words and the spaces between them; a space keeps two numbers apart
+        class Part(val word: Int, val level: Int, val width: Double)
+        val all = ArrayList<Part>()
+        for ((i, x) in l.x.withIndex()) {
+            val w = words[l.from + i]
+            if (i > 0 && !w.glue) all.add(Part(-1, w.space, x - l.x[i - 1] - widths[i - 1]))
+            all.add(Part(i, w.level, widths[i]))
+        }
+        val at = l.x.toMutableList(); var x = l.x[0]
+        for (i in TextDirection.reorder(all.map { it.level }, base)) { if (all[i].word >= 0) at[all[i].word] = x; x += all[i].width }
+        return Placed(l.from, l.to, at)
     }
 
     /** For each new word the old word it is, or -1: the longest common sequence, so that several small edits stay small. */
@@ -158,10 +198,10 @@ internal object TextFlow {
         return out
     }
 
-    class Word(val width: Double, /** space before it when it isn't the first of its line */ val gap: Double, val glue: Boolean, val brk: Boolean)
+    class Word(val width: Double, /** space before it when it isn't the first of its line */ val gap: Double, val glue: Boolean, val brk: Boolean, val tied: Boolean = false)
 
-    /** Words [from] until [to], and the start of each. */
-    class Placed(val from: Int, val to: Int, val x: List<Double>)
+    /** Words [from] until [to], and the start of each; [was]: the old line it still is. */
+    class Placed(val from: Int, val to: Int, val x: List<Double>, val was: Int? = null)
 
     /** Puts words into lines. [keep] gives the line that starts at a word and stays as it was, if there is one. */
     fun wrap(words: List<Word>, shape: Shape, keep: (Int) -> Placed?): List<Placed> {
@@ -174,6 +214,10 @@ internal object TextFlow {
             val start = if (aligned || out.isNotEmpty()) shape.left else shape.first; val room = shape.right - start
             var to = i + 1; var width = words[i].width
             while (to < words.size && !words[to].brk && width + words[to].gap + words[to].width <= room + 0.01) { width += words[to].gap + words[to].width; to++ }
+            // a word in several pieces goes to the next line as a whole, unless it is alone on this one
+            var whole = to
+            while (whole > i && whole < words.size && words[whole].tied) whole--
+            if (whole > i) while (to > whole) { to--; width -= words[to].gap + words[to].width }
             var x = when (shape.align) { Align.CENTER -> (shape.left + shape.right - width) / 2; Align.RIGHT -> shape.right - width; else -> start }
             val spaces = (i + 1 until to).count { !words[it].glue }
             val extra = if (shape.align == Align.JUSTIFY && to < words.size && !words[to].brk && spaces > 0) (room - width) / spaces else 0.0
