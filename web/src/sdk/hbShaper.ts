@@ -10,7 +10,8 @@ async function shapingFont(hb: HarfBuzz, bytes: Uint8Array, name: string): Promi
   const face = new hb.Face(new hb.Blob(bytes));
   const font = new hb.Font(face);
   const upem = face.upem;
-  const head = face.referenceTable('head');
+  // a copy: the table is a view of HarfBuzz's memory, which is gone when that memory grows
+  const head = face.referenceTable('head')?.slice();
   const i16 = (o: number) => (head ? new DataView(head.buffer, head.byteOffset).getInt16(o) : 0);
   const ext = font.hExtents();
   const outlines = new Map<number, string | null>();

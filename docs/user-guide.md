@@ -390,7 +390,8 @@ Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's 
   with *Select* to move it, comment on it, set its review status or delete it.
 - **Edit text** (the last tool): every paragraph, and every line that stands alone, gets a blue outline. Tap one, correct it and tap
   **Save text**. You can also set its size, colour and font, delete it, or change **Only this line**. The words wrap as in
-  [the web app](#correcting-the-text-of-a-pdf). Arabic, Urdu and Hebrew text can only be changed in the web app.
+  [the web app](#correcting-the-text-of-a-pdf). Arabic, Urdu and Hebrew text
+  is edited the same way.
 - Distance, perimeter and area can be measured, with a scale setting and calibration.
 - **Outline…** (share menu, when the document has one): tap an entry to jump to it.
 - **Compare with another PDF…** (share menu): lists the changed text and marks it in both, or lays the pages on top of each other.
@@ -420,7 +421,8 @@ Apps that embed PDF Studio's Android SDK use its viewer.
   completed) or delete it.
 - **Edit text**: every paragraph, and every line that stands alone, gets a blue outline. Tap one, correct it and tap
   **Save text**. You can also set its size, colour and font, delete it, or change **Only this line**. The words wrap as in
-  [the web app](#correcting-the-text-of-a-pdf). Arabic, Urdu and Hebrew text can only be changed in the web app.
+  [the web app](#correcting-the-text-of-a-pdf). Arabic, Urdu and Hebrew text
+  is edited the same way.
 - **Redact**: drag over what has to go. Nothing is removed yet, and **Undo** takes a mark back. When the app uses a PDF Studio
   server, tap **Apply … redactions**, read the summary and confirm. The document is sent to the server and comes back
   without the marked content, as [described for the web](#redaction-permanently-removing-content). You then work on the

@@ -11,7 +11,7 @@ import java.io.Closeable
 import java.io.File
 
 internal object TextEdits {
-    private fun session(doc: PDDocument) = TextEditSession(doc) { word, family, bold, italic, color -> ShapedText.word(doc, word, family, bold, italic, color) }
+    private fun session(doc: PDDocument) = TextEditSession(doc) { word, rtl, family, bold, italic, color -> ShapedText.word(doc, word, rtl, family, bold, italic, color) }
 
     /** Changes a line in [doc], which still has to be saved. */
     fun replace(doc: PDDocument, page: Int, line: EditableLine, text: String): TextEditResult = session(doc).replace(page, line.id, line.text, text)

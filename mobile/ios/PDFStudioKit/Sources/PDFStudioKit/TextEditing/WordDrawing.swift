@@ -2,7 +2,7 @@ import CoreGraphics
 import CoreText
 import Foundation
 
-/// A word in any left-to-right script as PDF text: Core Text shapes it and picks the fonts, Core Graphics embeds the letters
+/// A word in any script as PDF text: Core Text shapes it and picks the fonts, Core Graphics embeds the letters
 /// it uses. The result is a form with the start of the baseline at (0, 0), drawn at `size` units.
 struct WordDrawing {
     static let size = 100.0
@@ -12,18 +12,21 @@ struct WordDrawing {
     let text: String
     let style: Style
     let color: String
+    /// the direction all of it goes, in lines with right-to-left text
+    let rtl: Bool?
     let width: Double
     /// families of the fonts it is drawn in
     let fonts: [String]
     private let line: CTLine
 
-    func looks(like o: WordDrawing) -> Bool { style == o.style && color == o.color }
+    func looks(like o: WordDrawing) -> Bool { style == o.style && color == o.color && rtl == o.rtl }
     func isSame(as o: WordDrawing) -> Bool { looks(like: o) && text.utf16.elementsEqual(o.text.utf16) }
 
-    init(_ word: String, _ style: Style, color: String) throws {
+    init(_ word: String, _ style: Style, color: String, rtl: Bool? = nil) throws {
         text = word
         self.style = style
         self.color = color
+        self.rtl = rtl
         let base = switch style.family { case .sans: "Helvetica"; case .serif: "Times New Roman"; case .mono: "Courier New" }
         var traits: CTFontSymbolicTraits = []
         if style.bold { traits.insert(.traitBold) }
@@ -31,10 +34,13 @@ struct WordDrawing {
         let plain = CTFontCreateWithName(base as CFString, Self.size, nil)
         let font = CTFontCreateCopyWithSymbolicTraits(plain, Self.size, nil, traits, [.traitBold, .traitItalic]) ?? plain
         let c = RGB(hex: color)
-        line = CTLineCreateWithAttributedString(NSAttributedString(string: word, attributes: [
-            NSAttributedString.Key(kCTFontAttributeName as String): font,
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(srgbRed: c.r, green: c.g, blue: c.b, alpha: 1),
-        ]))
+        var attributes: [NSAttributedString.Key: Any] = [
+            .init(kCTFontAttributeName as String): font,
+            .init(kCTForegroundColorAttributeName as String): CGColor(srgbRed: c.r, green: c.g, blue: c.b, alpha: 1),
+        ]
+        // the word doesn't know its line: without this a sign at its end could go to the wrong side
+        if let rtl { attributes[.init(kCTWritingDirectionAttributeName as String)] = [(rtl ? 1 : 0) | kCTWritingDirectionOverride] }
+        line = CTLineCreateWithAttributedString(NSAttributedString(string: word, attributes: attributes))
         var names: [String] = [], missing = ""
         let text = word as NSString
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {

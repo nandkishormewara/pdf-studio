@@ -55,7 +55,7 @@ class TextEditDeviceTest {
     }
 
     @Test fun refusesWhatItCantWrite() {
-        for (text in listOf("Sample مرحبا", "Sample 😀", "Sample \uDBFF\uDFFD")) {
+        for (text in listOf("Sample ܫܠܡܐ", "Sample 😀", "Sample \uDBFF\uDFFD")) {
             val e = runCatching { edit(sample(), text, "refused") }.exceptionOrNull()
             assertEquals(text, EditTextException.Reason.NO_FONT, (e as? EditTextException)?.reason)
         }
@@ -93,11 +93,11 @@ class TextEditDeviceTest {
     }
 
     /** Is anything dark drawn in this part of the first page (PDF units)? */
-    private fun ink(f: File, left: Double, bottom: Double, right: Double, top: Double): Boolean =
-        android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { fd -> android.graphics.pdf.PdfRenderer(fd).use { r -> r.openPage(0).use { page ->
-            val b = android.graphics.Bitmap.createBitmap(1224, 1584, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.WHITE) }
-            page.render(b, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-            (left.toInt() * 2 until right.toInt() * 2).any { x -> ((792 - top).toInt() * 2 until (792 - bottom).toInt() * 2).any { y -> android.graphics.Color.green(b.getPixel(x, y)) < 128 } }
+    private fun ink(f: File, left: Double, bottom: Double, right: Double, top: Double, page: Int = 792): Boolean =
+        android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { fd -> android.graphics.pdf.PdfRenderer(fd).use { r -> r.openPage(0).use { p ->
+            val b = android.graphics.Bitmap.createBitmap(p.width * 2, p.height * 2, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.WHITE) }
+            p.render(b, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            (left.toInt() * 2 until right.toInt() * 2).any { x -> ((page - top).toInt() * 2 until (page - bottom).toInt() * 2).any { y -> android.graphics.Color.green(b.getPixel(x, y)) < 128 } }
         } } }
 
     @Test fun paragraphsWrapAgain() {
@@ -157,6 +157,74 @@ class TextEditDeviceTest {
                 assertTrue("$word $step", ink(moved, l.quad[1].x - 12, l.quad[0].y, l.quad[1].x, l.quad[2].y))
             }
         }
+    }
+
+    private val shared = org.json.JSONObject(InstrumentationRegistry.getInstrumentation().context.assets.open("edit-rtl.json").use { it.readBytes().toString(Charsets.UTF_8) }).getJSONArray("cases").let { a -> List(a.length(), a::getJSONObject) }
+    private fun case(name: String) = File(dir, "rtl.pdf").also { it.writeBytes(android.util.Base64.decode(shared.first { c -> c.getString("name") == name }.getString("pdf"), android.util.Base64.DEFAULT)) }
+
+    /** The page has to read as [text], from its right edge at 360, with every line drawn where it is said to be. */
+    private fun checkRightToLeft(f: File, text: String, bottom: Double = 0.0) {
+        val b = PdfStudio.readTextBlocks(f, 0).first(); val lines = PdfStudio.readTextLines(f, 0)
+        assertEquals(text, b.text); assertTrue(b.rtl); assertNull(b.locked)
+        val rows = lines.sortedByDescending { it.quad[0].y }
+        for ((i, l) in rows.withIndex()) {
+            assertTrue(l.text, l.rtl); assertEquals(l.text, 360.0, l.quad[1].x, 1.5)
+            assertTrue(l.text, l.quad[0].x > bottom)
+            if (i > 0) assertEquals(l.text, rows[0].quad[0].y - rows[i].quad[0].y, i * 18.0, 0.05)
+        }
+    }
+
+    @Test fun editsRightToLeftTextOfTheSharedCases() {
+        for (c in shared) for (e in c.getJSONArray("edits").let { a -> List(a.length(), a::getJSONObject) }) {
+            val from = case(c.getString("name")); val out = File(dir, "rtl-out.pdf"); val now = e.getString("now"); val id = e.getInt("id"); val look = e.getJSONObject("look")
+            if (e.getString("kind") == "line") PdfStudio.replaceText(from, out, 0, PdfStudio.readTextLines(from, 0)[id], now)
+            else PdfStudio.replaceTextBlock(from, out, 0, PdfStudio.readTextBlocks(from, 0)[id], now, TextLook(size = if (look.has("size")) look.getDouble("size") else null, color = if (look.has("color")) look.getString("color") else null))
+            val after = PdfStudio.readTextBlocks(out, 0)
+            assertEquals(List(e.getJSONArray("text").length()) { e.getJSONArray("text").getString(it) }, after.map { it.text })
+            assertEquals(List(e.getJSONArray("rtl").length()) { e.getJSONArray("rtl").getBoolean(it) }, after.map { it.rtl })
+        }
+    }
+
+    @Test fun arabicParagraphsWrapFromTheirRightEdge() {
+        val from = case("Arabic paragraph"); val was = PdfStudio.readTextBlocks(from, 0).single()
+        val (first, r) = change(from, "ar-1") { it.replace("طويل", "طويل جدا وفيه كلمات كثيرة مكتوبة بخط الجهاز") }
+        val once = was.text.replace("طويل", "طويل جدا وفيه كلمات كثيرة مكتوبة بخط الجهاز")
+        assertNotNull(r.substitute); assertEquals(1.0, r.narrowed, 0.0)
+        checkRightToLeft(first, once, 105.0)
+        assertEquals(was.lines.size + 1, PdfStudio.readTextLines(first, 0).size)
+        // again: words drawn before move, go, and get marks
+        val (second, _) = change(first, "ar-2") { it.replace("جدا وفيه", "وَفِيهِ").replace("السطر التالي", "الصفحة (2)").replace("بهدوء", "بهدوء 15%") }
+        val twice = once.replace("جدا وفيه", "وَفِيهِ").replace("السطر التالي", "الصفحة (2)").replace("بهدوء", "بهدوء 15%")
+        checkRightToLeft(second, twice, 105.0)
+        // all in the fonts of the device, and changed after that
+        val (bold, _) = change(second, "ar-3", TextLook(bold = true, color = "#0000ff"))
+        checkRightToLeft(bold, twice)
+        val (last, _) = change(bold, "ar-4") { it.replace("نص عربي", "PDF Studio نص") }
+        checkRightToLeft(last, twice.replace("نص عربي", "PDF Studio نص"))
+        for (l in PdfStudio.readTextLines(last, 0)) for (x in listOf(l.quad[0].x, l.quad[1].x - 12)) assertTrue(l.text, ink(last, x, l.quad[0].y, x + 12, l.quad[2].y, 300))
+    }
+
+    @Test fun hebrewKeepsItsBrackets() {
+        val from = case("Hebrew paragraph"); val was = PdfStudio.readTextBlocks(from, 0).single().text
+        val (first, r) = change(from, "he-1") { it.replace("(כמו כאן)", "(כמו ₪50 [ז׳רגון])") }
+        assertNotNull(r.substitute)
+        val once = was.replace("(כמו כאן)", "(כמו ₪50 [ז׳רגון])")
+        checkRightToLeft(first, once)
+        val (bold, _) = change(first, "he-2", TextLook(bold = true))
+        checkRightToLeft(bold, once)
+        assertTrue(PdfStudio.readTextBlocks(bold, 0).first().bold)
+        checkRightToLeft(change(bold, "he-3") { it.replace("[ז׳רגון]", "[שָׁלוֹם]") }.first, once.replace("[ז׳רגון]", "[שָׁלוֹם]"))
+    }
+
+    @Test fun englishParagraphsTakeArabicWords() {
+        val (first, r) = change(paragraph(), "en-ar-1") { it.replace("lazy dog", "كلب كسول (كبير) dog") }
+        assertNotNull(r.substitute)
+        val once = words.replace("lazy dog", "كلب كسول (كبير) dog")
+        fun check(f: File, text: String) = PdfStudio.readTextBlocks(f, 0).single().let { assertEquals(text, it.text); assertFalse(it.rtl); assertEquals(72.0, it.quad[0].x, 0.1) }
+        check(first, once)
+        // the drawn words move to another line, and one of them goes
+        val (second, _) = change(first, "en-ar-2") { it.replace("The quick", "The very very quick and").replace("كسول ", "") }
+        check(second, once.replace("The quick", "The very very quick and").replace("كسول ", ""))
     }
 
     @Test fun ownerHasToAllowParagraphsToo() {

@@ -182,9 +182,12 @@ export function bidiType(cp: number): BidiType {
   return 'L';
 }
 
+/** Brackets that come in pairs (Bidi_Paired_Bracket), each opening one followed by its closing one. */
+const BRACKETS = Array.from('()[]{}\u2045\u2046\u207d\u207e\u208d\u208e\u3008\u3009\u300a\u300b\u300c\u300d\u300e\u300f\u3010\u3011\u3014\u3015\uff08\uff09', (c) => c.codePointAt(0)!);
+
 /**
  * Embedding levels of one line (0 = left to right, 1 = right to left, 2 = left to right inside right to left), by
- * the Unicode bidi algorithm without explicit embeddings or isolates (UAX #9 rules P2-P3, W1-W7, N1-N2, I1-I2, L1).
+ * the Unicode bidi algorithm without explicit embeddings or isolates (UAX #9 rules P2-P3, W1-W7, N0-N2, I1-I2, L1).
  * The base direction comes from the first strong character, left to right when there is none, unless it is given.
  * `after`: the last letter before this text is Arabic, which makes a difference for numbers (W2).
  */
@@ -227,6 +230,26 @@ export function bidiLevels(cps: number[], given?: 0 | 1, after?: 'AL'): { levels
   }
   // N1/N2: neutrals between two of the same direction take it (numbers count as R), others the base direction
   const dirOf = (t: BidiType) => (t === 'L' ? 'L' : t === 'R' || t === 'EN' || t === 'AN' ? 'R' : null);
+  // N0: a pair of brackets goes the way of the line, unless there are only words of the other way in it and before it
+  const pairs: [number, number][] = [], opened: { close: number; at: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const p = types[i] === 'ON' ? BRACKETS.indexOf(cps[i]) : -1;
+    if (p < 0) continue;
+    if (p % 2 === 0) { opened.push({ close: BRACKETS[p + 1], at: i }); continue; }
+    let k = opened.length - 1;
+    while (k >= 0 && opened[k].close !== cps[i]) k--;
+    if (k >= 0) { pairs.push([opened[k].at, i]); opened.length = k; }
+  }
+  for (const [a, b] of pairs.sort((p, q) => p[0] - q[0])) {
+    const within = types.slice(a + 1, b).map(dirOf);
+    let dir: 'L' | 'R' | null = within.includes(sor as 'L' | 'R') ? sor as 'L' | 'R' : within.find((d) => d) ?? null;
+    if (dir && dir !== sor) {
+      let j = a - 1;
+      while (j >= 0 && !dirOf(types[j])) j--;
+      if ((j < 0 ? sor : dirOf(types[j])) !== dir) dir = sor as 'L' | 'R';
+    }
+    if (dir) types[a] = types[b] = dir;
+  }
   for (let i = 0; i < n; i++) {
     if (dirOf(types[i])) continue;
     let end = i;
