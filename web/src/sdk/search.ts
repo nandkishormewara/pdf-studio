@@ -1,11 +1,14 @@
 import { Util } from 'pdfjs-dist';
 import type { PDFDocumentProxy, PageViewport } from 'pdfjs-dist';
+import { along } from './textRuler';
 import type { Rect, SearchHit, SearchOptions } from './types';
 
 interface Item {
   str: string;
   transform: number[];
   width: number;
+  /** generic family, to measure parts of it */
+  family: string;
 }
 
 interface PageText {
@@ -32,7 +35,7 @@ export function getPageText(pdf: PDFDocumentProxy, pageIndex: number): Promise<P
       const offset: number[] = [];
       for (const raw of content.items) {
         if (!('str' in raw)) continue;
-        const idx = items.push({ str: raw.str, transform: raw.transform, width: raw.width }) - 1;
+        const idx = items.push({ str: raw.str, transform: raw.transform, width: raw.width, family: content.styles[raw.fontName]?.fontFamily ?? 'sans-serif' }) - 1;
         for (let i = 0; i < raw.str.length; i++) {
           owner.push(idx);
           offset.push(i);
@@ -56,11 +59,11 @@ function itemRect(item: Item, vp: PageViewport, from: number, to: number): Rect 
   const m = Util.transform(vp.transform, item.transform);
   const fontH = Math.hypot(m[2], m[3]);
   const w = item.width * vp.scale;
-  const len = Math.max(1, item.str.length);
+  const start = along(item.str, from, item.family), end = along(item.str, to, item.family);
   return {
-    x: m[4] + (w * from) / len,
+    x: m[4] + w * start,
     y: m[5] - fontH,
-    w: (w * (to - from)) / len,
+    w: w * (end - start),
     h: fontH * 1.2,
   };
 }

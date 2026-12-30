@@ -34,6 +34,7 @@ pdf-studio/
 ├── docs/                    these documents and the Postman collection
 ├── mobile/                  iOS and Android SDKs (docs/mobile-sdks.md)
 ├── packages/react-viewer/   @pdf-studio/react-viewer, WebViewer-style React component (docs/migrating-from-pdftron.md)
+├── packages/mcp/            @pdf-studio/mcp, PDF tools for AI assistants: the web SDK on Node.js (packages/mcp/README.md)
 ├── scripts/                 start-local.sh, gen_third_party_notices.py
 ├── server/                  Python processing server (docs/server-and-deployment.md)
 │   ├── app/
@@ -292,6 +293,7 @@ When you change the web app, keep the embedded editor in mind (`embed` in `App.t
 | iOS SDK | `cd mobile/ios/PDFStudioKit && swift test` | 35 |
 | Android SDK | `cd mobile/android && ./gradlew :pdfstudio:testDebugUnitTest` (+ `connectedDebugAndroidTest` on a device) | 31 unit + 12 device |
 | React viewer package (also runs the web SDK's table and reading-order tests) | `cd packages/react-viewer && npm test` | 49 |
+| MCP server (builds it and talks to it as an AI app does) | `cd packages/mcp && npm test` | 24 |
 | Server API | [API testing](api-testing.md), Postman collection | 29 requests |
 
 The web app has few automated UI tests: `packages/react-viewer/test/editor.test.tsx` opens, changes and saves a document in the embedded editor. The shared fixtures in `mobile/shared/` are checked by the iOS, Android and React viewer package tests, and the rest of the web UI by hand. Adding Playwright tests for the main flows is a good next step.

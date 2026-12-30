@@ -18,6 +18,7 @@ You only need the parts you are changing.
 |---|---|---|
 | Web app (`web/`) | Node.js (current LTS) | `cd web && npm install && npm run dev` |
 | React viewer (`packages/react-viewer/`) | Node.js | `cd packages/react-viewer && npm install && npm run dev` |
+| MCP server (`packages/mcp/`) | Node.js 22.13+ | `cd packages/mcp && npm install && npm run build` |
 | Server (`server/`) | Python 3.12+; Tesseract and LibreOffice for OCR and Office tests | `cd server && ./run.sh` |
 | iOS SDK (`mobile/ios/PDFStudioKit/`) | Xcode with Swift 6 | `cd mobile/ios/PDFStudioKit && swift test` |
 | Android SDK (`mobile/android/`) | JDK 17, Android SDK 36 | `cd mobile/android && ./gradlew :pdfstudio:testDebugUnitTest` |
@@ -34,6 +35,9 @@ cd web && npm run lint && npm run i18n:check && npm run build
 
 # React viewer
 cd packages/react-viewer && npm run typecheck && npm test
+
+# MCP server
+cd packages/mcp && npm run typecheck && npm test
 
 # Server
 cd server && python -m pytest -q
