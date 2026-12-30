@@ -334,6 +334,7 @@ enum TextDirection {
                 }
             }
             let separators: Set<Unicode.Scalar> = [".", ",", ":", "/", "٫", "٬", "،", "\u{A0}", "+", "-", "−"], signs: Set<Unicode.Scalar> = ["%", "٪", "$", "€", "£", "₪", "°", "#"]
+            let commas: Set<Unicode.Scalar> = [".", ",", ":", ";", "،", "؛"]
             let isSign = { (i: Int) in single[i].map(signs.contains) ?? false }
             // runs that go from left to right inside right-to-left text
             var ltr = kinds.map { $0 == .left || $0 == .number }
@@ -342,8 +343,11 @@ enum TextDirection {
                     if let c = single[i], separators.contains(c) { ltr[i] = true }
                 }
             }
-            // a number after an Arabic word keeps to itself: its sign stands on the other side
+            // a number after an Arabic word keeps to itself: its sign stands on the other side; not one after Latin words, as in
+            // "PDF 15%"
             func followsArabic(_ i: Int) -> Bool {
+                if rtl, let k = kinds[..<i].lastIndex(where: { $0 == .left || $0 == .right }), kinds[k] == .left,
+                   (k + 1..<i).allSatisfy({ kinds[$0] == .number || isSign($0) || TextDirection.isWhite(texts[$0]) || single[$0].map(separators.contains) == true }) { return false }
                 guard let j = kinds[(i + 1)...].firstIndex(where: { $0 == .right || $0 == .left }) else { return how.afterArabic }
                 return texts[j].unicodeScalars.first.map { kind($0) == .al } ?? false
             }
@@ -361,7 +365,12 @@ enum TextDirection {
                 if ltr[i] { i += 1; continue }
                 var end = i
                 while end < n, !ltr[end] { end += 1 }
-                if i > 0, end < n, kinds[i..<end].allSatisfy({ $0 == .none }), kinds[i - 1] == .left, kinds[end] == .left || (how.joins && kinds[end] == .number) {
+                // the number can have a sign before it ("PDF $50"); a comma next to the number was typed after it ("12, PDF")
+                var next = end
+                while next < n - 1, ltr[next], kinds[next] == .none { next += 1 }
+                let apart = rtl && end - i > 1 && TextDirection.isWhite(texts[i]) && single[end - 1].map(commas.contains) == true
+                if i > 0, end < n, kinds[i..<end].allSatisfy({ $0 == .none }), kinds[i - 1] == .left,
+                   kinds[end] == .left || (how.joins && !apart && kinds[next] == .number) {
                     for j in i..<end { ltr[j] = true }
                 }
                 i = end
