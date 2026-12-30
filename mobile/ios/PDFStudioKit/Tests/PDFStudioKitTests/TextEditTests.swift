@@ -166,6 +166,34 @@ final class TextEditTests: XCTestCase {
         XCTAssertEqual(doc.pdf.page(at: 0)?.annotations.count, 1)
     }
 
+    /// The bytes of the file still have its marks when its text is edited.
+    @MainActor func testKeepsTheMarksOfTheFileOnce() async throws {
+        let first = try XCTUnwrap(StudioDocument(data: Fixtures.pdf(), name: "a.pdf"))
+        for x in [50.0, 150] { first.add(Annotation(page: 0, kind: .rect, color: "#e5484d", opacity: 1, strokeWidth: 2, rect: Box(x: x, y: 50, w: 40, h: 40), author: "Me")) }
+        let doc = try XCTUnwrap(StudioDocument(data: XCTUnwrap(first.pdfData()), name: "b.pdf"))
+        XCTAssertEqual(doc.annotations.count, 2)
+        for (left, text) in [(2, "One"), (1, "Two")] {
+            if left == 1 { doc.remove(doc.annotations[0].id) }
+            let lines = await doc.textLines(page: 0)
+            try await doc.replaceText(page: 0, line: lines[0], with: text)
+            XCTAssertEqual(doc.annotations.count, left)
+            XCTAssertEqual(doc.pdf.page(at: 0)?.annotations.count, left)
+            XCTAssertEqual(try XCTUnwrap(doc.pdfData().flatMap { StudioDocument(data: $0, name: "c.pdf") }).annotations.count, left)
+        }
+    }
+
+    /// PDFKit opens files whose table of contents is damaged.
+    @MainActor func testEditsADamagedFile() async throws {
+        var data = Fixtures.pdf()
+        let at = try XCTUnwrap(data.range(of: Data("startxref".utf8), options: .backwards))
+        data.replaceSubrange(at.lowerBound..., with: Data("startxref\n7\n%%EOF".utf8))
+        guard let doc = StudioDocument(data: data, name: "a.pdf") else { throw XCTSkip("PDFKit can't open it") }
+        let lines = await doc.textLines(page: 0)
+        try await doc.replaceText(page: 0, line: XCTUnwrap(lines.first), with: "Changed")
+        let now = await doc.textLines(page: 0)
+        XCTAssertEqual(now.map(\.text), ["Changed"])
+    }
+
     /// The page of a case of edit-paragraph.json: four lines of Helvetica 12 in a column from 40 to 260, unless its name says otherwise.
     private func paragraph(_ name: String) throws -> Data {
         let cases = try JSONDecoder().decode(Cases.self, from: Fixtures.data("edit-paragraph.json")).cases

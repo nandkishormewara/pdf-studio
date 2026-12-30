@@ -99,6 +99,7 @@ public final class StudioDocument: ObservableObject {
         self.name = name
         guard pdf.isEncrypted else {
             openedData = data
+            keepExact(data)
             revision = PDFRevision(signed: data)
             importExisting(names: AnnotationNames(data: data))
             opened = annotations
@@ -150,6 +151,7 @@ public final class StudioDocument: ObservableObject {
            let copy = PDFDocument(data: open), !copy.isLocked, copy.pageCount == pdf.pageCount {
             pdf = copy
             openedData = open
+            keepExact(open)
         }
         holdFields()
         importExisting(names: AnnotationNames(data: data, password: password))
@@ -260,7 +262,7 @@ public final class StudioDocument: ObservableObject {
     // MARK: - Text
 
     private let textEditor = TextEditor()
-    /// The exact bytes of the documents that editing text made. PDFKit before 27 draws pages anew when it writes them, which
+    /// The exact bytes of the opened document and of those that editing text made. PDFKit before 27 draws pages anew when it writes them, which
     /// loses how some letters read, so the next edit starts from these as long as the pages are the same.
     private final class Written {
         let data: Data, pages: [PageState]
@@ -268,6 +270,7 @@ public final class StudioDocument: ObservableObject {
     }
     private let written = NSMapTable<PDFDocument, Written>.weakToStrongObjects()
     private var writtenData: Data? { written.object(forKey: pdf).flatMap { $0.pages == pageStates ? $0.data : nil } }
+    private func keepExact(_ data: Data) { written.setObject(Written(data, pageStates), forKey: pdf) }
     private var textKey: TextEditor.Key { .init(document: ObjectIdentifier(pdf), version: pagesVersion) }
 
     /// The lines of text on a page (0-based) that `replaceText` can change. Empty for a scan, and for a file that can't
@@ -286,7 +289,11 @@ public final class StudioDocument: ObservableObject {
         let key = textKey
         if let known = await found(key) { return known }
         guard key == textKey, let data = writtenData ?? pdf.dataRepresentation() else { return [] }
-        await textEditor.read(data, key: key)
+        if await !textEditor.read(data, key: key), key == textKey, writtenData != nil {
+            // a damaged file that only PDFKit can read: go on with what it makes of it
+            written.removeObject(forKey: pdf)
+            if let data = pdf.dataRepresentation() { await textEditor.read(data, key: key) }
+        }
         return await found(key) ?? []
     }
 
@@ -317,10 +324,23 @@ public final class StudioDocument: ObservableObject {
         let marks = annotations
         checkpoint()
         switchTo(next)
-        written.setObject(Written(changed, pageStates), forKey: next)
+        removeImported()
+        keepExact(changed)
         holdFields()
         apply(marks)
         return result
+    }
+
+    /// Takes the marks that `importExisting` made part of the model off the pages: the bytes of the opened file still have them.
+    private func removeImported() {
+        for i in 0..<pdf.pageCount {
+            guard let page = pdf.page(at: i) else { continue }
+            let g = geometry(page: i)
+            for annot in page.annotations where annot.type != "Popup" && AnnotationBridge.annotation(from: annot, page: i, geometry: g) != nil {
+                page.removeAnnotation(annot)
+                if let popup = annot.popup { page.removeAnnotation(popup) }
+            }
+        }
     }
 
     /// The document without the marks of the model, which are put on again later.
