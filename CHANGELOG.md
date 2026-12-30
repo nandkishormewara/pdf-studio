@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.7.0 (2026-12-30)
 
 ### Web app
 - **Build a form.** The new *Build a form* tool (F) adds text fields, checkboxes, radio buttons, dropdowns and signature
@@ -42,6 +42,7 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - **Redaction keeps the page.** Only the letters, drawings and image pixels under a mark are removed. The rest of the page
   stays sharp and searchable, and the file stays small. The server checks each page afterwards. When it isn't certain that
   nothing is left under a mark, the page becomes an image, as before.
+- The server is version 0.8.0. Update it for this and for merged changes in shared documents. No settings change.
 
 ### Live collaboration (server, web app, iOS and Android)
 - When two people change the same mark, both changes are kept: one can move it while the other writes a comment. For the
@@ -83,6 +84,8 @@ All notable changes are listed here. The project follows [semantic versioning](h
   changed, and a password-protected file stays protected. Apply is shown when `ViewerConfig.conversionServer` is set.
 - For code: `PdfStudio.applyRedactions(source, output, server)`, or `PdfStudioServer.redact` with your own areas.
 - The hint shown for a tool no longer blocks the part of the page under it, and long titles end with "…".
+
+The React viewer (1.1.0 on npm) has no changes in this release.
 
 ## 1.6.0 (2026-12-24)
 
