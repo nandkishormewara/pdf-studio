@@ -605,11 +605,7 @@ struct EditorContent: View {
     }
 
     private func editText(_ page: Int, _ block: EditableBlock, _ line: EditableLine) {
-        notice = switch block.locked {
-        case .rightToLeft: "Right-to-left text can't be edited yet."
-        case .unreadable: "This text can't be edited, because the PDF doesn't say which letters it shows."
-        case nil: nil
-        }
+        notice = block.locked == nil ? nil : "This text can't be edited, because the PDF doesn't say which letters it shows."
         guard block.locked == nil else { return }
         let edit = TextEdit(page: page, block: block, line: line)
         if document.keepsSignatures { signedEdit = edit } else { textEdit = edit }

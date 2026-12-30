@@ -4,10 +4,14 @@ import Foundation
 /// A line of text on a page, as `StudioDocument.textLines(page:)` finds it.
 public struct EditableLine: Identifiable, Equatable, Sendable {
     /// Why a line can be seen but not edited.
-    public enum Lock: String, Sendable { case rightToLeft = "right-to-left", unreadable }
+    public enum Lock: String, Sendable {
+        @available(*, deprecated, message: "Right-to-left lines can be edited. This is no longer used.")
+        case rightToLeft = "right-to-left"
+        case unreadable
+    }
 
     public let id: Int
-    public let text: String
+    public fileprivate(set) var text: String
     /// corners in PDF user space: start of the baseline side, end, end of the upper side, start
     public let quad: [CGPoint]
     /// height of the text in user space units
@@ -20,6 +24,8 @@ public struct EditableLine: Identifiable, Equatable, Sendable {
     public let color: String
     /// set when the line can't be edited
     public let locked: Lock?
+    /// it reads from right to left
+    public fileprivate(set) var isRightToLeft = false
 }
 
 /// A paragraph, or a line that stands alone, as `StudioDocument.textBlocks(page:)` finds it. `font`, `size` and `color` are
@@ -40,6 +46,8 @@ public struct EditableBlock: Identifiable, Equatable, Sendable {
     public let color: String
     /// set when the paragraph can't be edited
     public let locked: EditableLine.Lock?
+    /// it reads from right to left
+    public let isRightToLeft: Bool
 }
 
 /// What to change about the look of a paragraph; what is nil stays as it is.
@@ -119,8 +127,8 @@ private func decimal(_ x: Double, places: Int = 4) -> String {
 }
 
 /// Editing the text that is already in a PDF: a line, or a paragraph whose words then go into lines anew. The same steps as
-/// the web's editText.ts, which explains them; both write the same page content (mobile/shared/edit-text.json and
-/// edit-paragraph.json).
+/// the web's editText.ts, which explains them; both write the same page content (mobile/shared/edit-text.json,
+/// edit-paragraph.json and edit-rtl.json).
 ///
 /// 1. A page's content stream (and the form XObjects it draws) is read into glyphs with their place on the page.
 /// 2. Glyphs on one baseline that follow each other make a line, whatever pieces the file draws it in.
@@ -133,6 +141,9 @@ private func decimal(_ x: Double, places: Int = 4) -> String {
 /// In a paragraph the unit is a word. Words that stay the same keep their glyphs, wherever they go: a glyph moves to another
 /// line with the text rise, so it never leaves its operator. Words drawn by `WordDrawing` are drawn anew instead.
 /// `TextFlow` has what makes a paragraph and how it wraps.
+///
+/// A line with right-to-left text is always edited word by word. Its places are counted from the right edge (as negative
+/// numbers), so that the same rules wrap it. `TextDirection` has the order of its letters.
 final class TextEditSession {
     // MARK: What is read
 
@@ -186,6 +197,7 @@ final class TextEditSession {
             unit = hypot(m[0], m[1]) * (size < 0 ? -1 : 1)
         }
         var height: Double { abs(size) * hypot(m[2], m[3]) }
+        var dir: (Double, Double) { (m[0] / unit, m[1] / unit) }
         var style: WordDrawing.Style { stream.style ?? .init(family: font.family, bold: font.bold, italic: font.italic) }
         /// text space at the start of the operator, along the text direction
         var origin: Double { glyphs[0].pos - glyphs[0].x * unit }
@@ -205,6 +217,11 @@ final class TextEditSession {
         let x: Double, w: Double
         /// along and across the text direction in user space
         let pos: Double, end: Double, base: Double
+        /// right-to-left text: the letter that this mark, or this part of a word, goes with, and what goes with this letter
+        unowned var head: Glyph?
+        var parts: [Glyph] = []
+        /// where it ends; a word that reads as one can be wider than its first glyph
+        var reach: Double { labelled ? parts.reduce(end) { max($0, $1.end) } : end }
         /// the same glyph drawn again on (nearly) the same place, as some programs do for bold or shadowed text
         var twins: [Glyph] = []
         init(show: Show, code: Int, raw: ArraySlice<UInt8>, text: String?, x: Double, w: Double, pos: Double, end: Double, base: Double) {
@@ -229,9 +246,17 @@ final class TextEditSession {
     private struct Line {
         let items: [Item]
         let dir: (Double, Double), base: Double, height: Double
-        let pub: EditableLine
-        var start: Double { items[0].pos }
-        var end: Double { items[items.count - 1].end }
+        var pub: EditableLine
+        /// with right-to-left text: its letters in reading order, made of `items`
+        var reading: TextDirection.Reading?
+        var isRightToLeft: Bool { pub.isRightToLeft }
+        // with right-to-left text the outer glyph can be a mark
+        var start: Double { reading == nil ? items[0].pos : items.map(\.pos).min()! }
+        var end: Double { reading == nil ? items[items.count - 1].end : items.map(\.end).max()! }
+        /// its ends, counted in the direction it is read
+        var span: (start: Double, end: Double) { sided(start, end) }
+        func sided(_ a: Double, _ b: Double) -> (start: Double, end: Double) { isRightToLeft ? (-b, -a) : (a, b) }
+        var marks: [TextDirection.Mark] { items.map { .init(text: string($0.text), pos: $0.pos, end: $0.end) } }
         var first: Glyph { items.lazy.compactMap(\.g).first! }
         /// -1 for text on a flipped page, whose lines go the other way
         var up: Double { let m = first.show.m; return m[0] * m[3] - m[1] * m[2] < 0 ? -1 : 1 }
@@ -258,8 +283,9 @@ final class TextEditSession {
     /// A word of a paragraph as it is on the page.
     private struct OldWord {
         var text: String, items: [Item]
-        let line: Int, start: Double
-        var end: Double
+        let line: Int
+        var start: Double, end: Double
+        var level = 0
         /// spaces before it on its line
         let space: [Item]
         var glyphs: [Glyph] { items.compactMap(\.g) }
@@ -272,6 +298,8 @@ final class TextEditSession {
         let lines: [Line]
         /// around each picture and drawing, in user space
         let drawn: [Area]
+        /// fonts that name a bracket in right-to-left text by what is meant (true) or by what is seen
+        let brackets: [ObjectIdentifier: Bool]
     }
 
     /// Text narrower than this share of its natural width is no longer accepted.
@@ -314,20 +342,12 @@ final class TextEditSession {
             return TextFlow.isMark(c)
         }
     }
-    fileprivate static func isRightToLeft(_ c: Unicode.Scalar) -> Bool {
-        switch c.value {
-        case 0x660...0x669, 0x6F0...0x6F9: return false
-        case 0x590...0x8FF, 0x200F, 0xFB1D...0xFDFF, 0xFE70...0xFEFE, 0x10800...0x10FFF, 0x1E800...0x1EFFF:
-            switch c.properties.generalCategory { case .uppercaseLetter, .lowercaseLetter, .otherLetter, .modifierLetter, .otherPunctuation, .format: return true; default: return false }
-        default: return false
-        }
-    }
 
     private func read(_ index: Int) -> PageData {
         if let data = pages[index] { return data }
         var drawn: [Area] = []
         let shows = shows(of: index, &drawn)
-        let data = PageData(shows: shows, lines: Self.makeLines(shows), drawn: drawn)
+        let lines = Self.makeLines(shows), data = PageData(shows: shows, lines: lines, drawn: drawn, brackets: Self.bracketNames(lines))
         pages[index] = data
         return data
     }
@@ -496,20 +516,66 @@ final class TextEditSession {
             }
         }
         for dict in order {
-            let (text, glyphs) = within[ObjectIdentifier(dict)]!
-            let label = labelText(dict.values["ActualText"])
+            var (text, glyphs) = within[ObjectIdentifier(dict)]!
+            var label = labelText(dict.values["ActualText"])
             let same = text.utf16.elementsEqual(label.utf16)
             // some programs name look-alikes (radicals) of Chinese characters instead of the character itself
             let radical = text.unicodeScalars.contains { (0x2E80...0x2FDF).contains($0.value) }
+            let rtl = TextDirection.hasRightToLeft(label)
             // a label inside a label that was used already says nothing new
             guard !label.isEmpty, let first = glyphs.first, !glyphs.contains(where: \.labelled),
-                  glyphs.contains(where: { $0.text == nil }) || (!same && (isComplex(label) || radical)) else { continue }
+                  glyphs.contains(where: { $0.text == nil }) || (!same && (isComplex(label) || radical || (rtl && first.show.stream.isDrawnWord))) else { continue }
             if same { for g in glyphs where g.text == nil { g.text = "" }; continue }
             // one word at a time: a label that spans lines or words can't be told apart
             let height = first.show.height
             if label.unicodeScalars.contains(where: { TextFlow.isWhite($0) }) || glyphs.contains(where: { abs($0.base - first.base) > height * 0.6 }) { continue }
-            for (i, g) in glyphs.enumerated() { g.text = i == 0 ? label : ""; g.labelled = true }
+            if rtl, first.show.stream.isDrawnWord {
+                // signs at the ends of a word stay letters of their own: a bracket has its counterpart in another word
+                func takeSign(_ c: Unicode.Scalar, _ g: Glyph) -> Bool {
+                    guard glyphs.count > 1, [.on, .cs, .es, .et].contains(TextDirection.kind(c)), g.text == String(c) || g.text == String(TextDirection.mirrored(c)) else { return false }
+                    g.text = String(c)
+                    g.labelled = true
+                    return true
+                }
+                while let c = label.unicodeScalars.first, takeSign(c, glyphs[glyphs.count - 1]) { label.unicodeScalars.removeFirst(); glyphs.removeLast() }
+                while let c = label.unicodeScalars.last, takeSign(c, glyphs[0]) { label.unicodeScalars.removeLast(); glyphs.removeFirst() }
+            }
+            // in right-to-left text the first glyph is often a mark above or below the line
+            let head = rtl ? glyphs.first { abs($0.end - $0.pos) > 1e-6 } ?? glyphs[0] : first
+            for g in glyphs {
+                g.text = g === head ? label : ""
+                g.labelled = true
+                if rtl, g !== head { g.head = head }
+            }
         }
+    }
+
+    /// Marks and dots of right-to-left letters are glyphs of their own, drawn anywhere around the letter: they go where it goes.
+    private static func attachMarks(_ shows: [Show]) {
+        let isLoose = { (g: Glyph) in !g.labelled && abs(g.end - g.pos) < 1e-6 && (g.text ?? "").unicodeScalars.allSatisfy(TextFlow.isMark) }
+        let letters = shows.flatMap { $0.glyphs.filter { g in g.text.map(TextDirection.hasRightToLeft) ?? false && !isLoose(g) && g.head == nil } }
+        if letters.isEmpty { return }
+        for show in shows {
+            let size = show.height, dir = show.dir
+            for g in show.glyphs where isLoose(g) {
+                let far = { (o: Glyph) in max(o.pos - g.pos, g.pos - o.end, 0) }
+                for o in letters where abs(o.base - g.base) < size && far(o) < size && (g.head.map { far(o) <= far($0) } ?? true) {
+                    if abs(o.show.dir.0 - dir.0) < 0.01, abs(o.show.dir.1 - dir.1) < 0.01 { g.head = o }
+                }
+                if g.head != nil, g.text == nil { g.text = "" } // many files give the dots no name
+            }
+        }
+    }
+
+    /// The glyphs of a line, with the marks of each letter next to it; with right-to-left text sorted from left to right.
+    private static func inPlace(_ glyphs: [Glyph]) -> [Glyph] {
+        guard glyphs.contains(where: { $0.text.map(TextDirection.hasRightToLeft) ?? false }) else { return glyphs }
+        let groups = glyphs.map { g in (glyphs: [g] + g.parts, x: g.parts.reduce(g.pos) { $1.labelled ? min($0, $1.pos) : $0 }) }
+        return stable(groups) { $0.x < $1.x }.flatMap(\.glyphs)
+    }
+
+    private static func stable<T>(_ list: [T], _ less: (T, T) -> Bool) -> [T] {
+        list.enumerated().sorted { less($0.element, $1.element) || (!less($1.element, $0.element) && $0.offset < $1.offset) }.map(\.element)
     }
 
     private final class Piece {
@@ -523,21 +589,36 @@ final class TextEditSession {
             let h = min(height, qh)
             return abs(dir.0 - q.0) < 0.01 && abs(dir.1 - q.1) < 0.01 && abs(base - qb) < h * 0.1 && max(height, qh) < h * 1.6
         }
+        /// Does `p` stand in a gap between these glyphs? A word that moved can leave its letters in operators of other words.
+        func surrounds(_ p: Piece) -> Bool {
+            guard fits(dir: p.dir, base: p.base, height: p.height), hasRightToLeft || p.hasRightToLeft else { return false }
+            let start = p.glyphs[0].pos, end = p.glyphs.map(\.reach).max()!, slack = height * 0.3
+            return glyphs[0].pos < start && glyphs[glyphs.count - 1].reach > end - slack
+                && glyphs.allSatisfy { min($0.reach, end) - max($0.pos, start) < slack }
+        }
+        /// Puts a glyph where it is seen; a mark at the end of a word can start where the space after it does.
+        func put(_ g: Glyph) { glyphs.insert(g, at: glyphs.firstIndex { $0.pos > g.pos + height * 0.05 } ?? glyphs.count) }
+        var hasRightToLeft: Bool { glyphs.contains { $0.text.map(TextDirection.hasRightToLeft) ?? false } }
         func joins(dir q: (Double, Double), base qb: Double, height qh: Double, at pos: Double) -> Bool {
-            let h = min(height, qh), gap = pos - glyphs[glyphs.count - 1].end
-            return fits(dir: q, base: qb, height: qh) && gap > -h * 0.5 && gap < h * 1.2
+            let h = min(height, qh), gap = pos - glyphs[glyphs.count - 1].reach
+            return fits(dir: q, base: qb, height: qh) && gap < h * 1.2
+                // the tail of an Arabic letter reaches under the next word
+                && (gap > -h * 0.5 || (gap > -h && hasRightToLeft))
         }
     }
 
     private static func makeLines(_ shows: [Show]) -> [Line] {
         applyLabels(shows)
+        attachMarks(shows)
+        for g in shows.lazy.flatMap(\.glyphs) { g.head?.parts.append(g) }
         struct Cell: Hashable { let x: Int, y: Int, code: Int }
         var pieces: [Piece] = [], grid: [Cell: [Glyph]] = [:]
         for s in shows {
-            let dir = (s.m[0] / s.unit, s.m[1] / s.unit), height = s.height
+            let dir = s.dir, height = s.height
             var current: Piece?
-            let last = pieces.last
-            for g in s.glyphs {
+            // a word drawn with a system font is a piece of its own: other text can stand between it and the next
+            let last = pieces.last.flatMap { p in p.glyphs[0].show.stream === s.stream || !(s.stream.isDrawnWord || p.glyphs[0].show.stream.isDrawnWord) ? p : nil }
+            for g in s.glyphs where g.head == nil {
                 // drawn again on the same spot?
                 if !isSpace(g.text) {
                     let x = Int(max(-1e9, min(1e9, jsRound(g.pos / 2)))), y = Int(max(-1e9, min(1e9, jsRound(g.base / 2))))
@@ -565,15 +646,13 @@ final class TextEditSession {
         // words drawn with a system font come after the text they stand in, which has only its spaces there
         let drawn = pieces.filter { $0.glyphs.allSatisfy { $0.show.stream.isDrawnWord } }
         if !drawn.isEmpty {
-            // a mark at the end of a word can start where the space does
-            func put(_ g: Glyph, into q: Piece) { q.glyphs.insert(g, at: q.glyphs.firstIndex { $0.pos > g.pos + q.height * 0.05 } ?? q.glyphs.count) }
-            for s in pieces where s.glyphs.allSatisfy({ isSpace($0.text) }) {
-                let words = drawn.filter { $0 !== s && $0.fits(dir: s.dir, base: s.base, height: s.height) }
-                s.glyphs.removeAll { g in
-                    guard let word = words.first(where: { $0.glyphs[0].pos < g.pos && g.pos < $0.glyphs.map(\.end).max()! + s.height * 0.3 }) else { return false }
-                    put(g, into: word)
-                    return true
-                }
+            for s in pieces where isSpace(s.glyphs[0].text) {
+                let words = drawn.filter { $0 !== s && $0.fits(dir: s.dir, base: s.base, height: s.height) }, spaces = s.glyphs.prefix { isSpace($0.text) }.count
+                s.glyphs = s.glyphs.enumerated().filter { i, g in
+                    guard i < spaces, let word = words.first(where: { $0.glyphs[0].pos < g.pos && g.pos < $0.glyphs.map(\.reach).max()! + s.height * 0.3 }) else { return true }
+                    word.put(g)
+                    return false
+                }.map(\.element)
             }
             // a short word leaves a gap that reads as a space
             for p in drawn {
@@ -581,23 +660,20 @@ final class TextEditSession {
                 if let around = pieces.first(where: { q in
                     q !== p && !q.glyphs.isEmpty && q.fits(dir: p.dir, base: p.base, height: p.height) && q.glyphs[0].pos < at && at < q.glyphs[q.glyphs.count - 1].pos
                 }) {
-                    for g in p.glyphs { put(g, into: around) }
+                    p.glyphs.forEach(around.put)
                     p.glyphs = []
                 }
             }
         }
         // pieces drawn out of order: join what follows on the same baseline
-        func sorted(_ p: [Piece], _ less: (Piece, Piece) -> Bool) -> [Piece] { // stable
-            p.enumerated().sorted { less($0.element, $1.element) || (!less($1.element, $0.element) && $0.offset < $1.offset) }.map(\.element)
-        }
-        var rows = sorted(pieces.filter { $0.glyphs.contains { !isSpace($0.text) } }) { p, q in
+        var rows = stable(pieces.filter { $0.glyphs.contains { !isSpace($0.text) } }) { p, q in
             (jsRound(p.dir.0 * 100), jsRound(p.dir.1 * 100), p.base) < (jsRound(q.dir.0 * 100), jsRound(q.dir.1 * 100), q.base)
         }
         var i = 0
         while i < rows.count {
             var to = i + 1
             while to < rows.count, abs(rows[to].dir.0 - rows[i].dir.0) < 0.01, abs(rows[to].base - rows[to - 1].base) < 0.5 { to += 1 }
-            rows.replaceSubrange(i..<to, with: sorted(Array(rows[i..<to])) { $0.glyphs[0].pos < $1.glyphs[0].pos })
+            rows.replaceSubrange(i..<to, with: stable(Array(rows[i..<to])) { $0.glyphs[0].pos < $1.glyphs[0].pos })
             i = to
         }
         var joined: [Piece] = []
@@ -605,26 +681,71 @@ final class TextEditSession {
             if let prev = joined.last, prev.joins(dir: p.dir, base: p.base, height: p.height, at: p.glyphs[0].pos) {
                 prev.glyphs += p.glyphs
                 prev.order = min(prev.order, p.order)
+            } else if let prev = joined.last, prev.surrounds(p) {
+                p.glyphs.forEach(prev.put)
+                prev.order = min(prev.order, p.order)
             } else { joined.append(p) }
         }
-        return joined.sorted { $0.order < $1.order }.enumerated().map { finish($0.element, id: $0.offset) }
+        var lines = joined.sorted { $0.order < $1.order }.enumerated().map { finish($0.element, id: $0.offset) }
+        // the direction of a number, or of a line with as many Latin letters as others, shows in the lines around it: they
+        // end at the same edge
+        for i in lines.indices {
+            let l = lines[i], mixed = l.reading != nil
+            guard l.pub.locked == nil, !l.isRightToLeft, mixed || !l.pub.text.unicodeScalars.contains(where: TextFlow.isLetter),
+                  lines.contains(where: { o in (o.isRightToLeft || (mixed && o.reading != nil)) && (isBelow(l, o) || (mixed && isBelow(o, l))) }),
+                  let reading = TextDirection.readingOrder(l.marks, rtl: true) else { continue }
+            lines[i].reading = reading
+            lines[i].pub.isRightToLeft = true
+            lines[i].pub.text = reading.text
+        }
+        return lines
+    }
+
+    /// Is `l` the next line of a paragraph that `o` is in, by its right edge?
+    private static func isBelow(_ l: Line, _ o: Line) -> Bool {
+        let d = (o.base - l.base) * o.up, h = l.height
+        return abs(l.dir.0 - o.dir.0) < 0.01 && abs(l.dir.1 - o.dir.1) < 0.01 && abs(o.height - h) < h * 0.08
+            && d > h * 0.5 && d < h * 2 && abs(l.end - o.end) < h * 0.2 && abs(l.start - o.start) > h * 0.2
+    }
+
+    /// How the fonts name brackets in right-to-left text.
+    private static func bracketNames(_ lines: [Line]) -> [ObjectIdentifier: Bool] {
+        var found: [ObjectIdentifier: Bool] = [:]
+        for l in lines {
+            guard let reading = l.reading else { continue }
+            for (u, level) in zip(reading.units, reading.levels) where level % 2 == 1 && u.of.count == 1 && isBracket(u.text) {
+                guard let g = l.items[u.of[0]].g, !g.labelled, found[ObjectIdentifier(g.show.font)] == nil else { continue }
+                found[ObjectIdentifier(g.show.font)] = g.text == u.text
+            }
+        }
+        return found
+    }
+
+    private static func isBracket(_ s: String) -> Bool {
+        let u = s.unicodeScalars
+        return u.count == 1 && TextDirection.mirrored(u.first!) != u.first!
     }
 
     private static func finish(_ p: Piece, id: Int) -> Line {
-        var glyphs = p.glyphs
+        var glyphs = inPlace(p.glyphs)
         while isSpace(glyphs.last?.text) { glyphs.removeLast() }
         while isSpace(glyphs.first?.text) { glyphs.removeFirst() }
         let dir = p.dir, base = p.base, height = p.height
         var items: [Item] = []
         for (i, g) in glyphs.enumerated() {
-            if i > 0 {
-                let q = glyphs[i - 1]
-                if g.pos - q.end > height * 0.15, !isSpace(q.text), !isSpace(g.text), g.text != "" { items.append(Item(gap: q.end, to: g.pos)) }
+            if i > 0, g.head == nil {
+                let q = glyphs[..<i].last { $0.head == nil } ?? glyphs[0]
+                if g.pos - q.reach > height * 0.15, !isSpace(q.text), !isSpace(g.text), g.text != "" { items.append(Item(gap: q.reach, to: g.pos)) }
             }
             items.append(Item(g))
         }
-        let text = string(items.flatMap(\.text))
-        let first = glyphs[0], last = glyphs[glyphs.count - 1], font = first.show.font, style = first.show.style
+        var line = Line(items: items, dir: dir, base: base, height: height, pub: EditableLine(
+            id: id, text: "", quad: [], size: height, font: "", family: .sans, bold: false, italic: false, color: "", locked: nil))
+        var text = string(items.flatMap(\.text))
+        let mixed = TextDirection.hasRightToLeft(text)
+        if mixed { line.reading = TextDirection.readingOrder(line.marks); text = line.reading?.text ?? text }
+        let start = line.start, end = line.end
+        let first = glyphs[0], font = first.show.font, style = first.show.style
         let point = { (along: Double, up: Double) in CGPoint(x: along * dir.0 - (base + up) * dir.1, y: along * dir.1 + (base + up) * dir.0) }
         // text drawn upside down (a flipped page) has its upper side the other way
         let flip: Double = first.show.m[0] * first.show.m[3] - first.show.m[1] * first.show.m[2] < 0 ? -1 : 1
@@ -637,13 +758,15 @@ final class TextEditSession {
             default: TextFlow.isWhite(c)
             }
         }.count }
-        let locked: EditableLine.Lock? = chars.contains(where: isRightToLeft) ? .rightToLeft
-            : glyphs.contains { $0.show.font.unsupported && !$0.labelled } || Double(strange) > Double(glyphs.count) * 0.3 || (strange > 0 && isComplex(text))
+        let locked: EditableLine.Lock? = (mixed && line.reading == nil)
+            || glyphs.contains { $0.show.font.unsupported && !$0.labelled } || Double(strange) > Double(glyphs.count) * 0.3 || (strange > 0 && isComplex(text))
                 || (glyphs.contains { $0.show.font.guessed && !$0.labelled } && Double(plain()) < Double(chars.count) * 0.7) ? .unreadable : nil
-        return Line(items: items, dir: dir, base: base, height: height, pub: EditableLine(
+        line.pub = EditableLine(
             id: id, text: text,
-            quad: [point(first.pos, -0.22 * height * flip), point(last.end, -0.22 * height * flip), point(last.end, 0.85 * height * flip), point(first.pos, 0.85 * height * flip)],
-            size: height, font: font.name, family: style.family, bold: style.bold, italic: style.italic, color: first.show.color, locked: locked))
+            quad: [point(start, -0.22 * height * flip), point(end, -0.22 * height * flip), point(end, 0.85 * height * flip), point(start, 0.85 * height * flip)],
+            size: height, font: font.name, family: style.family, bold: style.bold, italic: style.italic, color: first.show.color, locked: locked,
+            isRightToLeft: line.reading?.rtl ?? false)
+        return line
     }
 
     // MARK: Paragraphs
@@ -652,10 +775,18 @@ final class TextEditSession {
         let glyphs = l.items.filter { !$0.isSpace }.compactMap(\.g), written = glyphs.filter { !$0.show.stream.isDrawnWord }
         let n = l.items.firstIndex(where: \.isSpace) ?? 0
         let host = glyphs.first?.show.stream.host
+        let (start, end) = l.span
+        var first = l.items[n > 0 ? n - 1 : l.items.count - 1].end - l.start
+        if l.reading != nil, l.pub.locked == nil {
+            // the first word can be in several pieces
+            let pieces = oldWords([l]), rest = pieces.indices.dropFirst().first { !pieces[$0].space.isEmpty || pieces[$0].level == pieces[$0 - 1].level }
+            let word = pieces[..<(rest ?? pieces.count)]
+            if !word.isEmpty { first = word.map(\.end).max()! - word.map(\.start).min()! }
+        }
         let alone = l.pub.locked != nil || glyphs.contains { $0.show.stream.host !== host }
         return TextFlow.Line(
-            start: l.start, end: l.end, y: l.base * l.up, height: l.height, text: l.pub.text, first: l.items[n > 0 ? n - 1 : l.items.count - 1].end - l.start,
-            direction: [Int(jsRound(l.dir.0 * 100)), Int(jsRound(l.dir.1 * 100)), Int(l.up)],
+            start: start, end: end, y: l.base * l.up, height: l.height, text: l.pub.text, first: first,
+            direction: [Int(jsRound(l.dir.0 * 100)), Int(jsRound(l.dir.1 * 100)), Int(l.up), l.isRightToLeft ? 1 : 0],
             // what the system's fonts say about their weight is no part of the paragraph's look
             kind: alone ? "alone\(id)" : "\((written.isEmpty ? glyphs : written).allSatisfy { $0.show.style.bold })")
     }
@@ -681,8 +812,8 @@ final class TextEditSession {
             let low = last.base - 0.22 * last.height * up, high = first.base + 0.85 * first.height * up
             return Block(
                 pub: EditableBlock(id: id, text: own.count > 1 ? text : pub.text, lines: group.ids, quad: [point(a, low), point(b, low), point(b, high), point(a, high)],
-                                   size: pub.size, font: pub.font, family: pub.family, bold: pub.bold, italic: pub.italic, color: pub.color, locked: pub.locked),
-                shape: TextFlow.shape(group.ids.map { flow[$0] }, right: own.count > 1 ? group.right : b))
+                                   size: pub.size, font: pub.font, family: pub.family, bold: pub.bold, italic: pub.italic, color: pub.color, locked: pub.locked, isRightToLeft: pub.isRightToLeft),
+                shape: TextFlow.shape(group.ids.map { flow[$0] }, right: own.count > 1 ? group.right : first.sided(a, b).end))
         }
     }
 
@@ -690,6 +821,29 @@ final class TextEditSession {
         var out: [OldWord] = []
         for (n, l) in lines.enumerated() {
             var open = false, space: [Item] = []
+            if let reading = l.reading {
+                let from = out.count
+                var places: [[Int]] = []
+                for (u, level) in zip(reading.units, reading.levels) {
+                    let items = u.of.map { l.items[$0] }
+                    if TextEditSession.isSpace(u.text) { open = false; space += items; continue }
+                    let text = hyphenated(u.text)
+                    if !open || out[out.count - 1].level != level || TextFlow.breaks(out[out.count - 1].text, text.unicodeScalars.first!) {
+                        out.append(OldWord(text: "", items: [], line: n, start: .infinity, end: -.infinity, level: level, space: space))
+                        places.append([])
+                        open = true
+                        space = []
+                    }
+                    let k = out.count - 1
+                    out[k].text.unicodeScalars.append(contentsOf: text.unicodeScalars)
+                    out[k].start = min(out[k].start, items.map(\.pos).min()!)
+                    out[k].end = max(out[k].end, items.map(\.end).max()!)
+                    places[k - from] += u.of
+                }
+                // glyphs are written from left to right, as they were
+                for (k, of) in places.enumerated() { out[from + k].items = of.sorted().map { l.items[$0] } }
+                continue
+            }
             for i in l.items {
                 if i.isSpace { open = false; space.append(i); continue }
                 let text = hyphenated(string(i.text)), k = out.count - 1
@@ -736,6 +890,55 @@ final class TextEditSession {
         var size: Double?
         var color: String?
         var squeeze = true
+        /// a word it is part of, written as /ActualText so that other readers copy it exactly
+        var span: Span?
+    }
+    fileprivate final class Span { let text: String; init(_ text: String) { self.text = text } }
+
+    /// The direction of a word, all of which goes one way, and whether the last letter before it is Arabic.
+    private struct Side { let rtl: Bool, afterArabic: Bool }
+
+    /// The characters of a word from left to right.
+    private static func inOrder(_ word: some Sequence<Unicode.Scalar>, _ side: Side) -> [Unicode.Scalar] {
+        let chars = Array(word), levels = TextDirection.levels(chars, rtl: side.rtl, afterArabic: side.afterArabic).levels
+        return TextDirection.visual(levels, rtl: side.rtl).map { levels[$0] % 2 == 1 ? TextDirection.mirrored(chars[$0]) : chars[$0] }
+    }
+
+    /// Puts the words of a line where they are seen: words that go from left to right stand that way round inside right-to-left text.
+    private static func putInSight(_ l: inout TextFlow.Placed, _ words: [TextFlow.Token], _ levels: [Int], _ widths: [Double], rtl: Bool) {
+        // words and the spaces between them; a space keeps two numbers apart
+        var all: [(word: Int?, level: Int, width: Double)] = []
+        for i in l.x.indices {
+            let j = l.from + i
+            if i > 0, !words[j].glue { all.append((nil, words[j].space ?? (rtl ? 1 : 0), l.x[i] - l.x[i - 1] - widths[i - 1])) }
+            all.append((i, levels[j], widths[i]))
+        }
+        var x = l.x[0]
+        for i in TextDirection.reorder(all.map(\.level), rtl: rtl) {
+            if let word = all[i].word { l.x[word] = x }
+            x += all[i].width
+        }
+    }
+
+    /// Cuts words where the direction changes, as in "world!" at the end of a right-to-left sentence: each piece has a place of its own.
+    private static func byDirection(_ list: [TextFlow.Token], rtl: Bool) -> (words: [TextFlow.Token], levels: [Int]) {
+        var parts: [[Unicode.Scalar]] = [[]]
+        for (i, w) in list.enumerated() {
+            if w.brk { parts.append([]) }
+            parts[parts.count - 1] += (i > 0 && !w.glue ? [" "] : []) + Array(w.text.unicodeScalars)
+        }
+        var all = parts.flatMap { TextDirection.levels($0, rtl: rtl).levels }[...]
+        var words: [TextFlow.Token] = [], levels: [Int] = []
+        for (i, w) in list.enumerated() {
+            let space = i > 0 && !w.glue ? all.removeFirst() : nil
+            for (k, c) in w.text.unicodeScalars.enumerated() {
+                let level = all.removeFirst()
+                if k > 0, levels.last == level { words[words.count - 1].text.unicodeScalars.append(c); continue }
+                words.append(k > 0 ? .init(text: String(c), glue: true, brk: false, tied: true) : .init(text: String(c), glue: w.glue, brk: w.brk, space: space))
+                levels.append(level)
+            }
+        }
+        return (words, levels)
     }
 
     private static func string(_ u: some Sequence<UInt16>) -> String { String(decoding: Array(u), as: UTF16.self) }
@@ -755,7 +958,7 @@ final class TextEditSession {
     }
 
     /// What was typed, as it can be drawn.
-    private static func clean(_ now: String) throws -> String {
+    private static func clean(_ now: String) -> String {
         var out = String.UnicodeScalarView(), last: UInt32 = 0
         for c in now.precomposedStringWithCanonicalMapping.unicodeScalars {
             switch c.value {
@@ -767,7 +970,10 @@ final class TextEditSession {
             }
             last = c.value
         }
-        if let c = out.first(where: isRightToLeft) { throw EditTextError.noFont(String(c)) }
+        // marks that steer the direction have no glyph, and a PDF keeps none
+        if out.contains(where: TextDirection.isRightToLeft) {
+            out.removeAll { [0x61C, 0x200E, 0x200F].contains($0.value) || (0x202A...0x202E).contains($0.value) || (0x2066...0x2069).contains($0.value) }
+        }
         return String(out)
     }
 
@@ -817,7 +1023,10 @@ final class TextEditSession {
         let line = data.lines[id]
         guard line.pub.locked == nil else { throw EditTextError.notEditable }
         if now.unicodeScalars.contains(where: { [10, 13, 0x2028, 0x2029].contains($0.value) }) { throw EditTextError.lineBreak }
-        let text = Array(try Self.clean(now).utf16)
+        let typed = Self.clean(now), text = Array(typed.utf16)
+        if line.reading != nil || TextDirection.hasRightToLeft(typed) {
+            return try rewrap(page, data, [id], TextFlow.shape([Self.flowLine(line, id)], right: line.span.end), typed, TextLook(), one: true)
+        }
         used = true
 
         let items = line.items
@@ -918,9 +1127,8 @@ final class TextEditSession {
         guard all.indices.contains(id), all[id].pub.text.utf16.elementsEqual(was.utf16) else { throw EditTextError.changed }
         let block = all[id]
         guard block.pub.locked == nil else { throw EditTextError.notEditable }
-        let ids = block.pub.lines, lines = ids.map { data.lines[$0] }, main = lines[0], up = main.up
-        let text = try Self.clean(now), restyled = !look.isEmpty
-        if lines.count == 1, !restyled {
+        let ids = block.pub.lines, text = Self.clean(now)
+        if ids.count == 1, look.isEmpty, data.lines[ids[0]].reading == nil, !TextDirection.hasRightToLeft(text) {
             let bare = text.unicodeScalars.drop(while: TextFlow.isWhite), empty = bare.isEmpty
             let end = bare.lastIndex { !TextFlow.isWhite($0) } ?? bare.startIndex
             if !bare[..<end].contains("\n") {
@@ -929,8 +1137,25 @@ final class TextEditSession {
                 } catch EditTextError.tooLong { used = false } // a longer text may take a second line
             }
         }
-        let old = Self.oldWords(lines), next = TextFlow.tokens(text)
-        let same = TextFlow.match(old.map(\.text), next.map(\.text))
+        return try rewrap(page, data, ids, block.shape, text, look, one: false)
+    }
+
+    /// Puts the words of `text` in the place of the lines `ids`; `one`: they stay on one line.
+    private func rewrap(_ page: Int, _ data: PageData, _ ids: [Int], _ was: TextFlow.Shape, _ text: String, _ look: TextLook, one: Bool) throws -> (data: Data, result: TextEditResult) {
+        let lines = ids.map { data.lines[$0] }, main = lines[0], up = main.up, restyled = !look.isEmpty
+        let old = Self.oldWords(lines), rtl = main.isRightToLeft
+        let mixed = TextDirection.hasRightToLeft(text) || lines.contains { $0.reading != nil }
+        var next = TextFlow.tokens(text), levels = [Int](repeating: 0, count: next.count)
+        if mixed { (next, levels) = Self.byDirection(next, rtl: rtl) }
+        var strong: Unicode.Scalar?
+        let sides = zip(next, levels).map { w, level -> Side? in
+            let side = Side(rtl: level % 2 == 1, afterArabic: strong.map(TextDirection.isArabic) ?? false)
+            strong = w.text.unicodeScalars.last(where: TextFlow.isLetter) ?? strong
+            return mixed ? side : nil
+        }
+        // the same word is drawn another way when its direction changes
+        let key = { (text: String, level: Int) in level % 2 == 1 ? text + "\n" : text }
+        let same = TextFlow.match(old.map { key($0.text, mixed ? $0.level : 0) }, zip(next, levels).map { key($0.text, $1) })
         // a word that an earlier edit drew is drawn again where it goes now
         let kept = same.map { $0 >= 0 && old[$0].isDrawn ? -1 : $0 }
         let glyphs = old.flatMap(\.glyphs)
@@ -965,8 +1190,11 @@ final class TextEditSession {
         }
 
         // measure
-        let justified = { (line: Int) in block.shape.align == .justify && line < lines.count - 1 }
-        let gaps = old.filter { !$0.space.isEmpty && !justified($0.line) }.map { $0.start - $0.space[0].pos }.sorted()
+        let justified = { (line: Int) in was.align == .justify && line < lines.count - 1 }
+        let gaps = mixed ? lines.indices.filter { !justified($0) }.flatMap { l in
+            let seen = old.filter { $0.line == l }.sorted { $0.start < $1.start }
+            return zip(seen, seen.dropFirst()).map { $1.start - $0.end }.filter { $0 > lines[l].height * 0.05 }
+        }.sorted() : old.filter { !$0.space.isEmpty && !justified($0.line) }.map { $0.start - $0.space[0].pos }.sorted()
         var words: [TextFlow.Word] = [], laid: [(draws: [Draw], drawing: WordDrawing?)?] = []
         for (j, w) in next.enumerated() {
             let o = same[j] >= 0 ? old[same[j]] : nil, before = j > 0 && same[j - 1] >= 0 ? old[same[j - 1]] : nil
@@ -974,32 +1202,35 @@ final class TextEditSession {
             var width = o.map { ($0.end - $0.start) * ratio } ?? 0
             if kept[j] < 0 || newFont {
                 let color = look.color ?? o?.glyphs.first?.show.color
-                let made = try layOut(w.text, sh, 0, added, style: style(sh, again), color: color)
+                let made = try layOut(w.text, sh, 0, added, style: style(sh, again), color: color, side: sides[j], brackets: data.brackets)
                 laid.append((made.draws, made.words.first?.drawing))
                 // drawn the same way it is as wide as it was, but for rounding, and that decides about the end of a line
                 if again == nil || newFont || abs(width - made.width) > made.width * 0.01 { width = made.width }
                 if again == nil || newFont { for w in made.words { added.note(w.drawing) } }
             } else { laid.append(nil) }
             var gap = 0.0
-            if let o, let before, same[j] == same[j - 1] + 1, o.line == before.line, !newFont, !justified(o.line) { gap = (o.start - before.end) * ratio } else if !w.glue {
+            if let o, let before, same[j] == same[j - 1] + 1, o.line == before.line, !newFont, !mixed, !justified(o.line) { gap = (o.start - before.end) * ratio } else if !w.glue {
                 gap = gaps.isEmpty ? try layOut(" ", sh, 0, added, style: style(sh)).width : gaps[gaps.count >> 1] * ratio
                 if gaps.isEmpty, gap == 0 { gap = main.height * 0.25 * ratio }
             }
-            words.append(.init(width: width, gap: gap, glue: w.glue, brk: w.brk))
+            words.append(.init(width: width, gap: gap, glue: w.glue, brk: w.brk, tied: w.tied))
         }
 
         // the lines before the change stay, and so do those after it once a line starts where one started
-        var shape = block.shape
+        var shape = was
         shape.spacing *= ratio
-        if lines.count == 1 { shape.right = max(shape.right, room(page, data, ids[0])) }
+        let limit = lines.count == 1 ? max(shape.right, room(page, data, ids[0])) : shape.right
+        shape.right = one ? .infinity : limit
         let firsts = lines.indices.map { l in old.firstIndex { $0.line == l } ?? -1 }
+        // a line with drawn words stays too when its words are placed one by one: nothing in it is written anew
+        let unchanged = mixed ? same : kept
         func keep(_ i: Int) -> TextFlow.Placed? {
-            guard kept[i] >= 0, let l = firsts.firstIndex(of: kept[i]), ratio == 1, !newFont else { return nil }
-            let end = l + 1 < firsts.count ? firsts[l + 1] : old.count, to = i + end - kept[i]
+            guard unchanged[i] >= 0, let l = firsts.firstIndex(of: unchanged[i]), ratio == 1, !newFont else { return nil }
+            let end = l + 1 < firsts.count ? firsts[l + 1] : old.count, to = i + end - unchanged[i]
             guard to >= i, to <= next.count else { return nil }
-            for j in i..<to where kept[j] != kept[i] + j - i || (j > i && next[j].brk) { return nil }
-            let goesOn = to == next.count ? end == old.count : next[to].brk || (end < old.count && kept[to] == end)
-            return goesOn ? .init(from: i, to: to, x: old[kept[i]..<end].map(\.start)) : nil
+            for j in i..<to where unchanged[j] != unchanged[i] + j - i || (j > i && next[j].brk) { return nil }
+            let goesOn = to == next.count ? end == old.count : next[to].brk || (end < old.count && unchanged[to] == end)
+            return goesOn ? .init(from: i, to: to, x: old[unchanged[i]..<end].map { rtl ? -$0.end : $0.start }, was: l) : nil
         }
         let h = main.height * ratio, y0 = main.base * up, edge = box(page)
         let taken = lines.map(\.area)
@@ -1010,7 +1241,9 @@ final class TextEditSession {
         let drawings = data.drawn.map { o in (o, on: taken.contains { $0.overlaps(o) }, around: whole.isInside(o)) }
         func fits(_ placed: [TextFlow.Placed], _ s: Double) -> Bool {
             placed.enumerated().allSatisfy { n, l in
-                let a = main.area(l.x[0], l.x[l.x.count - 1] + words[l.to - 1].width * s, base: (y0 - Double(n) * shape.spacing) * up, height: h)
+                var start = l.x[0], end = l.x[l.x.count - 1] + words[l.to - 1].width * s
+                if mixed { (start, end) = main.sided(l.x.min()!, zip(l.x, words[l.from..<l.to]).map { $0 + $1.width * s }.max()!) }
+                let a = main.area(start, end, base: (y0 - Double(n) * shape.spacing) * up, height: h)
                 if taken.contains(where: a.isInside) { return true }
                 if a.x0 < edge[0] - 0.5 || a.y0 < edge[1] + 6 || a.x1 > edge[2] + 0.5 || a.y1 > edge[3] + 0.5 { return false }
                 return !texts.contains(where: a.overlaps) && !drawings.contains { o, on, around in a.overlaps(o) && (around ? !a.isInside(o) : !on) }
@@ -1018,12 +1251,22 @@ final class TextEditSession {
         }
         var narrow = 1.0, placed: [TextFlow.Placed] = []
         while !words.isEmpty {
-            if narrow < Self.narrowest { throw EditTextError.noRoom }
+            if narrow < Self.narrowest { throw one ? EditTextError.tooLong : EditTextError.noRoom }
             let s = narrow
-            placed = TextFlow.wrap(words.map { .init(width: $0.width * s, gap: $0.gap * s, glue: $0.glue, brk: $0.brk) }, shape, keep: s == 1 ? keep : { _ in nil })
+            placed = TextFlow.wrap(words.map { .init(width: $0.width * s, gap: $0.gap * s, glue: $0.glue, brk: $0.brk, tied: $0.tied) }, shape, keep: s == 1 ? keep : { _ in nil })
+            if one {
+                if zip(placed[0].x, words).allSatisfy({ $0 + $1.width * s <= limit + 0.01 }) { break }
+                narrow = jsRound((narrow - 0.02) * 100) / 100
+                continue
+            }
             let wide = placed.contains { $0.to - $0.from == 1 && words[$0.from].width * s > shape.right - shape.left + 0.5 && !(s == 1 && keep($0.from) != nil) }
             if !wide, fits(placed, s) { break }
             narrow = jsRound((narrow - 0.02) * 100) / 100
+        }
+        if mixed {
+            for i in placed.indices where placed[i].was == nil {
+                Self.putInSight(&placed[i], next, levels, words[placed[i].from..<placed[i].to].map { $0.width * narrow }, rtl: rtl)
+            }
         }
         used = true
 
@@ -1044,16 +1287,58 @@ final class TextEditSession {
             d.color = look.color
             draws[ObjectIdentifier(sh), default: []].append(d)
         }
-        func put(_ g: Glyph, _ pos: Double, _ base: Double) {
+        func put(_ g: Glyph, _ pos: Double, _ base: Double, _ span: Span? = nil) {
             for t in [g] + g.twins {
                 let sh = t.show, w = sh.th == 0 ? 0 : t.w / sh.th, spacing = w - sh.font.width(t.code) * sh.size
-                put(sh, pos + (t.pos - g.pos) * ratio, base + (t.base - g.base) * ratio, Draw(x: 0, hex: Self.hex(t.raw), advance: w + (ratio - 1) * (w - spacing)))
+                put(sh, pos + (t.pos - g.pos) * ratio, base + (t.base - g.base) * ratio, Draw(x: 0, hex: Self.hex(t.raw), advance: w + (ratio - 1) * (w - spacing), span: span))
             }
         }
         func gone(_ w: OldWord) { for g in w.glyphs { for t in [g] + g.twins { changed.insert(ObjectIdentifier(t.show)) } } }
         /// Words for `WordDrawing`; those that follow each other without a space are drawn as one.
         var drawn: [(text: String, like: WordDrawing, sh: Show, x: Double, base: Double)] = []
-        for (n, l) in placed.enumerated() {
+        /// The space after word `j`, when its font has one.
+        func putSpace(after j: Int, _ end: Double, _ base: Double) {
+            let sh = (laid[j] == nil ? old[kept[j]].glyphs.last { $0.head == nil } : nil)?.show ?? anchors[j].show, f = sh.font
+            if ownFont, let c = code(f, " ") {
+                put(sh, end, base, Draw(x: 0, hex: Self.hex(c, in: f), advance: f.width(c) * sh.size * ratio + sh.tc + (f.bytesPerCode == 1 && c == 32 ? sh.tw : 0)))
+            }
+        }
+        /// Word `j` at `x`, written anew. `before`: the word on its left.
+        func write(_ made: (draws: [Draw], drawing: WordDrawing?), _ j: Int, _ x: Double, _ base: Double, before: Int?) {
+            let g = anchors[j]
+            if let d = made.drawing {
+                if before == j - 1, next[j].glue, d.rtl != true, let last = drawn.last, laid[j - 1]?.drawing != nil, last.sh === g.show, last.like.looks(like: d) {
+                    drawn[drawn.count - 1].text += d.text
+                } else { drawn.append((d.text, d, g.show, x, base)) }
+                return
+            }
+            for t in [g] + g.twins.filter({ $0.show.stream === stream && $0.show.font === g.show.font && $0.show.size == g.show.size }) {
+                changed.insert(ObjectIdentifier(t.show))
+                for d in made.draws { put(t.show, x + d.x * narrow + (t.pos - g.pos), base + (t.base - g.base), d) }
+            }
+        }
+        for (n, l) in placed.enumerated() where mixed {
+            let base = (y0 - Double(n) * shape.spacing) * up
+            if let was = l.was {
+                for g in lines[was].items.compactMap(\.g) { put(g, g.pos, base) }
+                stays.formUnion(same[l.from..<l.to])
+                continue
+            }
+            // from left to right, as the file has it
+            let seen = zip(l.from..<l.to, l.x).map { j, x in (j: j, x: rtl ? -x - words[j].width * narrow : x) }.sorted { $0.x < $1.x }
+            for (k, (j, x)) in seen.enumerated() {
+                if k > 0 {
+                    let p = seen[k - 1], end = p.x + words[p.j].width * narrow
+                    if x - end > main.height * ratio * 0.05 { putSpace(after: p.j, end, base) }
+                }
+                if let made = laid[j] { write(made, j, x, base, before: k > 0 ? seen[k - 1].j : nil); continue }
+                // its label goes with it, because the one around the operator may go
+                let o = old[kept[j]], span = o.glyphs.contains(where: \.labelled) ? Span(o.text) : nil
+                for g in o.glyphs { put(g, x + (g.pos - o.start) * ratio * narrow, base, span) }
+                stays.insert(kept[j])
+            }
+        }
+        for (n, l) in placed.enumerated() where !mixed {
             let base = (y0 - Double(n) * shape.spacing) * up
             for j in l.from..<l.to {
                 let x = l.x[j - l.from], o = kept[j] >= 0 ? old[kept[j]] : nil, first = j == l.from
@@ -1064,36 +1349,29 @@ final class TextEditSession {
                     if let o, !spaces.isEmpty {
                         let s0 = o.space[0].pos, k = (x - end) / max(1e-6, o.start - s0)
                         for i in spaces { put(i.g!, end + (i.pos - s0) * k, base) }
-                    } else if !next[j].glue {
-                        let sh = (laid[j - 1] == nil ? old[kept[j - 1]].glyphs.last : nil)?.show ?? anchors[j - 1].show, f = sh.font
-                        if ownFont, let c = code(f, " ") {
-                            put(sh, end, base, Draw(x: 0, hex: Self.hex(c, in: f), advance: f.width(c) * sh.size * ratio + sh.tc + (f.bytesPerCode == 1 && c == 32 ? sh.tw : 0)))
-                        }
-                    }
+                    } else if !next[j].glue { putSpace(after: j - 1, end, base) }
                 }
                 guard let made = laid[j] else {
                     for g in o!.glyphs { put(g, x + (g.pos - o!.start) * ratio * narrow, base) }
                     stays.insert(kept[j])
                     continue
                 }
-                let g = anchors[j]
-                if let d = made.drawing {
-                    if !first, next[j].glue, let last = drawn.last, laid[j - 1]?.drawing != nil, last.sh === g.show, last.like.looks(like: d) {
-                        drawn[drawn.count - 1].text += d.text
-                    } else { drawn.append((d.text, d, g.show, x, base)) }
-                    continue
-                }
-                for t in [g] + g.twins.filter({ $0.show.stream === stream && $0.show.font === g.show.font && $0.show.size == g.show.size }) {
-                    changed.insert(ObjectIdentifier(t.show))
-                    for d in made.draws { put(t.show, x + d.x * narrow + (t.pos - g.pos), base + (t.base - g.base), d) }
-                }
+                write(made, j, x, base, before: first ? nil : j - 1)
             }
         }
         for (i, w) in old.enumerated() where !stays.contains(i) { gone(w) }
 
         // rewrite the operators
         var changes = Changes(), mine = Set<ObjectIdentifier>(), shows: [Show] = [], known = Set<ObjectIdentifier>()
-        for g in lines.flatMap({ $0.items.compactMap(\.g) }).flatMap({ [$0] + $0.twins }) {
+        var home = lines.flatMap { $0.items.compactMap(\.g) }
+        // spaces drawn on their own belong to no line; they would stay behind when the words move
+        if mixed {
+            let on = { (g: Glyph) in lines.contains { abs(g.base - $0.base) < $0.height * 0.1 && g.pos > $0.start - $0.height && g.end < $0.end + $0.height } }
+            for sh in data.shows where sh.stream === stream.host && sh.glyphs.allSatisfy({ Self.isSpace($0.text) }) {
+                if abs(sh.dir.0 - main.dir.0) < 0.01, abs(sh.dir.1 - main.dir.1) < 0.01, sh.glyphs.allSatisfy(on) { home += sh.glyphs }
+            }
+        }
+        for g in home.flatMap({ [$0] + $0.twins }) where !mine.contains(ObjectIdentifier(g)) {
             mine.insert(ObjectIdentifier(g))
             if known.insert(ObjectIdentifier(g.show)).inserted { shows.append(g.show) }
         }
@@ -1111,7 +1389,7 @@ final class TextEditSession {
         }
         try changes.add(drawn.map { w in
             let at = local(w.sh, w.x, w.base)
-            return (try WordDrawing(w.text, w.like.style, color: w.like.color), Self.matrix(w.sh, size: w.sh.size * ratio, x: at.x, rise: at.rise, narrow: narrow))
+            return (try WordDrawing(w.text, w.like.style, color: w.like.color, rtl: w.like.rtl), Self.matrix(w.sh, size: w.sh.size * ratio, x: at.x, rise: at.rise, narrow: narrow))
         }, added)
         return try finish(page, changes, added, narrow)
     }
@@ -1127,13 +1405,15 @@ final class TextEditSession {
     private func room(_ page: Int, _ data: PageData, _ id: Int) -> Double {
         let line = data.lines[id], r = box(page)
         let side = [(r[0], r[1]), (r[2], r[1]), (r[0], r[3]), (r[2], r[3])].map { $0.0 * line.dir.0 + $0.1 * line.dir.1 }
-        let low = side.min()!, high = side.max()!
+        // for a line that goes to the left everything is counted the other way
+        let (low, high) = line.sided(side.min()!, side.max()!), own = line.span
+        let span = { (i: Int) in line.sided(data.lines[i].start, data.lines[i].end) }
         let same = data.lines.indices.filter { abs(data.lines[$0].dir.0 - line.dir.0) < 0.01 && abs(data.lines[$0].dir.1 - line.dir.1) < 0.01 }
-        let margin = max(0, same.map { data.lines[$0].start }.min()! - low)
-        var limit = max(high - margin, same.map { data.lines[$0].end }.filter { $0 <= high }.max() ?? -.infinity)
+        let margin = max(0, same.map { span($0).start }.min()! - low)
+        var limit = max(high - margin, same.map { span($0).end }.filter { $0 <= high }.max() ?? -.infinity)
         for i in same where i != id {
-            let l = data.lines[i]
-            if l.start >= line.end - 0.01, l.base < line.base + line.height * 0.9, l.base + l.height * 0.9 > line.base { limit = min(limit, l.start - line.height * 0.5) }
+            let l = data.lines[i], start = span(i).start
+            if start >= own.end - 0.01, l.base < line.base + line.height * 0.9, l.base + l.height * 0.9 > line.base { limit = min(limit, start - line.height * 0.5) }
         }
         return limit
     }
@@ -1141,8 +1421,8 @@ final class TextEditSession {
     fileprivate struct Word { let x: Double; let drawing: WordDrawing }
 
     /// Lays out new text from position 0 along the line, in user space. With a `style` it is not written in the operator's
-    /// own font.
-    private func layOut(_ text: String, _ sh: Show, _ space: Double, _ added: AddedFonts, style: WordDrawing.Style? = nil, color: String? = nil) throws -> (draws: [Draw], words: [Word], width: Double) {
+    /// own font. A `side` is given for the words of lines with right-to-left text.
+    private func layOut(_ text: String, _ sh: Show, _ space: Double, _ added: AddedFonts, style: WordDrawing.Style? = nil, color: String? = nil, side: Side? = nil, brackets: [ObjectIdentifier: Bool] = [:]) throws -> (draws: [Draw], words: [Word], width: Double) {
         var draws: [Draw] = [], words: [Word] = [], x = 0.0
         let k = sh.th * sh.unit
         let own = style == nil, look = style ?? sh.style
@@ -1155,23 +1435,30 @@ final class TextEditSession {
                 x += space > 0 ? space + sh.tc * k : natural * k
             }
             if part.isEmpty { continue }
-            let word = String(part), codes = part.map { own ? code(sh.font, String($0)) : nil }
-            if !Self.isComplex(word), !codes.contains(nil) {
+            let word = String(part), joins = Self.isComplex(word) || (side != nil && part.contains(where: TextDirection.isArabic))
+            let chars = joins ? Array(part) : side.map { Self.inOrder(part, $0) } ?? Array(part)
+            let codes = chars.map { c -> Int? in
+                guard own else { return nil }
+                // in right-to-left text the glyph for a bracket can have the name of its counterpart
+                guard side?.rtl == true, TextDirection.mirrored(c) != c else { return code(sh.font, String(c)) }
+                return brackets[ObjectIdentifier(sh.font)].flatMap { code(sh.font, String($0 ? TextDirection.mirrored(c) : c)) }
+            }
+            if !joins, !codes.contains(nil) {
                 for case let c? in codes {
                     let advance = sh.font.width(c) * sh.size + sh.tc
                     draws.append(Draw(x: x, hex: Self.hex(c, in: sh.font), advance: advance))
                     x += advance * k
                 }
-            } else if !Self.isComplex(word), StandardFonts.covers(word) {
+            } else if !joins, StandardFonts.covers(word) {
                 let standard = StandardFonts.name(family: look.family, bold: look.bold, italic: look.italic), name = added.standard(standard)
-                for c in part {
+                for c in chars {
                     let code = StandardFonts.glyphs[c.value]!.code
                     let advance = StandardFonts.width(String(c), in: standard) * abs(sh.size) * (sh.size < 0 ? -1 : 1) + sh.tc
                     draws.append(Draw(x: x, hex: "<" + (code < 16 ? "0" : "") + String(code, radix: 16, uppercase: true) + ">", advance: advance, font: name))
                     x += advance * k
                 }
             } else {
-                let drawing = try WordDrawing(word, look, color: color ?? sh.color)
+                let drawing = try WordDrawing(word, look, color: color ?? sh.color, rtl: side?.rtl)
                 words.append(Word(x: x, drawing: drawing))
                 x += (drawing.width / WordDrawing.size * sh.size + sh.tc) * k
             }
@@ -1211,7 +1498,7 @@ final class TextEditSession {
 
     /// An operator that draws `all`, each at its `x` in text space, and ends where `sh` ended.
     private static func emit(_ sh: Show, _ all: [Draw], _ narrow: Double) -> String {
-        var out = "", arr = "", font: String?, rise = 0.0, th = sh.th, x = 0.0, size = sh.size, color: String?
+        var out = "", arr = "", font: String?, rise = 0.0, th = sh.th, x = 0.0, size = sh.size, color: String?, span: Span?
         func flush() { if !arr.isEmpty { out += "[\(arr)] TJ "; arr = "" } }
         func gap(_ to: Double) {
             let n = -((to - x) * 1000) / (size * th)
@@ -1223,12 +1510,21 @@ final class TextEditSession {
             if nextRise != rise { flush(); out += "\(decimal(sh.rise + nextRise)) Ts "; rise = nextRise }
             if nextTh != th { flush(); out += "\(decimal(nextTh * 100)) Tz "; th = nextTh }
         }
+        func label(_ next: Span?) {
+            if next === span { return }
+            flush()
+            if span != nil { out += "EMC " }
+            if let next { out += "/Span <</ActualText \(textHex(next.text))>> BDC " }
+            span = next
+        }
         for d in all {
+            label(d.span)
             state(d.font, d.rise, d.squeeze ? sh.th * narrow : sh.th, d.size ?? sh.size, d.color)
             gap(d.x)
             arr += d.hex
             x += d.advance * th
         }
+        label(nil)
         state(nil, 0, sh.th, sh.size, nil)
         gap(sh.advance)
         flush()
