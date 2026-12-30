@@ -70,6 +70,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.pdfstudio.sdk.Annotation
 import com.pdfstudio.sdk.AnnotationKind
 import com.pdfstudio.sdk.Box
@@ -84,6 +85,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -1298,6 +1300,8 @@ private fun TextDialog(edit: TextEdit, saving: Boolean, problem: String?, onDism
     fun save() { if (!draft.sizeValid || saving) return; if (changed) onDone(value.text, draft.look) else onDismiss() }
     AlertDialog(
         onDismissRequest = onDismiss,
+        // the buttons stay above the keyboard
+        modifier = Modifier.imePadding(), properties = DialogProperties(decorFitsSystemWindows = false),
         title = { Text("Edit text") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
