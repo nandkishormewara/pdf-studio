@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -111,6 +112,7 @@ import java.util.concurrent.Executors
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.graphics.PathEffect
@@ -625,7 +627,7 @@ private fun DocumentPages(
     /** Opens a paragraph; [tapped] is where on the page. */
     fun openText(page: Int, block: EditableBlock, all: List<EditableLine>, tapped: Pt? = null) {
         when (block.locked) {
-            EditableLine.Lock.RIGHT_TO_LEFT -> note = "Right-to-left text can't be edited yet."
+            EditableLine.Lock.RIGHT_TO_LEFT -> note = "Text in this script can't be edited yet."
             EditableLine.Lock.UNREADABLE -> note = "This text can't be edited, because the PDF doesn't say which letters it shows."
             null -> {
                 note = null; textProblem = null
@@ -1290,7 +1292,7 @@ private fun TextOutline(block: EditableBlock, g: PageGeometry, px: Double, onCli
 private fun TextDialog(edit: TextEdit, saving: Boolean, problem: String?, onDismiss: () -> Unit, onChange: () -> Unit, onOnlyLine: () -> Unit, onDone: (String, TextLook) -> Unit) {
     val block = edit.block
     val many = !edit.only && edit.lines.size > 1
-    val was = if (edit.only) edit.at.text else block.text
+    val was = if (edit.only) edit.at.text else block.text; val rtl = if (edit.only) edit.at.rtl else block.rtl
     var value by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(was, androidx.compose.ui.text.TextRange(was.length))) }
     var draft by remember { mutableStateOf(LookDraft(block)) }
     fun set(d: LookDraft) { draft = d; onChange() }
@@ -1309,6 +1311,8 @@ private fun TextDialog(edit: TextEdit, saving: Boolean, problem: String?, onDism
                     label = { Text(if (many) "Text of the paragraph" else "Text of the line") },
                     supportingText = { if (problem != null) Text(problem, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) else if (saving) Text("Saving…") },
                     keyboardOptions = if (many) KeyboardOptions.Default else KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { save() }),
+                    // the text goes the way it goes on the page, whatever its first word is; without this, the way of the app
+                    textStyle = LocalTextStyle.current.copy(textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus))
                 FlowRow {
                     TextButton(enabled = !saving, onClick = { onDone("", TextLook()) }) { Text(if (many) "Delete paragraph" else "Delete line", color = MaterialTheme.colorScheme.error) }
