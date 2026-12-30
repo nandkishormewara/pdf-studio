@@ -22,6 +22,7 @@ struct TextEditDraft {
 
     static let sizes = 2.0...200.0
 
+    var isRightToLeft: Bool { line?.isRightToLeft ?? block.isRightToLeft }
     var isParagraph: Bool { line == nil && block.lines.count > 1 }
     var isChanged: Bool { !text.utf16.elementsEqual((line?.text ?? block.text).utf16) || !look.isEmpty }
 
@@ -157,6 +158,9 @@ private struct TextPreview: ViewModifier {
             .font(font)
             .foregroundStyle(Color(uiColor: PlatformColor(hex: draft.color)))
             .autocorrectionDisabled()
+            // the text starts at the edge it has on the page, whatever the language of the app
+            .multilineTextAlignment(.leading)
+            .environment(\.layoutDirection, draft.isRightToLeft ? .rightToLeft : .leftToRight)
             .listRowBackground(isLight ? Color(white: 0.13) : .white)
             .environment(\.colorScheme, isLight ? .dark : .light)
     }
