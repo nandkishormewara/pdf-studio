@@ -1,6 +1,7 @@
 /**
  * mobile/shared/edit-text.json: PDFs, the lines the web engine finds in them and the page content it writes for some edits.
  * The iOS and Android suites run the same file, so the three engines can't drift apart.
+ * Right-to-left text is only edited on the web so far; edit-rtl.test.ts covers it.
  *
  * After an intended change of the engine: UPDATE_FIXTURES=1 npx vitest run test/edit-text-fixtures.test.ts
  * To compare the engines on your own files: EDIT_TEXT_CORPUS=/folder/with/pdfs, which writes edit-text-corpus.json there.
@@ -80,10 +81,9 @@ const SOURCES: Source[] = [
     list.push(stream(doc, ascii85(z), { Filter: ['ASCII85Decode', 'FlateDecode'] }));
     doc.getPage(0).node.set(n('Contents'), list);
   }, edits: [['Two parts', 'Two carts']] },
-  { name: 'text that can\'t be edited', content: 'BT /A 12 Tf 50 100 Td <41> Tj ET BT /N 12 Tf 50 60 Td <00010002> Tj ET', more: (doc, res) => {
-    font('A', (d) => ({ Subtype: 'Type1', BaseFont: 'Helvetica', ToUnicode: stream(d, '1 beginbfchar <41> <0627> endbfchar') }))(doc, res);
+  { name: 'text that can\'t be edited', content: 'BT /N 12 Tf 50 60 Td <00010002> Tj ET', more: (doc, res) => {
     font('N', () => ({ Subtype: 'Type0', BaseFont: 'ABCDEF+Arial', Encoding: 'Identity-H', DescendantFonts: [{ Type: 'Font', Subtype: 'CIDFontType2', BaseFont: 'ABCDEF+Arial', DW: 500 }] }))(doc, res);
-  }, edits: [['ا', 'x']] },
+  }, edits: [['\ufffd\ufffd', 'x']] },
   { name: 'a labelled word in a form', content: 'BT /F1 12 Tf 50 200 Td (Name ) Tj ET q /Span <</ActualText <FEFF0915093F>>> BDC q 1 0 0 1 86 200 cm /W Do Q EMC Q', more: (doc, res) => {
     const deva = doc.context.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: 'ABCDEF+Deva', FirstChar: 1, Widths: [500, 500], Encoding: { Type: 'Encoding', Differences: [1, 'g1', 'g2'] }, ToUnicode: stream(doc, '1 beginbfchar <01> <0915> endbfchar') });
     res.set(n('XObject'), doc.context.obj({ W: stream(doc, 'BT /D 12 Tf <0102> Tj ET', { Type: 'XObject', Subtype: 'Form', BBox: [0, -5, 50, 20], Resources: { Font: { D: deva } } }) }));

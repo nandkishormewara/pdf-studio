@@ -229,6 +229,9 @@ The words of a paragraph go into lines again from your change on. Enter starts a
 below it, but never over other text or drawings. When there is too little room it is made a little narrower, and beyond that you have
 to shorten it. What is below the paragraph stays where it is. To change one line and leave the others alone, choose **Only this line**.
 
+Arabic, Urdu and Hebrew text is edited the same way. It keeps its right edge, and numbers and Latin words inside it stay in their place.
+Words you change are written in Noto Sans, so in Arabic they can look a little different from the words next to them.
+
 If the PDF's font lacks a letter, that word is written in a similar standard font. Lines with a dashed outline can't be changed; point at one to see why.
 
 A scanned page is a picture, so it has no lines to edit. To hide something for good, use redaction instead.
