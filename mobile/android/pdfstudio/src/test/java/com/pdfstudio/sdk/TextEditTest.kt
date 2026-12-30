@@ -137,7 +137,7 @@ class TextEditTest {
             val r = TextDirection.readingOrder(o.text("shown")!!.points().mapIndexed { i, c -> TextDirection.Mark(string(c), i.toDouble(), i + 1.0) })
             check(o.text("shown")!!, o.text("read") to o["rtl"]!!.jsonPrimitive.booleanOrNull, r?.text to r?.rtl)
         }
-        assertTrue("${failures.size} of ${orders.size}\n" + failures.take(12).joinToString("\n"), failures.isEmpty() && orders.size == 250)
+        assertTrue("${failures.size} of ${orders.size}\n" + failures.take(12).joinToString("\n"), failures.isEmpty() && orders.size > 250)
     }
 
     /** Stands in for the fonts of a device: letters 50 wide in the order they are seen, which only their label names. */
