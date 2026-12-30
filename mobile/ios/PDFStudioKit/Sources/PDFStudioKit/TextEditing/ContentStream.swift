@@ -10,6 +10,8 @@ enum Operand {
     case other
 
     var number: Double? { if case .num(let v) = self { v } else { nil } }
+    /// characters to show, also inside an array
+    var isText: Bool { switch self { case .str(let b): !b.isEmpty; case .arr(let v): v.contains(where: \.isText); default: false } }
     var name: String? { if case .name(let v) = self { v } else { nil } }
 }
 
