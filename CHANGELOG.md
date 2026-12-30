@@ -10,6 +10,7 @@ All notable changes are listed here. The project follows [semantic versioning](h
   move it, drag its corner to resize it, and set its name, options and other details in the side panel. Fields that are
   already in a PDF can be changed too. Every step can be undone. The result can be filled in with PDF Studio on the web,
   iOS and Android, and in other PDF readers. It runs in the browser, without the server.
+- The sample document explains text editing and forms, and the opening screen mentions text editing.
 - **Start with a blank page** on the opening screen makes an empty A4 document.
 - **Edit whole paragraphs.** *Edit the text of the PDF* now opens a paragraph as a whole, and its words go into lines again
   after a change. Alignment, indent and line spacing stay. The size, colour and font can be changed too. *Only this line*

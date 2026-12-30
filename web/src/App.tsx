@@ -1464,7 +1464,7 @@ export default function App() {
           ) : (
             <div className="welcome">
               <h2>{t('Open a PDF to get started')}</h2>
-              <p>{t('View, search, annotate, measure, fill forms, organise pages and sign. Everything runs in your browser. Files never leave your device.')}</p>
+              <p>{t('View, search, annotate, edit text, measure, fill forms, organise pages and sign. Everything runs in your browser. Files never leave your device.')}</p>
               <div className="welcome-actions">
                 <button className="primary" onClick={() => fileInput.current?.click()}>{t('Choose PDF or images')}</button>
                 <button onClick={async () => openBytes(await createSamplePdf(), 'sample.pdf')}>{t('Try a sample document')}</button>
