@@ -536,6 +536,10 @@ positions that follow are unchanged. Every other byte stays the same. Points to 
   order only if the bidi algorithm gives the same picture again. Such lines are changed word by word (`rewrap`), with places
   counted from the right edge. Arabic letters join, so a changed word is always shaped anew. Marks and dots drawn as glyphs of
   their own follow the letter they stand at (`attachMarks`). Only the web has this so far.
+- A word is cut where the direction changes (`byDirection`), as in "world!" at the end of an Arabic sentence. Whether a bracket
+  opens or closes is read from its place, since some fonts name what is seen and others what is meant. Two things can't be told
+  from a page: "42 Hello" and "Hello 42" look the same in a right-to-left line, and so do some brackets around Latin words that
+  go on in the next line. The cases in `mobile/shared/edit-rtl.json` are written by `edit-rtl.test.ts` (`UPDATE_FIXTURES=1`).
 - The app opens the new bytes the same way as after a page change, which gives undo and redo.
 
 iOS (`TextEditing/`) and Android (`pdf/text/`) are the same algorithm and must write the same bytes. Change all three
@@ -599,8 +603,8 @@ The standard PDF fonts only cover WinAnsi (Latin-1). For other text in text boxe
 
 - **Shaped text (`unicodeText.ts`):** when a `TextShaper` is plugged in with `setTextShaper`, each line goes through a
   simple bidi pass (UAX #9 for one line: base direction from the first strong character, European/Arabic numbers,
-  neutrals, run reordering, bracket mirroring in reversed Helvetica runs; explicit embeddings/isolates and bracket
-  pairing are not handled) and is split into Latin runs (Helvetica) and runs per shaped script (Devanagari, Arabic,
+  bracket pairs, neutrals, run reordering, bracket mirroring in reversed Helvetica runs; explicit embeddings and
+  isolates are not handled) and is split into Latin runs (Helvetica) and runs per shaped script (Devanagari, Arabic,
   Hebrew). Shaped runs are written as real text in an embedded TrueType font (Type0 / CIDFontType2, Identity-H, with
   a CIDToGIDMap): each glyph-and-text pair gets its own character code, so the ToUnicode map says exactly what each
   drawn glyph reads as. A run's glyphs go in one `TJ`. Left-to-right runs also carry `/ActualText`; right-to-left

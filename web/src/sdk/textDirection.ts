@@ -35,18 +35,24 @@ export function reorder(levels: number[], base: 0 | 1): number[] {
   return order;
 }
 
-/** The level of each piece of a text: the lowest of its characters. */
-export function levelsOf(pieces: string[], base: 0 | 1): number[] {
-  const { levels } = bidiLevels(Array.from(pieces.join('')).map((c) => c.codePointAt(0)!), base);
+/**
+ * The level of each piece of a text: the lowest of its characters. `open`: the words at the end, which go the other way,
+ * go on in the next line, so that a comma after them belongs to them. `after`: the line before it ends with Arabic.
+ */
+export function levelsOf(pieces: string[], base: 0 | 1, open = false, after?: 'AL'): number[] {
+  const { levels } = bidiLevels(Array.from(pieces.join('') + (open ? (base ? 'a' : '\u05d0') : '')).map((c) => c.codePointAt(0)!), base, after);
   let i = 0;
   return pieces.map((p) => { const n = Array.from(p).length, own = levels.slice(i, i + n); i += n; return own.length ? Math.min(...own) : base; });
 }
+
+/** A line in reading order; `open` and `after` as in levelsOf. */
+export interface Reading { units: Unit[]; rtl: boolean; open: boolean; after?: 'AL' }
 
 /**
  * The units of a line in reading order. `seen` goes from left to right. Null when there is no order that, written
  * again, gives what is seen: then it is better not to touch the line. `given`: the direction of the line, if it is known.
  */
-export function readingOrderOf(seen: Mark[], given?: 0 | 1): { units: Unit[]; rtl: boolean } | null {
+export function readingOrderOf(seen: Mark[], given?: 0 | 1): Reading | null {
   // a mark belongs to the letter it stands on; what reads as nothing, to what is drawn next to it
   const units: (Unit & { pos: number; end: number })[] = [];
   const own: number[] = [];
@@ -75,42 +81,42 @@ export function readingOrderOf(seen: Mark[], given?: 0 | 1): { units: Unit[]; rt
   // a sentence ends at the edge it is read towards; without that, most letters decide
   const stop = (u: Unit | undefined) => !!u && /^[.!?:؟،,;]$/.test(u.text), [a, b] = [stop(units[0]), stop(units[units.length - 1])];
   const likely: 0 | 1 = a !== b ? (a ? 1 : 0) : right * 2 > letters.length ? 1 : 0;
+  let first: Reading | null = null;
+  const arabic = letters.some((c) => bidiType(c.codePointAt(0)!) === 'AL');
   for (const base of (given === undefined ? [likely, 1 - likely] : [given]) as (0 | 1)[]) {
+    const ends = endsOpen(units.map((u) => u.text), base);
     // how a sign or a number next to a word was meant depends on what comes before it, so the likely ways are tried
-    for (let way = 0; way < 16; way++) {
-      const order = guess(units.map((u) => u.text), base, { joins: !(way & 1), signs: !(way & 2), points: !(way & 4), arabic: !(way & 8) });
-      const texts = order.map((i) => units[i].text), levels = levelsOf(texts, base);
+    for (let way = 0; way < 128; way++) {
+      const open = (way & 32) > 0 !== ends, after = way & 64 ? 'AL' as const : undefined;
+      if (after && !arabic) break;
+      const { order, names } = guess(units.map((u) => u.text), base, { joins: !(way & 1), signs: !(way & 2), points: !(way & 4), arabic: !(way & 8), pairs: !(way & 16), open, after });
+      const texts = order.map((i) => names[i]), levels = levelsOf(texts, base, open, after);
       const again = visual(levels, base).map((i) => order[i]);
-      if (!again.every((u, i) => units[u].text === units[i].text)) continue;
-      nameBrackets(texts, levels);
-      return { units: order.map((i, k) => ({ text: texts[k], of: units[i].of })), rtl: base === 1 };
+      if (!again.every((u, i) => names[u] === names[i])) continue;
+      const found = { units: order.map((i, k) => ({ text: texts[k], of: units[i].of })), rtl: base === 1, open, after };
+      // brackets that don't fit together, or a line that starts with "%15": there may be a better way
+      if (balanced(texts.filter((s) => mirrored(s) !== s)) && !(base && arabic && /^[^\p{L}\d]*[%٪]\d/u.test(texts.join('')))) return found;
+      first ??= found;
     }
   }
-  return null;
+  return first;
 }
 
-/** Brackets in right-to-left text are named by what is seen in some files, by what is meant in others, and an edited line can have both. */
-function nameBrackets(texts: string[], levels: number[]) {
-  const at = texts.map((s, i) => (levels[i] % 2 && mirrored(s) !== s ? i : -1)).filter((i) => i >= 0);
-  const opens = (s: string) => /[([{<«]/.test(s);
-  const balanced = (names: string[]) => {
-    const open: string[] = [];
-    return names.every((s) => (opens(s) ? open.push(s) > 0 : open.pop() === mirrored(s))) && !open.length;
-  };
-  const names = at.map((i) => texts[i]), other = names.map(mirrored);
-  if (balanced(names)) return;
-  let set = other;
-  if (!balanced(other)) {
-    const open: string[] = [];
-    set = names.map((s) => {
-      const o = opens(s) ? s : mirrored(s);
-      if (open[open.length - 1] === o) { open.pop(); return mirrored(o); }
-      open.push(o);
-      return o;
-    });
-    if (open.length) return; // one of a pair, as in "1)": nothing to go by
-  }
-  at.forEach((i, k) => { texts[i] = set[k]; });
+/** Does the line end with a phrase that goes the other way, and a sign that stands at its last word, not at the edge? */
+function endsOpen(seen: string[], base: 0 | 1): boolean {
+  const s = base ? seen : [...seen].reverse(), other = (c: string) => (base ? /\p{L}/u.test(c) && !hasRtl(c) : hasRtl(c));
+  let i = 0;
+  while (i < s.length && other(s[i])) i++;
+  let j = i;
+  while (j < s.length && /^[.,:;!?،؛؟]$/.test(s[j])) j++;
+  return i > 0 && j > i && j < s.length && s[j].trim() === '';
+}
+
+const opens = (s: string) => /[([{<«]/.test(s);
+/** Does every bracket have its counterpart? */
+function balanced(names: string[]): boolean {
+  const open: string[] = [];
+  return names.every((s) => (opens(s) ? open.push(s) > 0 : open.pop() === mirrored(s))) && !open.length;
 }
 
 /** Pieces in the order they are seen from left to right. */
@@ -120,7 +126,7 @@ export function visual(levels: number[], base: 0 | 1): number[] {
 }
 
 /** A reading order for what is seen: right-to-left runs turned round, with words and numbers inside them left alone. */
-function guess(seen: string[], base: 0 | 1, how: { joins: boolean; signs: boolean; points: boolean; arabic: boolean }): number[] {
+function guess(seen: string[], base: 0 | 1, how: { joins: boolean; signs: boolean; points: boolean; arabic: boolean; pairs: boolean; open: boolean; after?: 'AL' }): { order: number[]; names: string[] } {
   const kind = seen.map((s): 'R' | 'L' | 'N' | '' => {
     for (const c of s) {
       const t = bidiType(c.codePointAt(0)!);
@@ -130,6 +136,34 @@ function guess(seen: string[], base: 0 | 1, how: { joins: boolean; signs: boolea
     }
     return '';
   });
+  // Brackets go the other way when what is in them does, and the word before them (UAX #9, N0): "Reader (PDF)". Only their
+  // place tells which one opens, as some files name what is seen and others what is meant.
+  const names = [...seen];
+  // A bracket has what is in it on one side only: 1 when that is on the right, as for "(" in a left-to-right line, -1 on the left
+  const full = (i: number) => i >= 0 && i < seen.length && kind[i] !== '';
+  const side = seen.map((s, i) => (mirrored(s) === s || kind[i] ? 0 : Number(full(i + 1)) - Number(full(i - 1))));
+  if (how.pairs) {
+    const other = base ? 'L' : 'R', way = seen.map((_, i) => (base ? i : seen.length - 1 - i)), open: { at: number; go: boolean }[] = [];
+    let last = '';
+    for (const i of way) {
+      const top = open[open.length - 1], m = mirrored(seen[i]);
+      if (!kind[i] && m !== seen[i]) {
+        const starts = side[i] * (base ? 1 : -1);
+        if (top && starts <= 0 && (starts < 0 || seen[top.at] === m || seen[top.at] === seen[i])) {
+          open.pop();
+          const [a, b] = [Math.min(top.at, i), Math.max(top.at, i)], within = kind.slice(a + 1, b).filter(Boolean);
+          if (within.length) {
+            const go = top.go && !within.includes(base ? 'R' : 'L');
+            kind[a] = kind[b] = go ? other : base ? 'R' : 'L';
+            const [x, y] = kind[a] === 'R' ? [b, a] : [a, b], o = opens(seen[a]) ? seen[a] : mirrored(seen[a]);
+            names[x] = o;
+            names[y] = mirrored(o);
+            last = kind[i];
+          }
+        } else if (starts >= 0) open.push({ at: i, go: last === other });
+      } else if (kind[i] === 'L' || kind[i] === 'R') last = kind[i];
+    }
+  }
   const sep = (i: number) => /^[.,:/٫٬،\u00a0+\-−]$/.test(seen[i]), sign = (i: number) => /^[%٪$€£₪°#]$/.test(seen[i]);
   // runs that go from left to right inside right-to-left text
   const ltr = seen.map((_, i) => kind[i] === 'L' || kind[i] === 'N');
@@ -137,7 +171,7 @@ function guess(seen: string[], base: 0 | 1, how: { joins: boolean; signs: boolea
   // a number after an Arabic word keeps to itself: its sign stands on the other side
   const afterArabic = (i: number) => {
     for (let j = i + 1; j < seen.length; j++) if (kind[j] === 'R' || kind[j] === 'L') return bidiType(seen[j].codePointAt(0)!) === 'AL';
-    return false;
+    return !!how.after;
   };
   for (let i = 0; i < seen.length; i++) if (kind[i] === 'N' && how.signs && !(how.arabic && afterArabic(i))) {
     for (let j = i - 1; j >= 0 && sign(j); j--) ltr[j] = true;
@@ -152,9 +186,23 @@ function guess(seen: string[], base: 0 | 1, how: { joins: boolean; signs: boolea
     if (between && kind[i - 1] === 'L' && (kind[end] === 'L' || (how.joins && kind[end] === 'N'))) for (let j = i; j < end; j++) ltr[j] = true;
     i = end;
   }
+  // the line ends in the middle of a phrase that goes the other way: signs after its last word are part of it
+  const loose = (i: number) => i >= 0 && i < seen.length && !kind[i] && seen[i].trim() !== '';
+  if (base && how.open && ltr[0]) {
+    let end = 0;
+    while (ltr[end]) end++;
+    while (loose(end)) ltr[end++] = true;
+  }
+  // in right-to-left text the bracket that opens is on the right of what it has in it
+  const named = (rtl: (i: number) => boolean) => side.forEach((d, i) => {
+    if (!d) return;
+    const o = opens(seen[i]) ? seen[i] : mirrored(seen[i]);
+    names[i] = d > 0 !== rtl(i) ? o : mirrored(o);
+  });
   if (base) {
     const order = seen.map((_, i) => i).reverse();
-    return turn(order, (i) => ltr[i]);
+    named((i) => !ltr[i]);
+    return { order: turn(order, (i) => ltr[i]), names };
   }
   // left-to-right line: from the first to the last right-to-left letter of a run without Latin words in it
   const inside = seen.map(() => false);
@@ -165,10 +213,12 @@ function guess(seen: string[], base: 0 | 1, how: { joins: boolean; signs: boolea
     let first = i;
     // a number at the left end was typed after the words
     for (let k = i - 1; k >= 0 && kind[k] !== 'L' && kind[k] !== 'R'; k--) if (kind[k] === 'N') first = k;
+    if (how.open && last === seen.length - 1) while (loose(first - 1)) first--;
     for (let k = first; k <= last; k++) inside[k] = true;
     i = last + 1;
   }
-  return turn(turn(seen.map((_, i) => i), (i) => inside[i]), (i) => inside[i] && ltr[i]);
+  named((i) => inside[i] && !ltr[i]);
+  return { order: turn(turn(seen.map((_, i) => i), (i) => inside[i]), (i) => inside[i] && ltr[i]), names };
 }
 
 /** Reverses every run of entries for which `is` holds. */

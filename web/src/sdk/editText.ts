@@ -25,7 +25,7 @@ import type { ShapingFonts } from './unicodeText';
 import { hasRtl, isRtlChar, levelsOf, readingOrderOf, reorder, visual } from './textDirection';
 import type { Unit } from './textDirection';
 import { breaksBetween, groupLines, matchWords, needsSpace, shapeOf, tokens, wrapWords } from './textFlow';
-import type { FlowLine, FlowWord, PlacedLine, Shape } from './textFlow';
+import type { FlowLine, FlowWord, PlacedLine, Shape, Token } from './textFlow';
 
 type M = [number, number, number, number, number, number];
 type Pt2 = [number, number];
@@ -170,9 +170,13 @@ interface Line {
   pub: EditableLine;
   /** with right-to-left text: its letters in reading order, made of `items` */
   units?: Unit[];
+  /** see levelsOf */
+  open?: boolean;
+  after?: 'AL';
 }
 
 /** Where text goes: the direction of its line, and whether the letter before it is Arabic. */
+/** The direction of a word, all of which goes one way, and whether the last letter before it is Arabic. */
 interface Side { base: 0 | 1; after?: 'AL' }
 
 interface Area { x0: number; y0: number; x1: number; y1: number }
@@ -181,12 +185,14 @@ interface PageData {
   shows: Show[];
   lines: Line[];
   blocks: { pub: EditableBlock; shape: Shape }[];
+  /** fonts that name a bracket in right-to-left text by what is meant (true) or by what is seen */
+  brackets: Map<PDFDict, boolean>;
   /** around each picture and drawing, in user space */
   drawn: Area[];
 }
 
 /** A word of a paragraph as it is on the page. */
-interface OldWord { text: string; items: Item[]; line: number; start: number; end: number; /** spaces before it on its line */ sep: Item[] }
+interface OldWord { text: string; level: number; items: Item[]; line: number; start: number; end: number; /** spaces before it on its line */ sep: Item[] }
 
 const isSpace = (s: string | null) => s !== null && /^[\s\u00a0]+$/.test(s);
 
@@ -220,8 +226,8 @@ export class TextEditSession {
     let data = this.pages.get(index);
     if (!data) {
       const drawn: Area[] = [];
-      const shows = this.shows(this.doc.getPage(index), drawn), lines = makeLines(shows);
-      data = { shows, lines, blocks: makeBlocks(lines), drawn };
+      const shows = this.shows(this.doc.getPage(index), drawn), lines = makeLines(shows), brackets = bracketNames(lines);
+      data = { shows, lines, blocks: makeBlocks(lines), brackets, drawn };
       this.pages.set(index, data);
     }
     return data;
@@ -508,16 +514,18 @@ export class TextEditSession {
   /** Puts the words of `text` in the place of `lines`; `one`: they stay on one line. */
   private async rewrap(page: number, data: PageData, lines: Line[], was: Shape, text: string, look: TextLook, one: boolean): Promise<EditResult> {
     const restyled = Object.values(look).some((v) => v !== undefined);
-    const old = oldWords(lines), next = tokens(text);
+    const old = oldWords(lines);
     const rtl = !!lines[0].pub.rtl, mixed = hasRtl(text) || lines.some((l) => l.units), base: 0 | 1 = rtl ? 1 : 0;
-    // the direction of the letters before each word
+    const { words: next, levels } = mixed ? byDirection(tokens(text), base) : { words: tokens(text), levels: [] };
     let strong = '';
-    const sides = next.map((w): Side | undefined => {
-      const side: Side = { base, after: strong && isArabic(strong) ? 'AL' : undefined };
+    const sides = next.map((w, i): Side | undefined => {
+      const side: Side = { base: levels[i] % 2 ? 1 : 0, after: strong && isArabic(strong) ? 'AL' : undefined };
       for (const c of w.text) if (/\p{L}/u.test(c)) strong = c;
       return mixed ? side : undefined;
     });
-    const kept = matchWords(old, next);
+    // the same word is drawn another way when its direction changes
+    const key = (w: { text: string }, level: number) => ({ text: mixed && level % 2 ? `${w.text}\n` : w.text });
+    const kept = matchWords(old.map((w) => key(w, w.level)), next.map((w, i) => key(w, levels[i])));
     const main = lines[0], up = upOf(main), stream = old[0].items.find((i) => i.g)!.g!.show.stream;
     const ratio = look.size ? look.size / main.height : 1;
     const newFont = look.family !== undefined || look.bold !== undefined || look.italic !== undefined;
@@ -553,10 +561,10 @@ export class TextEditSession {
       const o = kept[j] >= 0 ? old[kept[j]] : undefined, before = j && kept[j - 1] >= 0 ? old[kept[j - 1]] : undefined;
       const sh = as(anchors[j].show);
       let draws: Draw[] | null = null, width = o ? (o.end - o.start) * ratio : 0;
-      if (!o || newFont) ({ draws, width } = await this.layOut(w.text, sh, 0, fonts, !newFont, sides[j]));
+      if (!o || newFont) ({ draws, width } = await this.layOut(w.text, sh, 0, fonts, !newFont, sides[j], data.brackets));
       const natural = gaps.length ? gaps[gaps.length >> 1] * ratio : (await this.layOut(' ', sh, 0, fonts, !newFont)).width || main.height * 0.25 * ratio;
       const together = o && before && kept[j] === kept[j - 1] + 1 && o.line === before.line && !newFont && !mixed && !(was.align === 'justify' && o.line < lines.length - 1);
-      words.push({ draws, width, glue: w.glue, brk: w.brk, gap: together ? (o.start - before.end) * ratio : w.glue ? 0 : natural });
+      words.push({ draws, width, glue: w.glue, brk: w.brk, tied: w.tied, gap: together ? (o.start - before.end) * ratio : w.glue ? 0 : natural });
     }
 
     // the lines before the change stay, and so do those after it once a line starts where one started
@@ -600,7 +608,7 @@ export class TextEditSession {
       const wide = placed.some((l) => l.to - l.from === 1 && words[l.from].width * s > shape.right - shape.left + 0.5 && !(s === 1 && keep(l.from)));
       if (one ? placed[0].x.every((x, k) => x + words[k].width * s <= limit + 0.01) : !wide && fits(placed, s)) break;
     }
-    if (mixed) for (const l of placed) if (l.was === undefined) inSight(l, next.slice(l.from, l.to), words.slice(l.from, l.to).map((w) => w.width * narrow), base);
+    if (mixed) for (const l of placed) if (l.was === undefined) inSight(l, next, levels, words.slice(l.from, l.to).map((w) => w.width * narrow), base);
     this.used = true;
 
     // what each operator draws now, in reading order
@@ -721,7 +729,7 @@ export class TextEditSession {
   }
 
   /** Lays out new text from position 0 along the line, in user space. */
-  private async layOut(text: string, sh: Show, space: number, fonts: Embedder, own = true, side?: Side): Promise<{ draws: Draw[]; width: number }> {
+  private async layOut(text: string, sh: Show, space: number, fonts: Embedder, own = true, side?: Side, brackets?: Map<PDFDict, boolean>): Promise<{ draws: Draw[]; width: number }> {
     const draws: Draw[] = [];
     let x = 0;
     const k = sh.th * sh.unit;
@@ -736,7 +744,12 @@ export class TextEditSession {
       if (word === ' ') { addSpace(); continue; }
       if (!word) continue;
       const complex = COMPLEX.test(word) || (!!side && Array.from(word).some(isArabic));
-      const codes = (side && !complex ? inOrder(word, side) : Array.from(word)).map((ch) => ({ ch, code: own ? this.codeFor(sh.font, ch) : null }));
+      const codes = (side && !complex ? inOrder(word, side) : Array.from(word)).map((ch) => {
+        if (!own) return { ch, code: null };
+        // in right-to-left text the glyph for a bracket can have the name of its counterpart
+        const meant = side?.base && mirrored(ch) !== ch ? brackets?.get(sh.font.dict) : false;
+        return { ch, code: meant === undefined ? null : this.codeFor(sh.font, meant ? mirrored(ch) : ch) };
+      });
       if (own && !complex && codes.every((c) => c.code !== null)) {
         for (const { code } of codes) {
           const adv = sh.font.width(code!) * sh.size + sh.tc;
@@ -946,14 +959,28 @@ function makeLines(shows: Show[]): Line[] {
     if (prev && joins(prev, p, p.glyphs[0].pos - endOfPiece(prev))) { prev.glyphs.push(...p.glyphs); prev.order = Math.min(prev.order, p.order); } else joined.push(p);
   }
   const lines = joined.sort((p, q) => p.order - q.order).map((p, id) => finishLine(inPlace(p.glyphs, marks), p.dir, p.base, p.height, id));
-  for (const l of lines) if (!l.units && !l.pub.locked && !/\p{L}/u.test(l.pub.text) && lines.some((o) => o.pub.rtl && below(l, o))) {
+  // the direction of a number, or of a line with as many Latin letters as others, shows in the lines around it: they end at the same edge
+  for (const l of lines) if (!l.pub.locked && !l.pub.rtl && (l.units || !/\p{L}/u.test(l.pub.text)) && lines.some((o) => (o.pub.rtl || (o.units && l.units)) && (below(l, o) || (l.units && below(o, l))))) {
     const reading = readingOrderOf(l.items.map((i) => ({ text: i.text, pos: startOf(i), end: endOf(i) })), 1);
-    if (reading) { l.units = reading.units; l.pub.rtl = true; l.pub.text = reading.units.map((u) => u.text).join(''); }
+    if (reading) { l.units = reading.units; l.open = reading.open; l.after = reading.after; l.pub.rtl = true; l.pub.text = reading.units.map((u) => u.text).join(''); }
   }
   return lines;
 }
 
-/** Is `l` the next line of a paragraph that `o` is in, by its right edge? For numbers, which have no direction of their own. */
+/** How the fonts name brackets in right-to-left text. */
+function bracketNames(lines: Line[]): PageData['brackets'] {
+  const found: PageData['brackets'] = new Map();
+  for (const l of lines) if (l.units) {
+    const levels = levelsOf(l.units.map((u) => u.text), l.pub.rtl ? 1 : 0, l.open, l.after);
+    l.units.forEach((u, i) => {
+      const { g, text } = l.items[u.of[0]];
+      if (levels[i] % 2 && u.of.length === 1 && mirrored(u.text) !== u.text && g && !g.labelled && !found.has(g.show.font.dict)) found.set(g.show.font.dict, text === u.text);
+    });
+  }
+  return found;
+}
+
+/** Is `l` the next line of a paragraph that `o` is in, by its right edge? */
 function below(l: Line, o: Line): boolean {
   const d = (o.base - l.base) * upOf(o), h = l.height;
   return Math.abs(l.dir[0] - o.dir[0]) < 0.01 && Math.abs(l.dir[1] - o.dir[1]) < 0.01 && Math.abs(o.height - h) < h * 0.08
@@ -994,7 +1021,7 @@ function finishLine(glyphs: Glyph[], dir: Pt2, base: number, height: number, id:
   const locked: LockReason | undefined = reading === null || glyphs.some((g) => g.show.font.unsupported && !g.labelled) || strange > glyphs.length * 0.3 || (strange > 0 && COMPLEX.test(text))
       || (glyphs.some((g) => g.show.font.guessed && !g.labelled) && chars.filter((c) => /[\p{L}\p{N}\s]/u.test(c)).length < chars.length * 0.7) ? 'unreadable' : undefined;
   return {
-    items, dir, base, height, units: reading?.units,
+    items, dir, base, height, units: reading?.units, open: reading?.open, after: reading?.after,
     pub: {
       id, text, size: height, font: font.name, family: font.family, bold: font.bold, italic: font.italic, color: first.show.color, locked, ...(reading?.rtl ? { rtl: true } : {}),
       quad: [point(start, -0.22 * height * flip), point(end, -0.22 * height * flip), point(end, 0.85 * height * flip), point(start, 0.85 * height * flip)],
@@ -1017,11 +1044,12 @@ function oldWords(lines: Line[]): OldWord[] {
   lines.forEach((l, line) => {
     let cur: OldWord | null = null, sep: Item[] = [];
     if (l.units) {
-      for (const u of l.units) {
-        const of = u.of.map((i) => l.items[i]);
+      const levels = levelsOf(l.units.map((u) => u.text), l.pub.rtl ? 1 : 0, l.open, l.after);
+      for (const [k, u] of l.units.entries()) {
+        const of = u.of.map((i) => l.items[i]), level = levels[k];
         if (isSpace(u.text)) { cur = null; sep.push(...of); continue; }
         const text = u.text.replace(/\u00ad/g, '-');
-        if (!cur || breaksBetween(cur.text, Array.from(text)[0])) { out.push(cur = { text: '', items: [], line, start: Infinity, end: -Infinity, sep }); sep = []; }
+        if (!cur || cur.level !== level || breaksBetween(cur.text, Array.from(text)[0])) { out.push(cur = { text: '', level, items: [], line, start: Infinity, end: -Infinity, sep }); sep = []; }
         cur.text += text;
         cur.items.push(...of);
         cur.start = Math.min(cur.start, ...of.map(startOf));
@@ -1036,7 +1064,7 @@ function oldWords(lines: Line[]): OldWord[] {
       if (isSpace(i.text)) { cur = null; sep.push(i); continue; }
       const text = i.text.replace(/\u00ad/g, '-');
       if (cur && !(text && breaksBetween(cur.text, Array.from(text)[0]))) { cur.text += text; cur.items.push(i); cur.end = Math.max(cur.end, endOf(i)); continue; }
-      out.push(cur = { text, items: [i], line, start: startOf(i), end: endOf(i), sep });
+      out.push(cur = { text, level: 0, items: [i], line, start: startOf(i), end: endOf(i), sep });
       sep = [];
     }
   });
@@ -1056,9 +1084,11 @@ function flowLine(l: Line, id: number): FlowLine {
   const glyphs = l.items.flatMap((i) => (i.g && !isSpace(i.text) ? [i.g] : []));
   const n = l.items.findIndex((i) => isSpace(i.text)), last = l.items[n > 0 ? n - 1 : l.items.length - 1];
   const bold = glyphs.every((g) => g.show.font.bold), [start, end] = sided(l, lineStart(l), lineEnd(l));
-  const word = l.units && !l.pub.locked ? oldWords([l])[0] : null;
+  // the first word can be in several pieces
+  const pieces = l.units && !l.pub.locked ? oldWords([l]) : [], rest = pieces.findIndex((p, i) => i > 0 && (p.sep.length > 0 || p.level === pieces[i - 1].level));
+  const word = pieces.slice(0, rest < 0 ? undefined : rest);
   return {
-    start, end, y: l.base * upOf(l), height: l.height, text: l.pub.text, first: word ? word.end - word.start : endOf(last) - lineStart(l),
+    start, end, y: l.base * upOf(l), height: l.height, text: l.pub.text, first: word.length ? Math.max(...word.map((w) => w.end)) - Math.min(...word.map((w) => w.start)) : endOf(last) - lineStart(l),
     key: `${Math.round(l.dir[0] * 100)},${Math.round(l.dir[1] * 100)},${upOf(l)}${l.pub.rtl ? 'r' : ''}|${l.pub.locked || glyphs.some((g) => g.show.stream !== glyphs[0].show.stream) ? `alone${id}` : `${bold}`}`,
   };
 }
@@ -1108,14 +1138,36 @@ function inOrder(word: string, side: Side): string[] {
 }
 
 /** Puts the words of a line where they are seen: words that go from left to right stand that way round inside right-to-left text. */
-function inSight(l: PlacedLine, words: { text: string; glue: boolean }[], widths: number[], base: 0 | 1) {
-  const pieces = words.flatMap((w, i) => (i && !w.glue ? [' ', w.text] : [w.text]));
-  const all = levelsOf(pieces, base), levels: number[] = [];
-  let p = -1;
-  words.forEach((w, i) => { p += i && !w.glue ? 2 : 1; levels[i] = all[p]; });
-  const gaps = l.x.map((x, i) => (i ? x - l.x[i - 1] - widths[i - 1] : 0));
+function inSight(l: PlacedLine, words: Token[], levels: number[], widths: number[], base: 0 | 1) {
+  // words and the spaces between them; a space keeps two numbers apart
+  const all: { word: number; level: number; width: number }[] = [];
+  l.x.forEach((x, i) => {
+    const j = l.from + i, gap = i ? x - l.x[i - 1] - widths[i - 1] : 0;
+    if (i && !words[j].glue) all.push({ word: -1, level: words[j].space ?? base, width: gap });
+    all.push({ word: i, level: levels[j], width: widths[i] });
+  });
   let x = l.x[0];
-  reorder(levels, base).forEach((i, k) => { x += gaps[k]; l.x[i] = x; x += widths[i]; });
+  for (const i of reorder(all.map((a) => a.level), base)) { if (all[i].word >= 0) l.x[all[i].word] = x; x += all[i].width; }
+}
+
+/** Cuts words where the direction changes, as in "world!" at the end of a right-to-left sentence: each piece has a place of its own. */
+function byDirection(list: Token[], base: 0 | 1): { words: Token[]; levels: number[] } {
+  const words: Token[] = [], levels: number[] = [];
+  const parts: string[][] = [[]];
+  list.forEach((w, i) => { if (w.brk) parts.push([]); parts[parts.length - 1].push(...(i && !w.glue ? [' '] : []), ...w.text); });
+  const all = parts.flatMap((t) => bidiLevels(t.map((c) => c.codePointAt(0)!), base).levels);
+  let p = 0;
+  list.forEach((w, i) => {
+    const space = i && !w.glue ? all[p++] : undefined;
+    let cur: Token | null = null;
+    for (const c of w.text) {
+      const level = all[p++];
+      if (cur && levels[levels.length - 1] === level) { cur.text += c; continue; }
+      words.push(cur = cur ? { text: c, glue: true, brk: false, tied: true } : { ...w, text: c, space });
+      levels.push(level);
+    }
+  });
+  return { words, levels };
 }
 
 const latin1 = (b: Uint8Array) => Array.from(b, (c) => String.fromCharCode(c)).join('');
