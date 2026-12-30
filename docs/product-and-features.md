@@ -65,7 +65,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | XFDF import / export (Apryse dialect incl. add / modify / delete) | ✅ | ✅ | ✅ | |
 | Print | ✅ | ✅ (system) | ✅ (system) | |
 | Autosave per document | ✅ | — | — | Browser storage; apps save through the host app |
-| Keyboard use and screen readers | ✅ | ◐ | ◐ | Web audited with axe-core in every panel, menu and dialog, light and dark; mobile relies on PDFKit / Compose defaults |
+| Keyboard use and screen readers | ✅ | ◐ | ◐ | Web audited with axe-core in every panel, menu and dialog, light and dark; on phones the page text, marks and messages are read by VoiceOver and TalkBack |
 | OCR (160+ languages) | ✅ server | ✅ server | ✅ server | iOS: *Recognise text…* in the share menu. Android: *Read scans…* in the search bar |
 | True redaction | ✅ server | ✅ server | ✅ server | iOS and Android: draw marks, then *Apply* through a configured PDF Studio server (`StudioDocument.applyRedactions`, `PdfStudio.applyRedactions`); the result opens as a new “…-redacted.pdf” |
 | Digital signatures (PAdES): sign, verify, tamper detection | ✅ server | ✅ server | ✅ server | iOS and Android: `StudioDocument.sign` and `verifySignatures`, `PdfStudioServer.sign` and `verify`; the viewers offer both when a server is set |
@@ -202,7 +202,7 @@ The web app can add form fields to any PDF, and change or remove the ones it has
 | Live collaboration | The mobile SDKs join a shared document but can't start sharing one. On iPhone and iPad a list that allows several choices shows only the first. No accounts: names are what people type, and anyone with the editing link can change or delete every mark. Two people changing the same thing about a mark at the same moment, such as its position or its comment: the later change stays. Password-protected PDFs can't be shared. A signed PDF is shared exactly as opened, including marks that were in the file and have since been deleted on screen | Sign-in through the host's own system |
 | Comparing PDFs | Only the text of the pages is compared: not annotations, form entries, pictures or formatting (a word that only became bold is not a change). Pages without text need OCR first, or *Overlay*. Text that moved to another place is shown as removed and added. Thai, Lao and Khmer are compared in runs between spaces, not word by word. *Overlay* does not line up pages that were shifted or scanned at an angle | Compare formatting; align pages before laying them on top of each other |
 | SDK error messages | A few low-level messages (e.g. "This file is not valid XFDF.") are English only | Route them through translations |
-| Accessibility | Automated audit clean and keyboard tested; nobody has used it for a full session with a screen reader yet. Shapes, notes and stamps can't be placed with the keyboard | VoiceOver, TalkBack and NVDA sessions; placing marks with the keyboard |
+| Accessibility | Web: automated audit clean and keyboard tested. Android: page, marks and details tried with TalkBack in the emulator. iOS: what VoiceOver gets was read in the simulator. Nobody who uses a screen reader every day has tried it yet. Shapes, notes and stamps can't be placed with the keyboard | VoiceOver, TalkBack and NVDA sessions; placing marks with the keyboard |
 | iOS and Android | No reading modes from the web's *Page layout*, no layer list, no embedded image or font export. On Android a digital signature can't show a drawn signature from the viewer, only through `PdfStudioServer.sign` | Port, or call the server |
 
 ## 7. Not built

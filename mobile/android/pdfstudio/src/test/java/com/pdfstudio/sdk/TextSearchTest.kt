@@ -15,6 +15,14 @@ class TextSearchTest {
         return PageText(n, text.toString(), boxes)
     }
 
+    @Test fun blocksForScreenReaders() {
+        assertEquals(listOf("Hello World hello again" to Box(50.0, 100.0, 110.0, 32.0)), page().blocks())
+        // a gap, or another size, starts a new one
+        val boxes = listOf(Box(50.0, 20.0, 10.0, 20.0), null, Box(50.0, 45.0, 10.0, 12.0), null, null, Box(50.0, 80.0, 10.0, 12.0))
+        assertEquals(listOf("A", "b", "c"), PageText(0, "A\nb\n\nc", boxes).blocks().map { it.first })
+        assertEquals(emptyList<Any>(), PageText(0, "", emptyList()).blocks())
+    }
+
     @Test fun caseInsensitiveAcrossPages() {
         val hits = TextSearch.find(listOf(page(0), page(1)), "HELLO")
         assertEquals(4, hits.size)
