@@ -965,6 +965,46 @@
  ],
  "orders": [
   {
+   "shown": "הקספל PDF $50 תושדח",
+   "read": "חדשות PDF $50 לפסקה",
+   "rtl": true
+  },
+  {
+   "shown": "הקספל PDF ₪50 תושדח",
+   "read": "חדשות PDF ₪50 לפסקה",
+   "rtl": true
+  },
+  {
+   "shown": "הקספל PDF 50% תושדח",
+   "read": "חדשות PDF 50% לפסקה",
+   "rtl": true
+  },
+  {
+   "shown": "PDF 15% אוה םשה",
+   "read": "השם הוא PDF 15%",
+   "rtl": true
+  },
+  {
+   "shown": "PDF 15% وه مسالا",
+   "read": "الاسم هو PDF 15%",
+   "rtl": true
+  },
+  {
+   "shown": "ديدج PDF 15% ربخ",
+   "read": "خبر PDF 15% جديد",
+   "rtl": true
+  },
+  {
+   "shown": ")PDF ,12 םש ואר(",
+   "read": "(ראו שם 12, PDF)",
+   "rtl": true
+  },
+  {
+   "shown": "הקספל $50 תושדח",
+   "read": "חדשות $50 לפסקה",
+   "rtl": true
+  },
+  {
    "shown": "1,250.50 : . Studio 15% باتك",
    "read": "1,250.50 : . Studio كتاب %15",
    "rtl": false

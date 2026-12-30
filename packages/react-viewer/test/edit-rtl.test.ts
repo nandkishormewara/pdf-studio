@@ -8,7 +8,7 @@ import { TextEditSession } from '../../../web/src/sdk/editText';
 import type { TextLook } from '../../../web/src/sdk/editText';
 import { streamBytes } from '../../../web/src/sdk/pdfFonts';
 import { harfBuzzShaper } from '../../../web/src/sdk/hbShaper';
-import { readingOrderOf, visual } from '../../../web/src/sdk/textDirection';
+import { levelsOf, readingOrderOf, visual } from '../../../web/src/sdk/textDirection';
 import { EmbeddedFonts, bidiLevels, bidiRuns, getTextShaper, glyphHex, loadShapingFonts, placeGlyphs, setTextShaper, visualLatin } from '../../../web/src/sdk/unicodeText';
 
 const web = join(dirname(fileURLToPath(import.meta.url)), '../../../web');
@@ -72,6 +72,8 @@ const right = (l: { quad: [number, number][] }) => Math.max(...l.quad.map((q) =>
 const ARABIC = 'هذا نص عربي طويل يوضح كيف تنتقل الكلمات من سطر إلى السطر التالي عندما نضيف كلمات جديدة إلى الفقرة، ثم نقرأ بقية النص بهدوء.';
 const HEBREW = 'זהו טקסט בעברית שמראה איך המילים עוברות משורה לשורה כאשר מוסיפים מילים חדשות (כמו כאן) לפסקה הזאת בעמוד.';
 
+const NUMBERS = ['חדשות PDF $50 לפסקה', 'חדשות PDF ₪50 לפסקה', 'חדשות PDF 50% לפסקה', 'השם הוא PDF 15%', 'الاسم هو PDF 15%', 'خبر PDF 15% جديد', '(ראו שם 12, PDF)', 'חדשות $50 לפסקה'];
+
 describe('right-to-left text', () => {
   it('puts brackets with the words they belong to', async () => {
     for (const [text, from, to] of [
@@ -83,6 +85,23 @@ describe('right-to-left text', () => {
       const { was, blocks } = await edit(await page([text]), (t) => t.replace(from, to));
       expect(was.text).toBe(text);
       expect(blocks.map((b) => b.text)).toEqual([text.replace(from, to)]);
+    }
+  });
+
+  it('reads numbers next to Latin words and signs', () => {
+    for (const text of NUMBERS) {
+      const c = Array.from(text), seen = visual(bidiLevels(c.map((x) => x.codePointAt(0)!), 1).levels, 1).map((i) => c[i]);
+      expect(readingOrderOf(seen.map((t, i) => ({ text: t, pos: i, end: i + 1 })))?.units.map((u) => u.text).join('')).toBe(text);
+    }
+  });
+
+  it('keeps words whole after several edits', async () => {
+    let s = await TextEditSession.open(await page([ARABIC], 360, 250)), text = ARABIC;
+    for (const [from, to] of [['الكلمات من ', 'الكلمات من 2026 '], ['جديدة', 'جديدة سلام'], ['بقية النص', 'بقية 2026'], ['يوضح', 'والسلام']]) {
+      const now = text.replace(from, to), r = await s.replaceBlock(0, 0, text, now);
+      s = await TextEditSession.open(r.bytes);
+      expect(s.blocks(0).map((b) => b.text)).toEqual([now]);
+      text = now;
     }
   });
 
@@ -157,7 +176,8 @@ describe('right-to-left text', () => {
       const shown = seen(text), found = readingOrderOf(shown.map((t, i) => ({ text: t, pos: i, end: i + 1 })));
       all++;
       if (!found) { none++; continue; }
-      expect(seen(found.units.map((u) => u.text).join(''), found.rtl ? 1 : 0)).toEqual(shown);
+      const units = found.units.map((u) => u.text), base = found.rtl ? 1 : 0;
+      expect(visual(levelsOf(units, base, found.open, found.after), base).map((i) => units[i])).toEqual(shown);
     }
     expect(none / all).toBeLessThan(0.01);
   });
@@ -214,8 +234,8 @@ describe('the shared right-to-left cases', () => {
     let seed = 11;
     const next = (k: number) => { seed = Math.imul(seed, 48271) & 0x7fffffff; return (seed >> 8) % k; };
     const orders = [];
-    while (orders.length < 250) {
-      const typed = Array.from({ length: 2 + next(6) }, () => words[next(words.length)]).join(' ');
+    while (orders.length < 250 + NUMBERS.length) {
+      const typed = NUMBERS[orders.length] ?? Array.from({ length: 2 + next(6) }, () => words[next(words.length)]).join(' ');
       if (!/[\u0590-\u06ff]/.test(typed)) continue;
       const c = Array.from(typed), b = bidiLevels(c.map((x) => x.codePointAt(0)!)), shown = visual(b.levels, b.base).map((i) => c[i]);
       const found = readingOrderOf(shown.map((t, i) => ({ text: t, pos: i, end: i + 1 })));
