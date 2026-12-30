@@ -118,7 +118,7 @@ final class TextEditTests: XCTestCase {
     }
 
     func testRefusesWhatItCantWrite() throws {
-        for text in ["Sample مرحبا", "Sample 😀", "Sample \u{10FFFD}"] {
+        for text in ["Sample 😀", "مرحبا 😀", "Sample \u{10FFFD}"] {
             XCTAssertThrowsError(try edit(Fixtures.pdf(pages: 1), to: text), text) { if case EditTextError.noFont = $0 {} else { XCTFail("\($0)") } }
         }
     }
@@ -320,6 +320,139 @@ final class TextEditTests: XCTestCase {
         page.draw(with: .mediaBox, to: ctx)
         let px = UnsafeBufferPointer(start: ctx.data!.assumingMemoryBound(to: UInt8.self), count: w * h)
         return px.filter { $0 < 128 }.count
+    }
+
+    // MARK: Right-to-left text
+
+    /// mobile/shared/edit-rtl.json, written by edit-rtl.test.ts.
+    private struct RightToLeft: Decodable {
+        struct Text: Decodable { let text: String, rtl: Bool, quad: [Double], size: Double, lines: [Int]? }
+        struct Look: Decodable { let size: Double?, color: String? }
+        struct Edit: Decodable { let kind: String, id: Int, now: String, look: Look, narrowed: Double, text: [String], rtl: [Bool], lines: Int, content: String? }
+        struct Case: Decodable { let name: String, pdf: Data, lines: [Text], blocks: [Text], edits: [Edit] }
+        struct Order: Decodable { let shown: String, read: String?, rtl: Bool? }
+        let cases: [Case], orders: [Order]
+        static func load() throws -> RightToLeft { try JSONDecoder().decode(RightToLeft.self, from: Fixtures.data("edit-rtl.json")) }
+        static func pdf(_ name: String) throws -> Data { try XCTUnwrap(load().cases.first { $0.name == name }?.pdf) }
+    }
+
+    func testReadsTheSameOrderAsTheWeb() throws {
+        let orders = try RightToLeft.load().orders
+        XCTAssertEqual(orders.count, 250)
+        for o in orders {
+            let seen = o.shown.unicodeScalars.enumerated().map { TextDirection.Mark(text: String($1), pos: Double($0), end: Double($0 + 1)) }
+            let found = TextDirection.readingOrder(seen)
+            XCTAssertEqual(found?.text, o.read, o.shown)
+            XCTAssertEqual(found?.rtl, o.rtl, o.shown)
+        }
+    }
+
+    func testWritesRightToLeftTextLikeTheWeb() throws {
+        var exact = 0
+        for c in try RightToLeft.load().cases {
+            let session = try XCTUnwrap(TextEditSession(c.pdf)), lines = session.lines(page: 0), blocks = session.blocks(page: 0)
+            XCTAssertEqual(lines.map(\.text), c.lines.map(\.text), c.name)
+            XCTAssertEqual(lines.map(\.isRightToLeft), c.lines.map(\.rtl), c.name)
+            XCTAssertEqual(blocks.map(\.text), c.blocks.map(\.text), c.name)
+            XCTAssertEqual(blocks.map(\.isRightToLeft), c.blocks.map(\.rtl), c.name)
+            XCTAssertEqual(blocks.map(\.lines), c.blocks.map(\.lines), c.name)
+            XCTAssertTrue(lines.allSatisfy { $0.locked == nil }, c.name)
+            for (found, wanted) in zip(lines.map { ($0.quad, $0.size) } + blocks.map { ($0.quad, $0.size) }, c.lines + c.blocks) {
+                for (a, b) in zip(found.0.flatMap { [Double($0.x), Double($0.y)] } + [found.1], wanted.quad + [wanted.size]) { assertClose(a, b, 0.002, "\(c.name): \(wanted.text)") }
+            }
+            for e in c.edits {
+                let what = "\(c.name): \(e.now) \(e.look)", session = try XCTUnwrap(TextEditSession(c.pdf))
+                let (data, result) = e.kind == "line" ? try session.replace(page: 0, id: e.id, was: c.lines[e.id].text, with: e.now)
+                    : try session.replaceBlock(page: 0, id: e.id, was: c.blocks[e.id].text, with: e.now, look: TextLook(size: e.look.size, color: e.look.color))
+                let after = try XCTUnwrap(TextEditSession(data)), now = after.blocks(page: 0)
+                XCTAssertEqual(now.map(\.text), e.text, what)
+                XCTAssertEqual(now.map(\.isRightToLeft), e.rtl, what)
+                XCTAssertTrue(now.allSatisfy { $0.locked == nil }, what)
+                // a word in another font is wider or narrower here than on the web, so the lines can end elsewhere
+                guard let content = e.content else { XCTAssertNotNil(result.substitute, what); continue }
+                XCTAssertNil(result.substitute, what)
+                XCTAssertEqual(after.lines(page: 0).count, e.lines, what)
+                assertClose(result.narrowed, e.narrowed, 1e-9, what)
+                XCTAssertEqual(try Self.contents(XCTUnwrap(PDFFile(data)), page: 0)[""], content, what)
+                exact += 1
+            }
+        }
+        XCTAssertGreaterThan(exact, 20)
+    }
+
+    @MainActor private func openRightToLeft(_ name: String) throws -> StudioDocument {
+        try XCTUnwrap(StudioDocument(data: RightToLeft.pdf(name), name: "r.pdf"))
+    }
+
+    /// Changes the first paragraph and checks that the page reads as it should.
+    @MainActor @discardableResult private func change(_ doc: StudioDocument, _ from: String, _ to: String, look: TextLook = TextLook()) async throws -> [EditableLine] {
+        let found = await doc.textBlocks(page: 0), block = try XCTUnwrap(found.first)
+        let text = block.text.replacingOccurrences(of: from, with: to)
+        try await doc.replaceText(page: 0, block: block, with: text, look: look)
+        let now = await doc.textBlocks(page: 0)
+        XCTAssertEqual(now.map(\.text), [text], "\(from) → \(to)")
+        XCTAssertEqual(now.first?.isRightToLeft, block.isRightToLeft, "\(from) → \(to)")
+        return await doc.textLines(page: 0)
+    }
+
+    @MainActor func testWrapsAnArabicParagraphFromItsRightEdgeAndUndoes() async throws {
+        let doc = try openRightToLeft("Arabic paragraph"), before = doc.pdf
+        let first = await doc.textBlocks(page: 0), block = try XCTUnwrap(first.first)
+        XCTAssertTrue(block.isRightToLeft)
+        XCTAssertNil(block.locked)
+        let lines = try await change(doc, "طويل", "طويل جدا ومفيد (مع أمثلة كثيرة) والسلام عليكم")
+        XCTAssertGreaterThan(lines.count, block.lines.count)
+        for l in lines {
+            XCTAssertTrue(l.isRightToLeft, l.text)
+            assertClose(l.quad[1].x, 360, 0.6, l.text)
+            XCTAssertGreaterThan(l.quad[0].x, 119, l.text)
+        }
+        doc.undo()
+        XCTAssertTrue(doc.pdf === before)
+        let undone = await doc.textBlocks(page: 0)
+        XCTAssertEqual(undone.map(\.text), [block.text])
+    }
+
+    /// Words drawn with a system font keep their label when they move, and when their size and font change.
+    @MainActor func testEditsRightToLeftTextAgain() async throws {
+        let doc = try openRightToLeft("Arabic paragraph")
+        try await change(doc, "طويل", "قصير جدا (PDF 15%)")
+        try await change(doc, "نص عربي", "نص مُشَكَّل عربي والسلام")
+        try await change(doc, "الفقرة،", "المقالة،")
+        try await change(doc, "هذا نص", "نص")
+        let lines = try await change(doc, "", "", look: TextLook(size: 10, color: "#0000cc", family: .serif, bold: true))
+        XCTAssertEqual(Set(lines.map(\.color)), ["#0000cc"])
+        try await change(doc, " والسلام", "")
+    }
+
+    /// The letters of a moved word can end up in the operator of another word.
+    @MainActor func testKeepsAMovedWordInOnePiece() async throws {
+        let doc = try openRightToLeft("Arabic paragraph")
+        try await change(doc, "الكلمات من ", "الكلمات من 2026 ")
+        try await change(doc, "جديدة", "جديدة سلام")
+        try await change(doc, "يوضح", "والسلام")
+    }
+
+    @MainActor func testPutsBracketsAroundHebrewWords() async throws {
+        let doc = try openRightToLeft("Hebrew paragraph")
+        try await change(doc, "(כמו כאן)", "(ראו שם [עמוד 12], PDF)")
+        try await change(doc, "איך", "שלום־עולם")
+        try await change(doc, "[עמוד 12]", "(עמוד)")
+    }
+
+    @MainActor func testTypesArabicIntoAnEnglishParagraph() async throws {
+        let (doc, _) = try await open("aligned left")
+        var lines = try await change(doc, "small cat", "small قطة صغيرة (كتاب) cat")
+        XCTAssertFalse(lines.contains(where: \.isRightToLeft))
+        for l in lines { assertClose(l.quad[0].x, 40, 0.01, l.text) }
+        try await change(doc, "The quick", "The very quick and clever")
+        lines = try await change(doc, "قطة صغيرة", "قطة كبيرة")
+        // one line of it on its own
+        let i = try XCTUnwrap(lines.firstIndex { $0.text.contains("كبيرة") }), now = lines[i].text.replacingOccurrences(of: "كبيرة", with: "هنا")
+        try await doc.replaceText(page: 0, line: lines[i], with: now)
+        let after = await doc.textLines(page: 0)
+        XCTAssertTrue(after.contains { $0.text == now }, "\(after.map(\.text))")
+        do { try await doc.replaceText(page: 0, line: XCTUnwrap(after.first), with: String(repeating: "كتاب ", count: 60)); XCTFail("replaced") } catch { XCTAssertEqual(error as? EditTextError, .tooLong) }
     }
 
     @MainActor func testSignedAndRestrictedFiles() async throws {
