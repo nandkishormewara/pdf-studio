@@ -15,11 +15,11 @@ enum Samples {
                 ("1. Introduction", "PDF Studio is a document viewer built from open-source parts and Apple's PDFKit. Select this text and choose Highlight from the menu, draw with the pen, add notes, stamps and a signature."),
                 ("2. Viewing", "Pinch to zoom, scroll through pages, open thumbnails and search the whole document."),
                 ("3. Annotating", "Every annotation can be selected, moved, recoloured, commented on and given a review status."),
-                ("4. Sharing", "Share a PDF whose annotations stay editable in Acrobat and the web app, or a flattened copy. शुल्क विवरण — हिंदी पाठ भी।"),
+                ("4. Sharing", "Share a PDF whose annotations stay editable in Acrobat and the web app, or a flattened copy. शुल्क विवरण: हिंदी पाठ भी।"),
             ]
             for p in 1...2 {
                 ctx.beginPage()
-                NSString(string: "\(title) — page \(p)").draw(at: CGPoint(x: 56, y: 50), withAttributes: heading)
+                NSString(string: "\(title), page \(p)").draw(at: CGPoint(x: 56, y: 50), withAttributes: heading)
                 UIColor.systemBlue.setFill()
                 UIRectFill(CGRect(x: 56, y: 84, width: 500, height: 2))
                 var y: CGFloat = 104
@@ -32,7 +32,7 @@ enum Samples {
                 }
                 UIColor.lightGray.setStroke()
                 UIBezierPath(rect: CGRect(x: 56, y: 450, width: 500, height: 200)).stroke()
-                NSString(string: "Answer area — draw here").draw(at: CGPoint(x: 220, y: 540), withAttributes: body)
+                NSString(string: "Answer area: draw here").draw(at: CGPoint(x: 220, y: 540), withAttributes: body)
             }
         }
     }
@@ -126,7 +126,7 @@ enum Samples {
         let doc = StudioDocument(data: base.dataRepresentation()!, name: "rotated.pdf")!
         for i in 0..<4 {
             doc.add(Annotation(page: i, kind: .freetext, color: "#e5484d", rect: Box(x: 60, y: 60, w: 260, h: 30),
-                               text: "Page turned \(i * 90)° — upright text", fontSize: 14, author: "User 1"))
+                               text: "Page turned \(i * 90)°, upright text", fontSize: 14, author: "User 1"))
             doc.add(Annotation(page: i, kind: .stamp, color: "#1f6feb", strokeWidth: 2.5, rect: Box(x: 60, y: 110, w: 140, h: 34),
                                text: "APPROVED", author: "User 1"))
             doc.add(Annotation(page: i, kind: .distance, color: "#7c3aed", points: [Pt(x: 60, y: 190), Pt(x: 276, y: 190)],
@@ -137,7 +137,7 @@ enum Samples {
     }
 
     static func checkedCopy() -> StudioDocument {
-        let doc = StudioDocument(data: pdfData(title: "Homework — checked copy"), name: "checked-copy.pdf")!
+        let doc = StudioDocument(data: pdfData(title: "Homework, checked copy"), name: "checked-copy.pdf")!
         if let url = Bundle.main.url(forResource: "reviewer-markup", withExtension: "xfdf"), let xml = try? String(contentsOf: url, encoding: .utf8) {
             _ = try? doc.mergeXFDF(xml)
         }

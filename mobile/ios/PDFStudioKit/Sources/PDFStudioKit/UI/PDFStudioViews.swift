@@ -470,6 +470,7 @@ struct EditorContent: View {
                 ForEach(Self.colors, id: \.self) { c in
                     Circle().fill(Color(uiColor: UIColor(hex: c)))
                         .frame(width: 24, height: 24)
+                        .overlay(Circle().strokeBorder(Color.primary.opacity(0.3))) // black on a dark screen
                         .overlay(Circle().stroke(Color.primary, lineWidth: style.color == c ? 2 : 0).padding(-3))
                         .onTapGesture { setColor(c) }
                         .accessibilityLabel(Self.colorNames[c] ?? "Colour \(c)")
