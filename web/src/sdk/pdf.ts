@@ -225,14 +225,16 @@ export async function createSamplePdf(): Promise<Uint8Array> {
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const para =
-    'PDF Studio is a document viewer built from open-source parts. Select this text with the ' +
+    'PDF Studio is a document viewer and editor built from open-source parts. Select this text with the ' +
     'highlight tool to mark it, draw shapes and ink, drop sticky notes, add stamps and place a ' +
-    'signature. Use search to find words across every page, then download a flattened copy.';
+    'signature. Use search to find words across every page.';
   const sections = [
     ['1. Introduction', para],
-    ['2. Viewing', 'Zoom, fit to width, jump between pages with the thumbnails, and switch themes.'],
+    ['2. Editing text', 'This paragraph is part of the PDF, and it can be changed too. Choose the tool for editing the text, ' +
+      'click the paragraph and type. The words go into lines again when you save.'],
     ['3. Annotating', 'Every annotation can be moved, restyled, commented on and given a review status.'],
-    ['4. Exporting', 'Download a PDF with annotations burned in, or export them as JSON to share.'],
+    ['4. Forms', 'Page 4 is a form to fill in. Build a form adds your own fields to any page.'],
+    ['5. Saving', 'Download a PDF whose annotations stay editable, or a flattened copy, or export them as JSON.'],
   ];
   for (let p = 1; p <= 3; p++) {
     const page = doc.addPage([612, 792]);
