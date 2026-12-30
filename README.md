@@ -64,7 +64,7 @@ The full list, with limits, is in [docs/product-and-features.md](docs/product-an
 | Folder | What it is |
 |---|---|
 | [`web/`](web) | Full web app plus the framework-free web SDK (`web/src/sdk`) |
-| [`packages/react-viewer/`](packages/react-viewer) | `@pdf-studio/react-viewer`: a React component with a WebViewer-style API |
+| [`packages/react-viewer/`](packages/react-viewer) | `@pdf-studio/react-viewer`: the editor as a React component, and a viewer with a WebViewer-style API |
 | [`mobile/ios/PDFStudioKit/`](mobile/ios) | Swift package (iOS 17+) on Apple PDFKit, with a SwiftUI viewer and a demo app |
 | [`mobile/android/pdfstudio/`](mobile/android) | Android library (Kotlin, minSdk 24) with a Compose viewer and a demo app |
 | [`server/`](server) | Optional FastAPI server: Office → PDF, OCR, redaction, signatures |
@@ -90,7 +90,20 @@ npm install @pdf-studio/react-viewer
 ```
 
 With Vite, also add `optimizeDeps: { exclude: ['@pdf-studio/react-viewer'], include: ['pdf-lib', 'pdfjs-dist'] }`
-to `vite.config.ts`; other bundlers: see the [package README](packages/react-viewer/README.md).
+to `vite.config.ts`. For Next.js and all options see the [package README](packages/react-viewer/README.md).
+
+The whole editor (new in 2.0):
+
+```tsx
+import { PdfEditor } from '@pdf-studio/react-viewer/editor';
+
+<PdfEditor
+  document="/files/report.pdf"      // a URL or a file
+  onSave={(pdf, name) => upload(pdf, name)}
+/>
+```
+
+A smaller viewer and annotator with a WebViewer-style API:
 
 ```tsx
 import { PdfWebViewer } from '@pdf-studio/react-viewer';

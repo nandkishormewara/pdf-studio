@@ -2,7 +2,7 @@
 
 PDF Studio is an open-source PDF toolkit: a web viewer / editor and SDK (PDF.js + pdf-lib), an optional processing
 server (FastAPI: Office conversion, OCR, true redaction, digital signatures, extraction), an iOS SDK on Apple PDFKit,
-an Android SDK on PdfBox-Android, and a React component with a WebViewer-style API. It needs no licence key and can
+an Android SDK on PdfBox-Android, and React components (the whole editor, and a viewer with a WebViewer-style API). It needs no licence key and can
 replace Apryse / PDFTron in existing apps.
 
 | Document | For | What's in it |
@@ -22,7 +22,7 @@ server API (see [API testing](api-testing.md)).
 
 - **Try it:** `scripts/start-local.sh` from the repository root runs the web app and the server
   ([Server and deployment, quick start](server-and-deployment.md#0-quick-start)).
-- **Embed it in a web app:** the [developer guide](developer-guide.md#embedding-in-another-app), or
-  `@pdf-studio/react-viewer` ([migrating from PDFTron](migrating-from-pdftron.md#web-webviewer--pdftronwebviewer)).
+- **Embed it in a web app:** `PdfEditor` from `@pdf-studio/react-viewer/editor`
+  ([props and examples](../packages/react-viewer/README.md#pdfeditor)), or `PdfWebViewer` ([migrating from PDFTron](migrating-from-pdftron.md#web-webviewer--pdftronwebviewer)).
 - **Embed it in a mobile app:** [Mobile SDKs](mobile-sdks.md).
 - **Move off Apryse / PDFTron:** [Migrating from PDFTron / Apryse](migrating-from-pdftron.md).

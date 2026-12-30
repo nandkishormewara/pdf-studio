@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
+import { scrollToShow } from './scrollToShow';
 import type { PageSize } from '../sdk/types';
 import { Icon } from './Icon';
 import { useT } from '../i18n';
@@ -63,7 +64,8 @@ const Thumb = memo(function Thumb({ pdf, index, size, active, onClick, count, la
 export function Thumbnails({ pdf, sizes, current, onSelect, counts, actions, busy, layerConfig, layerHash }: {
   pdf: PDFDocumentProxy; sizes: PageSize[]; current: number; onSelect: (i: number) => void;
   layerConfig: LayerConfig | null; layerHash: string;
-  counts: Map<number, number>; actions: PageActions; busy: boolean;
+  counts: Map<number, number>; /** left out: pages can be looked at only */
+  actions?: PageActions; busy: boolean;
 }) {
   const t = useT();
   const listRef = useRef<HTMLDivElement>(null);
@@ -71,7 +73,7 @@ export function Thumbnails({ pdf, sizes, current, onSelect, counts, actions, bus
   const [dropAt, setDropAt] = useState<number | null>(null);
 
   useEffect(() => {
-    listRef.current?.querySelector('.thumb.active')?.scrollIntoView({ block: 'nearest' });
+    scrollToShow(listRef.current?.querySelector('.thumb.active'));
   }, [current]);
 
   return (
@@ -80,7 +82,7 @@ export function Thumbnails({ pdf, sizes, current, onSelect, counts, actions, bus
         <div
           key={i}
           className={`thumb-wrap ${dropAt === i && dragFrom !== null ? 'drop-before' : ''} ${dropAt === i + 1 && i === sizes.length - 1 && dragFrom !== null ? 'drop-after' : ''}`}
-          draggable={!busy}
+          draggable={!busy && !!actions}
           onDragStart={(e) => { setDragFrom(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); }}
           onDragOver={(e) => {
             if (dragFrom === null) return;
@@ -94,20 +96,20 @@ export function Thumbnails({ pdf, sizes, current, onSelect, counts, actions, bus
             e.preventDefault();
             e.stopPropagation();
             const to = dropAt > dragFrom ? dropAt - 1 : dropAt;
-            if (to !== dragFrom) actions.move(dragFrom, to);
+            if (to !== dragFrom) actions?.move(dragFrom, to);
             setDragFrom(null);
             setDropAt(null);
           }}
           onDragEnd={() => { setDragFrom(null); setDropAt(null); }}
         >
           <Thumb pdf={pdf} index={i} size={s} active={i === current} onClick={() => onSelect(i)} count={counts.get(i) ?? 0} layerConfig={layerConfig} layerHash={layerHash} />
-          <div className="thumb-actions" role="toolbar" aria-label={t('Page {n}', { n: i + 1 })}>
+          {actions && <div className="thumb-actions" role="toolbar" aria-label={t('Page {n}', { n: i + 1 })}>
             <button className="icon" title={t('Rotate left')} disabled={busy} onClick={() => actions.rotate(i, false)}><Icon name="rotl" size={14} /></button>
             <button className="icon" title={t('Rotate right')} disabled={busy} onClick={() => actions.rotate(i, true)}><Icon name="rotr" size={14} /></button>
             <button className="icon" title={t('Insert blank page after')} disabled={busy} onClick={() => actions.insertBlank(i + 1)}><Icon name="plus" size={14} /></button>
             <button className="icon" title={t('Download this page as PDF')} disabled={busy} onClick={() => actions.extract(i)}><Icon name="download" size={14} /></button>
             <button className="icon danger" title={t('Delete page')} disabled={busy || sizes.length < 2} onClick={() => actions.remove(i)}><Icon name="trash" size={14} /></button>
-          </div>
+          </div>}
         </div>
       ))}
     </div>
