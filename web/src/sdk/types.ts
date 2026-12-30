@@ -108,6 +108,8 @@ export interface SearchHit {
 export type FieldType = 'text' | 'checkbox' | 'radio' | 'select' | 'listbox' | 'signature';
 
 export interface FormWidget {
+  /** The field's own colours (CSS), where the PDF sets them. A white fill is left out. */
+  colors?: { text?: string; border?: string; fill?: string };
   id: string;
   page: number;
   name: string;
