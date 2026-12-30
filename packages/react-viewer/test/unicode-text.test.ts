@@ -143,6 +143,9 @@ describe('Hindi, Arabic and Hebrew text in saved marks', () => {
     expect(texts('كلمة one two كلمة')).toEqual([' كلمة', 'one two', 'كلمة ']);
     expect(bidiLevels([...'abc'].map((c) => c.codePointAt(0)!)).base).toBe(0);
     expect(bidiLevels([...'אב c'].map((c) => c.codePointAt(0)!)).levels).toEqual([1, 1, 1, 2]);
+    // N0: brackets go with the words before them when what is in them goes the same way
+    expect(bidiLevels([...'א b (c) א'].map((c) => c.codePointAt(0)!)).levels.join('')).toBe('112222211');
+    expect(bidiLevels([...'א (b) (c)'].map((c) => c.codePointAt(0)!)).levels.join('')).toBe('111211121');
   });
 
   it('writes Arabic and Hebrew so PDF.js and PDFium read the words in logical order', async () => {

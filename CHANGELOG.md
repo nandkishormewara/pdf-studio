@@ -16,6 +16,9 @@ All notable changes are listed here. The project follows [semantic versioning](h
   changes a single line as before. In dark mode, pointing at a line no longer hides its text.
 - **Edit Arabic, Urdu and Hebrew text.** Paragraphs and lines that read from right to left can be edited, also with numbers and
   Latin words in them, and wrap from their right edge. Arabic and Hebrew words can be typed into any other line.
+- Brackets around Latin words in Arabic, Urdu and Hebrew text, as in "Adobe Reader (PDF)", now stand where other programs put
+  them. This also applies to marks and form values.
+- Hebrew text no longer becomes a picture when it is the first non-Latin text of a session. The font could fail to load.
 - **19 more screen languages:** Bengali, Chinese (Simplified and Traditional), French, German, Gujarati, Indonesian, Italian,
   Japanese, Korean, Marathi, Portuguese (Brazil), Russian, Spanish, Tamil, Telugu, Turkish, Urdu and Vietnamese. They are
   first versions. Corrections are welcome: each language is one file in `web/src/i18n/`.

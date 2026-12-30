@@ -124,6 +124,10 @@ export interface Token {
   glue: boolean;
   /** starts a new line because the text has a line break here */
   brk: boolean;
+  /** part of the same word as the one before: no line ends between them */
+  tied?: boolean;
+  /** direction of the space before it (UAX #9), in lines with right-to-left text */
+  space?: number;
 }
 
 export function tokens(text: string): Token[] {
@@ -161,6 +165,7 @@ export interface FlowWord {
   gap: number;
   glue: boolean;
   brk: boolean;
+  tied?: boolean;
 }
 
 export interface PlacedLine { from: number; to: number; /** start of each word */ x: number[]; /** the old line it still is */ was?: number }
@@ -177,6 +182,10 @@ export function wrapWords(words: FlowWord[], shape: Shape, keep: (i: number) => 
     const start = aligned || out.length ? shape.left : shape.first, room = shape.right - start;
     let to = i + 1, width = words[i].width;
     while (to < words.length && !words[to].brk && width + words[to].gap + words[to].width <= room + 0.01) { width += words[to].gap + words[to].width; to++; }
+    // a word in several pieces goes to the next line as a whole, unless it is alone on this one
+    let whole = to;
+    while (whole > i && words[whole]?.tied) whole--;
+    if (whole > i) for (; to > whole; to--) width -= words[to - 1].gap + words[to - 1].width;
     let x = shape.align === 'center' ? (shape.left + shape.right - width) / 2 : shape.align === 'right' ? shape.right - width : start;
     const spaces = words.slice(i + 1, to).filter((w) => !w.glue).length;
     const extra = shape.align === 'justify' && to < words.length && !words[to].brk && spaces ? (room - width) / spaces : 0;
