@@ -198,6 +198,7 @@ internal object TextDirection {
         return points.map { p -> var low = if (p.isEmpty()) base else Int.MAX_VALUE; repeat(p.size) { low = min(low, all[i++]) }; low }
     }
 
+    private const val SEPARATORS = ".,:/٫٬،\u00A0+-−"
     private fun blank(s: String) = s.isNotEmpty() && s.all { isWhite(it.code) }
     private fun one(s: String, of: String) = s.length == 1 && s[0] in of
 
@@ -322,10 +323,11 @@ internal object TextDirection {
         }
         // runs that go from left to right inside right-to-left text
         val ltr = BooleanArray(n) { kind[it] == 'L' || kind[it] == 'N' }
-        if (points) for (i in 1 until n - 1) if (kind[i] == none && one(seen[i], ".,:/٫٬،\u00A0+-−") && kind[i - 1] == 'N' && kind[i + 1] == 'N') ltr[i] = true
-        // a number after an Arabic word keeps to itself: its sign stands on the other side
-        fun isAfterArabic(i: Int) = (i + 1 until n).firstOrNull { kind[it] == 'R' || kind[it] == 'L' }?.let { bidiType(seen[it].codePointAt(0)) == Bidi.AL } ?: afterArabic
+        if (points) for (i in 1 until n - 1) if (kind[i] == none && one(seen[i], SEPARATORS) && kind[i - 1] == 'N' && kind[i + 1] == 'N') ltr[i] = true
         fun sign(i: Int) = one(seen[i], "%٪$€£₪°#")
+        // a number after an Arabic word keeps to itself: its sign stands on the other side; not one after Latin words, as in "PDF 15%"
+        fun isAfterLatin(i: Int) = base == 1 && (i - 1 downTo 0).firstOrNull { !(sign(it) || kind[it] == 'N' || one(seen[it], SEPARATORS) || seen[it].all { c -> isWhite(c.code) }) }?.let { kind[it] == 'L' } ?: false
+        fun isAfterArabic(i: Int) = !isAfterLatin(i) && ((i + 1 until n).firstOrNull { kind[it] == 'R' || kind[it] == 'L' }?.let { bidiType(seen[it].codePointAt(0)) == Bidi.AL } ?: afterArabic)
         if (signs) for (i in 0 until n) if (kind[i] == 'N' && !(arabic && isAfterArabic(i))) {
             var j = i - 1
             while (j >= 0 && sign(j)) ltr[j--] = true
@@ -338,7 +340,11 @@ internal object TextDirection {
             if (ltr[i]) { i++; continue }
             var end = i
             while (end < n && !ltr[end]) end++
-            if (i > 0 && end < n && (i until end).all { kind[it] == none } && kind[i - 1] == 'L' && (kind[end] == 'L' || (joins && kind[end] == 'N'))) ltr.fill(true, i, end)
+            // the number can have a sign before it ("PDF $50"); a comma next to the number was typed after it ("12, PDF")
+            var next = end
+            while (next < n - 1 && ltr[next] && kind[next] == none) next++
+            val apart = base == 1 && end - i > 1 && blank(seen[i]) && one(seen[end - 1], ".,:;،؛")
+            if (i > 0 && end < n && (i until end).all { kind[it] == none } && kind[i - 1] == 'L' && (kind[end] == 'L' || (joins && !apart && kind[next] == 'N'))) ltr.fill(true, i, end)
             i = end
         }
         // the line ends in the middle of a phrase that goes the other way: signs after its last word are part of it

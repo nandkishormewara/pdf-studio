@@ -328,12 +328,25 @@ internal class TextEditSession(private val doc: PDDocument, private val drawer: 
             return true
         }
 
+        private val reach get() = glyphs.last().let { g -> if (g.labelled) max(g.end, marks[g]?.maxOf { it.end } ?: g.end) else g.end }
+        private val hasRtl get() = glyphs.any { TextDirection.hasRtl(it.text) }
+
+        /** Takes in what stands in a gap between these glyphs: a word that moved can leave its letters in operators of other words. */
+        fun surrounds(p: Piece): Boolean {
+            val start = p.glyphs[0].pos; val end = p.glyphs.maxOf { it.end }; val slack = height * 0.3
+            if (!alike(p.dirX, p.dirY, p.base, p.height) || !(hasRtl || p.hasRtl) || glyphs[0].pos >= start || reach <= end - slack ||
+                !glyphs.all { min(it.end, end) - max(it.pos, start) < slack }) return false
+            for (g in p.glyphs) glyphs.add(glyphs.indexOfFirst { it.pos > g.pos + height * 0.05 }.let { if (it < 0) glyphs.size else it }, g)
+            order = min(order, p.order)
+            return true
+        }
+
         fun joins(qx: Double, qy: Double, qb: Double, qh: Double, pos: Double): Boolean {
             // a word that reads as one can be wider than its first glyph
-            val h = min(height, qh); val last = glyphs.last(); val gap = pos - if (last.labelled) max(last.end, marks[last]?.maxOf { it.end } ?: last.end) else last.end
+            val h = min(height, qh); val gap = pos - reach
             return alike(qx, qy, qb, qh) && gap < h * 1.2 &&
                 // the tail of an Arabic letter reaches under the next word
-                (gap > -h * 0.5 || (gap > -h && glyphs.any { TextDirection.hasRtl(it.text) }))
+                (gap > -h * 0.5 || (gap > -h && hasRtl))
         }
     }
 
@@ -403,7 +416,7 @@ internal class TextEditSession(private val doc: PDDocument, private val drawer: 
         val joined = ArrayList<Piece>()
         for (p in sorted) {
             val prev = joined.lastOrNull()
-            if (prev != null && prev.joins(p.dirX, p.dirY, p.base, p.height, p.glyphs[0].pos)) { prev.glyphs.addAll(p.glyphs); prev.order = min(prev.order, p.order) } else if (prev == null || !prev.takes(p)) joined.add(p)
+            if (prev != null && prev.joins(p.dirX, p.dirY, p.base, p.height, p.glyphs[0].pos)) { prev.glyphs.addAll(p.glyphs); prev.order = min(prev.order, p.order) } else if (prev == null || !(prev.takes(p) || prev.surrounds(p))) joined.add(p)
         }
         val lines = joined.sortedBy { it.order }.mapIndexed { id, p -> finish(p, inPlace(p.glyphs, marks), id) }
         // the direction of a number, or of a line with as many Latin letters as others, shows in the lines around it: they end at the same edge
