@@ -25,6 +25,19 @@ export async function signedFieldNames(bytes: Uint8Array): Promise<string[]> {
 /** Checkbox values may arrive as booleans or as XFDF/FDF strings ("On"/"Off"/"Yes"). */
 export const isChecked = (v: unknown) => v === true || (typeof v === 'string' && v !== '' && v !== 'Off' && v !== 'false');
 
+const css = (c: ArrayLike<number> | null | undefined) => (c?.length === 3 ? `rgb(${c[0]} ${c[1]} ${c[2]})` : undefined);
+
+/**
+ * Whether PDF.js can draw the page without the fields that are shown as controls (AnnotationMode.ENABLE_FORMS), so that
+ * their values aren't on screen twice. It then also draws buttons and signature fields that are hidden, and leaves out
+ * fields without a name, which get no control: such a page is drawn as usual.
+ */
+export const canLeaveOutFields = (annotations: Awaited<ReturnType<PDFPageProxy['getAnnotations']>>) => annotations.every((a) => {
+  if (a.subtype !== 'Widget') return true;
+  const drawn = a.pushButton || a.fieldType === 'Sig';
+  return drawn ? !a.hidden && !((a.annotationFlags ?? 0) & 32 /* NoView */) : a.hidden || !!a.fieldName;
+});
+
 /** Reads form widgets and links of one page through pdf.js. */
 export async function readPageInteractive(pdf: PDFDocumentProxy, page: PDFPageProxy, pageIndex: number, vp: PageViewport): Promise<PageInteractive> {
   const items = await page.getAnnotations({ intent: 'display' });
@@ -53,6 +66,10 @@ export async function readPageInteractive(pdf: PDFDocumentProxy, page: PDFPagePr
       readOnly: !!it.readOnly, required: !!it.required, fontSize: it.defaultAppearanceData?.fontSize || undefined,
       align: (['left', 'center', 'right'] as const)[it.textAlignment ?? 0],
       label: it.alternativeText || undefined, border: !!it.borderColor && it.borderStyle?.width !== 0,
+      colors: {
+        text: css(it.defaultAppearanceData?.fontColor), border: it.borderStyle?.width === 0 ? undefined : css(it.borderColor),
+        fill: it.backgroundColor?.every((c: number) => c > 250) ? undefined : css(it.backgroundColor),
+      },
     };
     switch (it.fieldType) {
       case 'Tx':
