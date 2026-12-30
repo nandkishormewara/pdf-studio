@@ -49,6 +49,10 @@ All notable changes are listed here. The project follows [semantic versioning](h
 ### iOS and Android
 - **Edit whole paragraphs.** *Edit text* opens a paragraph as a whole, and its words go into lines again after a change. The
   size, colour and font can be changed too. *Only this line* changes a single line as before.
+- **Edit Arabic, Urdu and Hebrew text.** Paragraphs and lines that read from right to left can be edited and wrap from their
+  right edge. Arabic and Hebrew words can be typed into any other line.
+- A paragraph with a word in Hindi, Japanese or another script can be edited again as a whole. On iOS 26 such words stay
+  readable after further edits.
 - **Android with TalkBack.** The text of the page is read paragraph by paragraph, each page is a heading, and marks can be
   opened. Before, only the buttons around the page were read.
 - **iPhone and iPad with VoiceOver.** Marks on the page are read and can be selected. Messages, the state of long tasks and the
@@ -60,6 +64,8 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - For code: `StudioDocument.sign(using:options:)` and `verifySignatures(using:)` on iOS, `PdfStudioServer.sign` and
   `verify` on Android.
 - For code: `textBlocks(page:)` and `replaceText(page:block:with:look:)` on iOS, `readTextBlocks` and `replaceTextBlock` on Android.
+- For code: lines and blocks have `isRightToLeft` on iOS and `rtl` on Android. `EditableLine.Lock.rightToLeft` is no longer used
+  on iOS. On Android `Lock.RIGHT_TO_LEFT` now stands for scripts that can't be edited yet, such as Syriac.
 
 ### iOS
 - Checkboxes and radio buttons filled in with the viewer are saved the way other readers expect. Before, a ticked box looked

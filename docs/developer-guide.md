@@ -535,7 +535,8 @@ positions that follow are unchanged. Every other byte stays the same. Points to 
 - `textDirection.ts` turns the order in which a right-to-left line is seen into the order in which it is typed, and accepts an
   order only if the bidi algorithm gives the same picture again. Such lines are changed word by word (`rewrap`), with places
   counted from the right edge. Arabic letters join, so a changed word is always shaped anew. Marks and dots drawn as glyphs of
-  their own follow the letter they stand at (`attachMarks`). Only the web has this so far.
+  their own follow the letter they stand at (`attachMarks`). iOS has the same rules in `TextDirection.swift`,
+  Android in `TextDirection.kt`. There the system shapes the new words, which are forms (`PSW…`) read back by their `/ActualText`.
 - A word is cut where the direction changes (`byDirection`), as in "world!" at the end of an Arabic sentence. Whether a bracket
   opens or closes is read from its place, since some fonts name what is seen and others what is meant. Two things can't be told
   from a page: "42 Hello" and "Hello 42" look the same in a right-to-left line, and so do some brackets around Latin words that
