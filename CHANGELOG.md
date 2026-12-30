@@ -4,7 +4,10 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
-### React package 2.0.0
+### React package 2.0.1
+- `PdfEditor`: answers saved in a form are no longer shown twice when the file is opened again (see *Web app*).
+
+### React package 2.0.0 (2026-12-30)
 - **The whole editor as a React component.** `PdfEditor`, from `@pdf-studio/react-viewer/editor`, does what the web app
   does: edit text, fill in and build forms, sign, comment, measure, change pages and compare, in 23 languages. Your app
   gives it a document and receives the edited PDF in `onSave`. Parts can be turned off, and it can be read only.
@@ -15,6 +18,9 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ### Web app
 - The narrow layout follows the width of the editor instead of the window.
+- Answers saved in a form are shown once when the file is opened again. Before, the page and the field both drew them, which
+  looked bold, or put Arabic text in two places. The saved files were correct.
+- Fields keep their own border, fill and text colours while they are filled in.
 
 ## 1.7.0 (2026-12-30)
 

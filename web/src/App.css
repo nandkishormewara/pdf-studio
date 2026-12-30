@@ -258,6 +258,7 @@ button.edit-line:hover:not(:disabled), button.edit-line:focus-visible { border-c
   color-scheme: light; line-height: 1.15;
 }
 .form-layer .field:hover { border-color: rgb(37 99 235 / 0.8); }
+.form-layer.cover .field:not(.sig-field) { background: rgb(233 240 255); }
 .form-layer .field:focus { background: rgb(214 228 255 / 0.2); outline: 2px solid var(--accent); }
 .form-layer textarea.field { resize: none; padding: 2px 3px; }
 .form-layer .field.check { appearance: auto; accent-color: #111; }
