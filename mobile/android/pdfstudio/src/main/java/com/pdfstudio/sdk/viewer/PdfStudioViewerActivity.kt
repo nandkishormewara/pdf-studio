@@ -155,7 +155,7 @@ import com.pdfstudio.sdk.ScaleSetting
 import com.pdfstudio.sdk.pdf.PageWriter
 import com.pdfstudio.sdk.EditTextException
 import com.pdfstudio.sdk.EditableLine
-import com.pdfstudio.sdk.pdf.text.LineReader
+import com.pdfstudio.sdk.pdf.text.TextReader
 import com.pdfstudio.sdk.pdf.text.TextEdits
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -605,7 +605,7 @@ private fun DocumentPages(
     /** the same, waiting for "continue" because the document is signed */
     var signedEdit by remember { mutableStateOf<LineEdit?>(null) }
     var lineProblem by remember { mutableStateOf<String?>(null) }
-    val lineReader = remember(file) { LineReader(file) }
+    val lineReader = remember(file) { TextReader(file) }
     DisposableEffect(lineReader) { onDispose { Thread { lineReader.close() }.start() } }
     /** the pages read so far, and whether they have text */
     val pagesWithText = remember(file) { mutableStateMapOf<Int, Boolean>() }
@@ -770,7 +770,7 @@ private fun DocumentPages(
                 val lines by produceState(emptyList<EditableLine>(), lineReader, index, tool == Tool.EDIT_TEXT) {
                     value = emptyList()
                     if (tool == Tool.EDIT_TEXT) {
-                        value = withContext(Dispatchers.IO) { runCatching { lineReader.lines(index) }.getOrDefault(emptyList()) }
+                        value = withContext(Dispatchers.IO) { runCatching { lineReader.page(index).lines }.getOrDefault(emptyList()) }
                         pagesWithText[index] = value.isNotEmpty()
                     }
                 }
