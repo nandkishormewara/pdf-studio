@@ -1,3 +1,4 @@
+import CoreText
 import Foundation
 
 /// The kind of typeface, for choosing a similar font.
@@ -74,10 +75,13 @@ final class PDFFontInfo {
             bytesPerCode = 2
             complete = false
             guessed = false
-            unsupported = get(dict, "Encoding")?.name != "Identity-H" || toUnicode.order.isEmpty
+            // Apple's systems leave out the names of the letters of their Japanese fonts: the codes are those of a known list
+            let ordering = get(get(cid, "CIDSystemInfo"), "Ordering")?.string
+            let known = toUnicode.order.isEmpty && ordering == "Japan1" ? JapaneseCodes.texts : [:]
+            unsupported = get(dict, "Encoding")?.name != "Identity-H" || (toUnicode.order.isEmpty && known.isEmpty)
             widths = w
             defaultWidth = (get(cid, "DW")?.number ?? 1000) / 1000
-            texts = toUnicode.map.filter { !$0.value.isEmpty }
+            texts = known.isEmpty ? toUnicode.map.filter { !$0.value.isEmpty } : known
             for c in toUnicode.order { reverse[toUnicode.map[c]!, default: []].append(c) }
             return
         }
@@ -121,6 +125,23 @@ final class PDFFontInfo {
         complete = subtype != "Type3" && base == plain && !own
         for c in 0..<256 { if let s = t[c] { reverse[s, default: []].append(c) } }
     }
+}
+
+/// Characters by their number in Adobe-Japan1, which is also their glyph number in the system's Japanese font.
+enum JapaneseCodes {
+    static let texts: [Int: String] = {
+        let font = CTFontCreateWithName("HiraginoSans-W3" as CFString, 12, nil)
+        guard CTFontCopyPostScriptName(font) as String == "HiraginoSans-W3" else { return [:] }
+        var out: [Int: String] = [:]
+        // the usual character first, then look-alikes from other blocks
+        for range in [0x20...0x7E, 0x3000...0x30FF, 0x4E00...0x9FFF, 0xA0...0x2DFF, 0x3100...0x4DBF, 0xFF00...0xFFEF] as [ClosedRange<UInt16>] {
+            let chars = Array(range)
+            var glyphs = [CGGlyph](repeating: 0, count: chars.count)
+            CTFontGetGlyphsForCharacters(font, chars, &glyphs, chars.count)
+            for (c, g) in zip(chars, glyphs) where g != 0 && out[Int(g)] == nil { out[Int(g)] = String(utf16CodeUnits: [c], count: 1) }
+        }
+        return out
+    }()
 }
 
 /// Code to text, from a ToUnicode CMap.

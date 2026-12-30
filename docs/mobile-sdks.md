@@ -60,6 +60,9 @@ let data = try doc.extractTextJSON()
 // Change a line of the text already on a page; one undo step
 let lines = await doc.textLines(page: 0)       // [EditableLine]: text, corners, font, size, colour; locked = why it can't be changed
 let r = try await doc.replaceText(page: 0, line: lines[3], with: "The corrected line")   // "" removes the line; throws EditTextError
+// or a whole paragraph, whose words wrap again, with another size, colour or font
+let blocks = await doc.textBlocks(page: 0)     // [EditableBlock]: like a line, with the ids of its lines
+try await doc.replaceText(page: 0, block: blocks[1], with: "The new paragraph", look: TextLook(size: 12, color: "#cc0000"))
 // r.substitute: the font used for letters the PDF's font lacks; r.narrowed < 1: the line was made narrower to fit
 
 // A document shared from the web app: everyone's marks and form entries as they are made
@@ -117,6 +120,8 @@ PdfStudio.extractTextJson(pdf)                                       // the web 
 TextCompare.compare(PdfStudio.extractText(old), PdfStudio.extractText(new))   // changed, added and removed text with boxes
 val line = PdfStudio.readTextLines(pdf, page = 0)[3]                 // text, corners, font, size, colour; locked = why it can't be changed
 PdfStudio.replaceText(pdf, outPdf, page = 0, line = line, text = "The corrected line")   // "" removes the line; throws EditTextException
+val block = PdfStudio.readTextBlocks(pdf, page = 0)[1]               // a whole paragraph, whose words wrap again
+PdfStudio.replaceTextBlock(pdf, outPdf, page = 0, block = block, text = "The new paragraph", look = TextLook(size = 12.0, color = "#cc0000"))
 PdfStudio.readFormFields(pdf)                                        // text, checkbox, radio, dropdown and list fields with values
 PdfStudio.fillForm(pdf, mapOf("name" to "Jane Doe", "agree" to "true"), outPdf)   // flatten = true to burn them in
 PdfStudio.insertPages(pdf, other, outPdf, index = 1)                 // also insertBlankPage, extractPages, mergePdfs
@@ -161,7 +166,7 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 | Android | Applying redaction marks, text recognition, digital signatures and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). |
 | Both | No signing on the device; signed files keep their signature when marks or form values are added. Emoji are drawn correctly in saved marks but may be missing from copied text. |
 | Both | Shared documents can be joined, not started: sharing starts in the web app. The app decides how a link reaches it (paste, QR code, its own link handling). |
-| Both | Text editing works line by line: text does not wrap, and right-to-left lines, emoji and the text of scans can't be edited. |
+| Both | Right-to-left lines, emoji and the text of scans can't be edited. |
 | Both | Extraction is text only: images and fonts come from the web app or the server's `/extract`. |
 | Both | Screen texts are the host app's; the SDK views use a few English labels (tool names) that the host app may need to translate. |
 

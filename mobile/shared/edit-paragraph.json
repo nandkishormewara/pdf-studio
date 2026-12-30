@@ -1,0 +1,1484 @@
+{
+ "about": "Written by packages/react-viewer/test/edit-text-fixtures.test.ts",
+ "cases": [
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDMyMwo+PgpzdHJlYW0KQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5KSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjM1IFRkIChkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDIwNSBUZCAobWFrZXMgYW55IG5vaXNlIGF0IGFsbCB0b2RheSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAowMDAwMDAwMjY1IDAwMDAwIG4gCjAwMDAwMDAzNjMgMDAwMDAgbiAKMDAwMDAwMDQ2MiAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA3Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKODM3CiUlRU9G",
+   "name": "aligned left",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy and very sleepy old dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  [<54><68><65><20><71><75><69><63><6b><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20><6c><61><7a><79>] TJ -15 Ts [17840 <61><6e><64><20><76><65><72><79><20><73><6c><65><65><70><79><20><6f><6c><64><20>] TJ 0 Ts [-8947 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  [-8893 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c>] TJ -15 Ts [17396 <63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>] TJ 0 Ts [-8503 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  [-7504 <77><61><72><6d><20><73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79>] TJ -15 Ts [17342 <69><6e><20><74><68><65><20><68><6f><75><73><65><20>] TJ 0 Ts [-9838 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  [-5726 <6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c>] TJ -15 Ts [15619 <74><6f><64><61><79>] TJ 0 Ts [-10171 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  [<54><68><65><20><71><75><69><63><6b><20>-13227 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  15 Ts [-4613 <77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e>] TJ 0 Ts [17006 <74><68><65><20>-14339 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  15 Ts [-1668 <77><61><72><6d><20><73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65>] TJ 0 Ts [1668 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  15 Ts [<6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>] TJ 0 Ts  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox\njumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  [<54><68><65><20><71><75><69><63><6b><20><62><72><6f><77><6e><20><66><6f><78>] TJ -15 Ts [8948 <6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20><6c><61><7a><79><20>] TJ 0 Ts [-8948 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  [-8892 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c>] TJ -15 Ts [17395 <63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>] TJ 0 Ts [-8503 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  [-7504 <77><61><72><6d><20><73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79>] TJ -15 Ts [17342 <69><6e><20><74><68><65><20><68><6f><75><73><65><20>] TJ 0 Ts [-9838 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  [-5726 <6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c>] TJ -15 Ts [15619 <74><6f><64><61><79>] TJ 0 Ts [-10171 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  [-17840 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  [-16007 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  [-15564 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  [-12617 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today, and that is how it stays",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td (dog while the small cat sleeps in the) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td (warm sun and nobody in the house) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  [<6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79><2c><20><61><6e><64><20><74><68><61><74><20><69><73>] TJ -15 Ts [17787 <68><6f><77><20><69><74><20><73><74><61><79><73>] TJ 0 Ts [-7393 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The slow brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  [<54><68><65><20><73><6c><6f><77><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20><6c><61><7a><79>-334 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td (dog while the small cat sleeps in the) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td (warm sun and nobody in the house) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td (makes any noise at all today) Tj ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "the quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  [<74><68><65><20><71><75><69><63><6b><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20><6c><61><7a><79>-333 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td (dog while the small cat sleeps in the) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td (warm sun and nobody in the house) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td (makes any noise at all today) Tj ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small café „cat“ Ж sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "error": "no-font",
+     "chars": "Ж"
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      40,
+      202.36,
+      254.08,
+      202.36,
+      254.08,
+      260.2,
+      40,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDIwNwo+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDE1IFRMIDQwLjAwMCAyNTAgVGQgKFRoZSBxdWljayBicm93biBmb3gganVtcHMgb3ZlciB0aGUgbGF6eSkgVGogVCogKGRvZyB3aGlsZSB0aGUgc21hbGwgY2F0IHNsZWVwcyBpbiB0aGUpIFRqIFQqICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogVCogKG1ha2VzIGFueSBub2lzZSBhdCBhbGwgdG9kYXkpIFRqIFQqIEVUCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCA3CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKMDAwMDAwMDI2NSAwMDAwMCBuIAowMDAwMDAwMzYzIDAwMDAwIG4gCjAwMDAwMDA0NjIgMDAwMDAgbiAKCnRyYWlsZXIKPDwKL1NpemUgNwovUm9vdCAyIDAgUgo+PgoKc3RhcnR4cmVmCjcyMQolJUVPRg==",
+   "name": "one operator per paragraph",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy and very sleepy old dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 15 TL 40.000 250 Td  [<54><68><65><20><71><75><69><63><6b><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20><6c><61><7a><79>] TJ -15 Ts [17840 <61><6e><64><20><76><65><72><79><20><73><6c><65><65><70><79><20><6f><6c><64><20>] TJ 0 Ts [-8947 ] TJ  T*  [-8893 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c>] TJ -15 Ts [17396 <63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>] TJ 0 Ts [-8503 ] TJ  T*  [-7504 <77><61><72><6d><20><73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79>] TJ -15 Ts [17342 <69><6e><20><74><68><65><20><68><6f><75><73><65><20>] TJ 0 Ts [-9838 ] TJ  T*  [-5726 <6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c>] TJ -15 Ts [15619 <74><6f><64><61><79>] TJ 0 Ts [-10171 ] TJ  T* ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 15 TL 40.000 250 Td  [<54><68><65><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20><6c><61><7a><79><20>-5335 ] TJ  T*  15 Ts [-12505 <64><6f><67><20><77><68><69><6c><65>] TJ 0 Ts [16729 <74><68><65><20><73><6d><61><6c><6c><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>-4224 ] TJ  T*  15 Ts [-11783 <77><61><72><6d><20><73><75><6e>] TJ 0 Ts [16117 <61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65><20>-4334 ] TJ  T*  15 Ts [-11230 <6d><61><6b><65><73><20><61><6e><79>] TJ 0 Ts [16065 <6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>-5113 ] TJ  T* ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the hot sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 15 TL 40.000 250 Td (The quick brown fox jumps over the lazy) Tj T*  [<64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>278 ] TJ  T*  15 Ts [-16285 <68><6f><74>] TJ 0 Ts [17675 <73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65><20>-2444 ] TJ  T*  15 Ts [-13120 <6d><61><6b><65><73>] TJ 0 Ts [16065 <61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>-3223 ] TJ  T* ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      40,
+      202.36,
+      254.08,
+      202.36,
+      254.08,
+      260.2,
+      40,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDMyMwo+PgpzdHJlYW0KQlQgMC44NDU3MSBUdyAvRjEgMTIgVGYgNDAuMDAwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5KSBUaiBFVApCVCAzLjk4ODAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjM1IFRkIChkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCA1LjUzODY3IFR3IC9GMSAxMiBUZiA0MC4wMDAgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDIwNSBUZCAobWFrZXMgYW55IG5vaXNlIGF0IGFsbCB0b2RheSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAowMDAwMDAwMjY1IDAwMDAwIG4gCjAwMDAwMDAzNjMgMDAwMDAgbiAKMDAwMDAwMDQ2MiAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA3Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKODM3CiUlRU9G",
+   "name": "justified",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small black and white cat sleeps soundly in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.84571 Tw /F1 12 Tf 40.000 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 3.98800 Tw /F1 12 Tf 40.000 235 Td  [<64><6f><67><20>182.5712 <77><68><69><6c><65><20>182.5712 <74><68><65><20>182.5712 <73><6d><61><6c><6c><20>182.5712 <62><6c><61><63><6b><20>182.5712 <61><6e><64><20>182.5711 <77><68><69><74><65><20>182.5712 <63><61><74>] TJ -15 Ts [18333.335 <73><6c><65><65><70><73><20>-73.8891 <73><6f><75><6e><64><6c><79><20>-73.8892 <69><6e><20>-73.8892 <74><68><65><20>] TJ 0 Ts [-7166.3325 ] TJ  ET\nBT 5.53867 Tw /F1 12 Tf 40.000 220 Td  [-11240.89 <77><61><72><6d><20>55.3333 <73><75><6e><20>55.3334 <61><6e><64>] TJ -15 Ts [18333.335 <6e><6f><62><6f><64><79><20>399.5079 <69><6e><20>399.508 <74><68><65><20>399.508 <68><6f><75><73><65><20>] TJ 0 Ts [-8401.6356 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  [-9532.1914 <6d><61><6b><65><73><20>-62.0479 <61><6e><79><20>-62.0478 <6e><6f><69><73><65><20>-62.0479 <61><74>] TJ -15 Ts [18333.335 <61><6c><6c><20><74><6f><64><61><79>] TJ 0 Ts [-8893 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.84571 Tw /F1 12 Tf 40.000 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 3.98800 Tw /F1 12 Tf 40.000 235 Td  [<64><6f><67><20>291.6665 <77><68><69><6c><65><20>291.6664 <74><68><65><20>291.6665 <63><61><74><20>291.6664 <73><6c><65><65><70><73><20>291.6665 <69><6e><20>291.6664 <74><68><65><20>-4082.9987 ] TJ  ET\nBT 5.53867 Tw /F1 12 Tf 40.000 220 Td  15 Ts [-13958.6681 <77><61><72><6d><20>420.8889 <73><75><6e>] TJ 0 Ts [18333.335 <61><6e><64><20>83.5 <6e><6f><62><6f><64><79><20>83.5 <69><6e><20>83.5 <74><68><65><20>83.5 <68><6f><75><73><65><20>-5129.5558 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  15 Ts [-13120.2792 <6d><61><6b><65><73><20>-378.0558 <61><6e><79>] TJ 0 Ts [18333.335 <6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>-5113 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the cool sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.84571 Tw /F1 12 Tf 40.000 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 3.98800 Tw /F1 12 Tf 40.000 235 Td  [<64><6f><67><20>305.5415 <77><68><69><6c><65><20>305.5414 <74><68><65><20>305.5415 <73><6d><61><6c><6c><20>305.5414 <63><61><74><20>305.5415 <73><6c><65><65><70><73><20>305.5415 <69><6e><20>305.5414 <74><68><65><20>-1528.4569 ] TJ  ET\nBT 5.53867 Tw /F1 12 Tf 40.000 220 Td  15 Ts [-16499.335 <63><6f><6f><6c>] TJ 0 Ts [18333.335 <73><75><6e><20>407.508 <61><6e><64><20>407.508 <6e><6f><62><6f><64><79><20>407.5079 <69><6e><20>407.508 <74><68><65><20>407.508 <68><6f><75><73><65><20>-4481.5399 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  15 Ts [-13444.2871 <6d><61><6b><65><73><20>-54.0479 <61><6e><79>] TJ 0 Ts [18333.335 <6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>-5113 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      40,
+      202.36,
+      260,
+      202.36,
+      260,
+      260.2,
+      40,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDMyMwo+PgpzdHJlYW0KQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDIuOTYwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5KSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA1My45NTggMjM1IFRkIChkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA1Ni42MTYgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNzQuMjk4IDIwNSBUZCAobWFrZXMgYW55IG5vaXNlIGF0IGFsbCB0b2RheSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAowMDAwMDAwMjY1IDAwMDAwIG4gCjAwMDAwMDAzNjMgMDAwMDAgbiAKMDAwMDAwMDQ2MiAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA3Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKODM3CiUlRU9G",
+   "name": "centred",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small black and white cat sleeps soundly in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 42.960 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 0.00000 Tw /F1 12 Tf 53.958 235 Td  [639 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><62><6c><61><63><6b><20><61><6e><64><20><77><68><69><74><65><20><63><61><74>] TJ -15 Ts [16590.5 <73><6c><65><65><70><73><20><73><6f><75><6e><64><6c><79><20><69><6e><20><74><68><65><20>] TJ 0 Ts [-6335.5 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 56.616 220 Td  [-9450 <77><61><72><6d><20><73><75><6e><20><61><6e><64>] TJ -15 Ts [16341.5 <6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65><20>] TJ 0 Ts [-6891.5 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 74.298 205 Td  [-7199 <6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65>] TJ -15 Ts [10811.5 <61><74><20><61><6c><6c><20><74><6f><64><61><79>] TJ 0 Ts [-3890.5 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 42.960 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 0.00000 Tw /F1 12 Tf 53.958 235 Td  [55.5 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>-2388.5 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 56.616 220 Td  15 Ts [-13397 <77><61><72><6d>] TJ 0 Ts [16091.5 <73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65><20>-2694.5 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 74.298 205 Td  15 Ts [-11396 <6d><61><6b><65><73>] TJ 0 Ts [12729.5 <61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>-1611.5 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      42.96,
+      202.36,
+      257.04,
+      202.36,
+      257.04,
+      260.2,
+      42.96,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDMyNAo+PgpzdHJlYW0KQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDUuOTIwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5KSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA2Ny45MTYgMjM1IFRkIChkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA3My4yMzIgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgMTA4LjU5NiAyMDUgVGQgKG1ha2VzIGFueSBub2lzZSBhdCBhbGwgdG9kYXkpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCA3CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKMDAwMDAwMDI2NSAwMDAwMCBuIAowMDAwMDAwMzYzIDAwMDAwIG4gCjAwMDAwMDA0NjIgMDAwMDAgbiAKCnRyYWlsZXIKPDwKL1NpemUgNwovUm9vdCAyIDAgUgo+PgoKc3RhcnR4cmVmCjgzOAolJUVPRg==",
+   "name": "aligned right",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small black and white cat sleeps soundly in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 45.920 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 0.00000 Tw /F1 12 Tf 67.916 235 Td  [1278 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><62><6c><61><63><6b><20><61><6e><64><20><77><68><69><74><65><20><63><61><74>] TJ -15 Ts [15896 <73><6c><65><65><70><73><20><73><6f><75><6e><64><6c><79><20><69><6e><20><74><68><65><20>] TJ 0 Ts [-6280 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 73.232 220 Td  [-9284 <77><61><72><6d><20><73><75><6e><20><61><6e><64>] TJ -15 Ts [16787 <6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65><20>] TJ 0 Ts [-7503 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 108.596 205 Td  [-5114 <6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65>] TJ -15 Ts [4836 <61><74><20><61><6c><6c><20><74><6f><64><61><79>] TJ 0 Ts  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 45.920 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 0.00000 Tw /F1 12 Tf 67.916 235 Td  [111 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>-2444 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 73.232 220 Td  15 Ts [-13120 <77><61><72><6d>] TJ 0 Ts [16065 <73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65><20>-2945 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 108.596 205 Td  15 Ts [-9672 <6d><61><6b><65><73>] TJ 0 Ts [9394 <61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      45.92,
+      202.36,
+      260,
+      202.36,
+      260,
+      260.2,
+      45.92,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDMyMwo+PgpzdHJlYW0KQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNjQuMDAwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDIzNSBUZCAobGF6eSBkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDIwNSBUZCAobWFrZXMgYW55IG5vaXNlIGF0IGFsbCB0b2RheSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAowMDAwMDAwMjY1IDAwMDAwIG4gCjAwMDAwMDAzNjMgMDAwMDAgbiAKMDAwMDAwMDQ2MiAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA3Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKODM3CiUlRU9G",
+   "name": "indented first line",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "So the quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 64.000 250 Td  [<53><6f><20><74><68><65><20><71><75><69><63><6b><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72>] TJ -15 Ts [17284 <74><68><65><20>] TJ 0 Ts [-16116 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  [-1668 <6c><61><7a><79><20><64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e>] TJ -15 Ts [18063 <74><68><65><20>] TJ 0 Ts [-16395 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  [-1668 <77><61><72><6d><20><73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65>1668 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td (makes any noise at all today) Tj ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 64.000 250 Td  [<54><68><65><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20>-2334 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  15 Ts [-15450 <6c><61><7a><79>] TJ 0 Ts [17228 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65>-2056 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td (warm sun and nobody in the house) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td (makes any noise at all today) Tj ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      40,
+      202.36,
+      256.756,
+      202.36,
+      256.756,
+      260.2,
+      40,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDMyMwo+PgpzdHJlYW0KQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5KSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjM1IFRkIChkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDIwNSBUZCAobWFrZXMgYW55IG5vaXNlIGF0IGFsbCB0b2RheSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAowMDAwMDAwMjY1IDAwMDAwIG4gCjAwMDAwMDAzNjMgMDAwMDAgbiAKMDAwMDAwMDQ2MiAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA3Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKODM3CiUlRU9G",
+   "name": "size, colour and font",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {
+      "size": 15
+     },
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  /F1 15 Tf [<54><68><65><20><71><75><69><63><6b><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72>] TJ -18.75 Ts [14116 <74><68><65><20><6c><61><7a><79><20>] TJ /F1 12 Tf 0 Ts [-13185 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  /F1 15 Tf -3.75 Ts [-3724 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><63><61><74>] TJ -22.5 Ts [13839 <73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>] TJ /F1 12 Tf 0 Ts [-8642 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  /F1 15 Tf -7.5 Ts [-5892 <77><61><72><6d><20><73><75><6e><20><61><6e><64>] TJ -26.25 Ts [12172 <6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65><20>] TJ /F1 12 Tf 0 Ts [-3959 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  /F1 15 Tf -11.25 Ts [-9284 <6d><61><6b><65><73><20><61><6e><79>] TJ -30 Ts [14119 <6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>] TJ /F1 12 Tf 0 Ts [-3237 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {
+      "size": 9
+     },
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  /F1 9 Tf [<54><68><65><20><71><75><69><63><6b><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20><6c><61><7a><79><20>] TJ /F1 12 Tf [-4251.5 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  /F1 9 Tf 15 Ts [-18118 <64><6f><67><20><77><68><69><6c><65>] TJ 3.75 Ts [22342 <74><68><65><20><73><6d><61><6c><6c><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>] TJ /F1 12 Tf 0 Ts [-7169.75 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  /F1 9 Tf 18.75 Ts [-11783 <77><61><72><6d><20><73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e>] TJ 7.5 Ts [22677 <74><68><65><20><68><6f><75><73><65><20>] TJ /F1 12 Tf 0 Ts [-12061.5 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  /F1 9 Tf 22.5 Ts [-4670 <6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>] TJ /F1 12 Tf 0 Ts [348.25 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {
+      "color": "#cc0000"
+     },
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  0.8 0 0 rg [<54><68><65><20><71><75><69><63><6b><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20><6c><61><7a><79>] TJ 0 g  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  0.8 0 0 rg [<64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65>] TJ 0 g  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  0.8 0 0 rg [<77><61><72><6d><20><73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e><20><74><68><65><20><68><6f><75><73><65>] TJ 0 g  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  0.8 0 0 rg [<6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>] TJ 0 g  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {
+      "family": "serif",
+      "bold": true
+     },
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  /PSE0 12 Tf [<54><68><65>-278 <71><75><69><63><6B>-278 <62><72><6F><77><6E>-278 <66><6F><78>-278 <6A><75><6D><70><73>-278 <6F><76><65><72>-278 <74><68><65>-278 <6C><61><7A><79>] TJ /F1 12 Tf [-116 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  /PSE0 12 Tf [<64><6F><67>-278 <77><68><69><6C><65>-278 <74><68><65>-278 <73><6D><61><6C><6C>-278 <63><61><74>-278 <73><6C><65><65><70><73>-278 <69><6E>-278 <74><68><65>] TJ /F1 12 Tf [-672 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  /PSE0 12 Tf [<77><61><72><6D>-278 <73><75><6E>-278 <61><6E><64>-278 <6E><6F><62><6F><64><79>-278 <69><6E>-278 <74><68><65>-278 <68><6F><75><73><65>] TJ /F1 12 Tf [-504 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  /PSE0 12 Tf [<6D><61><6B><65><73>-278 <61><6E><79>-278 <6E><6F><69><73><65>-278 <61><74>-278 <61><6C><6C>-278 <74><6F><64><61><79>] TJ /F1 12 Tf [-504 ] TJ  ET\n"
+     },
+     "substitute": "Times-Bold",
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the very lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {
+      "italic": true,
+      "size": 13,
+      "color": "#0000ff"
+     },
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  /PSE0 13 Tf 0 0 1 rg [<54><68><65>-278 <71><75><69><63><6B>-278 <62><72><6F><77><6E>-278 <66><6F><78>-278 <6A><75><6D><70><73>-278 <6F><76><65><72>-278 <74><68><65>] TJ -16.25 Ts [15784 <76><65><72><79>-278 <6C><61><7A><79>] TJ /F1 12 Tf 0 g 0 Ts [-13566.25 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  /PSE0 13 Tf 0 0 1 rg -1.25 Ts [-4223 <64><6F><67>-278 <77><68><69><6C><65>-278 <74><68><65>-278 <73><6D><61><6C><6C>-278 <63><61><74>] TJ -17.5 Ts [14338 <73><6C><65><65><70><73>-278 <69><6E>-278 <74><68><65>] TJ /F1 12 Tf 0 g 0 Ts [-9925.1667 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  /PSE0 13 Tf 0 0 1 rg -2.5 Ts [-5892 <77><61><72><6D>-278 <73><75><6E>-278 <61><6E><64>-278 <6E><6F><62><6F><64><79>] TJ -18.75 Ts [15730 <69><6E>-278 <74><68><65>-278 <68><6F><75><73><65>] TJ /F1 12 Tf 0 g 0 Ts [-9662 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  /PSE0 13 Tf 0 0 1 rg -3.75 Ts [-5726 <6D><61><6B><65><73>-278 <61><6E><79>-278 <6E><6F><69><73><65>-278 <61><74>-278 <61><6C><6C>] TJ -20 Ts [15619 <74><6F><64><61><79>] TJ /F1 12 Tf 0 g 0 Ts [-9967.1667 ] TJ  ET\n"
+     },
+     "substitute": "Helvetica-Oblique",
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {
+      "family": "mono"
+     },
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  /PSE0 12 Tf [<54><68><65>-278 <71><75><69><63><6B>-278 <62><72><6F><77><6E>-278 <66><6F><78>-278 <6A><75><6D><70><73>-278 <6F><76><65><72>] TJ -15 Ts [16390 <74><68><65>-278 <6C><61><7A><79>] TJ /F1 12 Tf 0 Ts [-13362 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  /PSE0 12 Tf [-4756 <64><6F><67>-278 <77><68><69><6C><65>-278 <74><68><65>-278 <73><6D><61><6C><6C>-278 <63><61><74>] TJ -15 Ts [17268 <73><6C><65><65><70><73>-278 <69><6E>-278 <74><68><65>] TJ /F1 12 Tf 0 Ts [-8851 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  /PSE0 12 Tf [-7434 <77><61><72><6D>-278 <73><75><6E>-278 <61><6E><64>] TJ -15 Ts [13990 <6E><6F><62><6F><64><79>-278 <69><6E>-278 <74><68><65>-278 <68><6F><75><73><65>] TJ /F1 12 Tf 0 Ts [-5130 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  /PSE0 12 Tf [-10712 <6D><61><6B><65><73>-278 <61><6E><79>] TJ -15 Ts [15790 <6E><6F><69><73><65>-278 <61><74>-278 <61><6C><6C>-278 <74><6F><64><61><79>] TJ /F1 12 Tf 0 Ts [-2783 ] TJ  ET\n"
+     },
+     "substitute": "Courier",
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {
+      "size": 60
+     },
+     "error": "no-room",
+     "chars": ""
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      40,
+      202.36,
+      254.08,
+      202.36,
+      254.08,
+      260.2,
+      40,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDE0Mwo+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDQwIDIwMCBUZCAob25lIHR3byB0aHJlZSkgVGogL0YyIDEyIFRmIDEgMCAwIHJnICggYm9sZCkgVGogL0YxIDEyIFRmIDAgZyAoIGZvdXIgZml2ZSBzaXggc2V2ZW4pIFRqIDAgLTE1IFRkIChlaWdodCBuaW5lIHRlbikgVGogRVQKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAowMDAwMDAwMjY1IDAwMDAwIG4gCjAwMDAwMDAzNjMgMDAwMDAgbiAKMDAwMDAwMDQ2MiAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA3Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKNjU3CiUlRU9G",
+   "name": "mixed fonts and colours",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "one TWO three bold four five six seven eight nine ten",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  [<6f><6e><65><20><54><57><4f><20><74><68><72><65><65>777 ] TJ  /F2 12 Tf 1 0 0 rg  [-777 <20><62><6f><6c><64>777 ] TJ  /F1 12 Tf 0 g  [-777 <20><66><6f><75><72><20><66><69><76><65><20><73><69><78>] TJ -15 Ts [14311 <73><65><76><65><6e><20>] TJ 0 Ts [-13534 ] TJ  0 -15 Td  [-2946 <65><69><67><68><74><20><6e><69><6e><65><20><74><65><6e>2946 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "one TWO three bold four FIVE six seven eight nine ten",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  [<6f><6e><65><20><54><57><4f><20><74><68><72><65><65>777 ] TJ  /F2 12 Tf 1 0 0 rg  [-777 <20><62><6f><6c><64>777 ] TJ  /F1 12 Tf 0 g  [-777 <20><66><6f><75><72><20><46><49><56><45><20><73><69><78>] TJ -15 Ts [14978 <73><65><76><65><6e><20>] TJ 0 Ts [-13534 ] TJ  0 -15 Td  [-2946 <65><69><67><68><74><20><6e><69><6e><65><20><74><65><6e>2946 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "one two three four five six seven eight nine ten",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  [<6f><6e><65><20><74><77><6f><20><74><68><72><65><65><20>278 ] TJ  /F2 12 Tf 1 0 0 rg  [-2140 ] TJ  /F1 12 Tf 0 g  [1862 <66><6f><75><72><20><66><69><76><65><20><73><69><78><20><73><65><76><65><6e>-2140 ] TJ  0 -15 Td (eight nine ten) Tj ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "one two three bold four five six seven eight nine ten",
+     "look": {
+      "color": "#00aa00"
+     },
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  0 0.6667 0 rg [<6f><6e><65><20><74><77><6f><20><74><68><72><65><65>] TJ 0 g  /F2 12 Tf 1 0 0 rg  0 0.6667 0 rg [<20><62><6f><6c><64>] TJ 1 0 0 rg  /F1 12 Tf 0 g  0 0.6667 0 rg [<20><66><6f><75><72><20><66><69><76><65><20><73><69><78><20><73><65><76><65><6e>] TJ 0 g  0 -15 Td  0 0.6667 0 rg [<65><69><67><68><74><20><6e><69><6e><65><20><74><65><6e>] TJ 0 g  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "one two three bold four five six seven eight nine ten",
+     "look": {
+      "bold": false
+     },
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  /PSE0 12 Tf [<6F><6E><65>-278 <74><77><6F>-278 <74><68><72><65><65>] TJ /F1 12 Tf  /F2 12 Tf 1 0 0 rg  /PSE1 12 Tf [-278 <62><6F><6C><64>] TJ /F2 12 Tf [-84 ] TJ  /F1 12 Tf 0 g  /PSE0 12 Tf [-194 <66><6F><75><72>-278 <66><69><76><65>-278 <73><69><78>-278 <73><65><76><65><6E>] TJ /F1 12 Tf [-84 ] TJ  0 -15 Td  /PSE0 12 Tf [<65><69><67><68><74>-278 <6E><69><6E><65>-278 <74><65><6E>] TJ /F1 12 Tf  ET\n"
+     },
+     "substitute": "Helvetica, Times-Roman",
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "one two three bold four five six seven eight nine ten",
+     "lines": [
+      0,
+      1
+     ],
+     "quad": [
+      40,
+      182.36,
+      237.76,
+      182.36,
+      237.76,
+      210.2,
+      40,
+      210.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDM3Nwo+PgpzdHJlYW0KQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5KSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjM1IFRkIChkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDIwNSBUZCAobWFrZXMgYW55IG5vaXNlIGF0IGFsbCB0b2RheSkgVGogRVQgQlQgL0YxIDEyIFRmIDQwIDE2MCBUZCAoU29tZXRoaW5nIGVsc2UgaXMgaGVyZSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAowMDAwMDAwMjY1IDAwMDAwIG4gCjAwMDAwMDAzNjMgMDAwMDAgbiAKMDAwMDAwMDQ2MiAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA3Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKODkxCiUlRU9G",
+   "name": "text below",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog who is getting older every single day of the week who is getting older every single day of the week who is getting older every single day of the week who is getting older every single day of the week while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "error": "no-room",
+     "chars": ""
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog and cat while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  [<64><6f><67><20><61><6e><64><20><63><61><74><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><63><61><74><20><73><6c><65><65><70><73>] TJ -15 Ts [16841 <69><6e><20><74><68><65><20>] TJ 0 Ts [-13283 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  [-2724 <77><61><72><6d><20><73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e><20><74><68><65>] TJ -15 Ts [15286 <68><6f><75><73><65><20>] TJ 0 Ts [-12562 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  [-3002 <6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>3002 ] TJ  ET BT /F1 12 Tf 40 160 Td (Something else is here) Tj ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      40,
+      202.36,
+      254.08,
+      202.36,
+      254.08,
+      260.2,
+      40,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    },
+    {
+     "text": "Something else is here",
+     "lines": [
+      4
+     ],
+     "quad": [
+      40,
+      157.36,
+      162.052,
+      157.36,
+      162.052,
+      170.2,
+      40,
+      170.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDM0Mgo+PgpzdHJlYW0KQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5KSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjM1IFRkIChkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDIwNSBUZCAobWFrZXMgYW55IG5vaXNlIGF0IGFsbCB0b2RheSkgVGogRVQgNDAgMTUwIDIwMCAyMCByZSBTCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCA3CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKMDAwMDAwMDI2NSAwMDAwMCBuIAowMDAwMDAwMzYzIDAwMDAwIG4gCjAwMDAwMDA0NjIgMDAwMDAgbiAKCnRyYWlsZXIKPDwKL1NpemUgNwovUm9vdCAyIDAgUgo+PgoKc3RhcnR4cmVmCjg1NgolJUVPRg==",
+   "name": "a drawing below",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog who is getting older every single day of the week who is getting older every single day of the week who is getting older every single day of the week who is getting older every single day of the week while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "error": "no-room",
+     "chars": ""
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      40,
+      202.36,
+      254.08,
+      202.36,
+      254.08,
+      260.2,
+      40,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDM0Mgo+PgpzdHJlYW0KQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5KSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjM1IFRkIChkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDIwNSBUZCAobWFrZXMgYW55IG5vaXNlIGF0IGFsbCB0b2RheSkgVGogRVQgMzAgMTkwIDI0MCA4MCByZSBTCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCA3CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKMDAwMDAwMDI2NSAwMDAwMCBuIAowMDAwMDAwMzYzIDAwMDAwIG4gCjAwMDAwMDA0NjIgMDAwMDAgbiAKCnRyYWlsZXIKPDwKL1NpemUgNwovUm9vdCAyIDAgUgo+PgoKc3RhcnR4cmVmCjg1NgolJUVPRg==",
+   "name": "in a table cell",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog who is getting older every single day of the week who is getting older every single day of the week who is getting older every single day of the week who is getting older every single day of the week while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "error": "no-room",
+     "chars": ""
+    },
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy old dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td  [<54><68><65><20><71><75><69><63><6b><20><62><72><6f><77><6e><20><66><6f><78><20><6a><75><6d><70><73><20><6f><76><65><72><20><74><68><65><20><6c><61><7a><79>] TJ -15 Ts [17840 <6f><6c><64><20>] TJ 0 Ts [-16228 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  [-1612 <64><6f><67><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><63><61><74><20><73><6c><65><65><70><73><20><69><6e><20><74><68><65>1612 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td (warm sun and nobody in the house) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td (makes any noise at all today) Tj ET 30 190 240 80 re S\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      40,
+      202.36,
+      254.08,
+      202.36,
+      254.08,
+      260.2,
+      40,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDM0Mgo+PgpzdHJlYW0KQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDI1MCBUZCAoVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5KSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjM1IFRkIChkb2cgd2hpbGUgdGhlIHNtYWxsIGNhdCBzbGVlcHMgaW4gdGhlKSBUaiBFVApCVCAwLjAwMDAwIFR3IC9GMSAxMiBUZiA0MC4wMDAgMjIwIFRkICh3YXJtIHN1biBhbmQgbm9ib2R5IGluIHRoZSBob3VzZSkgVGogRVQKQlQgMC4wMDAwMCBUdyAvRjEgMTIgVGYgNDAuMDAwIDIwNSBUZCAobWFrZXMgYW55IG5vaXNlIGF0IGFsbCB0b2RheSkgVGogRVQgMTAgMTAgMzgwIDI4MCByZSBTCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCA3CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKMDAwMDAwMDI2NSAwMDAwMCBuIAowMDAwMDAwMzYzIDAwMDAwIG4gCjAwMDAwMDA0NjIgMDAwMDAgbiAKCnRyYWlsZXIKPDwKL1NpemUgNwovUm9vdCAyIDAgUgo+PgoKc3RhcnR4cmVmCjg1NgolJUVPRg==",
+   "name": "in a frame",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "The quick brown fox jumps over the lazy dog who is getting older every single day of the week who is getting older every single day of the week who is getting older every single day of the week who is getting older every single day of the week while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "look": {},
+     "content": {
+      "": "BT 0.00000 Tw /F1 12 Tf 40.000 250 Td (The quick brown fox jumps over the lazy) Tj ET\nBT 0.00000 Tw /F1 12 Tf 40.000 235 Td  [<64><6f><67><20><77><68><6f><20><69><73><20><67><65><74><74><69><6e><67><20><6f><6c><64><65><72><20><65><76><65><72><79><20><73><69><6e><67><6c><65>] TJ -15 Ts [16174 <64><61><79><20><6f><66><20><74><68><65><20><77><65><65><6b><20><77><68><6f><20><69><73><20><67><65><74><74><69><6e><67><20><6f><6c><64><65><72>] TJ -30 Ts [15897 <65><76><65><72><79><20><73><69><6e><67><6c><65><20><64><61><79><20><6f><66><20><74><68><65><20><77><65><65><6b><20><77><68><6f><20><69><73>] TJ -45 Ts [15729 <67><65><74><74><69><6e><67><20><6f><6c><64><65><72><20><65><76><65><72><79><20><73><69><6e><67><6c><65><20><64><61><79><20><6f><66><20><74><68><65>] TJ -60 Ts [15786 <77><65><65><6b><20><77><68><6f><20><69><73><20><67><65><74><74><69><6e><67><20><6f><6c><64><65><72><20><65><76><65><72><79><20><73><69><6e><67><6c><65>] TJ -75 Ts [16840 <64><61><79><20><6f><66><20><74><68><65><20><77><65><65><6b><20><77><68><69><6c><65><20><74><68><65><20><73><6d><61><6c><6c><20><63><61><74>] TJ -90 Ts [15451 <73><6c><65><65><70><73><20><69><6e><20><74><68><65><20>] TJ 0 Ts [-10115 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 220 Td  -75 Ts [-5892 <77><61><72><6d><20><73><75><6e><20><61><6e><64><20><6e><6f><62><6f><64><79><20><69><6e>] TJ -90 Ts [16786 <74><68><65><20><68><6f><75><73><65><20>] TJ 0 Ts [-10894 ] TJ  ET\nBT 0.00000 Tw /F1 12 Tf 40.000 205 Td  -75 Ts [-4670 <6d><61><6b><65><73><20><61><6e><79><20><6e><6f><69><73><65><20><61><74><20><61><6c><6c><20><74><6f><64><61><79>] TJ 0 Ts [4670 ] TJ  ET 10 10 380 280 re S\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today",
+     "lines": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "quad": [
+      40,
+      202.36,
+      254.08,
+      202.36,
+      254.08,
+      260.2,
+      40,
+      260.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDQ0Cj4+CnN0cmVhbQpCVCAvRjEgMTIgVGYgNDAgMjAwIFRkIChBIHNpbmdsZSBsaW5lKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCgp4cmVmCjAgNwowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTYgMDAwMDAgbiAKMDAwMDAwMDA3NiAwMDAwMCBuIAowMDAwMDAwMTI2IDAwMDAwIG4gCjAwMDAwMDAyNjUgMDAwMDAgbiAKMDAwMDAwMDM2MyAwMDAwMCBuIAowMDAwMDAwNDYyIDAwMDAwIG4gCgp0cmFpbGVyCjw8Ci9TaXplIDcKL1Jvb3QgMiAwIFIKPj4KCnN0YXJ0eHJlZgo1NTcKJSVFT0Y=",
+   "name": "a line that stands alone",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "A single line that goes on and on until it does not fit the width of this page any more",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  [<41><20><73><69><6e><67><6c><65><20><6c><69><6e><65><20><74><68><61><74><20><67><6f><65><73><20><6f><6e><20><61><6e><64><20><6f><6e><20><75><6e><74><69><6c><20><69><74><20><64><6f><65><73><20><6e><6f><74><20><66><69><74><20><74><68><65>] TJ -14.4 Ts [24237 <77><69><64><74><68><20><6f><66><20><74><68><69><73><20><70><61><67><65><20><61><6e><79><20><6d><6f><72><65>] TJ 0 Ts [6837 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "A single row",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  [<41><20><73><69><6e><67><6c><65><20><72><6f><77>55 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "A single line\nand one more",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  [<41><20><73><69><6e><67><6c><65><20><6c><69><6e><65>] TJ -14.4 Ts [5391 <61><6e><64><20><6f><6e><65><20><6d><6f><72><65>] TJ 0 Ts [779 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "A single line",
+     "look": {
+      "size": 20
+     },
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  /F1 20 Tf [<41><20><73><69><6e><67><6c><65><20><6c><69><6e><65>] TJ /F1 12 Tf [3594 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "A single line",
+     "lines": [
+      0
+     ],
+     "quad": [
+      40,
+      197.36,
+      104.692,
+      197.36,
+      104.692,
+      210.2,
+      40,
+      210.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDQyNgo+PgpzdHJlYW0KQlQgL0YyIDE2IFRmIDQwIDI3MCBUZCAoQSBoZWFkaW5nKSBUaiBFVCBCVCAvRjEgMTIgVGYgNDAgMjQwIFRkICgxLiBGaXJzdCBvZiB0aGUgcG9pbnRzIHRvIG1ha2UpIFRqIDAgLTE1IFRkICgyLiBTZWNvbmQgb2YgdGhlIHBvaW50cyB0byBtYWtlKSBUaiBFVCBCVCAvRjEgMTAgVGYgNDAgMTUwIFRkIChMZWZ0IGNvbHVtbiB0ZXh0IHRoYXQgaXMgbG9uZykgVGogMCAtMTIgVGQgKGVub3VnaCB0byBnbyBvbiBoZXJlKSBUaiBFVCBCVCAvRjEgMTAgVGYgMjIwIDE1MCBUZCAoUmlnaHQgY29sdW1uIHRleHQgdGhhdCBpcyBsb25nKSBUaiAwIC0xMiBUZCAoZW5vdWdoIHRvIGdvIG9uIHRoZXJlKSBUaiBFVCBCVCAvRjEgMTIgVGYgNDAgODAgVGQgKDEsMjAwLjUwKSBUaiAwIC0xNCBUZCAoMSwzMDAuNzUpIFRqIDAgLTE0IFRkICg5ODAuMDApIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCA3CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKMDAwMDAwMDI2NSAwMDAwMCBuIAowMDAwMDAwMzYzIDAwMDAwIG4gCjAwMDAwMDA0NjIgMDAwMDAgbiAKCnRyYWlsZXIKPDwKL1NpemUgNwovUm9vdCAyIDAgUgo+PgoKc3RhcnR4cmVmCjk0MAolJUVPRg==",
+   "name": "headings, lists and columns",
+   "page": 0,
+   "edits": [
+    {
+     "block": 3,
+     "now": "Left column text that is very long enough to go on here",
+     "look": {},
+     "content": {
+      "": "BT /F2 16 Tf 40 270 Td (A heading) Tj ET BT /F1 12 Tf 40 240 Td (1. First of the points to make) Tj 0 -15 Td (2. Second of the points to make) Tj ET BT /F1 10 Tf 40 150 Td  [<4c><65><66><74><20><63><6f><6c><75><6d><6e><20><74><65><78><74><20><74><68><61><74><20><69><73><20><76><65><72><79>] TJ -12 Ts [12172 <6c><6f><6e><67><20>] TJ 0 Ts [-10005 ] TJ  0 -12 Td  [-2168 <65><6e><6f><75><67><68><20><74><6f><20><67><6f><20><6f><6e><20><68><65><72><65>2168 ] TJ  ET BT /F1 10 Tf 220 150 Td (Right column text that is long) Tj 0 -12 Td (enough to go on there) Tj ET BT /F1 12 Tf 40 80 Td (1,200.50) Tj 0 -14 Td (1,300.75) Tj 0 -14 Td (980.00) Tj ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 3,
+     "now": "Left text that is long enough to go on here",
+     "look": {},
+     "content": {
+      "": "BT /F2 16 Tf 40 270 Td (A heading) Tj ET BT /F1 12 Tf 40 240 Td (1. First of the points to make) Tj 0 -15 Td (2. Second of the points to make) Tj ET BT /F1 10 Tf 40 150 Td  [<4c><65><66><74><20><74><65><78><74><20><74><68><61><74><20><69><73><20><6c><6f><6e><67>-3501 ] TJ  0 -12 Td (enough to go on here) Tj ET BT /F1 10 Tf 220 150 Td (Right column text that is long) Tj 0 -12 Td (enough to go on there) Tj ET BT /F1 12 Tf 40 80 Td (1,200.50) Tj 0 -14 Td (1,300.75) Tj 0 -14 Td (980.00) Tj ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "A heading",
+     "lines": [
+      0
+     ],
+     "quad": [
+      40,
+      266.48,
+      109.792,
+      266.48,
+      109.792,
+      283.6,
+      40,
+      283.6
+     ],
+     "size": 16,
+     "font": "Times-Bold",
+     "family": "serif",
+     "bold": true,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    },
+    {
+     "text": "1. First of the points to make",
+     "lines": [
+      1
+     ],
+     "quad": [
+      40,
+      237.36,
+      191.404,
+      237.36,
+      191.404,
+      250.2,
+      40,
+      250.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    },
+    {
+     "text": "2. Second of the points to make",
+     "lines": [
+      2
+     ],
+     "quad": [
+      40,
+      222.36,
+      208.768,
+      222.36,
+      208.768,
+      235.2,
+      40,
+      235.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    },
+    {
+     "text": "Left column text that is long enough to go on here",
+     "lines": [
+      3,
+      4
+     ],
+     "quad": [
+      40,
+      135.8,
+      161.73,
+      135.8,
+      161.73,
+      158.5,
+      40,
+      158.5
+     ],
+     "size": 10,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    },
+    {
+     "text": "Right column text that is long enough to go on there",
+     "lines": [
+      5,
+      6
+     ],
+     "quad": [
+      220,
+      135.8,
+      348.39,
+      135.8,
+      348.39,
+      158.5,
+      220,
+      158.5
+     ],
+     "size": 10,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    },
+    {
+     "text": "1,200.50",
+     "lines": [
+      7
+     ],
+     "quad": [
+      40,
+      77.36,
+      86.704,
+      77.36,
+      86.704,
+      90.2,
+      40,
+      90.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    },
+    {
+     "text": "1,300.75",
+     "lines": [
+      8
+     ],
+     "quad": [
+      40,
+      63.36,
+      86.704,
+      63.36,
+      86.704,
+      76.2,
+      40,
+      76.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    },
+    {
+     "text": "980.00",
+     "lines": [
+      9
+     ],
+     "quad": [
+      40,
+      49.36,
+      76.696,
+      49.36,
+      76.696,
+      62.2,
+      40,
+      62.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDE4MQo+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDAuMyBUYyA0MCAyMDAgVGQgWyhTb21lKSAtMzAwICh3b3JkcykgLTMwMCAodGhhdCkgLTMwMCAoYXJlKSAtMzAwIChrZXJuZWQpIC0zMDAgKGFuZCkgLTMwMCAobG9uZyldIFRKIDAgLTE1IFRkIFsoZW5vdSkgMjAgKGdoKSAtMzAwIChmb3IpIC0zMDAgKHR3bykgLTMwMCAobGluZXMpXSBUSiBFVAplbmRzdHJlYW0KZW5kb2JqCgp4cmVmCjAgNwowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTYgMDAwMDAgbiAKMDAwMDAwMDA3NiAwMDAwMCBuIAowMDAwMDAwMTI2IDAwMDAwIG4gCjAwMDAwMDAyNjUgMDAwMDAgbiAKMDAwMDAwMDM2MyAwMDAwMCBuIAowMDAwMDAwNDYyIDAwMDAwIG4gCgp0cmFpbGVyCjw8Ci9TaXplIDcKL1Jvb3QgMiAwIFIKPj4KCnN0YXJ0eHJlZgo2OTUKJSVFT0Y=",
+   "name": "spaces of their own and TJ",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "Some words that are not kerned and long enough for two lines",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 0.3 Tc 40 200 Td  [<53><6f><6d><65>25 <20>-22 <77><6f><72><64><73>25 <20>-22 <74><68><61><74>25 <20>-22 <61><72><65>25 <20>-22 <6e><6f><74>25 <20>-22 <6b><65><72><6e><65><64>25 <20>-22 <61><6e><64>] TJ -15 Ts [17007 <6c><6f><6e><67>25 <20>] TJ 0 Ts [-15264 ] TJ  0 -15 Td  [-2290 <65><6e><6f><75>20 <67><68>25 <20>-22 <66><6f><72>25 <20>-22 <74><77><6f>25 <20>-22 <6c><69><6e><65><73>2290 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "Some words are kerned and long enough for two lines",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 0.3 Tc 40 200 Td  [<53><6f><6d><65>25 <20>-22 <77><6f><72><64><73>25 <20>-22 <61><72><65>25 <20>-22 <6b><65><72><6e><65><64>25 <20>-22 <61><6e><64>25 <20>-22 <6c><6f><6e><67>-2068 ] TJ  0 -15 Td  [<65><6e><6f><75>20 <67><68>25 <20>-22 <66><6f><72>25 <20>-22 <74><77><6f>25 <20>-22 <6c><69><6e><65><73>] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "Some words that are kerned and long enough space for two lines",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 0.3 Tc 40 200 Td  [<53><6f><6d><65>25 <20>-22 <77><6f><72><64><73>25 <20>-22 <74><68><61><74>25 <20>-22 <61><72><65>25 <20>-22 <6b><65><72><6e><65><64>25 <20>-22 <61><6e><64>25 <20>-22 <6c><6f><6e><67>] TJ  0 -15 Td  [<65><6e><6f><75>20 <67><68>25 <20>-22 <73><70><61><63><65>25 <20>-22 <66><6f><72>25 <20>-22 <74><77><6f>25 <20>-22 <6c><69><6e><65><73>3093 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "Some words that are kerned and long enough for two lines",
+     "lines": [
+      0,
+      1
+     ],
+     "quad": [
+      40,
+      182.36,
+      250.084,
+      182.36,
+      250.084,
+      210.2,
+      40,
+      210.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDExOAo+PgpzdHJlYW0KcSAyIDAgMCAyIDEwIDEwIGNtIEJUIC9GMSA2IFRmIDAgMSAtMSAwIDUwIDI1IFRtIChUdXJuZWQgdGV4dCB0aGF0IHJ1bnMgdXAgdGhlKSBUaiAwIC04IFRkIChwYWdlIGluIHR3byBsaW5lcykgVGogRVQgUQplbmRzdHJlYW0KZW5kb2JqCgp4cmVmCjAgNwowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTYgMDAwMDAgbiAKMDAwMDAwMDA3NiAwMDAwMCBuIAowMDAwMDAwMTI2IDAwMDAwIG4gCjAwMDAwMDAyNjUgMDAwMDAgbiAKMDAwMDAwMDM2MyAwMDAwMCBuIAowMDAwMDAwNDYyIDAwMDAwIG4gCgp0cmFpbGVyCjw8Ci9TaXplIDcKL1Jvb3QgMiAwIFIKPj4KCnN0YXJ0eHJlZgo2MzIKJSVFT0Y=",
+   "name": "turned and scaled",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "Turned text which runs up the page in two lines",
+     "look": {},
+     "content": {
+      "": "q 2 0 0 2 10 10 cm BT /F1 6 Tf 0 1 -1 0 50 25 Tm  [<54><75><72><6e><65><64><20><74><65><78><74><20><77><68><69><63><68><20><72><75><6e><73><20><75><70>] TJ -8 Ts [11505 <74><68><65><20>] TJ 0 Ts [-10617 ] TJ  0 -8 Td  [-1668 <70><61><67><65><20><69><6e><20><74><77><6f><20><6c><69><6e><65><73>1668 ] TJ  ET Q\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "Turned text that runs up the page in more than two or three lines",
+     "look": {},
+     "content": {
+      "": "q 2 0 0 2 10 10 cm BT /F1 6 Tf 0 1 -1 0 50 25 Tm (Turned text that runs up the) Tj 0 -8 Td  [<70><61><67><65><20><69><6e><20><6d><6f><72><65><20><74><68><61><6e><20><74><77><6f><20><6f><72>] TJ -8 Ts [11061 <74><68><72><65><65><20><6c><69><6e><65><73>] TJ 0 Ts [-2835 ] TJ  ET Q\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "Turned text that runs up the page in two lines",
+     "look": {
+      "size": 10
+     },
+     "content": {
+      "": "q 2 0 0 2 10 10 cm BT /F1 6 Tf 0 1 -1 0 50 25 Tm  /F1 5 Tf [<54><75><72><6e><65><64><20><74><65><78><74><20><74><68><61><74><20><72><75><6e><73><20><75><70><20><74><68><65>] TJ /F1 6 Tf [-2047.5 ] TJ  0 -8 Td  /F1 5 Tf 1.3333 Ts [<70><61><67><65><20><69><6e><20><74><77><6f><20><6c><69><6e><65><73>] TJ /F1 6 Tf 0 Ts [-1241.3333 ] TJ  ET Q\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "Turned text that runs up the page in two lines",
+     "lines": [
+      0,
+      1
+     ],
+     "quad": [
+      128.64,
+      60,
+      128.64,
+      207.42,
+      99.8,
+      207.42,
+      99.8,
+      60
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDE4Nwo+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDQwIDIwMCBUZCAoU2hhZG93IHRleHQgdGhhdCBpcyBkcmF3biBhZ2FpbikgVGogMCAtMTUgVGQgKGZvciBhIGJvbGQgbG9vaykgVGogRVQgQlQgL0YxIDEyIFRmIDQwLjQgMjAwIFRkIChTaGFkb3cgdGV4dCB0aGF0IGlzIGRyYXduIGFnYWluKSBUaiAwIC0xNSBUZCAoZm9yIGEgYm9sZCBsb29rKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCgp4cmVmCjAgNwowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTYgMDAwMDAgbiAKMDAwMDAwMDA3NiAwMDAwMCBuIAowMDAwMDAwMTI2IDAwMDAwIG4gCjAwMDAwMDAyNjUgMDAwMDAgbiAKMDAwMDAwMDM2MyAwMDAwMCBuIAowMDAwMDAwNDYyIDAwMDAwIG4gCgp0cmFpbGVyCjw8Ci9TaXplIDcKL1Jvb3QgMiAwIFIKPj4KCnN0YXJ0eHJlZgo3MDEKJSVFT0Y=",
+   "name": "drawn twice",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "Shadow text that is always drawn again for a bold look",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  [<53><68><61><64><6f><77><20><74><65><78><74><20><74><68><61><74><20><69><73><20><61><6c><77><61><79><73>] TJ -15 Ts [11783 <64><72><61><77><6e><20><61><67><61><69><6e><20>] TJ 0 Ts [-8449 ] TJ  0 -15 Td  [-5725 <66><6f><72><20><61><20><62><6f><6c><64><20><6c><6f><6f><6b>5725 ] TJ  ET BT /F1 12 Tf 40.4 200 Td  [<53><68><61><64><6f><77>-278 <74><65><78><74>-278 <74><68><61><74>-278 <69><73>-278 <61><6c><77><61><79><73>] TJ -15 Ts [11783 <64><72><61><77><6e>-278 <61><67><61><69><6e>] TJ 0 Ts [-8727 ] TJ  0 -15 Td  [-5725 <66><6f><72>-278 <61>-278 <62><6f><6c><64>-278 <6c><6f><6f><6b>5725 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "Shadow text that is drawn again for a bold and heavy look",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td (Shadow text that is drawn again) Tj 0 -15 Td  [<66><6f><72><20><61><20><62><6f><6c><64><20><61><6e><64><20><68><65><61><76><79><20><6c><6f><6f><6b>4892 ] TJ  ET BT /F1 12 Tf 40.4 200 Td (Shadow text that is drawn again) Tj 0 -15 Td  [<66><6f><72>-278 <61>-278 <62><6f><6c><64>-278 <61><6e><64>-278 <68><65><61><76><79>-278 <6c><6f><6f><6b>4892 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "Shadow text that is drawn again for a bold look",
+     "lines": [
+      0,
+      1
+     ],
+     "quad": [
+      40,
+      182.36,
+      210.088,
+      182.36,
+      210.088,
+      210.2,
+      40,
+      210.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgovQyA4IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDE0MQo+PgpzdHJlYW0KQlQgL0MgMTAgVGYgNTAgMjAwIFRkIDwwMDAxMDAwMjAwMDMwMDA1MDAwMjAwMDEwMDAzMDAwNTAwMDQwMDAyMDAwMzAwMDUwMDAxMDAwMjAwMDMwMDA0MDAwNTAwMDEwMDAyPiBUaiAwIC0xMyBUZCA8MDAwMzAwMDIwMDA1MDAwMTAwMDE+IFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKCjcgMCBvYmoKPDwKL0xlbmd0aCAxNTcKPj4Kc3RyZWFtCjEgYmVnaW5jb2Rlc3BhY2VyYW5nZSA8MDAwMD4gPGZmZmY+IGVuZGNvZGVzcGFjZXJhbmdlIDIgYmVnaW5iZmNoYXIgPDAwMDE+IDwwMDY2IDAwNjk+IDwwMDA1PiA8MDAyMD4gZW5kYmZjaGFyIDEgYmVnaW5iZnJhbmdlIDwwMDAyPiA8MDAwND4gPDAwNjE+IGVuZGJmcmFuZ2UKZW5kc3RyZWFtCmVuZG9iagoKOCAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTAKL0Jhc2VGb250IC9BQkNERUYrTm90b1NlcmlmLUJvbGRJdGFsaWMKL0VuY29kaW5nIC9JZGVudGl0eS1ICi9Ub1VuaWNvZGUgNyAwIFIKL0Rlc2NlbmRhbnRGb250cyBbIDw8Ci9UeXBlIC9Gb250Ci9TdWJ0eXBlIC9DSURGb250VHlwZTIKL0Jhc2VGb250IC9BQkNERUYrTm90b1NlcmlmLUJvbGRJdGFsaWMKL0RXIDYwMAovVyBbIDEgWyA1ODAgNTIwIF0gMyA0IDYxMCA1IDUgMjUwIF0KL0ZvbnREZXNjcmlwdG9yIDw8Ci9UeXBlIC9Gb250RGVzY3JpcHRvcgovRmxhZ3MgNgovU3RlbVYgMTIwCj4+Cj4+IF0KPj4KZW5kb2JqCgp4cmVmCjAgOQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTYgMDAwMDAgbiAKMDAwMDAwMDA3NiAwMDAwMCBuIAowMDAwMDAwMTI2IDAwMDAwIG4gCjAwMDAwMDAyNzQgMDAwMDAgbiAKMDAwMDAwMDM3MiAwMDAwMCBuIAowMDAwMDAwNDcxIDAwMDAwIG4gCjAwMDAwMDA2NjQgMDAwMDAgbiAKMDAwMDAwMDg3MyAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA5Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKMTIxMQolJUVPRg==",
+   "name": "two-byte font",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "fiab afib bac fiabc fia ba fifi",
+     "look": {},
+     "content": {
+      "": "BT /C 10 Tf 50 200 Td  [<0001><0002><0003><0005><0002><0001><0003><0005><0003><0002><0004><0005><0001><0002><0003><0004><0005><0001><0002>] TJ  0 -13 Td <00030002000500010001> Tj ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "fiab afib cab cab cab fiabc fia ba fifi",
+     "look": {},
+     "content": {
+      "": "BT /C 10 Tf 50 200 Td  [<0001><0002><0003><0005><0002><0001><0003><0005><0004><0002><0003><0005><0004><0002><0003>] TJ -13 Ts [7650 <0004><0002><0003><0005><0001><0002><0003><0004><0005><0001><0002><0005>] TJ 0 Ts [-3670 ] TJ  0 -13 Td  [-5910 <0003><0002><0005><0001><0001>5910 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "fiab afib cab fiabc fia ba fifi",
+     "look": {
+      "size": 12
+     },
+     "content": {
+      "": "BT /C 10 Tf 50 200 Td  /C 12 Tf [<0001><0002><0003><0005><0002><0001><0003><0005><0004><0002><0003>] TJ -15.6 Ts [5660 <0001><0002><0003><0004><0005><0001><0002><0005>] TJ /C 10 Tf 0 Ts [-4876 ] TJ  0 -13 Td  /C 12 Tf -2.6 Ts [-3920 <0003><0002><0005><0001><0001>] TJ /C 10 Tf 0 Ts [5212 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "fiab afib cab fiabc fia ba fifi",
+     "lines": [
+      0,
+      1
+     ],
+     "quad": [
+      50,
+      184.8,
+      145.8,
+      184.8,
+      145.8,
+      208.5,
+      50,
+      208.5
+     ],
+     "size": 10,
+     "font": "NotoSerif-BoldItalic",
+     "family": "serif",
+     "bold": true,
+     "italic": true,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+PgovWE9iamVjdCA8PAovRm0gNyAwIFIKPj4KPj4KL01lZGlhQm94IFsgMCAwIDQwMCAzMDAgXQovQ29udGVudHMgNiAwIFIKPj4KZW5kb2JqCgo0IDAgb2JqCjw8Ci9UeXBlIC9Gb250Ci9TdWJ0eXBlIC9UeXBlMQovQmFzZUZvbnQgL0hlbHZldGljYQovRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZwo+PgplbmRvYmoKCjUgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvVGltZXMtQm9sZAovRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZwo+PgplbmRvYmoKCjYgMCBvYmoKPDwKL0xlbmd0aCAyNgo+PgpzdHJlYW0KcSAxIDAgMCAxIDAgNTAgY20gL0ZtIERvIFEKZW5kc3RyZWFtCmVuZG9iagoKNyAwIG9iago8PAovVHlwZSAvWE9iamVjdAovU3VidHlwZSAvRm9ybQovQkJveCBbIDAgMCA0MDAgMzAwIF0KL0xlbmd0aCA5Ngo+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDQwIDE1MCBUZCAoQSBwYXJhZ3JhcGggaW5zaWRlIGEgZm9ybSB0aGF0IGlzKSBUaiAwIC0xNSBUZCAoZHJhd24gYnkgdGhlIHBhZ2UpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKMDAwMDAwMDI5MCAwMDAwMCBuIAowMDAwMDAwMzg4IDAwMDAwIG4gCjAwMDAwMDA0ODcgMDAwMDAgbiAKMDAwMDAwMDU2NCAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA4Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKNzYzCiUlRU9G",
+   "name": "in a form",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "A paragraph found inside a form that is drawn by the page",
+     "look": {},
+     "content": {
+      "": "q 1 0 0 1 0 50 cm  /PSX0 Do  Q\n",
+      "Fm": "BT /F1 12 Tf 40 150 Td (A paragraph inside a form that is) Tj 0 -15 Td (drawn by the page) Tj ET",
+      "PSX0": "BT /F1 12 Tf 40 150 Td  [<41><20><70><61><72><61><67><72><61><70><68><20><66><6f><75><6e><64><20><69><6e><73><69><64><65><20><61><20><66><6f><72><6d>] TJ -15 Ts [14285 <74><68><61><74><20><69><73><20>] TJ 0 Ts [-11505 ] TJ  0 -15 Td  [-2946 <64><72><61><77><6e><20><62><79><20><74><68><65><20><70><61><67><65>2946 ] TJ  ET"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "A paragraph inside a form that is drawn by the whole page",
+     "look": {},
+     "content": {
+      "": "q 1 0 0 1 0 50 cm  /PSX0 Do  Q\n",
+      "Fm": "BT /F1 12 Tf 40 150 Td (A paragraph inside a form that is) Tj 0 -15 Td (drawn by the page) Tj ET",
+      "PSX0": "BT /F1 12 Tf 40 150 Td (A paragraph inside a form that is) Tj 0 -15 Td  [<64><72><61><77><6e><20><62><79><20><74><68><65><20><77><68><6f><6c><65><20><70><61><67><65>2890 ] TJ  ET"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "A paragraph inside a form that is drawn by the page",
+     "lines": [
+      0,
+      1
+     ],
+     "quad": [
+      40,
+      182.36,
+      213.412,
+      182.36,
+      213.412,
+      210.2,
+      40,
+      210.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  },
+  {
+   "pdf": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCi9GMiA1IDAgUgo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNDAwIDMwMCBdCi9Db250ZW50cyA2IDAgUgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9UaW1lcy1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovTGVuZ3RoIDEwNQo+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDQwIDIwMCBUZCAoUmVhZCBhYm91dCB0aGUgd2VsbC1rbm93biBhbmQgc2VsZi0pIFRqIDAgLTE1IFRkIChtYWRlIHBlb3BsZSBvZiB0aGUgd29ybGQpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCA3CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKMDAwMDAwMDI2NSAwMDAwMCBuIAowMDAwMDAwMzYzIDAwMDAwIG4gCjAwMDAwMDA0NjIgMDAwMDAgbiAKCnRyYWlsZXIKPDwKL1NpemUgNwovUm9vdCAyIDAgUgo+PgoKc3RhcnR4cmVmCjYxOQolJUVPRg==",
+   "name": "joined words and long words",
+   "page": 0,
+   "edits": [
+    {
+     "block": 0,
+     "now": "Please read about the well-known and self-made people of the world",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td  [<50><6c><65><61><73><65><20><72><65><61><64><20><61><62><6f><75><74><20><74><68><65><20><77><65><6c><6c><2d><6b><6e><6f><77><6e>] TJ -15 Ts [15007 <61><6e><64><20><73><65><6c><66><2d>] TJ 0 Ts [-12339 ] TJ  0 -15 Td  [-3835 <6d><61><64><65><20><70><65><6f><70><6c><65><20><6f><66><20><74><68><65><20><77><6f><72><6c><64>3835 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    },
+    {
+     "block": 0,
+     "now": "Read xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx the well-known and self-made people of the world",
+     "look": {},
+     "error": "no-room",
+     "chars": ""
+    },
+    {
+     "block": 0,
+     "now": "Read about the well-known and self-made people of the state-of-the-art world",
+     "look": {},
+     "content": {
+      "": "BT /F1 12 Tf 40 200 Td (Read about the well-known and self-) Tj 0 -15 Td  [<6d><61><64><65><20><70><65><6f><70><6c><65><20><6f><66><20><74><68><65><20><73><74><61><74><65><2d><6f><66><2d><74><68><65><2d><61><72><74>] TJ -15 Ts [15397 <77><6f><72><6c><64>] TJ 0 Ts [-8839 ] TJ  ET\n"
+     },
+     "substitute": null,
+     "narrowed": 1
+    }
+   ],
+   "blocks": [
+    {
+     "text": "Read about the well-known and self-made people of the world",
+     "lines": [
+      0,
+      1
+     ],
+     "quad": [
+      40,
+      182.36,
+      234.088,
+      182.36,
+      234.088,
+      210.2,
+      40,
+      210.2
+     ],
+     "size": 12,
+     "font": "Helvetica",
+     "family": "sans",
+     "bold": false,
+     "italic": false,
+     "color": "#000000",
+     "locked": null
+    }
+   ]
+  }
+ ]
+}

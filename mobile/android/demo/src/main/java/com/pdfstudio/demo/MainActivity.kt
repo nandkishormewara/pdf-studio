@@ -96,6 +96,12 @@ class MainActivity : ComponentActivity() {
                         cs.beginText(); cs.setFont(PDType1Font.HELVETICA, 11f); cs.newLineAtOffset(56f, 662f - n * 60)
                         cs.showText("Student answer text for section ${n + 1}. Lorem ipsum dolor sit amet."); cs.endText()
                     }
+                    // one paragraph, for "Edit text"
+                    cs.beginText(); cs.setFont(PDType1Font.HELVETICA, 11f); cs.setLeading(15.0); cs.newLineAtOffset(56f, 420f)
+                    listOf("This paragraph has three lines. Choose Edit text and tap it to change the",
+                        "words. The words after your change move on to the next line, and the",
+                        "paragraph grows into the free space below it.").forEach { cs.showText(it); cs.newLine() }
+                    cs.endText()
                     cs.addRect(56f, 140f, 500f, 200f); cs.stroke()
                 }
             }

@@ -44,11 +44,19 @@ All notable changes are listed here. The project follows [semantic versioning](h
   same property, the later change stays. Update the server as well; with an older server the later change replaces the mark.
 
 ### iOS and Android
+- **Edit whole paragraphs.** *Edit text* opens a paragraph as a whole, and its words go into lines again after a change. The
+  size, colour and font can be changed too. *Only this line* changes a single line as before.
+- **Android with TalkBack.** The text of the page is read paragraph by paragraph, each page is a heading, and marks can be
+  opened. Before, only the buttons around the page were read.
+- **iPhone and iPad with VoiceOver.** Marks on the page are read and can be selected. Messages, the state of long tasks and the
+  number of search results are announced. The line width has a name.
+- iPhone and iPad: the current page's thumbnail and the ring round the chosen colour are no longer cut off.
 - **Digital signatures.** With a PDF Studio server, the viewers can sign a document (*Sign digitally…*) and check the
   signatures in it (*Check signatures…*). Sign in a field of the document, in a box at the bottom right of the page, or
   invisibly. The viewer then shows the signed copy. Marks added afterwards keep the signature valid.
 - For code: `StudioDocument.sign(using:options:)` and `verifySignatures(using:)` on iOS, `PdfStudioServer.sign` and
   `verify` on Android.
+- For code: `textBlocks(page:)` and `replaceText(page:block:with:look:)` on iOS, `readTextBlocks` and `replaceTextBlock` on Android.
 
 ### iOS
 - Checkboxes and radio buttons filled in with the viewer are saved the way other readers expect. Before, a ticked box looked

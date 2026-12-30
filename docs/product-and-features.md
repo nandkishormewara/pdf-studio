@@ -65,7 +65,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | XFDF import / export (Apryse dialect incl. add / modify / delete) | ✅ | ✅ | ✅ | |
 | Print | ✅ | ✅ (system) | ✅ (system) | |
 | Autosave per document | ✅ | — | — | Browser storage; apps save through the host app |
-| Keyboard use and screen readers | ✅ | ◐ | ◐ | Web audited with axe-core in every panel, menu and dialog, light and dark; mobile relies on PDFKit / Compose defaults |
+| Keyboard use and screen readers | ✅ | ◐ | ◐ | Web audited with axe-core in every panel, menu and dialog, light and dark; on phones the page text, marks and messages are read by VoiceOver and TalkBack |
 | OCR (160+ languages) | ✅ server | ✅ server | ✅ server | iOS: *Recognise text…* in the share menu. Android: *Read scans…* in the search bar |
 | True redaction | ✅ server | ✅ server | ✅ server | iOS and Android: draw marks, then *Apply* through a configured PDF Studio server (`StudioDocument.applyRedactions`, `PdfStudio.applyRedactions`); the result opens as a new “…-redacted.pdf” |
 | Digital signatures (PAdES): sign, verify, tamper detection | ✅ server | ✅ server | ✅ server | iOS and Android: `StudioDocument.sign` and `verifySignatures`, `PdfStudioServer.sign` and `verify`; the viewers offer both when a server is set |
@@ -76,7 +76,8 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | Extract tables (with or without lines, merged cells) to Excel, CSV or JSON | ✅ (+ server) | — | — | Mobile apps can call the server's `/extract` |
 | Extract embedded images (PNG / JPEG, with where each is drawn) | ✅ (+ server) | — | — | Mobile apps can call the server's `/extract` |
 | Edit the text already in a PDF, one line at a time | ✅ | ✅ | ✅ | See §5c |
-| Edit whole paragraphs, which wrap again; change size, font and colour | ✅ | — | — | See §5c |
+| Edit whole paragraphs, which wrap again; change size, font and colour | ✅ | ✅ | ✅ | See §5c |
+| Edit right-to-left text (Arabic, Urdu, Hebrew) | ✅ | — | — | See §5c |
 | Live collaboration: several people marking up one document at the same time | ✅ server | ✅ join | ✅ join | Off until the server turns it on; see §5d. The mobile SDKs open sharing links; sharing starts in the web app |
 | Compare two PDFs: changed text side by side, or pages laid on top of each other | ✅ | ✅ | ✅ | Same changes found on every platform; see §5b |
 | List fonts (type, embedded, subset, pages) and export embedded font files | ✅ (+ server) | — | — | Font files are usually licensed (see §6) |
@@ -146,9 +147,9 @@ The same 19 cases (`mobile/shared/compare/cases.json`) are run on the web, iOS a
 The web app and the iOS and Android editors can correct the text that is already in a PDF. It works on the device, without
 the server.
 
-- On the web, a paragraph is changed as a whole and its words go into lines again. It keeps its alignment, indent and line
+- A paragraph is changed as a whole and its words go into lines again. It keeps its alignment, indent and line
   spacing, and can grow into free space below it. Its size, font and colour can be changed. Nothing else on the page moves.
-- On iOS and Android, and with *Only this line* on the web, one line is changed at a time. What comes after the change on that line moves along; nothing else on the page moves.
+- With *Only this line*, one line is changed at a time. What comes after the change on that line moves along; nothing else on the page moves.
 - The line keeps its font, size and colour. PDFs often contain only the letters they use. If a letter is missing, the whole
   word is written in Helvetica, Times or Courier, whichever is closest, or in Noto Sans for Hindi. On iOS and
   Android, letters outside those standard fonts are written in the system's own fonts. The app says so.
@@ -198,11 +199,11 @@ The web app can add form fields to any PDF, and change or remove the ones it has
 | Layers | Layers nested in Acrobat's style (a layer followed by its sub-layers, without a heading) are listed flat; layers the file leaves out of its list are still shown; locked layers can be switched; search finds text on hidden layers | Read the layer list with pdf-lib instead of pdf.js |
 | Translations | Most screens in languages other than English are first versions, not yet reviewed by native speakers | Native-speaker review (contributions welcome) |
 | Extraction | Reading order is worked out from positions: columns that share a row with a heading or table below them across the whole page, columns whose section breaks line up, and layouts like sidebars can still come out in an unexpected order (switch reading order off to get the file's own order). On iPhone and Android, tables drawn with lines are read column by column unless their text also lines up (PDFKit and PdfBox give no ruling lines; the server and the web read them). Word boxes inside a run are estimates in the browser (exact on the server, iOS and Android). Hindi and other Indic text from office-made PDFs depends on the file's character map: the browser can produce broken words where the server (PDFium) reads them correctly. Scanned pages need OCR first. Server images lose transparency (soft masks); browser PNGs keep it. Extracted font files are usually licensed. Tables: borderless tables need three or more rows with two or more columns; a cell whose text wraps onto a second line without lines around it becomes its own row; tables split across pages come out as one table per page; scanned tables need OCR first | Reading-order analysis; use the server for Indic text; join tables across pages |
-| Editing text | On iOS and Android, text does not wrap to the next line. On the web, paragraphs are recognised from positions, so some lists, addresses and table cells can be taken for one. A hyphen at the end of a line stays when the word moves into the line. What is below a paragraph doesn't move up or down. Lines whose letters the PDF doesn't name and the text of scans can't be edited. Right-to-left lines can't be edited on iOS and Android. On the web they can, and changed Arabic words are always written in Noto Sans; a short line with as many Latin as Arabic or Hebrew letters can be read in the wrong direction. New characters must be in the PDF's font, Western European, Hindi, Arabic or Hebrew; iOS and Android write every left-to-right script their fonts have, but no emoji. Underlines and links are drawn separately and don't follow the text. A centred or right-aligned line keeps its start, not its centre or end | Wrap paragraphs and edit right-to-left lines on iOS and Android |
+| Editing text | Paragraphs are recognised from positions, so some lists, addresses and table cells can be taken for one. A hyphen at the end of a line stays when the word moves into the line. What is below a paragraph doesn't move up or down. Lines whose letters the PDF doesn't name and the text of scans can't be edited. Right-to-left lines can't be edited on iOS and Android. On the web they can, and changed Arabic words are always written in Noto Sans; a short line with as many Latin as Arabic or Hebrew letters can be read in the wrong direction. New characters must be in the PDF's font, Western European, Hindi, Arabic or Hebrew; iOS and Android write every left-to-right script their fonts have, but no emoji. Underlines and links are drawn separately and don't follow the text. A centred or right-aligned line keeps its start, not its centre or end | Edit right-to-left lines on iOS and Android |
 | Live collaboration | The mobile SDKs join a shared document but can't start sharing one. On iPhone and iPad a list that allows several choices shows only the first. No accounts: names are what people type, and anyone with the editing link can change or delete every mark. Two people changing the same thing about a mark at the same moment, such as its position or its comment: the later change stays. Password-protected PDFs can't be shared. A signed PDF is shared exactly as opened, including marks that were in the file and have since been deleted on screen | Sign-in through the host's own system |
 | Comparing PDFs | Only the text of the pages is compared: not annotations, form entries, pictures or formatting (a word that only became bold is not a change). Pages without text need OCR first, or *Overlay*. Text that moved to another place is shown as removed and added. Thai, Lao and Khmer are compared in runs between spaces, not word by word. *Overlay* does not line up pages that were shifted or scanned at an angle | Compare formatting; align pages before laying them on top of each other |
 | SDK error messages | A few low-level messages (e.g. "This file is not valid XFDF.") are English only | Route them through translations |
-| Accessibility | Automated audit clean and keyboard tested; nobody has used it for a full session with a screen reader yet. Shapes, notes and stamps can't be placed with the keyboard | VoiceOver, TalkBack and NVDA sessions; placing marks with the keyboard |
+| Accessibility | Web: automated audit clean and keyboard tested. Android: page, marks and details tried with TalkBack in the emulator. iOS: what VoiceOver gets was read in the simulator. Nobody who uses a screen reader every day has tried it yet. Shapes, notes and stamps can't be placed with the keyboard | VoiceOver, TalkBack and NVDA sessions; placing marks with the keyboard |
 | iOS and Android | No reading modes from the web's *Page layout*, no layer list, no embedded image or font export. On Android a digital signature can't show a drawn signature from the viewer, only through `PdfStudioServer.sign` | Port, or call the server |
 
 ## 7. Not built
@@ -211,7 +212,7 @@ These are **not** in PDF Studio today. They are listed in no particular order; c
 
 | Feature | What it would be | Apryse equivalent |
 |---|---|---|
-| **More text editing** | Right-to-left lines on iOS and Android; whole paragraphs, fonts and sizes on iOS and Android | Content editing |
+| **More text editing** | Right-to-left lines on iOS and Android | Content editing |
 | **DOCX editor** | Edit Word documents directly in the browser, without converting to PDF | DOCX editor |
 | **Spreadsheet editor** | Edit Excel files in the browser | Spreadsheet editor |
 | **Smart data extraction** | Recognise forms, key-value pairs and tables with machine learning | IDP / smart data extraction |

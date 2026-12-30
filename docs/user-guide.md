@@ -388,8 +388,9 @@ Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's 
 - In apps that allow editing, the tool bar offers highlight, underline, strikeout (select text first), text, note, pen,
   rectangle, ellipse, line, arrow, stamp, signature and redaction marks, with colour, undo and redo. Tap an annotation
   with *Select* to move it, comment on it, set its review status or delete it.
-- **Edit text** (the last tool): every line that can be changed gets a blue outline. Tap one, correct it and tap **Save text**,
-  or tap **Delete line**. One line is changed at a time and text does not wrap; [the web app](#correcting-the-text-of-a-pdf) can change whole paragraphs.
+- **Edit text** (the last tool): every paragraph, and every line that stands alone, gets a blue outline. Tap one, correct it and tap
+  **Save text**. You can also set its size, colour and font, delete it, or change **Only this line**. The words wrap as in
+  [the web app](#correcting-the-text-of-a-pdf). Arabic, Urdu and Hebrew text can only be changed in the web app.
 - Distance, perimeter and area can be measured, with a scale setting and calibration.
 - **Outline…** (share menu, when the document has one): tap an entry to jump to it.
 - **Compare with another PDF…** (share menu): lists the changed text and marks it in both, or lays the pages on top of each other.
@@ -417,8 +418,9 @@ Apps that embed PDF Studio's Android SDK use its viewer.
   colour row. **Undo** steps back over any change; **Save** keeps a copy.
 - **Select**, then tap a mark to see who made it and when, add a comment, set its status (accepted, rejected,
   completed) or delete it.
-- **Edit text**: every line that can be changed gets a blue outline. Tap one, correct it and tap **Save text**,
-  or tap **Delete line**. One line is changed at a time and text does not wrap; [the web app](#correcting-the-text-of-a-pdf) can change whole paragraphs.
+- **Edit text**: every paragraph, and every line that stands alone, gets a blue outline. Tap one, correct it and tap
+  **Save text**. You can also set its size, colour and font, delete it, or change **Only this line**. The words wrap as in
+  [the web app](#correcting-the-text-of-a-pdf). Arabic, Urdu and Hebrew text can only be changed in the web app.
 - **Redact**: drag over what has to go. Nothing is removed yet, and **Undo** takes a mark back. When the app uses a PDF Studio
   server, tap **Apply … redactions**, read the summary and confirm. The document is sent to the server and comes back
   without the marked content, as [described for the web](#redaction-permanently-removing-content). You then work on the
