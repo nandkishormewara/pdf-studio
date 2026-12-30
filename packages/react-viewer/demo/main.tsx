@@ -5,8 +5,9 @@ import apryseAnnots from '../../../mobile/shared/xfdf/apryse-annots.xfdf?raw';
 import apryseCommands from '../../../mobile/shared/xfdf/apryse-commands.xfdf?raw';
 import { PdfWebViewer } from '../src';
 import type { PdfWebViewerHandle } from '../src';
+import { LANGUAGE_CODES, PdfEditor } from '../src/editor';
 
-type Tab = 'edit' | 'view' | 'compare' | 'image' | 'error';
+type Tab = 'editor' | 'edit' | 'view' | 'compare' | 'image' | 'error';
 
 /** Blob URLs have no extension, like many streamed document URLs, so the viewer has to sniff the bytes. */
 function useSampleUrls() {
@@ -38,7 +39,10 @@ async function sampleImage(): Promise<Blob> {
 
 function App() {
   const urls = useSampleUrls();
-  const [tab, setTab] = useState<Tab>('edit');
+  const [tab, setTab] = useState<Tab>('editor');
+  const [language, setLanguage] = useState('en');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [readOnly, setReadOnly] = useState(false);
   const [xfdf, setXfdf] = useState('');
   const [log, setLog] = useState<string[]>([]);
   const editRef = useRef<PdfWebViewerHandle>(null);
@@ -62,13 +66,22 @@ function App() {
       <header>
         <h1>@pdf-studio/react-viewer</h1>
         <div className="tabs">
-          {([['edit', 'Edit mode'], ['view', 'View mode'], ['compare', 'Side by side'], ['image', 'Image (sniffed)'], ['error', 'Error + retry']] as const).map(([t, label]) => (
+          {([['editor', 'Editor'], ['edit', 'Edit mode'], ['view', 'View mode'], ['compare', 'Side by side'], ['image', 'Image (sniffed)'], ['error', 'Error + retry']] as const).map(([t, label]) => (
             <button key={t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>{label}</button>
           ))}
         </div>
       </header>
       <div className="actions">
-        {editable ? (
+        {tab === 'editor' ? (
+          <>
+            <select aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)}>
+              {LANGUAGE_CODES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+            <label><input type="checkbox" checked={theme === 'dark'} onChange={(e) => setTheme(e.target.checked ? 'dark' : 'light')} /> Dark</label>
+            <label><input type="checkbox" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} /> Read only</label>
+            <small>{log[0]}</small>
+          </>
+        ) : editable ? (
           <>
             <button onClick={() => run('import apryse-annots.xfdf', () => handle().importAnnotations(apryseAnnots))}>Import Apryse XFDF</button>
             <button onClick={() => run('import apryse-commands.xfdf', () => handle().importAnnotations(apryseCommands))}>Apply add/modify/delete</button>
@@ -85,6 +98,13 @@ function App() {
         ) : <small>{tab === 'compare' ? 'Question paper (view) next to the answer copy (edit), like the compare dialogs.' : tab === 'error' ? 'This URL returns a web page instead of a document — the overlay shows the error and offers Retry.' : 'Read-only: no tools, download, print or save. Click the sticky note to read it.'}</small>}
       </div>
       <main>
+        {tab === 'editor' && (
+          <section className="pane"><div className="body">
+            <PdfEditor document={urls.pdf} documentName="sample.pdf" author="Asha" language={language} theme={theme} readOnly={readOnly}
+              onSave={async (pdf, name) => note(`onSave: ${name}, ${pdf.size} bytes`)} onDirtyChange={(d) => note(`onDirtyChange: ${d}`)}
+              onLoad={() => note('onLoad')} onError={(m) => note(`onError: ${m}`)} />
+          </div></section>
+        )}
         {tab === 'edit' && (
           <>
             <section className="pane"><h2>Answer copy — edit</h2><div className="body">

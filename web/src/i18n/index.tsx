@@ -80,14 +80,29 @@ async function load(code: string): Promise<Loaded> {
 /** The language to start with, loaded before the first screen is drawn; English when it can't be. */
 export const loadInitial = (): Promise<Loaded> => load(initialLanguage()).catch(() => ENGLISH);
 
-export function I18nProvider({ children, initial = ENGLISH }: { children: ReactNode; initial?: Loaded }) {
+/** Translations for an editor inside another app's page: `code` decides, and the page keeps its own language. */
+export function EmbeddedI18n({ code, waiting, children }: { code: string; waiting: ReactNode; children: (lang: Language) => ReactNode }) {
+  const [initial, setInitial] = useState<Loaded | null>(code === 'en' ? ENGLISH : null);
+  useEffect(() => {
+    let current = true;
+    load(code).then((l) => { if (current) setInitial(l); }, () => { if (current) setInitial((l) => l ?? ENGLISH); });
+    return () => { current = false; };
+  }, [code]);
+  if (!initial) return waiting;
+  return <I18nProvider initial={initial} page={false}><WithLanguage>{children}</WithLanguage></I18nProvider>;
+}
+const WithLanguage = ({ children }: { children: (lang: Language) => ReactNode }) => children(useContext(Ctx).lang);
+
+export function I18nProvider({ children, initial = ENGLISH, page = true }: { children: ReactNode; initial?: Loaded; page?: boolean }) {
   const [{ lang, strings }, setLoaded] = useState(initial);
   const wanted = useRef(lang.code);
+  useEffect(() => { wanted.current = initial.lang.code; setLoaded(initial); }, [initial]);
 
   useEffect(() => {
+    if (!page) return;
     document.documentElement.lang = lang.code;
     document.documentElement.dir = lang.dir;
-  }, [lang]);
+  }, [lang, page]);
 
   const t = useCallback<Translate>((text, vars) => format(strings[text] ?? text, vars), [strings]);
   const setLang = useCallback((c: string) => {
@@ -96,9 +111,9 @@ export function I18nProvider({ children, initial = ENGLISH }: { children: ReactN
     load(c).then((l) => {
       if (wanted.current !== c) return;
       setLoaded(l);
-      try { localStorage.setItem('pdfstudio.lang', c); } catch { /* storage unavailable */ }
+      if (page) try { localStorage.setItem('pdfstudio.lang', c); } catch { /* storage unavailable */ }
     }, () => {});
-  }, []);
+  }, [page]);
   const value = useMemo(() => ({ lang, t, setLang }), [lang, t, setLang]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -1,5 +1,3 @@
-import { GlobalWorkerOptions } from 'pdfjs-dist';
-
 export {
   createPdfWebViewerHandle,
   exportAnnotatedPdfFromInstance,
@@ -14,11 +12,4 @@ export { exportXfdf, importXfdf } from './xfdfCompat';
 export type { Subtype, ViewerAnnotation } from './xfdfCompat';
 export { sniffType } from './loader';
 export type { Watermark } from '../../../web/src/sdk/watermark';
-
-/**
- * Overrides where the PDF.js worker is loaded from. Only needed when the host app's bundler does not
- * understand the `?url` import of `pdfjs-dist/build/pdf.worker.min.mjs` (Vite does).
- */
-export function setPdfWorkerSrc(url: string) {
-  GlobalWorkerOptions.workerSrc = url;
-}
+export { setPdfWorkerSrc } from './worker';
