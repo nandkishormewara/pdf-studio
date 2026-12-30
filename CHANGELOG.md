@@ -14,6 +14,8 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - **Edit whole paragraphs.** *Edit the text of the PDF* now opens a paragraph as a whole, and its words go into lines again
   after a change. Alignment, indent and line spacing stay. The size, colour and font can be changed too. *Only this line*
   changes a single line as before. In dark mode, pointing at a line no longer hides its text.
+- **Edit Arabic, Urdu and Hebrew text.** Paragraphs and lines that read from right to left can be edited, also with numbers and
+  Latin words in them, and wrap from their right edge. Arabic and Hebrew words can be typed into any other line.
 - **19 more screen languages:** Bengali, Chinese (Simplified and Traditional), French, German, Gujarati, Indonesian, Italian,
   Japanese, Korean, Marathi, Portuguese (Brazil), Russian, Spanish, Tamil, Telugu, Turkish, Urdu and Vietnamese. They are
   first versions. Corrections are welcome: each language is one file in `web/src/i18n/`.
