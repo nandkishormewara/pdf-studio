@@ -260,6 +260,14 @@ public final class StudioDocument: ObservableObject {
     // MARK: - Text
 
     private let textEditor = TextEditor()
+    /// The exact bytes of the documents that editing text made. PDFKit before 27 draws pages anew when it writes them, which
+    /// loses how some letters read, so the next edit starts from these as long as the pages are the same.
+    private final class Written {
+        let data: Data, pages: [PageState]
+        init(_ data: Data, _ pages: [PageState]) { self.data = data; self.pages = pages }
+    }
+    private let written = NSMapTable<PDFDocument, Written>.weakToStrongObjects()
+    private var writtenData: Data? { written.object(forKey: pdf).flatMap { $0.pages == pageStates ? $0.data : nil } }
     private var textKey: TextEditor.Key { .init(document: ObjectIdentifier(pdf), version: pagesVersion) }
 
     /// The lines of text on a page (0-based) that `replaceText` can change. Empty for a scan, and for a file that can't
@@ -277,7 +285,7 @@ public final class StudioDocument: ObservableObject {
         guard !isLocked, (0..<pdf.pageCount).contains(page) else { return [] }
         let key = textKey
         if let known = await found(key) { return known }
-        guard key == textKey, let data = pdf.dataRepresentation() else { return [] }
+        guard key == textKey, let data = writtenData ?? pdf.dataRepresentation() else { return [] }
         await textEditor.read(data, key: key)
         return await found(key) ?? []
     }
@@ -302,13 +310,14 @@ public final class StudioDocument: ObservableObject {
         guard !isLocked, permissions.modify else { throw EditTextError.notAllowed }
         guard (0..<pdf.pageCount).contains(page) else { throw EditTextError.changed }
         let key = textKey
-        guard let data = pageData() else { throw EditTextError.notEditable }
+        guard let data = writtenData ?? pageData() else { throw EditTextError.notEditable }
         let (changed, result) = try await change(data)
         guard key == textKey else { throw EditTextError.changed }
         guard let next = PDFDocument(data: changed), next.pageCount == pdf.pageCount else { throw EditTextError.notEditable }
         let marks = annotations
         checkpoint()
         switchTo(next)
+        written.setObject(Written(changed, pageStates), forKey: next)
         holdFields()
         apply(marks)
         return result
