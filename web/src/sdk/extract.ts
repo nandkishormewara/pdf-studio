@@ -16,6 +16,7 @@ import { detectTables, tableToGrid } from './tables';
 import type { Segment, Table } from './tables';
 import { makeXlsx } from './xlsx';
 import { readingOrder } from './readingOrder';
+import { along } from './textRuler';
 
 type Matrix = [number, number, number, number, number, number];
 
@@ -94,24 +95,6 @@ function runBox(vp: PageViewport, m: number[], width: number, ascent: number, de
   const v = pts.map(([x, y]) => vp.convertToViewportPoint(x, y));
   const xs = v.map((p) => p[0]), ys = v.map((p) => p[1]);
   return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
-}
-
-let ruler: CanvasRenderingContext2D | null | undefined;
-
-/**
- * How far along a run its character `i` starts (0 to 1). pdf.js gives one width per run, so in a browser the share is
- * measured in a font of the same kind; elsewhere it is the share of characters.
- */
-function along(str: string, i: number, family: string): number {
-  if (i <= 0) return 0;
-  if (i >= str.length) return 1;
-  if (ruler === undefined) ruler = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
-  if (ruler) {
-    ruler.font = `100px ${family}`;
-    const all = ruler.measureText(str).width;
-    if (all > 0) return Math.min(1, ruler.measureText(str.slice(0, i)).width / all);
-  }
-  return i / str.length;
 }
 
 /**

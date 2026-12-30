@@ -1,0 +1,68 @@
+{
+  "name": "@pdf-studio/mcp",
+  "version": "0.1.0",
+  "description": "PDF tools for AI assistants (MCP server): read, search, fill in forms, edit text, comment and arrange pages, on your own computer.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "pdf",
+    "pdf-forms",
+    "pdf-editor",
+    "pdf-lib",
+    "pdfjs",
+    "claude",
+    "ai"
+  ],
+  "license": "MIT",
+  "author": "Nandkishor Mewara",
+  "homepage": "https://github.com/nandkishormewara/pdf-studio/tree/main/packages/mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nandkishormewara/pdf-studio.git",
+    "directory": "packages/mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/nandkishormewara/pdf-studio/issues"
+  },
+  "type": "module",
+  "bin": {
+    "pdf-studio-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vite build --logLevel warn && vitest run",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@expo-google-fonts/noto-sans-arabic": "^0.4.3",
+    "@expo-google-fonts/noto-sans-devanagari": "^0.4.2",
+    "@expo-google-fonts/noto-sans-hebrew": "^0.4.1",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@napi-rs/canvas": "^1.2.1",
+    "harfbuzzjs": "^1.6.4",
+    "linkedom": "^0.18.15",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^24.19.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

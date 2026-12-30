@@ -24,5 +24,6 @@ server API (see [API testing](api-testing.md)).
   ([Server and deployment, quick start](server-and-deployment.md#0-quick-start)).
 - **Embed it in a web app:** `PdfEditor` from `@pdf-studio/react-viewer/editor`
   ([props and examples](../packages/react-viewer/README.md#pdfeditor)), or `PdfWebViewer` ([migrating from PDFTron](migrating-from-pdftron.md#web-webviewer--pdftronwebviewer)).
+- **Use it from an AI assistant:** [the MCP server](../packages/mcp/README.md).
 - **Embed it in a mobile app:** [Mobile SDKs](mobile-sdks.md).
 - **Move off Apryse / PDFTron:** [Migrating from PDFTron / Apryse](migrating-from-pdftron.md).

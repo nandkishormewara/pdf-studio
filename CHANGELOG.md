@@ -4,6 +4,12 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+### PDF tools for AI assistants
+- **New package `@pdf-studio/mcp`.** With it, AI apps that support MCP, such as Claude, can work with the PDFs in folders you
+  choose: read and search them, fill in forms, edit text, comment, and arrange and merge pages. It runs on your computer. Every
+  change is a new file, and the original stays as it is. With a PDF Studio server it can also sign, redact, recognise
+  text in scans and convert Office files. See its [README](packages/mcp/README.md).
+
 ### React package 2.0.1
 - `PdfEditor`: answers saved in a form are no longer shown twice when the file is opened again (see *Web app*).
 
@@ -17,6 +23,7 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - `PdfWebViewer` and the rest of 1.x are unchanged.
 
 ### Web app
+- Search marks fit the words more closely, also when they are used to mark text for redaction.
 - The narrow layout follows the width of the editor instead of the window.
 - Answers saved in a form are shown once when the file is opened again. Before, the page and the field both drew them, which
   looked bold, or put Arabic text in two places. The saved files were correct.

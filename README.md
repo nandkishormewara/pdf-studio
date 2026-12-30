@@ -41,6 +41,7 @@ files, OCR, redaction, digital signatures and live sharing need the server, so t
 - **Accessibility and languages:** the web app passes an automated accessibility audit, and the mobile viewers
   give page text and marks to VoiceOver and TalkBack. The web app is available in 23 languages. The translations
   still need a check by [native speakers](https://github.com/nandkishormewara/pdf-studio/issues/14).
+- **AI assistants:** apps such as Claude can fill in, edit and comment on PDFs through a local [MCP server](packages/mcp/README.md).
 - **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction, PAdES sign and verify.
 
 ### On each platform
@@ -65,6 +66,7 @@ The full list, with limits, is in [docs/product-and-features.md](docs/product-an
 |---|---|
 | [`web/`](web) | Full web app plus the framework-free web SDK (`web/src/sdk`) |
 | [`packages/react-viewer/`](packages/react-viewer) | `@pdf-studio/react-viewer`: the editor as a React component, and a viewer with a WebViewer-style API |
+| [`packages/mcp/`](packages/mcp) | `@pdf-studio/mcp`: PDF tools for AI assistants such as Claude (MCP server) |
 | [`mobile/ios/PDFStudioKit/`](mobile/ios) | Swift package (iOS 17+) on Apple PDFKit, with a SwiftUI viewer and a demo app |
 | [`mobile/android/pdfstudio/`](mobile/android) | Android library (Kotlin, minSdk 24) with a Compose viewer and a demo app |
 | [`server/`](server) | Optional FastAPI server: Office → PDF, OCR, redaction, signatures |
@@ -115,6 +117,18 @@ import { PdfWebViewer } from '@pdf-studio/react-viewer';
   onReady={(handle) => { /* handle.exportXfdf(), handle.exportAnnotatedPdf(), … */ }}
 />
 ```
+
+### AI assistants (MCP)
+
+`packages/mcp` lets AI apps such as Claude read, fill in, edit and comment on the PDFs in folders you choose. It runs on your
+own computer, and originals are never changed. It is not on npm yet, so build it from source:
+
+```bash
+cd packages/mcp && npm install && npm run build
+claude mcp add pdf-studio -- node "$PWD/dist/cli.js" ~/Documents/pdfs
+```
+
+Other apps, the list of tools and what happens to your files: [package README](packages/mcp/README.md).
 
 ### iOS (Swift Package Manager)
 
@@ -184,6 +198,7 @@ SDK calls and the server features to their PDF Studio equivalents, and explains 
 |---|---|
 | Web app | `cd web && npm run lint && npm run build` |
 | React component + shared web SDK checks | `cd packages/react-viewer && npm test` |
+| MCP server for AI assistants | `cd packages/mcp && npm test` |
 | iOS | `cd mobile/ios/PDFStudioKit && swift test` |
 | Android | `cd mobile/android && ./gradlew :pdfstudio:testDebugUnitTest` |
 | Server | `cd server && python -m pytest` |
