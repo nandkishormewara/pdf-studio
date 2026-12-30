@@ -166,7 +166,7 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 | Android | Applying redaction marks, text recognition, digital signatures and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). |
 | Both | No signing on the device; signed files keep their signature when marks or form values are added. Emoji are drawn correctly in saved marks but may be missing from copied text. |
 | Both | Shared documents can be joined, not started: sharing starts in the web app. The app decides how a link reaches it (paste, QR code, its own link handling). |
-| Both | Right-to-left lines, emoji and the text of scans can't be edited. |
+| Both | Emoji and the text of scans can't be edited. On Android neither can right-to-left scripts other than Arabic and Hebrew, such as Syriac. |
 | Both | Extraction is text only: images and fonts come from the web app or the server's `/extract`. |
 | Both | Screen texts are the host app's; the SDK views use a few English labels (tool names) that the host app may need to translate. |
 
