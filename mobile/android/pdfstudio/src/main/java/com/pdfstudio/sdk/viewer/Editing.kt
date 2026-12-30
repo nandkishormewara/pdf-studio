@@ -3,11 +3,15 @@ package com.pdfstudio.sdk.viewer
 import com.pdfstudio.sdk.Annotation
 import com.pdfstudio.sdk.AnnotationKind
 import com.pdfstudio.sdk.Box
-import com.pdfstudio.sdk.EditableLine
+import com.pdfstudio.sdk.EditableBlock
+import com.pdfstudio.sdk.FontFamilyKind
 import com.pdfstudio.sdk.MeasureScale
 import com.pdfstudio.sdk.PageGeometry
+import com.pdfstudio.sdk.PdfPoint
 import com.pdfstudio.sdk.Pt
 import com.pdfstudio.sdk.ReviewStatus
+import com.pdfstudio.sdk.TextEditResult
+import com.pdfstudio.sdk.TextLook
 import kotlin.math.max
 import kotlin.math.min
 
@@ -30,6 +34,31 @@ internal enum class Tool(val label: String, val drag: Boolean = true) {
 /** The colours offered for new marks, as on the web toolbar. */
 internal val MARK_COLOR_NAMES = mapOf("#e5484d" to "Red", "#1f6feb" to "Blue", "#2f9e44" to "Green", "#7c3aed" to "Purple", "#111111" to "Black", "#ffd84d" to "Yellow")
 internal val MARK_COLORS = listOf("#e5484d", "#1f6feb", "#2f9e44", "#7c3aed", "#111111", "#ffd84d")
+
+/** The look of a paragraph as it is being chosen; [look] is what differs from how [block] is. */
+internal data class LookDraft(
+    private val block: EditableBlock, val size: String = shown(block.size), val color: String = block.color,
+    /** null: the font it has */ val family: FontFamilyKind? = null, val bold: Boolean = block.bold, val italic: Boolean = block.italic,
+) {
+    /** some keyboards have only a comma */
+    private val points get() = size.trim().replace(',', '.').toDoubleOrNull()
+    val sizeValid get() = size == shown(block.size) || points?.let { it in 2.0..200.0 } == true
+
+    val look get() = TextLook(
+        size = points?.takeIf { sizeValid && size != shown(block.size) && kotlin.math.abs(it - block.size) > 0.05 },
+        color = color.takeIf { it != block.color }, family = family, bold = bold.takeIf { it != block.bold }, italic = italic.takeIf { it != block.italic },
+    )
+
+    /** The colours to choose from with their names: the text's own first. */
+    val colors get() = listOf(block.color to "Keep") + TEXT_COLORS.filter { it.first != block.color }
+
+    companion object {
+        val FAMILIES = listOf(null to "Keep", FontFamilyKind.SANS to "Helvetica", FontFamilyKind.SERIF to "Times", FontFamilyKind.MONO to "Courier")
+        private val TEXT_COLORS = listOf("#000000" to "Black", "#ffffff" to "White") + MARK_COLORS.filter { it != "#111111" }.map { it to MARK_COLOR_NAMES.getValue(it) }
+
+        private fun shown(size: Double): String = (Math.round(size * 10) / 10.0).toString().removeSuffix(".0")
+    }
+}
 
 /** Pure editing rules for the Android viewer: what each tool makes, which mark a tap picks, undo. */
 internal object Editing {
@@ -114,16 +143,27 @@ internal object Editing {
             .minWithOrNull(compareBy<IndexedValue<Annotation>> { (_, a) -> a.bounds.w * a.bounds.h }.thenByDescending { it.index })
             ?.value
 
-    /** The box around [line] on its page, in page units. */
-    fun bounds(line: EditableLine, g: PageGeometry): Box {
-        val c = line.quad.map { g.toPage(it) }
+    /** The box around the corners [quad] of a text on its page, in page units. */
+    fun bounds(quad: List<PdfPoint>, g: PageGeometry): Box {
+        val c = quad.map { g.toPage(it) }
         return Box.spanning(Pt(c.minOf { it.x }, c.minOf { it.y }), Pt(c.maxOf { it.x }, c.maxOf { it.y }))
     }
 
-    /** The line nearest to [p], at most [slop] units away. */
-    fun lineAt(lines: List<EditableLine>, g: PageGeometry, p: Pt, slop: Double): EditableLine? =
-        lines.map { l -> l to bounds(l, g).let { b -> kotlin.math.hypot(max(0.0, max(b.x - p.x, p.x - b.maxX)), max(0.0, max(b.y - p.y, p.y - b.maxY))) } }
+    /** The paragraph or line nearest to [p], at most [slop] units away. */
+    fun <T> nearest(texts: List<T>, g: PageGeometry, p: Pt, slop: Double, quad: (T) -> List<PdfPoint>): T? =
+        texts.map { l -> l to bounds(quad(l), g).let { b -> kotlin.math.hypot(max(0.0, max(b.x - p.x, p.x - b.maxX)), max(0.0, max(b.y - p.y, p.y - b.maxY))) } }
             .filter { it.second <= slop }.minByOrNull { it.second }?.first
+
+    /** What TalkBack says for a paragraph or line of the page's own text. */
+    fun outlineLabel(block: EditableBlock): String =
+        if (block.locked != null) "This text can't be edited: ${block.text}" else "Edit ${if (block.lines.size > 1) "paragraph" else "line"}: ${block.text}"
+
+    /** What to tell after a change of the page's own text; null when it came out as asked. */
+    fun editNote(r: TextEditResult, look: TextLook): String? = listOfNotNull(
+        // another font that was asked for is no news
+        r.substitute?.takeIf { look.family == null && look.bold == null && look.italic == null }?.let { "The PDF's own font lacks some of these characters, so part of the text is in $it." },
+        if (r.narrowed < 1) "The text was made narrower to fit." else null,
+    ).joinToString(" ").ifEmpty { null }
 
     /** [a] with a new comment and review status, stamped as modified now. Unchanged values return [a] itself. */
     fun annotate(a: Annotation, comment: String?, status: ReviewStatus): Annotation {
