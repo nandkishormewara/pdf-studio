@@ -139,9 +139,9 @@ export interface SignChoice {
   certify: boolean;
 }
 
-export function SignDialog({ health, author, emptyFields, hasHandwritten, willInvalidate, currentPage, onRun, onClose }: {
+export function SignDialog({ health, author, emptyFields, hasHandwritten, willInvalidate, currentPage, downloads, onRun, onClose }: {
   health: ServerHealth; author: string; emptyFields: string[]; hasHandwritten: boolean; willInvalidate: boolean;
-  currentPage: number; onRun: (c: SignChoice) => void; onClose: () => void;
+  currentPage: number; downloads: boolean; onRun: (c: SignChoice) => void; onClose: () => void;
 }) {
   const t = useT();
   const [c, setC] = useState<SignChoice>({
@@ -152,7 +152,7 @@ export function SignDialog({ health, author, emptyFields, hasHandwritten, willIn
   return (
     <Modal title={t('Sign digitally')} onClose={onClose} actions={<>
       <button onClick={onClose}>{t('Cancel')}</button>
-      <button className="primary" onClick={() => onRun(c)}>{t('Sign and download')}</button>
+      <button className="primary" onClick={() => onRun(c)}>{t(downloads ? 'Sign and download' : 'Sign digitally')}</button>
     </>}>
       <p>{t('Creates a tamper-evident PAdES signature with the server\'s certificate. Any later change to the file is detected.')}</p>
       {health.signer.development && (

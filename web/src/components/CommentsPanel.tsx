@@ -1,3 +1,4 @@
+import { scrollToShow } from './scrollToShow';
 import { useEffect, useRef, useState } from 'react';
 import { measureLabel } from '../sdk/measure';
 import type { Annotation, ReviewStatus } from '../sdk/types';
@@ -39,7 +40,7 @@ export function CommentsPanel({ store, focusId, onJump }: Props) {
     if (!focusId) return;
     const el = listRef.current?.querySelector<HTMLTextAreaElement>(`[data-id="${focusId}"] textarea`);
     el?.focus();
-    el?.scrollIntoView({ block: 'nearest' });
+    scrollToShow(el);
   }, [focusId]);
 
   if (!sorted.length)

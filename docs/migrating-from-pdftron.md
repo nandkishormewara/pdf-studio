@@ -105,7 +105,7 @@ npm pack             # optional: a tarball to install elsewhere
 Then add it to your app, for example as a workspace package or from the tarball:
 
 ```bash
-npm install /path/to/pdf-studio/packages/react-viewer/pdf-studio-react-viewer-1.0.0.tgz
+npm install /path/to/pdf-studio/packages/react-viewer/pdf-studio-react-viewer-2.0.0.tgz
 npm uninstall @pdftron/webviewer
 ```
 
@@ -113,16 +113,17 @@ npm uninstall @pdftron/webviewer
 WebViewer's copied assets (often `public/lib/webviewer`, a `postinstall` or copy-assets script) and any licence-key
 environment variables.
 
-**PDF.js worker.** With Vite, nothing else is needed when the package is a workspace package: Vite emits the worker
-(`pdfjs-dist/build/pdf.worker.min.mjs?url`) as a hashed file next to the app's chunks. If it is installed into
-`node_modules` from a registry or tarball, add to the app's `vite.config.ts`:
+**PDF.js worker.** Webpack 5 and Next.js find it by themselves. With Vite, add to the app's `vite.config.ts`:
 
 ```ts
 optimizeDeps: { exclude: ['@pdf-studio/react-viewer'], include: ['pdf-lib', 'pdfjs-dist'] },
 ```
 
-Non-Vite hosts (webpack, Next.js and others) call `setPdfWorkerSrc(url)` once, before the first viewer mounts, with
-the URL where they serve `pdf.worker.min.mjs` from `pdfjs-dist`.
+For other bundlers, call `setPdfWorkerSrc(url)` once, before the first viewer mounts, with the URL where you serve
+`pdf.worker.min.mjs` from `pdfjs-dist`.
+
+**More than marks?** `PdfWebViewer` views and marks up. To edit text, fill in and build forms or change pages, use
+[`PdfEditor`](../packages/react-viewer/README.md#pdfeditor) from the same package.
 
 ### Usage
 
