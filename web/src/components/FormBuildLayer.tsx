@@ -149,7 +149,7 @@ export function FormBuildLayer({ page, size, scale, widgets, signedFields, build
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       build.select(page, w);
-      requestAnimationFrame(() => document.querySelector<HTMLElement>('.field-panel input')?.focus());
+      requestAnimationFrame(() => layer.current?.closest('.app')?.querySelector<HTMLElement>('.field-panel input')?.focus());
     }
   }
 

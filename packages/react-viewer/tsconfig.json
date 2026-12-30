@@ -11,6 +11,7 @@
     "moduleDetection": "force",
     "resolveJsonModule": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,
@@ -26,5 +27,5 @@
       "react/*": ["./node_modules/@types/react/*"]
     }
   },
-  "include": ["src", "test", "demo", "vite.config.ts", "vite.demo.config.ts"]
+  "include": ["src", "test", "demo", "vite.config.ts", "build-plugins.ts", "vite.demo.config.ts"]
 }

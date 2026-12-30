@@ -269,10 +269,19 @@ TypeScript's exhaustive `Record<AnnotationKind, …>` maps will point out most o
 
 ## Embedding in another app
 
-The UI is a single React tree (`<App />`). For now, embed the built site in an `<iframe>`, or
-import `App` in another Vite/React project. A packaged `@pdf-studio/web` component with props
-(document URL, user name, read-only mode, callbacks on save) is planned. For a ready-made React component, use
-`packages/react-viewer` (`@pdf-studio/react-viewer`), which has a WebViewer-style API ([migrating from PDFTron](migrating-from-pdftron.md#web-webviewer--pdftronwebviewer)).
+Use `PdfEditor` from `@pdf-studio/react-viewer/editor`. It is the same `<App />` as the web app. All props are in the
+[package README](../packages/react-viewer/README.md#pdfeditor). For a smaller viewer with a WebViewer-style API, use
+`PdfWebViewer` from the same package ([migrating from PDFTron](migrating-from-pdftron.md#web-webviewer--pdftronwebviewer)).
+Apps without React can show the built site in an `<iframe>`.
+
+When you change the web app, keep the embedded editor in mind (`embed` in `App.tsx`, options in `web/src/embed.ts`):
+
+- Don't use the address bar, `localStorage` or `document.documentElement` when `embed` is set. Use `store$` for settings.
+- Look for elements inside `root.current`, not in `document`. There can be two editors on a page.
+- Scroll lists with `scrollToShow`. `scrollIntoView` also moves the page around the editor.
+- Styles go in `App.css` or `index.css`. The package build puts them under `.pdf-studio` (`build-plugins.ts`). For narrow
+  layouts use `.app.narrow`, not a media query.
+- A new tool or menu that apps may want to hide gets a name in `EDITOR_FEATURES`.
 
 ## Tests
 
@@ -285,7 +294,7 @@ import `App` in another Vite/React project. A packaged `@pdf-studio/web` compone
 | React viewer package (also runs the web SDK's table and reading-order tests) | `cd packages/react-viewer && npm test` | 49 |
 | Server API | [API testing](api-testing.md), Postman collection | 29 requests |
 
-The web app has no automated UI tests yet: the shared fixtures in `mobile/shared/` are checked by the iOS, Android and React viewer package tests, and the web UI by hand. Adding Playwright tests for the main flows is a good next step.
+The web app has few automated UI tests: `packages/react-viewer/test/editor.test.tsx` opens, changes and saves a document in the embedded editor. The shared fixtures in `mobile/shared/` are checked by the iOS, Android and React viewer package tests, and the rest of the web UI by hand. Adding Playwright tests for the main flows is a good next step.
 
 ## Conventions
 
@@ -619,8 +628,8 @@ The standard PDF fonts only cover WinAnsi (Latin-1). For other text in text boxe
   `harfBuzzShaper({ devanagari, arabic, hebrew: { regular, bold, name } }, load?)` over HarfBuzz (harfbuzzjs, MIT)
   and Noto Sans Devanagari, Arabic and Hebrew (OFL). The wasm loads the first time a mark with non-Latin text is
   saved, and each script's fonts only when that script is first saved. The first script listed also writes
-  punctuation Helvetica lacks (—, ₹) on lines with no other script. The React viewer package registers no shaper,
-  so its output is unchanged unless the host app calls `setTextShaper`.
+  punctuation Helvetica lacks (—, ₹) on lines with no other script. In the React package
+  `PdfEditor` registers this shaper too. `PdfWebViewer` on its own has none.
 - **Other scripts, and no shaper:** a run no font covers (CJK, emoji, other Indic scripts; everything non-Latin without a
   shaper) is drawn by the browser onto a 4×-resolution PNG (`renderRunImage`) on the line's baseline. Its text is
   written behind it in text rendering mode 3 (invisible) with a blank font (`blankTrueType`), one code per grapheme at

@@ -1,7 +1,7 @@
 {
   "name": "@pdf-studio/react-viewer",
-  "version": "1.1.0",
-  "description": "React PDF viewer and annotator with a WebViewer-style API, built on PDF Studio (PDF.js + pdf-lib).",
+  "version": "2.0.0",
+  "description": "PDF editor and viewer components for React: edit text, forms, pages and comments. Built on PDF Studio (PDF.js + pdf-lib).",
   "keywords": [
     "pdf",
     "pdf-viewer",
@@ -33,6 +33,10 @@
     ".": {
       "types": "./dist/types/packages/react-viewer/src/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./editor": {
+      "types": "./dist/types/packages/react-viewer/src/editor/index.d.ts",
+      "default": "./dist/editor.js"
     }
   },
   "files": [
@@ -50,6 +54,10 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-sans-arabic": "^0.4.3",
+    "@expo-google-fonts/noto-sans-devanagari": "^0.4.2",
+    "@expo-google-fonts/noto-sans-hebrew": "^0.4.1",
+    "harfbuzzjs": "^1.6.4",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.4.299"
   },

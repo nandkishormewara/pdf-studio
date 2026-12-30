@@ -49,6 +49,8 @@ import { COLOR_LABELS, FIELD_LABELS } from './components/labels';
 import type { EditableBlock, EditTextError, TextEditSession, TextLook } from './sdk/editText';
 import './App.css';
 import { LANGUAGES, useLanguage, useT } from './i18n';
+import { browserStore, memoryStore } from './embed';
+import type { EditorApi, EditorFeature, EmbedOptions } from './embed';
 
 const TOOLS: { id: Tool; label: string; key?: string }[] = [
   { id: 'select', label: 'Select', key: 'v' },
@@ -88,11 +90,13 @@ const allowedFileOrigin = (origin: string) => origin === location.origin || FILE
 const IMAGE_RE = /\.(png|jpe?g|gif|webp|bmp|avif)$/i;
 const PDF_RE = /\.pdf$/i;
 
-const store$ = {
-  get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
-  remove: (k: string) => { try { localStorage.removeItem(k); } catch { /* storage unavailable */ } },
-  set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage full or unavailable */ } },
+/** Tools an embedding app can turn off. */
+const TOOL_FEATURE: Partial<Record<Tool, EditorFeature>> = {
+  distance: 'measure', perimeter: 'measure', area: 'measure', redact: 'redact', edittext: 'editText', formedit: 'buildForms', signature: 'signature',
 };
+const toolFeature = (id: Tool): EditorFeature | null => (id === 'select' ? null : TOOL_FEATURE[id] ?? 'annotate');
+/** Where the toolbar has a divider before a tool: at the start of these groups. */
+const toolGroup = (id: Tool) => (id === 'redact' ? 2 : MEASURE_TOOLS.has(id) ? 1 : id === 'edittext' || id === 'formedit' ? 3 : 0);
 
 /** The shared document that is open. */
 interface Shared {
@@ -112,9 +116,16 @@ interface ShareKeys { owner?: string; edit?: string; view?: string }
 
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export default function App() {
+export default function App({ embed }: { embed?: EmbedOptions }) {
   const t = useT();
   const { lang, setLang } = useLanguage();
+  const [store$] = useState(() => (embed ? memoryStore() : browserStore));
+  const embedRef = useRef(embed);
+  embedRef.current = embed;
+  const readOnly = !!embed?.readOnly;
+  const has = (f: EditorFeature) => !embed || embed.features[f];
+  const root = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
   const [doc, setDoc] = useState<LoadedDoc | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -143,14 +154,14 @@ export default function App() {
     try { return { ...DEFAULT_SCALE, ...JSON.parse(store$.get('pdfstudio.scale') ?? '{}') }; } catch { return DEFAULT_SCALE; }
   });
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    (store$.get('pdfstudio.theme') as 'light' | 'dark') ??
+    embed?.theme ?? (store$.get('pdfstudio.theme') as 'light' | 'dark') ??
     (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-  const [author, setAuthor] = useState(() => store$.get('pdfstudio.author') ?? 'Me');
+  const [author, setAuthor] = useState(() => embed?.author ?? store$.get('pdfstudio.author') ?? 'Me');
   const [dragOver, setDragOver] = useState(false);
   const [layout, setLayout] = useState<PageLayout>(() => (store$.get('pdfstudio.layout') as PageLayout) || 'continuous');
   const [rtlPages, setRtlPages] = useState(() => store$.get('pdfstudio.rtlPages') === '1');
   const [coverPage, setCoverPage] = useState(() => store$.get('pdfstudio.cover') !== '0');
-  const [serverUrl, setServerUrl] = useState(() => store$.get('pdfstudio.server') ?? DEFAULT_SERVER);
+  const [serverUrl, setServerUrl] = useState(() => embed?.serverUrl ?? store$.get('pdfstudio.server') ?? DEFAULT_SERVER);
   const [health, setHealth] = useState<ServerHealth | null | 'offline'>(null);
   const [dialog, setDialog] = useState<'ocr' | 'redact' | 'sign' | 'verify' | 'extract' | 'share' | 'server' | null>(null);
   const [emptySigFields, setEmptySigFields] = useState<string[]>([]);
@@ -162,7 +173,7 @@ export default function App() {
   const [joining, setJoining] = useState<ShareLink | null>(null);
   /** a document someone else shared, also after sharing has ended */
   const [guestDoc, setGuestDoc] = useState<LoadedDoc | null>(null);
-  const viewOnly = !!shared && shared.role !== 'owner' && shared.role !== 'edit';
+  const viewOnly = readOnly || (!!shared && shared.role !== 'owner' && shared.role !== 'edit');
   const store = useAnnotationStore(viewOnly);
   const annotationsRef = useRef<Annotation[]>([]);
   const [downloaded, setDownloaded] = useState<number | null>(null);
@@ -184,10 +195,20 @@ export default function App() {
   const [compareWith, setCompareWith] = useState<LoadedDoc | null>(null);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    (embedRef.current ? root.current!.parentElement! : document.documentElement).dataset.theme = theme;
     store$.set('pdfstudio.theme', theme);
-  }, [theme]);
-  useEffect(() => store$.set('pdfstudio.scale', JSON.stringify(scaleSetting)), [scaleSetting]);
+  }, [theme, store$]);
+  useEffect(() => { if (embed) setTheme(embed.theme); }, [embed?.theme]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (embed?.author !== undefined) setAuthor(embed.author); }, [embed?.author]);
+  useEffect(() => { if (embed) setServerUrl(embed.serverUrl); }, [embed?.serverUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (error) embedRef.current?.onError?.(error); }, [error]);
+  // the editor's own width decides, not the window's: it can be one part of a page
+  useEffect(() => {
+    const watch = new ResizeObserver(([e]) => setNarrow(e.contentRect.width <= 760));
+    watch.observe(root.current!);
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => store$.set('pdfstudio.scale', JSON.stringify(scaleSetting)), [scaleSetting, store$]);
   const checkServer = useCallback(() => {
     // An empty address (e.g. the GitHub Pages demo, built with VITE_PDFSTUDIO_SERVER='') means no server.
     if (!serverUrl.trim()) return setHealth('offline');
@@ -197,7 +218,7 @@ export default function App() {
   useEffect(() => {
     store$.set('pdfstudio.server', serverUrl);
     checkServer();
-  }, [serverUrl, checkServer]);
+  }, [serverUrl, checkServer, store$]);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), 6000);
@@ -205,7 +226,10 @@ export default function App() {
   }, [notice]);
 
   // ------------------------------------------------------------ opening
+  /** What was last opened or saved: anything else is unsaved. */
+  const baseline = useRef<{ doc: LoadedDoc; annotations: Annotation[]; formValues: FormValues } | 'changed' | null>(null);
   const showDoc = useCallback((loaded: LoadedDoc, annotations: Annotation[], keepView: boolean, undoable = false) => {
+    if (!keepView || docRef.current?.partial) baseline.current = null;
     docRef.current?.pdf.loadingTask.destroy();
     docRef.current = loaded;
     setDoc(loaded);
@@ -222,6 +246,12 @@ export default function App() {
     }
   }, [store]);
 
+  // a document that is replaced is closed in showDoc; this is for the last one
+  useEffect(() => () => {
+    docRef.current?.pdf.loadingTask.destroy();
+    docRef.current = null;
+  }, []);
+
   const askPassword = (name: string) => (retry: boolean) =>
     window.prompt(retry ? t('Incorrect password. Try again:') : t('"{name}" is password protected. Enter password:', { name }));
 
@@ -231,10 +261,10 @@ export default function App() {
     sharedRef.current.session.close();
     sharedRef.current = null;
     setShared(null);
-    if (parseShareLink(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (!embedRef.current && parseShareLink(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }, []);
 
-  const openBytes = useCallback(async (bytes: Uint8Array, name: string) => {
+  const openBytes = useCallback(async (bytes: Uint8Array, name: string): Promise<LoadedDoc | null> => {
     setLoading(true);
     setError(null);
     try {
@@ -244,10 +274,12 @@ export default function App() {
       const savedForm = store$.get(`pdfstudio.form.${loaded.key}`);
       setFormValues(savedForm ? JSON.parse(savedForm) : {});
       showDoc(loaded, saved ? (JSON.parse(saved) as Annotation[]) : loaded.imported, false);
-      if (!saved && loaded.imported.length) setNotice(t('{n} existing annotation(s) imported and ready to edit.', { n: loaded.imported.length }));
+      if (!saved && loaded.imported.length && !embedRef.current) setNotice(t('{n} existing annotation(s) imported and ready to edit.', { n: loaded.imported.length }));
+      return loaded;
     } catch (e) {
       const msg = errMsg(e);
       setError(/password/i.test(msg) ? t('The document could not be opened without its password.') : t('Couldn\'t open "{name}": {msg}', { name, msg }));
+      return null;
     } finally {
       setLoading(false);
     }
@@ -321,7 +353,7 @@ export default function App() {
 
   // ?file=<url> opens a document by link (same origin, or an origin listed in VITE_PDFSTUDIO_FILE_ORIGINS).
   useEffect(() => {
-    const file = new URLSearchParams(location.search).get('file');
+    const file = embed ? null : new URLSearchParams(location.search).get('file');
     if (!file) return;
     const url = new URL(file, location.href);
     if (allowedFileOrigin(url.origin)) openUrl(url.href);
@@ -384,13 +416,13 @@ export default function App() {
   };
 
   // Autosave per document version. Someone else's shared document is not kept on this device.
-  const autosave = doc !== guestDoc;
+  const autosave = doc !== guestDoc && !embed;
   useEffect(() => {
     if (doc && !doc.partial && autosave) store$.set(`pdfstudio.annots.${doc.key}`, JSON.stringify(store.annotations));
-  }, [doc, store.annotations, autosave]);
+  }, [doc, store.annotations, autosave, store$]);
   useEffect(() => {
     if (doc && !doc.partial && autosave) store$.set(`pdfstudio.form.${doc.key}`, JSON.stringify(formValues));
-  }, [doc, formValues, autosave]);
+  }, [doc, formValues, autosave, store$]);
 
   // ------------------------------------------------------------ sharing
   const startSession = (d: LoadedDoc, srv: PdfServer, room: string, key: string, name: string, keys: ShareKeys,
@@ -477,6 +509,7 @@ export default function App() {
 
   // #share=… in the address opens a shared document.
   const openHash = () => {
+    if (embed) return;
     const link = parseShareLink(location.hash);
     if (!link || link.room === sharedRef.current?.room) return;
     const trusted = [location.href, DEFAULT_SERVER, serverUrl].filter(Boolean).map((u) => new URL(u, location.href).origin);
@@ -537,6 +570,7 @@ export default function App() {
 
   /** Everyone has the same file open, so the file itself can't change while it is shared. */
   const fileLocked = () => {
+    if (readOnly) return true;
     if (!shared) return false;
     setNotice(viewOnly ? t('This link is for viewing only.') : t('This changes the file itself, which is off while the document is shared.'));
     return true;
@@ -1107,6 +1141,11 @@ export default function App() {
         ? new Blob([dataUrlToBytes(signature) as BlobPart], { type: 'image/png' }) : undefined,
     });
     const name = `${baseName}-signed.pdf`;
+    if (embed?.onSave) { // the app around the editor stores it
+      if (!await openBytes(bytes, doc!.name)) return;
+      baseline.current = 'changed';
+      return;
+    }
     download(bytes, name, 'application/pdf');
     await openBytes(bytes, name);
     setNotice(t(report.development ? 'Signed by {signer} (development certificate) and downloaded as {name}.' : 'Signed by {signer} and downloaded as {name}.', { signer: report.signer, name }));
@@ -1114,13 +1153,138 @@ export default function App() {
 
   const verifyLoad = useCallback(() => server.verify(doc!.original), [server, doc]);
 
+  // ------------------------------------------------------------ inside another app
+  const toolOn = (id: Tool) => { const f = toolFeature(id); return !f || has(f); };
+  const tools = TOOLS.filter((x) => toolOn(x.id));
+  const canOpen = has('open'), canPages = has('pages') && !readOnly;
+  const hasTools = !embed || has('compare') || !!serverUrl;
+  const [dirty, setDirty] = useState(false);
+  const onScreen = useRef<LoadedDoc | null>(null);
+  const waiting = useRef<(() => boolean)[]>([]);
+  /** Done once `loaded` (or a document opened after it) is on screen, so that the app around the editor can work with it. */
+  const untilShown = (loaded: LoadedDoc) => new Promise<void>((resolve) => {
+    const check = () => {
+      const done = (onScreen.current === loaded || docRef.current !== loaded) && !!baseline.current;
+      if (done) resolve();
+      return done;
+    };
+    if (!check()) waiting.current.push(check);
+  });
+  const isDirty = () => {
+    const b = baseline.current;
+    return b === 'changed' || (!!b && (b.doc !== doc || b.annotations !== store.annotations || b.formValues !== formValues));
+  };
+  useEffect(() => {
+    // after every change: what counts is what is on screen now
+    if (!embed || !doc) return;
+    if (!baseline.current) baseline.current = { doc, annotations: store.annotations, formValues };
+    setDirty(isDirty());
+    onScreen.current = doc;
+    waiting.current = waiting.current.filter((check) => !check());
+  });
+  const toldDirty = useRef(false);
+  useEffect(() => {
+    if (toldDirty.current === dirty) return;
+    toldDirty.current = dirty;
+    embedRef.current?.onDirtyChange?.(dirty);
+  }, [dirty]);
+
+  const fileNow = async (o: { flatten?: boolean; flattenForms?: boolean } = {}) => {
+    if (!doc || doc.partial) throw new Error('No document is open.');
+    if (!o.flatten && !o.flattenForms && doc.bytes === doc.original && store.annotations === doc.imported && !Object.keys(formValues).length) return { bytes: doc.original, name: doc.name };
+    const { bytes } = await exportPdf(doc.bytes, doc.viewports, store.annotations, {
+      annotations: o.flatten ? 'flatten' : 'editable', formValues: await liveValues(), flattenForms: o.flattenForms ?? (o.flatten || flattenForms),
+      annotationsChanged: store.annotations !== doc.imported, signed: doc, security: doc.security,
+    });
+    return { bytes, name: doc.name };
+  };
+  const saveBack = () => withBusy(t('Saving…'), async () => {
+    if (!embed?.onSave || !doc || !await canSave()) return;
+    const saved = { doc, annotations: store.annotations, formValues };
+    await embed.onSave(await fileNow());
+    if (docRef.current === saved.doc) baseline.current = saved; // changes made while it was saving stay unsaved
+  });
+  const apiNow: EditorApi = {
+    open: async (bytes, name) => {
+      const loaded = await openBytes(bytes, name);
+      if (!loaded) throw new Error(`Couldn't open "${name}".`);
+      await untilShown(loaded);
+      embedRef.current?.onLoad?.();
+    },
+    pdf: fileNow, save: saveBack,
+    exportXfdf: async () => {
+      if (!doc) throw new Error('No document is open.');
+      return toXfdf(store.annotations, doc.viewports, await collectFormData(doc.pdf, doc.viewports, await liveValues()));
+    },
+    importXfdf: (xfdf) => {
+      if (!doc) throw new Error('No document is open.');
+      const res = fromXfdf(xfdf, doc.viewports);
+      if (Object.keys(res.fields).length) setFormValues((v) => ({ ...v, ...res.fields }));
+      const usable = { ...res, annotations: res.annotations.filter((a) => a.page < doc.pdf.numPages) };
+      if (readOnly) store.reset(mergeXfdf(store.annotations, usable), doc);
+      else store.replaceAll((list) => mergeXfdf(list, usable));
+    },
+    formValues: async () => (doc ? collectFormData(doc.pdf, doc.viewports, await liveValues()) : {}),
+    fill: (values) => setFormValues((v) => ({ ...v, ...values })),
+    goToPage: (i) => viewerApi.current?.scrollToPage(i),
+    pageCount: doc?.pdf.numPages ?? 0, page, annotations: store.annotations,
+    get dirty() { return isDirty(); }, // right after save() too, before the next render
+  };
+  const api = useRef(apiNow);
+  api.current = apiNow;
+  useEffect(() => { if (embedRef.current) embedRef.current.apiRef.current = api.current; });
+
+  const load = embed?.load;
+  useEffect(() => {
+    if (!load) return;
+    const stop = new AbortController();
+    setLoading(true);
+    setError(null);
+    (async () => {
+      try {
+        const file = await load(stop.signal, (f) => { if (!stop.signal.aborted) setDownloaded(f); });
+        if (stop.signal.aborted) return;
+        const loaded = await openBytes(file.bytes, file.name);
+        if (!loaded || stop.signal.aborted) return;
+        // saved marks and answers belong to the document: they are not unsaved changes
+        let values = file.formValues ?? {};
+        if (file.xfdf) {
+          const res = fromXfdf(file.xfdf, loaded.viewports);
+          values = { ...res.fields, ...values };
+          store.reset(mergeXfdf(loaded.imported, { ...res, annotations: res.annotations.filter((a) => a.page < loaded.pdf.numPages) }), loaded);
+        }
+        setFormValues(values);
+        baseline.current = null;
+        await untilShown(loaded);
+        if (stop.signal.aborted) return;
+        embedRef.current?.onLoad?.();
+      } catch (e) {
+        if (!stop.signal.aborted) setError(errMsg(e));
+      } finally {
+        if (!stop.signal.aborted) { setLoading(false); setDownloaded(null); }
+      }
+    })();
+    return () => stop.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `store` is new after every change
+  }, [load]);
+
+  /** The last click was in the editor: keys that no element has go to it. */
+  const lastInside = useRef(false);
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => { lastInside.current = !!root.current?.contains(e.target as Node); };
+    window.addEventListener('pointerdown', onDown, true);
+    return () => window.removeEventListener('pointerdown', onDown, true);
+  }, []);
+
   // ------------------------------------------------------------ keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
+      if (embed && !root.current!.contains(target) && !(target === document.body && lastInside.current)) return; // keys for the page around it
       if (/INPUT|TEXTAREA|SELECT/.test(target.tagName)) return;
       const mod = e.metaKey || e.ctrlKey;
       const k = e.key.toLowerCase();
+      if (mod && k === 's' && embed?.onSave && !viewOnly) { e.preventDefault(); saveBack(); return; }
       if (mod && k === 'z') { e.preventDefault(); travel(e.shiftKey ? 'redo' : 'undo'); return; }
       if (mod && k === 'y') { e.preventDefault(); travel('redo'); return; }
       if (mod && k === 'f') { e.preventDefault(); setPanel('search'); return; }
@@ -1132,12 +1296,12 @@ export default function App() {
       // Page by page in single/spread layouts (and Page Up/Down everywhere).
       if (doc && !store.selectedId && (e.key === 'PageDown' || e.key === 'PageUp' || (layout !== 'continuous' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')))) {
         e.preventDefault();
-        const forward = e.key === 'PageDown' || e.key === (document.documentElement.dir === 'rtl' || rtlPages ? 'ArrowLeft' : 'ArrowRight');
+        const forward = e.key === 'PageDown' || e.key === (lang.dir === 'rtl' || rtlPages ? 'ArrowLeft' : 'ArrowRight');
         stepPage(forward ? 1 : -1);
         return;
       }
       const t = TOOLS.find((x) => x.key === k);
-      if (t && doc) chooseTool(t.id);
+      if (t && doc && toolOn(t.id)) chooseTool(t.id);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -1192,23 +1356,24 @@ export default function App() {
 
   return (
     <div
-      className={`app ${dragOver ? 'drag-over' : ''}`}
-      onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragOver(true); } }}
+      ref={root}
+      className={`app ${dragOver ? 'drag-over' : ''} ${narrow ? 'narrow' : ''}`}
+      onDragOver={(e) => { if (canOpen && e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragOver(true); } }}
       onDragLeave={(e) => e.currentTarget === e.target && setDragOver(false)}
       onDrop={(e) => {
-        if (!e.dataTransfer.files.length) return;
+        if (!canOpen || !e.dataTransfer.files.length) return;
         e.preventDefault();
         setDragOver(false);
         openFiles(Array.from(e.dataTransfer.files));
       }}
     >
-      <a className="skip-link" href="#document" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLElement>('.viewer, .welcome .primary')?.focus(); }}>
+      <a className="skip-link" href="#document" onClick={(e) => { e.preventDefault(); root.current?.querySelector<HTMLElement>('.viewer, .welcome .primary')?.focus(); }}>
         {t('Skip to document')}
       </a>
       <header className="topbar">
         <button className="icon" title={t('Toggle page panel')} aria-pressed={showThumbs} onClick={() => setShowThumbs((v) => !v)} disabled={!doc}><Icon name="menu" /></button>
-        <h1 className="brand">{t('PDF Studio')}</h1>
-        <button onClick={() => fileInput.current?.click()} title={t('Open a PDF, or images to convert')}><Icon name="open" /> {t('Open')}</button>
+        {!embed && <h1 className="brand">{t('PDF Studio')}</h1>}
+        {canOpen && <button onClick={() => fileInput.current?.click()} title={t('Open a PDF, or images to convert')}><Icon name="open" /> {t('Open')}</button>}
         <input ref={fileInput} type="file" accept={["application/pdf", ".pdf", "image/*", ...(online?.convertExtensions ?? [])].join(",")} multiple hidden
           onChange={(e) => { openFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
         {doc && <span className="filename" title={doc.name}>{doc.name}</span>}
@@ -1273,7 +1438,7 @@ export default function App() {
               )}
             </div>
             <div className="group">
-              <Menu title={t('Insert pages')} disabled={!!busy} label={<><Icon name="insert" /> {t('Insert')} <Icon name="chevron" size={14} /></>}>
+              {canPages && <Menu title={t('Insert pages')} disabled={!!busy} label={<><Icon name="insert" /> {t('Insert')} <Icon name="chevron" size={14} /></>}>
                 {(close) => (
                   <>
                     <button role="menuitem" onClick={() => { close(); pageActions.insertBlank(page + 1); }}>{t('Blank page after page {n}', { n: page + 1 })}</button>
@@ -1281,49 +1446,50 @@ export default function App() {
                     <button role="menuitem" onClick={() => { close(); insertImgInput.current?.click(); }}>{t('Images as pages…')}</button>
                   </>
                 )}
-              </Menu>
-              <Menu title={t('Tools: compare, OCR, redaction, digital signatures')} label={<><Icon name="tools" /> {t('Tools')} <Icon name="chevron" size={14} /></>} disabled={!!busy}>
+              </Menu>}
+              {hasTools && <Menu title={t('Tools: compare, OCR, redaction, digital signatures')} label={<><Icon name="tools" /> {t('Tools')} <Icon name="chevron" size={14} /></>} disabled={!!busy}>
                 {(close) => (
                   <>
-                    <button role="menuitem" onClick={() => { close(); if (!stillLoading()) compareInput.current?.click(); }}><Icon name="compare" size={16} /> {t('Compare with another PDF…')}</button>
-                    <div className="menu-heading">
+                    {has('compare') && <button role="menuitem" onClick={() => { close(); if (!stillLoading()) compareInput.current?.click(); }}><Icon name="compare" size={16} /> {t('Compare with another PDF…')}</button>}
+                    {(!embed || serverUrl) && <><div className="menu-heading">
                       <span className={`status-dot ${online ? 'on' : health === 'offline' ? 'off' : ''}`} />
                       {online ? t('Server connected') : health === 'offline' ? t('Server not reachable') : t('Checking server…')}
                     </div>
-                    <button role="menuitem" disabled={!online?.features.ocr} onClick={() => { close(); if (!stillLoading() && !fileLocked()) setDialog('ocr'); }}>{t('Recognise text (OCR)…')}</button>
-                    <button role="menuitem" disabled={viewOnly} onClick={() => { close(); chooseTool('redact'); }}>{t('Mark areas for redaction (X)')}</button>
+                    <button role="menuitem" disabled={!online?.features.ocr || readOnly} onClick={() => { close(); if (!stillLoading() && !fileLocked()) setDialog('ocr'); }}>{t('Recognise text (OCR)…')}</button>
+                    {has('redact') && <><button role="menuitem" disabled={viewOnly} onClick={() => { close(); chooseTool('redact'); }}>{t('Mark areas for redaction (X)')}</button>
                     <button role="menuitem" disabled={!online || !redactMarks.length} onClick={() => { close(); if (!stillLoading() && !fileLocked()) setDialog('redact'); }}>
                       {redactMarks.length ? t('Apply {n} redaction(s)…', { n: redactMarks.length }) : t('Apply redactions…')}
-                    </button>
-                    <button role="menuitem" disabled={!online} onClick={() => { close(); openSignDialog(); }}>{t('Sign digitally…')}</button>
+                    </button></>}
+                    {has('signature') && <button role="menuitem" disabled={!online || readOnly} onClick={() => { close(); openSignDialog(); }}>{t('Sign digitally…')}</button>}
                     <button role="menuitem" disabled={!online} onClick={() => { close(); if (!stillLoading()) setDialog('verify'); }}>{t('Verify signatures')}</button>
-                    <button role="menuitem" disabled={!online?.features.optimize} onClick={() => { close(); optimizeForWeb(false); }}>{t('Optimise for web (fast first page)')}</button>
-                    <button role="menuitem" disabled={!online?.features.optimize} onClick={() => { close(); optimizeForWeb(true); }}>{t('Optimise and shrink images (150 dpi)')}</button>
-                    <button role="menuitem" onClick={() => { close(); setDialog('server'); }}>{t('Server address')}…</button>
-                    {online?.signer.development && <a className="menu-link" role="menuitem" href={server.certificateUrl()}>{t('Download development signing certificate')}</a>}
+                    {has('save') && <><button role="menuitem" disabled={!online?.features.optimize} onClick={() => { close(); optimizeForWeb(false); }}>{t('Optimise for web (fast first page)')}</button>
+                    <button role="menuitem" disabled={!online?.features.optimize} onClick={() => { close(); optimizeForWeb(true); }}>{t('Optimise and shrink images (150 dpi)')}</button></>}
+                    {!embed && <button role="menuitem" onClick={() => { close(); setDialog('server'); }}>{t('Server address')}…</button>}
+                    {online?.signer.development && <a className="menu-link" role="menuitem" href={server.certificateUrl()}>{t('Download development signing certificate')}</a>}</>}
                   </>
                 )}
-              </Menu>
-              <Menu title={t('Save, print and exchange')} disabled={!!busy} label={<><Icon name="download" /> {t('Save')} <Icon name="chevron" size={14} /></>}>
+              </Menu>}
+              {(has('save') || has('print') || has('extract')) && <Menu title={t('Save, print and exchange')} disabled={!!busy} label={<><Icon name="download" /> {!embed?.onSave && t('Save')} <Icon name="chevron" size={14} /></>}>
                 {(close) => (
                   <>
-                    <div className="menu-heading">{t('PDF')}</div>
+                    {has('save') && <><div className="menu-heading">{t('PDF')}</div>
                     <button role="menuitem" onClick={() => { close(); doDownload('editable'); }}>{t('Download with editable annotations')}</button>
                     <button role="menuitem" onClick={() => { close(); doDownload('flatten'); }}>{t('Download flattened')}</button>
-                    <label className="menu-check"><input type="checkbox" role="menuitemcheckbox" checked={flattenForms} onChange={(e) => setFlattenForms(e.target.checked)} /> {t('Flatten form fields')}</label>
-                    <button role="menuitem" onClick={() => { close(); doPrint(); }}><Icon name="print" size={16} /> {t('Print')}</button>
-                    <div className="menu-heading">{t('Annotations')}</div>
-                    <button role="menuitem" onClick={() => { close(); if (!stillLoading()) setDialog('extract'); }}><Icon name="extract" size={16} /> {t('Extract text, tables, images and fonts…')}</button>
-                    <button role="menuitem" onClick={() => { close(); exportXfdf(); }}>{t('Export XFDF')}</button>
+                    <label className="menu-check"><input type="checkbox" role="menuitemcheckbox" checked={flattenForms} onChange={(e) => setFlattenForms(e.target.checked)} /> {t('Flatten form fields')}</label></>}
+                    {has('print') && <button role="menuitem" onClick={() => { close(); doPrint(); }}><Icon name="print" size={16} /> {t('Print')}</button>}
+                    {has('save') && <div className="menu-heading">{t('Annotations')}</div>}
+                    {has('extract') && <button role="menuitem" onClick={() => { close(); if (!stillLoading()) setDialog('extract'); }}><Icon name="extract" size={16} /> {t('Extract text, tables, images and fonts…')}</button>}
+                    {has('save') && <><button role="menuitem" onClick={() => { close(); exportXfdf(); }}>{t('Export XFDF')}</button>
                     <button role="menuitem" onClick={() => { close(); download(annotationsToJson(doc.name, store.annotations), `${baseName}-annotations.json`, 'application/json'); }}>{t('Export JSON')}</button>
                     <button role="menuitem" onClick={() => { close(); annotInput.current?.click(); }}>{t('Import XFDF or JSON…')}</button>
                     <div className="menu-heading">{t('Form data')}</div>
                     <button role="menuitem" onClick={() => { close(); exportForm(); }}>{t('Export form data (JSON)')}</button>
                     <button role="menuitem" onClick={() => { close(); formInput.current?.click(); }}>{t('Fill from JSON…')}</button>
-                    {editedFields > 0 && !viewOnly && <button role="menuitem" onClick={() => { close(); setFormValues({}); }}>{t('Reset {n} edited field(s)', { n: editedFields })}</button>}
+                    {editedFields > 0 && !viewOnly && <button role="menuitem" onClick={() => { close(); setFormValues({}); }}>{t('Reset {n} edited field(s)', { n: editedFields })}</button>}</>}
                   </>
                 )}
-              </Menu>
+              </Menu>}
+              {embed?.onSave && !viewOnly && <button className="primary" disabled={!!busy || !dirty} onClick={saveBack}>{t('Save')}</button>}
               <input ref={compareInput} type="file" accept=".pdf,application/pdf" hidden
                 onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openCompare(f); }} />
               <input ref={annotInput} type="file" accept=".xfdf,.xml,.json,application/json" hidden
@@ -1345,35 +1511,35 @@ export default function App() {
             </div>
           </>
         )}
-        {doc && (shared || online?.features.share) && (
+        {doc && !embed && (shared || online?.features.share) && (
           <div className="group">
             {shared && <People people={shared.people} me={shared.me} onOpen={(p) => viewerApi.current?.scrollToPage(p)} />}
             {shared && shared.status !== 'live' && <span className="share-state" role="status">{t('Connecting…')}</span>}
             <button className={shared ? 'on' : ''} disabled={!!busy} onClick={openShareDialog}><Icon name="share" /> {shared ? t('Shared') : t('Share')}</button>
           </div>
         )}
-        <select className="lang" value={lang.code} onChange={(e) => setLang(e.target.value)} aria-label={t('Language')} title={t('Language')}>
+        {has('language') && <select className="lang" value={lang.code} onChange={(e) => setLang(e.target.value)} aria-label={t('Language')} title={t('Language')}>
           {LANGUAGES.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
-        </select>
-        <button className="icon" title={t('Toggle theme')} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+        </select>}
+        {has('theme') && <button className="icon" title={t('Toggle theme')} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-        </button>
+        </button>}
       </header>
 
       <div role="region" aria-label={t('Editing tools')}>
-      {doc && viewOnly && <div className="toolbar"><span className="muted">{t('You can look at this shared document. Changing it needs an editing link.')}</span></div>}
-      {doc && !viewOnly && (
+      {doc && viewOnly && !readOnly && <div className="toolbar"><span className="muted">{t('You can look at this shared document. Changing it needs an editing link.')}</span></div>}
+      {doc && !viewOnly && tools.length > 1 && (
         <div className="toolbar" role="toolbar" aria-label={t('Annotation tools')}>
-          {TOOLS.map((tl, i) => (
+          {tools.map((tl, i) => (
             <span key={tl.id} className="tool-slot">
-              {(i === 13 || i === 16 || i === 17) && <span className="divider" />}
+              {i > 0 && toolGroup(tl.id) !== toolGroup(tools[i - 1].id) && <span className="divider" />}
               <button className={`icon tool ${tool === tl.id ? 'on' : ''}`} title={`${t(tl.label)}${tl.key ? ` (${tl.key.toUpperCase()})` : ''}`}
                 aria-label={t(tl.label)} aria-pressed={tool === tl.id} onClick={() => chooseTool(tl.id)}>
                 <Icon name={tl.id} />
               </button>
             </span>
           ))}
-          <span className="divider" />
+          {(has('annotate') || has('measure')) && <><span className="divider" />
           <div className="swatches" role="group" aria-label={t('Colour')}>
             {(Object.keys(COLORS) as (keyof typeof COLORS)[]).map((name) => [COLORS[name], t(COLOR_LABELS[name])]).map(([c, label]) => (
               <button key={c} className={`swatch ${shown.color === c ? 'on' : ''}`} style={{ background: c }}
@@ -1386,7 +1552,7 @@ export default function App() {
           </label>
           <label className="slider">{t('Width')}
             <input type="range" min={0.5} max={12} step={0.5} value={shown.strokeWidth} onChange={(e) => applyStyle({ strokeWidth: Number(e.target.value) })} />
-          </label>
+          </label></>}
           {(tool === 'freetext' || selected?.kind === 'freetext') && (
             <label className="slider">{t('Size')}
               <input type="number" min={6} max={72} value={shown.fontSize} onChange={(e) => applyStyle({ fontSize: Number(e.target.value) })} />
@@ -1400,10 +1566,10 @@ export default function App() {
           {tool === 'signature' && <button onClick={() => setSigDialog(true)}>{signature ? t('Change signature') : t('Create signature')}</button>}
           {selected && <button className="icon danger" title={t('Delete selected (Del)')} onClick={() => store.remove(selected.id)}><Icon name="trash" /></button>}
           <span className="spacer" />
-          <label className="author">{t('Author')}
+          {embed?.author === undefined && <label className="author">{t('Author')}
             <input value={author} onChange={(e) => { setAuthor(e.target.value); store$.set('pdfstudio.author', e.target.value); }}
               onKeyDown={(e) => e.stopPropagation()} />
-          </label>
+          </label>}
         </div>
       )}
 
@@ -1449,10 +1615,10 @@ export default function App() {
 
       </div>
 
-      <main className="body" id="document">
+      <main className="body" id={embed ? undefined : 'document'}>
         {doc && showThumbs && (
           <aside className="left" aria-label={t('Pages')}>
-            <Thumbnails pdf={doc.pdf} sizes={doc.pageSizes} current={page} counts={counts} actions={pageActions} busy={!!busy}
+            <Thumbnails pdf={doc.pdf} sizes={doc.pageSizes} current={page} counts={counts} actions={canPages ? pageActions : undefined} busy={!!busy}
               layerConfig={layers?.config ?? null} layerHash={layerHash}
               onSelect={(i) => viewerApi.current?.scrollToPage(i)} />
           </aside>
@@ -1461,21 +1627,21 @@ export default function App() {
           {doc && ctx ? (
             <Viewer doc={doc} ctx={ctx} layout={layout} rtlPages={rtlPages} coverPage={coverPage} currentPage={page} hits={panel === 'search' ? hits : []} activeHit={panel === 'search' ? hits[activeHit] ?? null : null}
               onPageChange={onPageChange} apiRef={viewerApi} />
-          ) : (
+          ) : !canOpen || (embed && loading) ? null : (
             <div className="welcome">
               <h2>{t('Open a PDF to get started')}</h2>
-              <p>{t('View, search, annotate, edit text, measure, fill forms, organise pages and sign. Everything runs in your browser. Files never leave your device.')}</p>
+              {!embed && <p>{t('View, search, annotate, edit text, measure, fill forms, organise pages and sign. Everything runs in your browser. Files never leave your device.')}</p>}
               <div className="welcome-actions">
                 <button className="primary" onClick={() => fileInput.current?.click()}>{t('Choose PDF or images')}</button>
-                <button onClick={async () => openBytes(await createSamplePdf(), 'sample.pdf')}>{t('Try a sample document')}</button>
+                {!embed && <button onClick={async () => openBytes(await createSamplePdf(), 'sample.pdf')}>{t('Try a sample document')}</button>}
                 <button onClick={async () => openBytes(await blankPdf(), 'document.pdf')}>{t('Start with a blank page')}</button>
-                <button onClick={() => {
+                {!embed && <button onClick={() => {
                   const link = window.prompt(t('Link to a PDF (large files open page by page):'));
                   if (link) openUrl(new URL(link, location.href).href);
-                }}>{t('Open from link…')}</button>
+                }}>{t('Open from link…')}</button>}
               </div>
-              <p className="muted">{t('or drop files anywhere on this window')}</p>
-              <p className="muted"><a href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noreferrer">{t('Open-source licences')}</a></p>
+              {!embed && <p className="muted">{t('or drop files anywhere on this window')}</p>}
+              {!embed && <p className="muted"><a href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noreferrer">{t('Open-source licences')}</a></p>}
             </div>
           )}
           {doc?.signed && (
@@ -1483,7 +1649,7 @@ export default function App() {
               <Icon name="shield" size={16} /> {t(!doc.signature.signed || !doc.signature.allows.fillForms ? 'This document is digitally signed. Saving changes creates a new, unsigned version.'
                 : doc.signature.allows.annotate ? 'This document is digitally signed. Comments and form entries are added after the signature, which stays valid.'
                   : 'This document is certified. Filling in the form keeps the signature valid. Other changes create a new, unsigned version.')}
-              <button disabled={!online} onClick={() => setDialog('verify')}>{t('Verify signatures')}</button>
+              {(!embed || serverUrl) && <button disabled={!online} onClick={() => setDialog('verify')}>{t('Verify signatures')}</button>}
             </div>
           )}
           {doc && <div className="hint" aria-live="polite">{hint}</div>}
@@ -1503,7 +1669,7 @@ export default function App() {
         {doc && panel && tool !== 'formedit' && (
           <aside className="right" aria-label={panel === 'search' ? t('Search') : panel === 'layers' ? t('Layers') : panel === 'outline' ? t('Outline') : t('Annotations & comments')}>
             {panel === 'search'
-              ? <SearchPanel doc={doc} hits={hits} active={activeHit} onResults={setHits} onActivate={activateHit} onRedact={markHitsForRedaction} />
+              ? <SearchPanel doc={doc} hits={hits} active={activeHit} onResults={setHits} onActivate={activateHit} onRedact={has('redact') && !readOnly ? markHitsForRedaction : undefined} />
               : panel === 'layers' && layers
                 ? <LayersPanel layers={layers} hash={layerHash} onToggle={toggleLayer} onAll={allLayers} onReset={resetLayers}
                     keepInFile={keepLayers} onKeepInFile={(k) => { setKeepLayers(k); store$.set('pdfstudio.layersKeep', k ? '1' : '0'); }} />
@@ -1531,7 +1697,7 @@ export default function App() {
       )}
       {doc && online && dialog === 'sign' && (
         <SignDialog health={online} author={author} emptyFields={emptySigFields} hasHandwritten={!!signature}
-          willInvalidate={doc.signature.signed && !unchanged && !keepsSignatures} currentPage={page} onRun={runSign} onClose={() => setDialog(null)} />
+          willInvalidate={doc.signature.signed && !unchanged && !keepsSignatures} currentPage={page} downloads={!embed?.onSave} onRun={runSign} onClose={() => setDialog(null)} />
       )}
       {doc && online && dialog === 'verify' && (
         <VerifyDialog load={verifyLoad} certificateUrl={server.certificateUrl()} development={online.signer.development} onClose={() => setDialog(null)} />

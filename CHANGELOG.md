@@ -2,6 +2,20 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### React package 2.0.0
+- **The whole editor as a React component.** `PdfEditor`, from `@pdf-studio/react-viewer/editor`, does what the web app
+  does: edit text, fill in and build forms, sign, comment, measure, change pages and compare, in 23 languages. Your app
+  gives it a document and receives the edited PDF in `onSave`. Parts can be turned off, and it can be read only.
+- It has its own styles, keyboard shortcuts and settings. It leaves the rest of the page alone, and there can be more than
+  one on a page.
+- Works with Vite, webpack 5 and Next.js. The PDF.js worker no longer needs a setting in webpack and Next.js.
+- `PdfWebViewer` and the rest of 1.x are unchanged.
+
+### Web app
+- The narrow layout follows the width of the editor instead of the window.
+
 ## 1.7.0 (2026-12-30)
 
 ### Web app
