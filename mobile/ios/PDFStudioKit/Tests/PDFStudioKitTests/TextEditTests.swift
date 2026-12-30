@@ -278,6 +278,28 @@ final class TextEditTests: XCTestCase {
         for l in lines { XCTAssertFalse(l.text.hasPrefix("。"), l.text); XCTAssertLessThan(l.quad[1].x, 261, l.text) }
     }
 
+    /// As Apple's systems write Japanese text: a font with the numbers of Adobe-Japan1 and no names.
+    func testReadsJapaneseFontsWithoutNames() throws {
+        let objects = [
+            "<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>",
+            "<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 300]/Contents 4 0 R/Resources<</Font<</C1 5 0 R>>>>>>",
+            "<</Length 63>>stream\nBT /C1 12 Tf 40 250 Td <03780ce30370034b0394027b0eca0ab2> Tj ET\nendstream",
+            "<</Type/Font/Subtype/Type0/BaseFont/AAAAAD+HiraginoSans-W3/Encoding/Identity-H/DescendantFonts[6 0 R]>>",
+            "<</Type/Font/Subtype/CIDFontType0/BaseFont/AAAAAD+HiraginoSans-W3/CIDSystemInfo<</Registry(Adobe)/Ordering(Japan1)/Supplement 7>>/DW 1000>>",
+        ]
+        var file = "%PDF-1.4\n", table = "0000000000 65535 f \n"
+        for (i, o) in objects.enumerated() {
+            table += String(format: "%010d 00000 n \n", file.utf8.count)
+            file += "\(i + 1) 0 obj\n\(o)\nendobj\n"
+        }
+        file += "xref\n0 7\n\(table)trailer\n<</Root 1 0 R/Size 7>>\nstartxref\n\(file.utf8.count)\n%%EOF\n"
+        let pdf = Data(file.utf8)
+        let line = try XCTUnwrap(TextEditSession(pdf)?.lines(page: 0).first)
+        XCTAssertEqual(line.text, "は猫である。名前")
+        XCTAssertNil(line.locked)
+        XCTAssertEqual(try edit(pdf, to: "は犬である。名前").lines.map(\.text), ["は犬である。名前"])
+    }
+
     /// A drawn word is a form with bounds of its own, which must not cut off letters that move.
     func testMovedWordsAreShownWhole() throws {
         let pdf = Fixtures.pdf(pages: 1), last = "A much longer sample नमस्ते दुनिया page"
