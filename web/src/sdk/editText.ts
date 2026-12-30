@@ -800,7 +800,7 @@ export class TextEditSession {
       renames.set(stream.parent, names);
       const taken = stream.parent.resources?.lookup(nm('XObject'));
       let i = names.size;
-      while (taken instanceof PDFDict && taken.has(nm(`PSX${i}`))) i++;
+      while (names.has(`PSX${i}`) || (taken instanceof PDFDict && taken.has(nm(`PSX${i}`)))) i++;
       names.set(`PSX${i}`, ctx.register(copy));
       const l = edits.get(stream.parent) ?? [];
       l.push({ start: op.start, end: op.end, text: `/PSX${i} Do` });
@@ -956,7 +956,10 @@ function makeLines(shows: Show[]): Line[] {
   const joined: Piece[] = [];
   for (const p of byRow) {
     const prev = joined[joined.length - 1];
-    if (prev && joins(prev, p, p.glyphs[0].pos - endOfPiece(prev))) { prev.glyphs.push(...p.glyphs); prev.order = Math.min(prev.order, p.order); } else joined.push(p);
+    if (prev && joins(prev, p, p.glyphs[0].pos - endOfPiece(prev))) { prev.glyphs.push(...p.glyphs); prev.order = Math.min(prev.order, p.order); } else if (prev && surrounds(prev, p, endOfPiece)) {
+      for (const g of p.glyphs) { const k = prev.glyphs.findIndex((o) => o.pos > g.pos + prev.height * 0.05); prev.glyphs.splice(k < 0 ? prev.glyphs.length : k, 0, g); }
+      prev.order = Math.min(prev.order, p.order);
+    } else joined.push(p);
   }
   const lines = joined.sort((p, q) => p.order - q.order).map((p, id) => finishLine(inPlace(p.glyphs, marks), p.dir, p.base, p.height, id));
   // the direction of a number, or of a line with as many Latin letters as others, shows in the lines around it: they end at the same edge
@@ -985,6 +988,14 @@ function below(l: Line, o: Line): boolean {
   const d = (o.base - l.base) * upOf(o), h = l.height;
   return Math.abs(l.dir[0] - o.dir[0]) < 0.01 && Math.abs(l.dir[1] - o.dir[1]) < 0.01 && Math.abs(o.height - h) < h * 0.08
     && d > h * 0.5 && d < h * 2 && Math.abs(lineEnd(l) - lineEnd(o)) < h * 0.2 && Math.abs(lineStart(l) - lineStart(o)) > h * 0.2;
+}
+
+/** Does `q` stand in a gap between the glyphs of `p`? A word that moved can leave its letters in operators of other words. */
+function surrounds<P extends { glyphs: Glyph[]; dir: Pt2; base: number; height: number }>(p: P, q: P, endOf: (p: P) => number): boolean {
+  const h = Math.min(p.height, q.height), rtl = (o: P) => o.glyphs.some((g) => g.text && hasRtl(g.text));
+  if (Math.abs(p.dir[0] - q.dir[0]) > 0.01 || Math.abs(p.dir[1] - q.dir[1]) > 0.01 || Math.abs(p.base - q.base) > h * 0.1 || Math.max(p.height, q.height) > h * 1.6 || !(rtl(p) || rtl(q))) return false;
+  const start = q.glyphs[0].pos, end = Math.max(...q.glyphs.map((g) => g.end)), slack = p.height * 0.3;
+  return p.glyphs[0].pos < start && endOf(p) > end - slack && p.glyphs.every((g) => Math.min(g.end, end) - Math.max(g.pos, start) < slack);
 }
 
 function joins(p: { glyphs: Glyph[]; dir: Pt2; base: number; height: number }, q: { dir: Pt2; base: number; height: number }, gap: number): boolean {

@@ -168,8 +168,11 @@ function guess(seen: string[], base: 0 | 1, how: { joins: boolean; signs: boolea
   // runs that go from left to right inside right-to-left text
   const ltr = seen.map((_, i) => kind[i] === 'L' || kind[i] === 'N');
   for (let i = 1; i < seen.length - 1; i++) if (!kind[i] && how.points && sep(i) && kind[i - 1] === 'N' && kind[i + 1] === 'N') ltr[i] = true;
-  // a number after an Arabic word keeps to itself: its sign stands on the other side
+  // a number after an Arabic word keeps to itself: its sign stands on the other side; not one after Latin words, as in "PDF 15%"
   const afterArabic = (i: number) => {
+    let k = i - 1;
+    while (k >= 0 && (sign(k) || kind[k] === 'N' || sep(k) || seen[k].trim() === '')) k--;
+    if (base && k >= 0 && kind[k] === 'L') return false;
     for (let j = i + 1; j < seen.length; j++) if (kind[j] === 'R' || kind[j] === 'L') return bidiType(seen[j].codePointAt(0)!) === 'AL';
     return !!how.after;
   };
@@ -183,7 +186,11 @@ function guess(seen: string[], base: 0 | 1, how: { joins: boolean; signs: boolea
     let end = i;
     while (end < seen.length && !ltr[end]) end++;
     const between = !kind.slice(i, end).some(Boolean) && i > 0 && end < seen.length;
-    if (between && kind[i - 1] === 'L' && (kind[end] === 'L' || (how.joins && kind[end] === 'N'))) for (let j = i; j < end; j++) ltr[j] = true;
+    // the number can have a sign before it ("PDF $50"); a comma next to the number was typed after it ("12, PDF")
+    let next = end;
+    while (next < seen.length - 1 && ltr[next] && !kind[next]) next++;
+    const apart = base && end - i > 1 && seen[i].trim() === '' && /^[.,:;،؛]$/.test(seen[end - 1]);
+    if (between && kind[i - 1] === 'L' && (kind[end] === 'L' || (how.joins && !apart && kind[next] === 'N'))) for (let j = i; j < end; j++) ltr[j] = true;
     i = end;
   }
   // the line ends in the middle of a phrase that goes the other way: signs after its last word are part of it
