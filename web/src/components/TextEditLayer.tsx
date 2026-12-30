@@ -68,13 +68,16 @@ export function TextEditLayer({ pdf, page, size, scale, load, save }: Props) {
     returnTo = null;
   }, [editing, lines, page]);
 
-  // Near the right edge the field moves left as far as it needs to stay on the page. It grows with the text and the messages.
+  // Near the edge of the page the field moves back as far as it needs to stay on the page. It grows with the text and the messages.
   useLayoutEffect(() => {
     const el = form.current;
     if (!el || !editing) return;
     if (area.current) { area.current.style.height = 'auto'; area.current.style.height = `${area.current.scrollHeight - 4}px`; }
-    const x = editing.line.box.x * scale - 4;
-    el.style.left = `${Math.max(0, Math.min(x, size.width * scale - el.offsetWidth))}px`;
+    const { box, rtl } = editing.line, page = size.width * scale;
+    // the form itself can be wider than what it shows, because its buttons wrap
+    const most = page - Math.max(...Array.from(el.children, (c) => (c as HTMLElement).offsetWidth));
+    const from = rtl ? page - (box.x + box.w) * scale - 4 : box.x * scale - 4;
+    el.style[rtl ? 'right' : 'left'] = `${Math.max(0, Math.min(from, most))}px`;
   }, [editing, scale, size.width]);
 
   const close = () => {
@@ -108,7 +111,7 @@ export function TextEditLayer({ pdf, page, size, scale, load, save }: Props) {
     fontSize: size0, color: look.color, background: isLight(look.color) ? '#222' : '#fff',
   };
   const field = {
-    dir: 'ltr', value: e?.text ?? '', readOnly: e?.saving, 'aria-invalid': !!e?.error, spellCheck: true, 'aria-describedby': e?.error ? 'edit-text-error' : undefined,
+    dir: e?.line.rtl ? 'rtl' : 'ltr', value: e?.text ?? '', readOnly: e?.saving, 'aria-invalid': !!e?.error, spellCheck: true, 'aria-describedby': e?.error ? 'edit-text-error' : undefined,
     onChange: (ev: { target: { value: string } }) => e && setEditing({ ...e, text: ev.target.value, error: null }),
   };
   return (
@@ -124,10 +127,10 @@ export function TextEditLayer({ pdf, page, size, scale, load, save }: Props) {
             }} />;
         }
         return <div key={l.id} className="edit-line locked" style={style}
-          title={l.locked === 'right-to-left' ? t('Right-to-left text can\'t be edited yet.') : t('This text can\'t be edited, because the PDF doesn\'t say which letters it shows.')} />;
+          title={t('This text can\'t be edited, because the PDF doesn\'t say which letters it shows.')} />;
       })}
       {e && (
-        <form className="edit-text-form" ref={form} style={{ top: e.line.box.y * scale - 4 }}
+        <form className={`edit-text-form${e.line.rtl ? ' from-right' : ''}`} ref={form} style={{ top: e.line.box.y * scale - 4 }}
           onSubmit={(ev) => { ev.preventDefault(); submit(); }}
           onKeyDown={(ev) => {
             if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); submit(); }

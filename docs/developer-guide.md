@@ -532,6 +532,10 @@ positions that follow are unchanged. Every other byte stays the same. Points to 
   belong together (same column, spacing, height and weight, and the next word would not have fitted) and wraps the words.
   Words that stay keep their glyphs and move to another line with the text rise (`Ts`) inside their own operator. A paragraph
   grows only where no other text, picture or drawing is (`no-room` otherwise).
+- `textDirection.ts` turns the order in which a right-to-left line is seen into the order in which it is typed, and accepts an
+  order only if the bidi algorithm gives the same picture again. Such lines are changed word by word (`rewrap`), with places
+  counted from the right edge. Arabic letters join, so a changed word is always shaped anew. Marks and dots drawn as glyphs of
+  their own follow the letter they stand at (`attachMarks`). Only the web has this so far.
 - The app opens the new bytes the same way as after a page change, which gives undo and redo.
 
 iOS (`TextEditing/`) and Android (`pdf/text/`) are the same algorithm and must write the same bytes. Change all three

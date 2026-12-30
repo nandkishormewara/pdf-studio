@@ -10,6 +10,9 @@
  *
  * In a paragraph the unit is a word. Words that stay the same keep their glyphs, wherever they go: a glyph moves to another
  * line with the text rise, so it never leaves its operator. See textFlow.ts for what makes a paragraph and how it wraps.
+ *
+ * A line with right-to-left text is always edited word by word. Its places are counted from the right edge (as negative
+ * numbers), so that the same rules wrap it. See textDirection.ts for the order of its letters.
  */
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFStream } from 'pdf-lib';
 import type { PDFFont, PDFObject, PDFPage } from 'pdf-lib';
@@ -17,8 +20,10 @@ import { parseContent, splice } from './contentStream';
 import type { Op, Operand } from './contentStream';
 import { isStandardText, readFont, standardFontFor, streamBytes } from './pdfFonts';
 import type { FontInfo } from './pdfFonts';
-import { EmbeddedFonts, bidiRuns, bidiType, getTextShaper, glyphHex, loadShapingFonts, placeGlyphs, textHex } from './unicodeText';
+import { EmbeddedFonts, bidiLevels, bidiRuns, getTextShaper, glyphHex, loadShapingFonts, mirrored, placeGlyphs, textHex, visualLatin } from './unicodeText';
 import type { ShapingFonts } from './unicodeText';
+import { hasRtl, isRtlChar, levelsOf, readingOrderOf, reorder, visual } from './textDirection';
+import type { Unit } from './textDirection';
 import { breaksBetween, groupLines, matchWords, needsSpace, shapeOf, tokens, wrapWords } from './textFlow';
 import type { FlowLine, FlowWord, PlacedLine, Shape } from './textFlow';
 
@@ -38,7 +43,7 @@ export class EditTextError extends Error {
 }
 
 /** Why a line can be seen but not edited. */
-export type LockReason = 'right-to-left' | 'unreadable';
+export type LockReason = 'unreadable';
 
 export interface EditableLine {
   id: number;
@@ -54,6 +59,8 @@ export interface EditableLine {
   /** #rrggbb of the first character */
   color: string;
   locked?: LockReason;
+  /** it reads from right to left */
+  rtl?: boolean;
 }
 
 /** A paragraph, or a line that stands alone. */
@@ -146,6 +153,8 @@ interface Glyph {
   pos: number;
   end: number;
   base: number;
+  /** right-to-left text: the letter that this mark, or this part of a word, goes with */
+  head?: Glyph;
   /** the same glyph drawn again on (nearly) the same place, as some programs do for bold or shadowed text */
   twins: Glyph[];
 }
@@ -159,7 +168,12 @@ interface Line {
   base: number;
   height: number;
   pub: EditableLine;
+  /** with right-to-left text: its letters in reading order, made of `items` */
+  units?: Unit[];
 }
+
+/** Where text goes: the direction of its line, and whether the letter before it is Arabic. */
+interface Side { base: 0 | 1; after?: 'AL' }
 
 interface Area { x0: number; y0: number; x1: number; y1: number }
 
@@ -386,6 +400,7 @@ export class TextEditSession {
     if (line.pub.locked) throw new EditTextError('not-editable', 'This line can\'t be edited.');
     if (/[\r\n\u2028\u2029]/.test(now)) throw new EditTextError('line-break', 'A line can\'t contain a line break.');
     const text = clean(now);
+    if (line.units || hasRtl(text)) return this.rewrap(page, data, [line], shapeOf([flowLine(line, id)], sided(line, lineStart(line), lineEnd(line))[1]), text, {}, true);
     this.used = true;
 
     const items = line.items;
@@ -481,13 +496,27 @@ export class TextEditSession {
     if (block.pub.locked) throw new EditTextError('not-editable', 'This line can\'t be edited.');
     const lines = block.pub.lines.map((i) => data.lines[i]), restyled = Object.values(look).some((v) => v !== undefined);
     const text = clean(now);
-    if (lines.length === 1 && !restyled && !/\n/.test(text.trim())) {
+    if (lines.length === 1 && !restyled && !/\n/.test(text.trim()) && !lines[0].units && !hasRtl(text)) {
       try { return await this.replace(page, block.pub.lines[0], was, text.trim() ? text.replace(/\n/g, '') : ''); } catch (e) {
         if (!(e instanceof EditTextError) || e.code !== 'too-long') throw e; // a longer text may take a second line
         this.used = false;
       }
     }
+    return this.rewrap(page, data, lines, block.shape, text, look, false);
+  }
+
+  /** Puts the words of `text` in the place of `lines`; `one`: they stay on one line. */
+  private async rewrap(page: number, data: PageData, lines: Line[], was: Shape, text: string, look: TextLook, one: boolean): Promise<EditResult> {
+    const restyled = Object.values(look).some((v) => v !== undefined);
     const old = oldWords(lines), next = tokens(text);
+    const rtl = !!lines[0].pub.rtl, mixed = hasRtl(text) || lines.some((l) => l.units), base: 0 | 1 = rtl ? 1 : 0;
+    // the direction of the letters before each word
+    let strong = '';
+    const sides = next.map((w): Side | undefined => {
+      const side: Side = { base, after: strong && isArabic(strong) ? 'AL' : undefined };
+      for (const c of w.text) if (/\p{L}/u.test(c)) strong = c;
+      return mixed ? side : undefined;
+    });
     const kept = matchWords(old, next);
     const main = lines[0], up = upOf(main), stream = old[0].items.find((i) => i.g)!.g!.show.stream;
     const ratio = look.size ? look.size / main.height : 1;
@@ -514,22 +543,26 @@ export class TextEditSession {
     // measure
     const gaps = lines.flatMap((_, l) => {
       const of = old.filter((w) => w.line === l && w.sep.length);
-      return block.shape.align === 'justify' && l < lines.length - 1 ? [] : of.map((w) => w.start - startOf(w.sep[0]));
+      if (was.align === 'justify' && l < lines.length - 1) return [];
+      if (!mixed) return of.map((w) => w.start - startOf(w.sep[0]));
+      const seen = old.filter((w) => w.line === l).sort((x, y) => x.start - y.start);
+      return seen.slice(1).map((w, i) => w.start - seen[i].end).filter((g) => g > lines[l].height * 0.05);
     }).sort((x, y) => x - y);
     const words: (FlowWord & { draws: Draw[] | null })[] = [];
     for (const [j, w] of next.entries()) {
       const o = kept[j] >= 0 ? old[kept[j]] : undefined, before = j && kept[j - 1] >= 0 ? old[kept[j - 1]] : undefined;
       const sh = as(anchors[j].show);
       let draws: Draw[] | null = null, width = o ? (o.end - o.start) * ratio : 0;
-      if (!o || newFont) ({ draws, width } = await this.layOut(w.text, sh, 0, fonts, !newFont));
+      if (!o || newFont) ({ draws, width } = await this.layOut(w.text, sh, 0, fonts, !newFont, sides[j]));
       const natural = gaps.length ? gaps[gaps.length >> 1] * ratio : (await this.layOut(' ', sh, 0, fonts, !newFont)).width || main.height * 0.25 * ratio;
-      const together = o && before && kept[j] === kept[j - 1] + 1 && o.line === before.line && !newFont && !(block.shape.align === 'justify' && o.line < lines.length - 1);
+      const together = o && before && kept[j] === kept[j - 1] + 1 && o.line === before.line && !newFont && !mixed && !(was.align === 'justify' && o.line < lines.length - 1);
       words.push({ draws, width, glue: w.glue, brk: w.brk, gap: together ? (o.start - before.end) * ratio : w.glue ? 0 : natural });
     }
 
     // the lines before the change stay, and so do those after it once a line starts where one started
-    const shape = { ...block.shape, spacing: block.shape.spacing * ratio };
-    if (lines.length === 1) shape.right = Math.max(shape.right, this.room(this.doc.getPage(page), data, main));
+    const shape = { ...was, spacing: was.spacing * ratio };
+    const limit = lines.length === 1 ? Math.max(shape.right, this.room(this.doc.getPage(page), data, main)) : shape.right;
+    shape.right = one ? Infinity : limit;
     const firstOf = lines.map((_, l) => old.findIndex((w) => w.line === l));
     const keep = (i: number) => {
       const l = kept[i] >= 0 ? firstOf.indexOf(kept[i]) : -1;
@@ -537,11 +570,15 @@ export class TextEditSession {
       const end = firstOf[l + 1] ?? old.length, to = i + end - kept[i];
       for (let j = i; j < to; j++) if (kept[j] !== kept[i] + j - i || (j > i && next[j].brk)) return null;
       const goesOn = to === next.length ? end === old.length : next[to].brk || (end < old.length && kept[to] === end);
-      return goesOn ? { to, x: old.slice(kept[i], end).map((w) => w.start) } : null;
+      return goesOn ? { to, x: old.slice(kept[i], end).map((w) => (rtl ? -w.end : w.start)), was: l } : null;
     };
     const h = main.height * ratio, y0 = main.base * up;
     const area = (l: PlacedLine, n: number, s: number) => {
-      const start = l.x[0], end = l.x[l.x.length - 1] + words[l.to - 1].width * s;
+      let start = l.x[0], end = l.x[l.x.length - 1] + words[l.to - 1].width * s;
+      if (mixed) {
+        start = Math.min(...l.x); end = Math.max(...l.x.map((x, k) => x + words[l.from + k].width * s));
+        if (rtl) [start, end] = [-end, -start];
+      }
       return userArea(main, start, end, (y0 - n * shape.spacing) * up, h);
     };
     const taken = lines.map((l) => userArea(main, lineStart(l), lineEnd(l), l.base, l.height));
@@ -557,12 +594,13 @@ export class TextEditSession {
     });
     let narrow = 1, placed: PlacedLine[] = [];
     if (words.length) for (; ; narrow = Math.round((narrow - 0.02) * 100) / 100) {
-      if (narrow < NARROWEST) throw new EditTextError('no-room', 'There is no room for this much text here.');
+      if (narrow < NARROWEST) throw one ? new EditTextError('too-long', 'This text is too long for the line.') : new EditTextError('no-room', 'There is no room for this much text here.');
       const s = narrow;
       placed = wrapWords(words.map((w) => ({ ...w, width: w.width * s, gap: w.gap * s })), shape, s === 1 ? keep : () => null);
       const wide = placed.some((l) => l.to - l.from === 1 && words[l.from].width * s > shape.right - shape.left + 0.5 && !(s === 1 && keep(l.from)));
-      if (!wide && fits(placed, s)) break;
+      if (one ? placed[0].x.every((x, k) => x + words[k].width * s <= limit + 0.01) : !wide && fits(placed, s)) break;
     }
+    if (mixed) for (const l of placed) if (l.was === undefined) inSight(l, next.slice(l.from, l.to), words.slice(l.from, l.to).map((w) => w.width * narrow), base);
     this.used = true;
 
     // what each operator draws now, in reading order
@@ -570,6 +608,12 @@ export class TextEditSession {
     const changed = new Set<Show>();
     const home = new Set<Glyph>();
     for (const l of lines) for (const i of l.items) if (i.g) home.add(i.g);
+    // spaces drawn on their own belong to no line; they would stay behind when the words move
+    if (mixed) for (const sh of data.shows) {
+      if (sh.stream !== stream || !sh.glyphs.every((g) => isSpace(g.text))) continue;
+      const on = (g: Glyph) => lines.some((l) => Math.abs(g.base - l.base) < l.height * 0.1 && g.pos > lineStart(l) - l.height && g.end < lineEnd(l) + l.height);
+      if (Math.abs(sh.m[0] / sh.unit - main.dir[0]) < 0.01 && Math.abs(sh.m[1] / sh.unit - main.dir[1]) < 0.01 && sh.glyphs.every(on)) for (const g of sh.glyphs) home.add(g);
+    }
     const shows = new Set<Show>();
     for (const g of home) for (const x of [g, ...g.twins]) shows.add(x.show);
     const put = (sh: Show, pos: number, base: number, d: Draw) => {
@@ -581,14 +625,39 @@ export class TextEditSession {
       const r = Math.abs(rise) < 1e-6 ? 0 : rise;
       l.push({ ...d, x: (pos - lean - origin) / sh.unit, rise: d.rise + r, size: ratio === 1 ? undefined : sh.size * ratio, color: look.color, squeeze: true });
     };
-    const putGlyph = (g: Glyph, pos: number, base: number) => {
+    const putGlyph = (g: Glyph, pos: number, base: number, span?: Draw['span']) => {
       for (const t of [g, ...g.twins]) {
         const w = t.show.th ? t.w / t.show.th : 0, spacing = w - t.show.font.width(t.code) * t.show.size;
-        put(t.show, pos + (t.pos - g.pos) * ratio, base + (t.base - g.base) * ratio, { x: 0, hex: hex(t.raw), advance: w + (ratio - 1) * (w - spacing), font: null, rise: 0 });
+        put(t.show, pos + (t.pos - g.pos) * ratio, base + (t.base - g.base) * ratio, { x: 0, hex: hex(t.raw), advance: w + (ratio - 1) * (w - spacing), font: null, rise: 0, span });
       }
     };
     const gone = (w: OldWord) => { for (const i of w.items) if (i.g) for (const t of [i.g, ...i.g.twins]) changed.add(t.show); };
-    placed.forEach((l, n) => {
+    if (mixed) placed.forEach((l, n) => {
+      const y = (y0 - n * shape.spacing) * up;
+      if (l.was !== undefined) { for (const i of lines[l.was].items) if (i.g) putGlyph(i.g, i.g.pos, y); return; }
+      // from left to right, as the file has it
+      const seen = l.x.map((x, k) => ({ j: l.from + k, x: rtl ? -x - words[l.from + k].width * narrow : x })).sort((p, q) => p.x - q.x);
+      seen.forEach(({ j, x }, k) => {
+        const w = words[j], o = kept[j] >= 0 ? old[kept[j]] : undefined, before = k ? seen[k - 1] : null;
+        if (before) {
+          const p = words[before.j], end = before.x + p.width * narrow, sh = (p.draws ? anchors[before.j] : old[kept[before.j]].items.filter((i) => i.g && !i.g.head).pop()!.g!).show, code = newFont ? null : this.codeFor(sh.font, ' ');
+          if (code !== null && x - end > main.height * ratio * 0.05) put(sh, end, y, { x: 0, hex: codeHex(sh.font, code), advance: sh.font.width(code) * sh.size * ratio + sh.tc + (sh.font.bytesPerCode === 1 && code === 32 ? sh.tw : 0), font: null, rise: 0 });
+        }
+        if (!w.draws) {
+          // its label goes with it, because the one around the operator may go
+          const span = o!.items.some((i) => i.g?.labelled) ? { text: o!.text } : undefined;
+          for (const i of o!.items) if (i.g) putGlyph(i.g, x + (i.g.pos - o!.start) * ratio * narrow, y, span);
+          return;
+        }
+        const g = anchors[j];
+        for (const t of [g, ...g.twins.filter((t) => t.show.stream === stream && t.show.font === g.show.font && t.show.size === g.show.size)]) {
+          changed.add(t.show);
+          for (const d of w.draws) put(t.show, x + d.x * narrow + (t === g ? 0 : t.pos - g.pos), y + (t === g ? 0 : t.base - g.base), d);
+        }
+        if (o) gone(o);
+      });
+    });
+    else placed.forEach((l, n) => {
       const base = (y0 - n * shape.spacing) * up;
       for (let j = l.from; j < l.to; j++) {
         const x = l.x[j - l.from], o = kept[j] >= 0 ? old[kept[j]] : undefined, w = words[j];
@@ -640,8 +709,9 @@ export class TextEditSession {
     const box = page.getCropBox();
     const corners: Pt2[] = [[box.x, box.y], [box.x + box.width, box.y], [box.x, box.y + box.height], [box.x + box.width, box.y + box.height]];
     const side = corners.map((c) => c[0] * line.dir[0] + c[1] * line.dir[1]);
-    const lo = Math.min(...side), hi = Math.max(...side);
-    const start = lineStart, end = lineEnd;
+    // for a line that goes to the left everything is counted the other way
+    const [lo, hi] = sided(line, Math.min(...side), Math.max(...side));
+    const start = (l: Line) => sided(line, lineStart(l), lineEnd(l))[0], end = (l: Line) => sided(line, lineStart(l), lineEnd(l))[1];
     const same = data.lines.filter((l) => Math.abs(l.dir[0] - line.dir[0]) < 0.01 && Math.abs(l.dir[1] - line.dir[1]) < 0.01);
     const margin = Math.max(0, Math.min(...same.map(start)) - lo);
     let limit = Math.max(hi - margin, ...same.map(end).filter((e) => e <= hi));
@@ -651,7 +721,7 @@ export class TextEditSession {
   }
 
   /** Lays out new text from position 0 along the line, in user space. */
-  private async layOut(text: string, sh: Show, space: number, fonts: Embedder, own = true): Promise<{ draws: Draw[]; width: number }> {
+  private async layOut(text: string, sh: Show, space: number, fonts: Embedder, own = true, side?: Side): Promise<{ draws: Draw[]; width: number }> {
     const draws: Draw[] = [];
     let x = 0;
     const k = sh.th * sh.unit;
@@ -665,8 +735,8 @@ export class TextEditSession {
     for (const word of text.split(/( )/)) {
       if (word === ' ') { addSpace(); continue; }
       if (!word) continue;
-      const codes = Array.from(word).map((ch) => ({ ch, code: own ? this.codeFor(sh.font, ch) : null }));
-      const complex = COMPLEX.test(word);
+      const complex = COMPLEX.test(word) || (!!side && Array.from(word).some(isArabic));
+      const codes = (side && !complex ? inOrder(word, side) : Array.from(word)).map((ch) => ({ ch, code: own ? this.codeFor(sh.font, ch) : null }));
       if (own && !complex && codes.every((c) => c.code !== null)) {
         for (const { code } of codes) {
           const adv = sh.font.width(code!) * sh.size + sh.tc;
@@ -675,7 +745,7 @@ export class TextEditSession {
         }
         continue;
       }
-      for (const d of await fonts.write(word, sh)) {
+      for (const d of await fonts.write(word, sh, side)) {
         draws.push({ ...d, x: x + d.x * k });
         if (d.last !== undefined) x += d.last * k;
       }
@@ -798,12 +868,43 @@ function applyLabels(shows: Show[]) {
     // one word at a time: a label that spans lines or words can't be told apart
     const [first] = glyphs, height = Math.abs(first.show.size) * Math.hypot(first.show.m[2], first.show.m[3]);
     if (/\s/.test(label) || glyphs.some((g) => Math.abs(g.base - first.base) > height * 0.6)) continue;
-    glyphs.forEach((g, i) => { g.text = i ? '' : label; g.labelled = true; });
+    // in right-to-left text the first glyph is often a mark above or below the line
+    const head = hasRtl(label) ? glyphs.find((g) => Math.abs(g.end - g.pos) > 1e-6) ?? first : first;
+    for (const g of glyphs) { g.text = g === head ? label : ''; g.labelled = true; if (g !== head && hasRtl(label)) g.head = head; }
   }
+}
+
+/** Marks and dots of right-to-left letters are glyphs of their own, drawn anywhere around the letter: they go where it goes. */
+function attachMarks(shows: Show[]) {
+  const loose = (g: Glyph) => !g.labelled && Math.abs(g.end - g.pos) < 1e-6 && /^\p{M}*$/u.test(g.text ?? '');
+  const letters = shows.flatMap((s) => s.glyphs.filter((g) => g.text && hasRtl(g.text) && !loose(g) && !g.head));
+  if (!letters.length) return;
+  for (const show of shows) {
+    const size = Math.abs(show.size) * Math.hypot(show.m[2], show.m[3]), dir = [show.m[0] / show.unit, show.m[1] / show.unit];
+    for (const g of show.glyphs) {
+      if (!loose(g)) continue;
+      const far = (o: Glyph) => Math.max(o.pos - g.pos, g.pos - o.end, 0);
+      for (const o of letters)
+        if (Math.abs(o.base - g.base) < size && far(o) < size && (!g.head || far(o) <= far(g.head))
+          && Math.abs(o.show.m[0] / o.show.unit - dir[0]) < 0.01 && Math.abs(o.show.m[1] / o.show.unit - dir[1]) < 0.01) g.head = o;
+      if (g.head) g.text ??= ''; // many files give the dots no name
+    }
+  }
+}
+
+/** The glyphs of a line, with the marks of each letter next to it; with right-to-left text sorted from left to right. */
+function inPlace(glyphs: Glyph[], marks: Map<Glyph, Glyph[]>): Glyph[] {
+  if (!glyphs.some((g) => g.text && hasRtl(g.text))) return glyphs;
+  const groups = glyphs.map((g) => { const l = [g, ...(marks.get(g) ?? [])]; return { l, x: Math.min(...l.filter((o) => o === g || o.labelled).map((o) => o.pos)) }; });
+  return groups.sort((a, b) => a.x - b.x).flatMap(({ l }) => l);
 }
 
 function makeLines(shows: Show[]): Line[] {
   applyLabels(shows);
+  attachMarks(shows);
+  const marks = new Map<Glyph, Glyph[]>();
+  // a word that reads as one can be wider than its first glyph
+  const endOfPiece = (p: Piece) => { const g = p.glyphs[p.glyphs.length - 1]; return Math.max(g.end, ...(g.labelled ? marks.get(g) ?? [] : []).map((o) => o.end)); };
   interface Piece { glyphs: Glyph[]; dir: Pt2; base: number; height: number; order: number }
   const pieces: Piece[] = [];
   const heightOf = (s: Show) => Math.abs(s.size) * Math.hypot(s.m[2], s.m[3]);
@@ -813,6 +914,7 @@ function makeLines(shows: Show[]): Line[] {
     let cur: Piece | null = null;
     const last = pieces[pieces.length - 1];
     for (const g of s.glyphs) {
+      if (g.head) { const l = marks.get(g.head); if (l) l.push(g); else marks.set(g.head, [g]); continue; }
       // drawn again on the same spot?
       if (!isSpace(g.text)) {
         const cell = (dx: number, dy: number) => `${Math.round(g.pos / 2) + dx},${Math.round(g.base / 2) + dy},${g.code}`;
@@ -825,7 +927,7 @@ function makeLines(shows: Show[]): Line[] {
         if (l) l.push(g); else grid.set(cell(0, 0), [g]);
       }
       const prev: Piece | null = cur ?? last ?? null;
-      if (prev && joins(prev, { dir, base: g.base, height }, g.pos)) { cur = prev; cur.glyphs.push(g); } else {
+      if (prev && joins(prev, { dir, base: g.base, height }, g.pos - endOfPiece(prev))) { cur = prev; cur.glyphs.push(g); } else {
         cur = { glyphs: [g], dir, base: g.base, height, order: pieces.length };
         pieces.push(cur);
       }
@@ -841,15 +943,29 @@ function makeLines(shows: Show[]): Line[] {
   const joined: Piece[] = [];
   for (const p of byRow) {
     const prev = joined[joined.length - 1];
-    if (prev && joins(prev, p, p.glyphs[0].pos)) { prev.glyphs.push(...p.glyphs); prev.order = Math.min(prev.order, p.order); } else joined.push(p);
+    if (prev && joins(prev, p, p.glyphs[0].pos - endOfPiece(prev))) { prev.glyphs.push(...p.glyphs); prev.order = Math.min(prev.order, p.order); } else joined.push(p);
   }
-  return joined.sort((p, q) => p.order - q.order).map((p, id) => finishLine(p.glyphs, p.dir, p.base, p.height, id));
+  const lines = joined.sort((p, q) => p.order - q.order).map((p, id) => finishLine(inPlace(p.glyphs, marks), p.dir, p.base, p.height, id));
+  for (const l of lines) if (!l.units && !l.pub.locked && !/\p{L}/u.test(l.pub.text) && lines.some((o) => o.pub.rtl && below(l, o))) {
+    const reading = readingOrderOf(l.items.map((i) => ({ text: i.text, pos: startOf(i), end: endOf(i) })), 1);
+    if (reading) { l.units = reading.units; l.pub.rtl = true; l.pub.text = reading.units.map((u) => u.text).join(''); }
+  }
+  return lines;
 }
 
-function joins(p: { glyphs: Glyph[]; dir: Pt2; base: number; height: number }, q: { dir: Pt2; base: number; height: number }, pos: number): boolean {
-  const h = Math.min(p.height, q.height), gap = pos - p.glyphs[p.glyphs.length - 1].end;
+/** Is `l` the next line of a paragraph that `o` is in, by its right edge? For numbers, which have no direction of their own. */
+function below(l: Line, o: Line): boolean {
+  const d = (o.base - l.base) * upOf(o), h = l.height;
+  return Math.abs(l.dir[0] - o.dir[0]) < 0.01 && Math.abs(l.dir[1] - o.dir[1]) < 0.01 && Math.abs(o.height - h) < h * 0.08
+    && d > h * 0.5 && d < h * 2 && Math.abs(lineEnd(l) - lineEnd(o)) < h * 0.2 && Math.abs(lineStart(l) - lineStart(o)) > h * 0.2;
+}
+
+function joins(p: { glyphs: Glyph[]; dir: Pt2; base: number; height: number }, q: { dir: Pt2; base: number; height: number }, gap: number): boolean {
+  const h = Math.min(p.height, q.height);
   return Math.abs(p.dir[0] - q.dir[0]) < 0.01 && Math.abs(p.dir[1] - q.dir[1]) < 0.01 && Math.abs(p.base - q.base) < h * 0.1
-    && Math.max(p.height, q.height) < h * 1.6 && gap > -h * 0.5 && gap < h * 1.2;
+    && Math.max(p.height, q.height) < h * 1.6 && gap < h * 1.2
+    // the tail of an Arabic letter reaches under the next word
+    && (gap > -h * 0.5 || (gap > -h && p.glyphs.some((g) => hasRtl(g.text ?? ''))));
 }
 
 function finishLine(glyphs: Glyph[], dir: Pt2, base: number, height: number, id: number): Line {
@@ -857,26 +973,31 @@ function finishLine(glyphs: Glyph[], dir: Pt2, base: number, height: number, id:
   while (isSpace(glyphs[0].text)) glyphs.shift();
   const items: Item[] = [];
   glyphs.forEach((g, i) => {
-    const p = glyphs[i - 1];
-    if (p && g.pos - p.end > height * 0.15 && !isSpace(p.text) && !isSpace(g.text) && g.text !== '') items.push({ g: null, text: ' ', pos: p.end, end: g.pos });
+    let k = i - 1;
+    while (k > 0 && glyphs[k].head) k--;
+    // a word can be wider than its first glyph
+    const p = glyphs[k], end = p?.labelled && k < i - 1 ? Math.max(...glyphs.slice(k, i).map((o) => o.end)) : p?.end;
+    if (p && !g.head && g.pos - end! > height * 0.15 && !isSpace(p.text) && !isSpace(g.text) && g.text !== '') items.push({ g: null, text: ' ', pos: end!, end: g.pos });
     items.push({ g, text: g.text ?? '\ufffd' });
   });
-  const text = items.map((i) => i.text).join('');
-  const first = glyphs[0], last = glyphs[glyphs.length - 1], font = first.show.font;
+  let text = items.map((i) => i.text).join('');
+  const reading = hasRtl(text) ? readingOrderOf(items.map((i) => ({ text: i.text, pos: startOf(i), end: endOf(i) }))) : undefined;
+  if (reading) text = reading.units.map((u) => u.text).join('');
+  const first = glyphs[0], font = first.show.font;
+  const [start, end] = reading ? [Math.min(...glyphs.map((g) => g.pos)), Math.max(...glyphs.map((g) => g.end))] : [first.pos, glyphs[glyphs.length - 1].end];
   const point = (along: number, up: number): Pt2 => [along * dir[0] - (base + up) * dir[1], along * dir[1] + (base + up) * dir[0]];
   // text drawn upside down (a flipped page) has its upper side the other way
   const flip = first.show.m[0] * first.show.m[3] - first.show.m[1] * first.show.m[2] < 0 ? -1 : 1;
   const chars = Array.from(text);
   // eslint-disable-next-line no-control-regex -- such codes come from broken ToUnicode maps
   const strange = glyphs.filter((g) => g.text === null || /[\ufffd\u0000-\u0008]/.test(g.text)).length;
-  const locked: LockReason | undefined = chars.some((c) => { const t = bidiType(c.codePointAt(0)!); return t === 'R' || t === 'AL'; }) ? 'right-to-left'
-    : glyphs.some((g) => g.show.font.unsupported && !g.labelled) || strange > glyphs.length * 0.3 || (strange > 0 && COMPLEX.test(text))
+  const locked: LockReason | undefined = reading === null || glyphs.some((g) => g.show.font.unsupported && !g.labelled) || strange > glyphs.length * 0.3 || (strange > 0 && COMPLEX.test(text))
       || (glyphs.some((g) => g.show.font.guessed && !g.labelled) && chars.filter((c) => /[\p{L}\p{N}\s]/u.test(c)).length < chars.length * 0.7) ? 'unreadable' : undefined;
   return {
-    items, dir, base, height,
+    items, dir, base, height, units: reading?.units,
     pub: {
-      id, text, size: height, font: font.name, family: font.family, bold: font.bold, italic: font.italic, color: first.show.color, locked,
-      quad: [point(first.pos, -0.22 * height * flip), point(last.end, -0.22 * height * flip), point(last.end, 0.85 * height * flip), point(first.pos, 0.85 * height * flip)],
+      id, text, size: height, font: font.name, family: font.family, bold: font.bold, italic: font.italic, color: first.show.color, locked, ...(reading?.rtl ? { rtl: true } : {}),
+      quad: [point(start, -0.22 * height * flip), point(end, -0.22 * height * flip), point(end, 0.85 * height * flip), point(start, 0.85 * height * flip)],
     },
   };
 }
@@ -895,6 +1016,22 @@ function oldWords(lines: Line[]): OldWord[] {
   const out: OldWord[] = [];
   lines.forEach((l, line) => {
     let cur: OldWord | null = null, sep: Item[] = [];
+    if (l.units) {
+      for (const u of l.units) {
+        const of = u.of.map((i) => l.items[i]);
+        if (isSpace(u.text)) { cur = null; sep.push(...of); continue; }
+        const text = u.text.replace(/\u00ad/g, '-');
+        if (!cur || breaksBetween(cur.text, Array.from(text)[0])) { out.push(cur = { text: '', items: [], line, start: Infinity, end: -Infinity, sep }); sep = []; }
+        cur.text += text;
+        cur.items.push(...of);
+        cur.start = Math.min(cur.start, ...of.map(startOf));
+        cur.end = Math.max(cur.end, ...of.map(endOf));
+      }
+      // glyphs are written from left to right, as they were
+      const at = new Map(l.items.map((i, k) => [i, k]));
+      for (const w of out) if (w.line === line) w.items.sort((p, q) => at.get(p)! - at.get(q)!);
+      return;
+    }
     for (const i of l.items) {
       if (isSpace(i.text)) { cur = null; sep.push(i); continue; }
       const text = i.text.replace(/\u00ad/g, '-');
@@ -907,17 +1044,22 @@ function oldWords(lines: Line[]): OldWord[] {
 }
 
 const startOf = (i: Item) => (i.g ? i.g.pos : i.pos), endOf = (i: Item) => (i.g ? i.g.end : i.end);
-const lineStart = (l: Line) => startOf(l.items[0]), lineEnd = (l: Line) => endOf(l.items[l.items.length - 1]);
+/** The ends of a line. With right-to-left text the outer glyph can be a mark, and a word wider than its first glyph. */
+const lineStart = (l: Line) => (l.units ? Math.min(...l.items.map(startOf)) : startOf(l.items[0]));
+const lineEnd = (l: Line) => (l.units ? Math.max(...l.items.map(endOf)) : endOf(l.items[l.items.length - 1]));
+/** Two places along a line, counted in the direction it is read. */
+const sided = (l: Line, a: number, b: number): [number, number] => (l.pub.rtl ? [-b, -a] : [a, b]);
 /** -1 for text on a flipped page, whose lines go the other way. */
 const upOf = (l: Line) => { const m = l.items.find((i) => i.g)!.g!.show.m; return m[0] * m[3] - m[1] * m[2] < 0 ? -1 : 1; };
 
 function flowLine(l: Line, id: number): FlowLine {
   const glyphs = l.items.flatMap((i) => (i.g && !isSpace(i.text) ? [i.g] : []));
   const n = l.items.findIndex((i) => isSpace(i.text)), last = l.items[n > 0 ? n - 1 : l.items.length - 1];
-  const bold = glyphs.every((g) => g.show.font.bold);
+  const bold = glyphs.every((g) => g.show.font.bold), [start, end] = sided(l, lineStart(l), lineEnd(l));
+  const word = l.units && !l.pub.locked ? oldWords([l])[0] : null;
   return {
-    start: lineStart(l), end: lineEnd(l), y: l.base * upOf(l), height: l.height, text: l.pub.text, first: endOf(last) - lineStart(l),
-    key: `${Math.round(l.dir[0] * 100)},${Math.round(l.dir[1] * 100)},${upOf(l)}|${l.pub.locked || glyphs.some((g) => g.show.stream !== glyphs[0].show.stream) ? `alone${id}` : `${bold}`}`,
+    start, end, y: l.base * upOf(l), height: l.height, text: l.pub.text, first: word ? word.end - word.start : endOf(last) - lineStart(l),
+    key: `${Math.round(l.dir[0] * 100)},${Math.round(l.dir[1] * 100)},${upOf(l)}${l.pub.rtl ? 'r' : ''}|${l.pub.locked || glyphs.some((g) => g.show.stream !== glyphs[0].show.stream) ? `alone${id}` : `${bold}`}`,
   };
 }
 
@@ -933,7 +1075,7 @@ function makeBlocks(lines: Line[]): PageData['blocks'] {
     const low = last.base - 0.22 * last.height * up, high = first.base + 0.85 * first.height * up;
     return {
       pub: { ...first.pub, id, lines: ids, text: ids.length > 1 ? text : first.pub.text, quad: [point(a, low), point(b, low), point(b, high), point(a, high)] },
-      shape: shapeOf(ids.map((i) => flow[i]), ids.length > 1 ? right : b),
+      shape: shapeOf(ids.map((i) => flow[i]), ids.length > 1 ? right : sided(first, a, b)[1]),
     };
   });
 }
@@ -956,6 +1098,26 @@ interface Draw {
   span?: { text: string };
 }
 
+/** Letters that join, and change with their neighbours. */
+const isArabic = (c: string) => isRtlChar(c) && !/\p{Script=Hebrew}/u.test(c);
+
+/** The characters of a word from left to right. */
+function inOrder(word: string, side: Side): string[] {
+  const chars = Array.from(word), { levels } = bidiLevels(chars.map((c) => c.codePointAt(0)!), side.base, side.after);
+  return visual(levels, side.base).map((i) => (levels[i] % 2 ? mirrored(chars[i]) : chars[i]));
+}
+
+/** Puts the words of a line where they are seen: words that go from left to right stand that way round inside right-to-left text. */
+function inSight(l: PlacedLine, words: { text: string; glue: boolean }[], widths: number[], base: 0 | 1) {
+  const pieces = words.flatMap((w, i) => (i && !w.glue ? [' ', w.text] : [w.text]));
+  const all = levelsOf(pieces, base), levels: number[] = [];
+  let p = -1;
+  words.forEach((w, i) => { p += i && !w.glue ? 2 : 1; levels[i] = all[p]; });
+  const gaps = l.x.map((x, i) => (i ? x - l.x[i - 1] - widths[i - 1] : 0));
+  let x = l.x[0];
+  reorder(levels, base).forEach((i, k) => { x += gaps[k]; l.x[i] = x; x += widths[i]; });
+}
+
 const latin1 = (b: Uint8Array) => Array.from(b, (c) => String.fromCharCode(c)).join('');
 const rgb = (hexColor: string) => [1, 3, 5].map((i) => f(parseInt(hexColor.slice(i, i + 2), 16) / 255)).join(' ') + ' rg';
 
@@ -963,9 +1125,8 @@ const rgb = (hexColor: string) => [1, 3, 5].map((i) => f(parseInt(hexColor.slice
 function clean(now: string): string {
   // eslint-disable-next-line no-control-regex -- control characters can't be drawn
   const text = now.normalize('NFC').replace(/\t/g, ' ').replace(/\r\n?|[\u2028\u2029]/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '');
-  const rtl = Array.from(text).find((c) => { const t = bidiType(c.codePointAt(0)!); return t === 'R' || t === 'AL'; });
-  if (rtl) throw new EditTextError('no-font', 'Right-to-left text can\'t be added to a line.', rtl);
-  return text;
+  // marks that steer the direction have no glyph, and a PDF keeps none
+  return hasRtl(text) ? text.replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '') : text;
 }
 
 /** Takes out what an /ActualText around the operator says, which is no longer true. */
@@ -1059,15 +1220,15 @@ class Embedder {
   }
 
   /** A word in a standard font, or a font for its script. `x` and `last` (the word's advance, on the last entry) are in text space. */
-  async write(word: string, sh: Show): Promise<(Draw & { last?: number })[]> {
+  async write(word: string, sh: Show, side?: Side): Promise<(Draw & { last?: number })[]> {
     const out: (Draw & { last?: number })[] = [];
     const shaper = await getTextShaper();
     const loaded: ShapingFonts | null = await loadShapingFonts(shaper, [word]);
     let pen = 0;
     const std = standardFontFor(sh.font);
     // the standard fonts also have curly quotes, dashes and the like
-    const plain = !COMPLEX.test(word) && isStandardText(word);
-    for (const run of plain ? [{ text: word, latin: true as const }] : bidiRuns([word], loaded?.defaultScript)) {
+    const plain = !COMPLEX.test(word) && isStandardText(word) && !(side && inOrder(word, side).join('') !== word);
+    for (const run of plain ? [{ text: word, latin: true as const }] : bidiRuns([word], loaded?.defaultScript, side?.base, side?.after)) {
       if (run.latin) {
         let e = this.standard.get(std);
         if (!e) {
@@ -1075,7 +1236,7 @@ class Embedder {
           this.standard.set(std, e = { font, name: this.add(font.ref) });
         }
         if (run.text.trim()) this.used.add(std);
-        for (const ch of run.text) {
+        for (const ch of 'rtl' in run ? visualLatin(run) : run.text) {
           const advance = e.font.widthOfTextAtSize(ch, Math.abs(sh.size)) * Math.sign(sh.size) + sh.tc;
           out.push({ x: pen, hex: e.font.encodeText(ch).toString(), advance, font: e.name, rise: 0 });
           pen += advance;

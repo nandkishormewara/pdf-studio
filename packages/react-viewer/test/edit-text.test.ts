@@ -66,13 +66,12 @@ describe('finding lines', () => {
     expect(lines.map((l) => l.text)).toEqual(['Total due', 'Paid', 'Hello you']);
     expect(lines[0]).toMatchObject({ bold: false, family: 'sans', size: 12 });
   });
-  it('leaves out invisible text and locks right-to-left text', async () => {
+  it('leaves out invisible text and reads a right-to-left letter', async () => {
     const arabic = await pdf('BT 3 Tr /F1 12 Tf 50 200 Td (scan) Tj ET BT 0 Tr /A 12 Tf 50 100 Td <41> Tj ET', (doc, res) => {
       const font = doc.context.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica', ToUnicode: doc.context.register(doc.context.stream('1 beginbfchar <41> <0627> endbfchar')) });
       (res.lookup(n('Font')) as PDFDict).set(n('A'), font);
     });
-    expect((await linesOf(arabic)).map((l) => [l.text, l.locked])).toEqual([['ا', 'right-to-left']]);
-    await expect(edit(arabic, 'ا', 'x')).rejects.toMatchObject({ code: 'not-editable' });
+    expect((await linesOf(arabic)).map((l) => [l.text, l.locked])).toEqual([['ا', undefined]]);
   });
 });
 
