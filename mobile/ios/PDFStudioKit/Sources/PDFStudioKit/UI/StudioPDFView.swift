@@ -105,11 +105,22 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         didSet { if measureDraft != oldValue { updateOverlays(); onMeasureDraftChanged?(measureDraft) } }
     }
     public var onMeasureDraftChanged: ((MeasureDraft?) -> Void)?
-    /// With the Edit text tool: a line was tapped (also one that is `locked`).
+    /// With the Edit text tool: a paragraph was tapped (also one that is `locked`), on this one of its lines.
+    public var onEditText: ((_ page: Int, _ block: EditableBlock, _ line: EditableLine) -> Void)? {
+        didSet { if (onEditText == nil) != (oldValue == nil) { forgetText(); updateEditableText() } }
+    }
+    /// The same line by line: used, and lines are outlined instead of paragraphs, while `onEditText` is nil.
     public var onEditLine: ((_ page: Int, _ line: EditableLine) -> Void)?
     /// With the Edit text tool: whether the page in view has text to edit.
     public var onEditableTextChanged: ((Bool) -> Void)?
-    private var textLines: [Int: [EditableLine]] = [:]
+    /// What can be tapped: a paragraph with its lines, or one line.
+    private struct EditableText {
+        let block: EditableBlock?, lines: [EditableLine]
+        var quad: [CGPoint] { block?.quad ?? lines[0].quad }
+        var locked: EditableLine.Lock? { block?.locked ?? lines[0].locked }
+        var label: String { lines.count > 1 ? "Edit paragraph: \(block?.text ?? "")" : "Edit line: \(lines[0].text)" }
+    }
+    private var editableText: [Int: [EditableText]] = [:]
     private var readingPages = Set<Int>()
     /// kept while nothing moves: VoiceOver asks for them one by one
     private var lineButtons: [LineElement]?
@@ -213,7 +224,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         guard doc !== document else { return }
         document = doc
         measureDraft = nil
-        forgetLines()
+        forgetText()
         // PDFView shows its own password field for a locked document, which would go past `unlock`
         pdfView.document = doc?.isLocked == true ? nil : doc?.pdf
         bag.removeAll()
@@ -233,7 +244,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.measureDraft = nil
-                self.forgetLines()
+                self.forgetText()
                 if let doc = self.document, !doc.isLocked, self.pdfView.document !== doc.pdf { self.show(doc.pdf) }
                 self.pdfView.layoutDocumentView()
                 self.updateOverlays()
@@ -301,7 +312,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         // a tap on the text of a link edits it instead of following the link
         if t == .editText, pdfView.delegate !== linkBlocker { hostDelegate = pdfView.delegate; pdfView.delegate = linkBlocker }
         if t != .editText, pdfView.delegate === linkBlocker { pdfView.delegate = hostDelegate }
-        updateLines()
+        updateEditableText()
     }
 
     private func applyTextSelectionPolicy() {
@@ -351,7 +362,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     @objc private func handleTap(_ g: UITapGestureRecognizer) {
         guard !isReadOnly, let doc = document else { return }
         if tool == .editText {
-            if let (page, line) = editableLine(at: g.location(in: self)) { onEditLine?(page, line) }
+            if let (page, text, line) = editableText(at: g.location(in: self)) { edit(page, text, line) }
             return
         }
         guard tool == .select else { return }
@@ -403,7 +414,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
 
     private func updateOverlays() {
         updateDraftPreview()
-        updateLines()
+        updateEditableText()
         guard !isReadOnly, let doc = document, let id = doc.selectedID, let a = doc.annotation(id: id),
               let r = viewRect(a.bounds.insetBy(-3 / max(zoom, 0.1)), page: a.page) else {
             selectionLayer.path = nil
@@ -417,17 +428,17 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
 
     private var editsText: Bool { !isReadOnly && tool == .editText }
 
-    private func forgetLines() { textLines = [:]; readingPages = [] }
+    private func forgetText() { editableText = [:]; readingPages = [] }
 
-    private func updateLines() {
+    private func updateEditableText() {
         lineButtons = nil
         guard editsText, let doc = document else {
             if linesLayer.path != nil || lockedLinesLayer.path != nil { linesLayer.path = nil; lockedLinesLayer.path = nil }
             return
         }
         let free = CGMutablePath(), locked = CGMutablePath()
-        for (_, line, corners) in visibleLines() {
-            let path = line.locked == nil ? free : locked
+        for (page, text) in visibleText() {
+            let corners = overlayCorners(text.quad, page: page), path = text.locked == nil ? free : locked
             path.addLines(between: corners)
             path.closeSubpath()
         }
@@ -437,63 +448,71 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         linesLayer.path = free
         lockedLinesLayer.path = locked
         CATransaction.commit()
-        for index in visiblePages(doc) where textLines[index] == nil && readingPages.insert(index).inserted {
-            let version = doc.pagesVersion
+        for index in visiblePages(doc) where editableText[index] == nil && readingPages.insert(index).inserted {
+            let version = doc.pagesVersion, byBlock = onEditText != nil
             Task { [weak self] in
-                let lines = await doc.textLines(page: index)
-                guard let self, self.document === doc, doc.pagesVersion == version else { return }
+                let lines = await doc.textLines(page: index), blocks = byBlock ? await doc.textBlocks(page: index) : []
+                guard let self, self.document === doc, doc.pagesVersion == version, byBlock == (self.onEditText != nil) else { return }
                 self.readingPages.remove(index)
-                self.textLines[index] = lines
-                self.updateLines()
+                self.editableText[index] = byBlock ? blocks.map { b in EditableText(block: b, lines: b.lines.map { lines[$0] }) } : lines.map { EditableText(block: nil, lines: [$0]) }
+                self.updateEditableText()
                 UIAccessibility.post(notification: .layoutChanged, argument: nil)
             }
         }
-        if let page = pdfView.currentPage, let lines = textLines[doc.pdf.index(for: page)] { onEditableTextChanged?(!lines.isEmpty) }
+        if let page = pdfView.currentPage, let found = editableText[doc.pdf.index(for: page)] { onEditableTextChanged?(!found.isEmpty) }
     }
 
     private func visiblePages(_ doc: StudioDocument) -> [Int] {
         pdfView.visiblePages.map { doc.pdf.index(for: $0) }.filter { $0 != NSNotFound }
     }
 
-    /// The lines on the pages in view, with their corners in the overlay's coordinates.
-    private func visibleLines() -> [(page: Int, line: EditableLine, corners: [CGPoint])] {
+    private func visibleText() -> [(page: Int, text: EditableText)] {
         guard editsText, let doc = document else { return [] }
-        return visiblePages(doc).flatMap { index -> [(page: Int, line: EditableLine, corners: [CGPoint])] in
-            guard let page = doc.pdf.page(at: index) else { return [] }
-            return (textLines[index] ?? []).map { line in
-                (index, line, line.quad.map { overlay.convert(pdfView.convert($0, from: page), from: pdfView) })
-            }
-        }
+        return visiblePages(doc).flatMap { index in (editableText[index] ?? []).map { (index, $0) } }
     }
 
-    private func editableLine(at viewPoint: CGPoint) -> (Int, EditableLine)? {
+    private func overlayCorners(_ quad: [CGPoint], page index: Int) -> [CGPoint] {
+        guard let page = document?.pdf.page(at: index) else { return [] }
+        return quad.map { overlay.convert(pdfView.convert($0, from: page), from: pdfView) }
+    }
+
+    private func edit(_ page: Int, _ text: EditableText, _ line: EditableLine) {
+        if let block = text.block { onEditText?(page, block, line) } else { onEditLine?(page, line) }
+    }
+
+    private func editableText(at viewPoint: CGPoint) -> (Int, EditableText, EditableLine)? {
         let p = overlay.convert(viewPoint, from: self)
-        let hits = visibleLines().map { hit -> (CGFloat, Int, EditableLine) in
+        // small text is hard to hit exactly
+        let distance = { (quad: [CGPoint], page: Int) -> CGFloat in
             let path = CGMutablePath()
-            path.addLines(between: hit.corners)
+            path.addLines(between: self.overlayCorners(quad, page: page))
             path.closeSubpath()
-            if path.contains(p) { return (0, hit.page, hit.line) }
-            // small text is hard to hit exactly
+            if path.contains(p) { return 0 }
             let box = path.boundingBox
-            return (hypot(max(box.minX - p.x, 0, p.x - box.maxX), max(box.minY - p.y, 0, p.y - box.maxY)) + 0.01, hit.page, hit.line)
+            return hypot(max(box.minX - p.x, 0, p.x - box.maxX), max(box.minY - p.y, 0, p.y - box.maxY)) + 0.01
         }
-        return hits.filter { $0.0 < 12 }.min { $0.0 < $1.0 }.map { ($0.1, $0.2) }
+        let hits = visibleText().compactMap { page, text -> (CGFloat, Int, EditableText, EditableLine)? in
+            guard let (line, d) = text.lines.map({ ($0, distance($0.quad, page)) }).min(by: { $0.1 < $1.1 }) else { return nil }
+            // the lines themselves come before the space inside a paragraph
+            return (min(d, distance(text.quad, page) + 0.005), page, text, line)
+        }
+        return hits.filter { $0.0 < 12 }.min { $0.0 < $1.0 }.map { ($0.1, $0.2, $0.3) }
     }
 
-    /// The lines as buttons for VoiceOver.
+    /// The paragraphs or lines as buttons for VoiceOver.
     fileprivate func lineElements() -> [Any]? {
         guard editsText else { return nil }
         if let lineButtons { return lineButtons }
-        let made = visibleLines().compactMap { page, line, corners -> LineElement? in
+        let made = visibleText().compactMap { page, text -> LineElement? in
             let path = CGMutablePath()
-            path.addLines(between: corners)
+            path.addLines(between: overlayCorners(text.quad, page: page))
             let frame = path.boundingBox
             guard frame.intersects(overlay.bounds) else { return nil }
             let e = LineElement(accessibilityContainer: overlay)
-            e.accessibilityLabel = "Edit line: \(line.text)"
-            e.accessibilityTraits = line.locked == nil ? .button : [.button, .notEnabled]
+            e.accessibilityLabel = text.label
+            e.accessibilityTraits = text.locked == nil ? .button : [.button, .notEnabled]
             e.accessibilityFrameInContainerSpace = frame
-            e.activate = { [weak self] in self?.onEditLine?(page, line) }
+            e.activate = { [weak self] in self?.edit(page, text, text.lines[0]) }
             return e
         }
         lineButtons = made

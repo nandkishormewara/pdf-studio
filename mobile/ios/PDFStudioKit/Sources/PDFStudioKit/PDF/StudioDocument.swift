@@ -265,23 +265,45 @@ public final class StudioDocument: ObservableObject {
     /// The lines of text on a page (0-based) that `replaceText` can change. Empty for a scan, and for a file that can't
     /// be read closely enough.
     public func textLines(page: Int) async -> [EditableLine] {
+        await readText(page) { [textEditor] in await textEditor.lines(page: page, key: $0) }
+    }
+
+    /// The paragraphs of a page (0-based), and the lines that belong to none. Otherwise like `textLines`.
+    public func textBlocks(page: Int) async -> [EditableBlock] {
+        await readText(page) { [textEditor] in await textEditor.blocks(page: page, key: $0) }
+    }
+
+    private func readText<T>(_ page: Int, _ found: (TextEditor.Key) async -> [T]?) async -> [T] {
         guard !isLocked, (0..<pdf.pageCount).contains(page) else { return [] }
         let key = textKey
-        if let lines = await textEditor.lines(page: page, key: key) { return lines }
+        if let known = await found(key) { return known }
         guard key == textKey, let data = pdf.dataRepresentation() else { return [] }
-        return await textEditor.lines(page: page, key: key, data: data)
+        await textEditor.read(data, key: key)
+        return await found(key) ?? []
     }
 
     /// Changes one line of the page's own text (from `textLines`); an empty `text` removes it. Undoable. The old text is
     /// gone from saved copies, and a digital signature is no longer valid. Throws `EditTextError`.
     @discardableResult
     public func replaceText(page: Int, line: EditableLine, with text: String) async throws -> TextEditResult {
+        try await changeText(page) { [textEditor] in try await textEditor.replace($0, page: page, line: line, with: text) }
+    }
+
+    /// Changes the text of a paragraph (from `textBlocks`), its look, or both. The words go into lines anew from the change
+    /// on, a line break in `text` stays one, and the paragraph may grow into free space below it. Otherwise like the
+    /// change of a line. Without `text` only the look changes.
+    @discardableResult
+    public func replaceText(page: Int, block: EditableBlock, with text: String? = nil, look: TextLook = TextLook()) async throws -> TextEditResult {
+        try await changeText(page) { [textEditor] in try await textEditor.replace($0, page: page, block: block, with: text ?? block.text, look: look) }
+    }
+
+    private func changeText(_ page: Int, _ change: (Data) async throws -> (Data, TextEditResult)) async throws -> TextEditResult {
         guard !isShared else { throw SharedDocumentError() }
         guard !isLocked, permissions.modify else { throw EditTextError.notAllowed }
         guard (0..<pdf.pageCount).contains(page) else { throw EditTextError.changed }
         let key = textKey
         guard let data = pageData() else { throw EditTextError.notEditable }
-        let (changed, result) = try await textEditor.replace(data, page: page, line: line, with: text)
+        let (changed, result) = try await change(data)
         guard key == textKey else { throw EditTextError.changed }
         guard let next = PDFDocument(data: changed), next.pageCount == pdf.pageCount else { throw EditTextError.notEditable }
         let marks = annotations
