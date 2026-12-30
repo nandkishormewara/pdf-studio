@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platforms: web, iOS, Android](https://img.shields.io/badge/platforms-web%20%7C%20iOS%20%7C%20Android-lightgrey)
 
-An open-source PDF viewer and editor you can embed in your own apps — **web, iOS and Android** — plus an
+An open-source PDF viewer and editor you can embed in your own apps on **web, iOS and Android**, plus an
 optional server for Office files, OCR, redaction and digital signatures.
 
 It is a free, licence-key-free alternative to commercial SDKs such as Apryse / PDFTron, built only from
@@ -17,7 +17,7 @@ Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app
 
 **[Try the live demo →](https://nandkishormewara.github.io/pdf-studio/)** It runs entirely in your browser: your files never leave your device.
 
-![PDF Studio web app: opening a PDF, then adding a highlight, underline, rectangle, ink, arrow and a text comment, and opening the comments panel](docs/images/demo.gif)
+![PDF Studio web app: highlighting a sentence, adding words to a paragraph of the PDF, drawing a form field and opening the comments panel](docs/images/demo.gif)
 
 ## What it does
 
@@ -33,6 +33,8 @@ Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app
 - **Protected and signed PDFs:** copies keep their passwords; comments and form entries keep a signature valid.
 - **Extract:** text, tables (to Excel or CSV), images and fonts.
 - **Edit text:** correct the text already in a PDF, whole paragraphs or single lines, on the web, iOS and Android.
+  Hindi, Arabic, Urdu and Hebrew text too.
+- **Languages:** the web app is available in 23 languages. Translations other than English still need a check by native speakers.
 - **Compare:** two versions of a PDF, by their text or laid on top of each other.
 - **Work together:** share a document from the web app, and several people can mark it up at the same time on the web, iOS and
   Android (needs the server).
