@@ -71,8 +71,13 @@ All notable changes are listed here. The project follows [semantic versioning](h
 ### iOS
 - Checkboxes and radio buttons filled in with the viewer are saved the way other readers expect. Before, a ticked box looked
   empty in many of them.
+- **Sharp marks.** Pen lines, shapes and other new marks are drawn at the full resolution of the screen, at every zoom level.
+  Before, their edges had visible steps.
+- A document opens at the top of its first page. In portrait on an iPad, the title could be hidden above the screen.
+- The black colour button is visible in dark mode.
 
 ### Android
+- The black colour button is easier to see in dark mode.
 - **Redaction.** Choose **Redact** in the viewer, drag over what has to go, then **Apply**. A PDF Studio server removes the
   content for good and cleans hidden information, and the viewer opens the redacted copy. The original file is not
   changed, and a password-protected file stays protected. Apply is shown when `ViewerConfig.conversionServer` is set.

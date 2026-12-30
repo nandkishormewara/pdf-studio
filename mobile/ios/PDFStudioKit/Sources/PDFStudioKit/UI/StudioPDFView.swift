@@ -197,7 +197,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         pdfView.onMarkup = { [weak self] kind in self?.applyMarkup(kind) }
         NotificationCenter.default.publisher(for: .PDFViewScaleChanged, object: pdfView)
             .merge(with: NotificationCenter.default.publisher(for: .PDFViewPageChanged, object: pdfView))
-            .sink { [weak self] _ in self?.updateOverlays() }.store(in: &bag)
+            .sink { [weak self] _ in self?.updateOverlays(); self?.sharpenMarksSoon() }.store(in: &bag)
         NotificationCenter.default.publisher(for: .PDFViewSelectionChanged, object: pdfView)
             .sink { [weak self] _ in
                 guard let self else { return }
@@ -213,9 +213,17 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         super.layoutSubviews()
         if scrollObservation == nil, let scroll = pdfView.firstSubview(of: UIScrollView.self) {
             scrollObservation = scroll.observe(\.contentOffset) { [weak self] _, _ in
-                MainActor.assumeIsolated { self?.updateOverlays() }
+                MainActor.assumeIsolated { self?.updateOverlays(); self?.sharpenMarksSoon() }
             }
             if let movePan { scroll.panGestureRecognizer.require(toFail: movePan) }
+        }
+        if startsAtTop, !bounds.isEmpty, pdfView.document != nil {
+            startsAtTop = false
+            // PDFView keeps its place while it fits the page to the width, and then starts below the top
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let scroll = self.pdfView.firstSubview(of: UIScrollView.self), !scroll.isTracking else { return }
+                scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: -scroll.adjustedContentInset.top), animated: false)
+            }
         }
         updateOverlays()
     }
@@ -227,6 +235,8 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         forgetText()
         // PDFView shows its own password field for a locked document, which would go past `unlock`
         pdfView.document = doc?.isLocked == true ? nil : doc?.pdf
+        startsAtTop = true
+        setNeedsLayout()
         bag.removeAll()
         doc?.$selectedID.sink { [weak self] _ in DispatchQueue.main.async { self?.updateOverlays() } }.store(in: &bag)
         // a protected document was unlocked: show its pages
@@ -250,10 +260,10 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
                 self.updateOverlays()
             }
         }.store(in: &bag)
-        doc?.$annotations.sink { [weak self] _ in DispatchQueue.main.async { self?.updateOverlays() } }.store(in: &bag)
+        doc?.$annotations.sink { [weak self] _ in DispatchQueue.main.async { self?.updateOverlays(); self?.sharpenMarksSoon() } }.store(in: &bag)
         NotificationCenter.default.publisher(for: .PDFViewScaleChanged, object: pdfView)
             .merge(with: NotificationCenter.default.publisher(for: .PDFViewPageChanged, object: pdfView))
-            .sink { [weak self] _ in self?.updateOverlays() }.store(in: &bag)
+            .sink { [weak self] _ in self?.updateOverlays(); self?.sharpenMarksSoon() }.store(in: &bag)
         NotificationCenter.default.publisher(for: .PDFViewSelectionChanged, object: pdfView)
             .sink { [weak self] _ in
                 guard let self else { return }
@@ -265,6 +275,41 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         doc?.changedFields.sink { [weak self] page in self?.pdfView.annotationsChanged(on: page) }.store(in: &bag)
         tellPage()
         applyTextSelectionPolicy()
+    }
+
+    // MARK: - Sharp marks
+
+    private var startsAtTop = false
+    private var isSharpening = false
+
+    /// PDFKit draws a mark that is added to a page in a layer of its own, with one pixel per point whatever the zoom and
+    /// the screen: pen lines have steps. The layer draws itself again when its scale changes.
+    private func sharpenMarksSoon() {
+        guard !isSharpening else { return }
+        isSharpening = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.sharpenMarks() }
+        // PDFKit can make the layer a little later
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.isSharpening = false; self?.sharpenMarks() }
+    }
+
+    private func sharpenMarks() {
+        guard let root = pdfView.documentView?.layer else { return }
+        var marks: [CALayer] = []
+        func find(_ l: CALayer) {
+            if String(describing: type(of: l)).hasSuffix("AnnotationEffect") { marks.append(l) } else { l.sublayers?.forEach(find) }
+        }
+        find(root)
+        let area = marks.reduce(0) { $0 + $1.bounds.width * $1.bounds.height }
+        let scale = Self.markScale(area: area, wanted: pdfView.scaleFactor * traitCollection.displayScale)
+        for l in marks where abs(l.contentsScale - scale) > scale * 0.1 {
+            l.contentsScale = scale
+            l.setNeedsDisplay()
+        }
+    }
+
+    /// Pixels per point for marks that cover `area` square points together: at most 40 million pixels (160 MB).
+    static func markScale(area: CGFloat, wanted: CGFloat) -> CGFloat {
+        area > 0 ? max(1, min(wanted, (40_000_000 / area).squareRoot())) : max(1, wanted)
     }
 
     private func tellPage() {

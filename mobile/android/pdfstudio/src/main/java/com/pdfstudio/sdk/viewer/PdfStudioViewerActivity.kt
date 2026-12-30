@@ -1057,7 +1057,7 @@ private fun DocumentPages(
                                 val on = c == color
                                 Box(Modifier.padding(horizontal = 4.dp).size(if (on) 30.dp else 26.dp).clip(CircleShape)
                                     .background(Color(android.graphics.Color.parseColor(c)))
-                                    .border(if (on) 3.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else Color(0x33000000), CircleShape)
+                                    .border(if (on) 3.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape)
                                     .clickable(role = Role.RadioButton) { color = c }
                                     .semantics { contentDescription = MARK_COLOR_NAMES[c] ?: c; selected = on })
                             }
