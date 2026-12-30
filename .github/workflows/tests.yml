@@ -1,4 +1,4 @@
-# Runs every test suite: web app, React viewer, server, iOS SDK and Android SDK.
+# Runs every test suite: web app, React viewer, MCP server, server, iOS SDK and Android SDK.
 name: Tests
 
 on:
@@ -42,6 +42,27 @@ jobs:
         run: |
           npm run typecheck
           npm test
+
+  mcp:
+    name: MCP server
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/mcp/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: packages/mcp
+      - run: npm run typecheck
+        working-directory: packages/mcp
+      - run: npm test
+        working-directory: packages/mcp
 
   server:
     name: Server
