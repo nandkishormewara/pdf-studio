@@ -185,18 +185,19 @@ export function bidiType(cp: number): BidiType {
 /**
  * Embedding levels of one line (0 = left to right, 1 = right to left, 2 = left to right inside right to left), by
  * the Unicode bidi algorithm without explicit embeddings or isolates (UAX #9 rules P2-P3, W1-W7, N1-N2, I1-I2, L1).
- * The base direction comes from the first strong character, left to right when there is none.
+ * The base direction comes from the first strong character, left to right when there is none, unless it is given.
+ * `after`: the last letter before this text is Arabic, which makes a difference for numbers (W2).
  */
-export function bidiLevels(cps: number[]): { levels: number[]; base: 0 | 1 } {
+export function bidiLevels(cps: number[], given?: 0 | 1, after?: 'AL'): { levels: number[]; base: 0 | 1 } {
   const types = cps.map(bidiType);
   const first = types.find((t) => t === 'L' || t === 'R' || t === 'AL');
-  const base: 0 | 1 = first === 'R' || first === 'AL' ? 1 : 0;
+  const base: 0 | 1 = given ?? (first === 'R' || first === 'AL' ? 1 : 0);
   const sor: BidiType = base ? 'R' : 'L';
   const n = types.length;
   // W1: marks take the class of what they follow
   for (let i = 0; i < n; i++) if (types[i] === 'NSM') types[i] = i ? types[i - 1] : sor;
   // W2: European digits after Arabic letters are Arabic numbers; W3: AL is R
-  let strong: BidiType = sor;
+  let strong: BidiType = after ?? sor;
   for (let i = 0; i < n; i++) {
     const t = types[i];
     if (t === 'EN' && strong === 'AL') types[i] = 'AN';
@@ -266,11 +267,11 @@ const MIRROR: Record<string, string> = { '(': ')', ')': '(', '[': ']', ']': '[',
  * page). Spaces and punctuation stay with the run they're in, so an Arabic or Hindi phrase with spaces is shaped as
  * one run. Right-to-left runs keep their text in logical order; the shaper returns their glyphs right to left.
  */
-export function bidiRuns(pieces: string[], defaultScript: ShapedScript = 'devanagari'): ScriptRun[] {
+export function bidiRuns(pieces: string[], defaultScript: ShapedScript = 'devanagari', base?: 0 | 1, after?: 'AL'): ScriptRun[] {
   const chars: { ch: string; cp: number; piece: number }[] = [];
   pieces.forEach((p, piece) => { for (const ch of p) chars.push({ ch, cp: ch.codePointAt(0)!, piece }); });
   if (!chars.length) return [];
-  const { levels } = bidiLevels(chars.map((c) => c.cp));
+  const { levels } = bidiLevels(chars.map((c) => c.cp), base, after);
   const emoji = emojiChars(pieces.join(''));
   const scripts = chars.map((c, i): CharScript => (emoji[i] ? 'other' : scriptOf(c.cp)));
   const lineScript = scripts.find(isShaped);
@@ -309,6 +310,9 @@ export function bidiRuns(pieces: string[], defaultScript: ShapedScript = 'devana
   }
   return logical.map(({ level: _level, ...r }) => r);
 }
+
+/** A bracket as it is drawn in right-to-left text; anything else stays the same. */
+export const mirrored = (c: string) => MIRROR[c] ?? c;
 
 /** One line split into font runs in visual order; see [bidiRuns]. */
 export const scriptRuns = (line: string, defaultScript?: ShapedScript) => bidiRuns([line], defaultScript);

@@ -163,12 +163,12 @@ export interface FlowWord {
   brk: boolean;
 }
 
-export interface PlacedLine { from: number; to: number; /** start of each word */ x: number[] }
+export interface PlacedLine { from: number; to: number; /** start of each word */ x: number[]; /** the old line it still is */ was?: number }
 
 /**
  * Puts words into lines. `keep(i)` gives the end of a line that starts at word `i` and stays as it was, if there is one.
  */
-export function wrapWords(words: FlowWord[], shape: Shape, keep: (i: number) => { to: number; x: number[] } | null): PlacedLine[] {
+export function wrapWords(words: FlowWord[], shape: Shape, keep: (i: number) => { to: number; x: number[]; was?: number } | null): PlacedLine[] {
   const out: PlacedLine[] = [];
   const aligned = shape.align === 'center' || shape.align === 'right';
   for (let i = 0; i < words.length;) {

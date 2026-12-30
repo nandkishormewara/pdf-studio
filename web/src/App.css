@@ -118,6 +118,9 @@ button.edit-line:hover:not(:disabled), button.edit-line:focus-visible { border-c
   color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 14px #0003;
 }
 .edit-text-form textarea { display: block; resize: none; overflow: auto; box-sizing: content-box; }
+/* right-to-left text: the field and its buttons end where the text does */
+.edit-text-form.from-right { display: flex; flex-direction: column; align-items: flex-end; }
+[dir='rtl'] .edit-text-form.from-right { align-items: flex-start; }
 .edit-text-bar label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
 .edit-text-bar input[type='number'] { width: 62px; }
 .edit-text-bar input[type='color'] { width: 32px; height: 28px; padding: 1px; }
