@@ -1,10 +1,11 @@
 /**
  * mobile/shared/edit-text.json: PDFs, the lines the web engine finds in them and the page content it writes for some edits.
+ * mobile/shared/edit-paragraph.json: the same for whole paragraphs, with changes of size, colour and font.
  * The iOS and Android suites run the same file, so the three engines can't drift apart.
  * Right-to-left text is only edited on the web so far; edit-rtl.test.ts covers it.
  *
  * After an intended change of the engine: UPDATE_FIXTURES=1 npx vitest run test/edit-text-fixtures.test.ts
- * To compare the engines on your own files: EDIT_TEXT_CORPUS=/folder/with/pdfs, which writes edit-text-corpus.json there.
+ * To compare the engines on your own files: EDIT_TEXT_CORPUS=/folder/with/pdfs, which writes edit-text-corpus.json and edit-paragraph-corpus.json there.
  */
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFStream, StandardFonts } from 'pdf-lib';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { expect, it } from 'vitest';
 import { TextEditSession } from '../../../web/src/sdk/editText';
-import type { EditTextError } from '../../../web/src/sdk/editText';
+import type { EditTextError, TextLook } from '../../../web/src/sdk/editText';
 import { streamBytes } from '../../../web/src/sdk/pdfFonts';
 
 const n = PDFName.of;
@@ -141,6 +142,96 @@ async function record(name: string, bytes: Uint8Array, page: number, edits: [str
   };
 }
 
+// ------------------------------------------------------------ paragraphs
+
+const paragraphFile = join(dirname(file), 'edit-paragraph.json');
+const WORDS = 'The quick brown fox jumps over the lazy dog while the small cat sleeps in the warm sun and nobody in the house makes any noise at all today'.split(' ');
+/** Helvetica, thousandths */
+const WIDE: Record<string, number> = { ' ': 278, a: 556, b: 556, c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, j: 222, k: 500, l: 222, m: 833, n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278, u: 556, v: 500, w: 722, x: 500, y: 500, z: 500, T: 611 };
+const wide = (t: string) => Array.from(t).reduce((x, c) => x + WIDE[c] * 0.012, 0);
+
+/** WORDS in lines of at most `width`, as a program that sets text would break them. */
+function set(align: 'left' | 'justify' | 'center' | 'right' = 'left', { width = 220, indent = 0, one = false } = {}): string {
+  const lines: string[] = [];
+  for (const w of WORDS) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && wide(`${last} ${w}`) <= width - (lines.length === 1 ? indent : 0)) lines[lines.length - 1] = `${last} ${w}`; else lines.push(w);
+  }
+  const x = (l: string, i: number) => 40 + (align === 'center' ? (width - wide(l)) / 2 : align === 'right' ? width - wide(l) : i ? 0 : indent);
+  if (one) return `BT /F1 12 Tf 15 TL ${x(lines[0], 0).toFixed(3)} 250 Td ${lines.map((l) => `(${l}) Tj T*`).join(' ')} ET`;
+  return lines.map((l, i) => {
+    const tw = align === 'justify' && i < lines.length - 1 ? (width - wide(l)) / (l.split(' ').length - 1) : 0;
+    return `BT ${tw.toFixed(5)} Tw /F1 12 Tf ${x(l, i).toFixed(3)} ${250 - i * 15} Td (${l}) Tj ET`;
+  }).join('\n');
+}
+
+type Change = [was: string | RegExp, now: string, look?: TextLook];
+/** `block` is how the paragraph starts */
+interface Paragraphs { name: string; content: string; more?: Setup; block?: string; edits: Change[] }
+const older = ' who is getting older every single day of the week'.repeat(4);
+const PARAGRAPHS: Paragraphs[] = [
+  { name: 'aligned left', content: set(), edits: [['lazy dog', 'lazy and very sleepy old dog'], [' brown fox jumps over the lazy dog', ''], ['fox jumps', 'fox\njumps'], [/^.*$/, ''], [/today$/, 'today, and that is how it stays'], ['quick', 'slow'], ['The', 'the'], ['cat', 'café „cat“ Ж']] },
+  { name: 'one operator per paragraph', content: set('left', { one: true }), edits: [['lazy dog', 'lazy and very sleepy old dog'], ['quick brown ', ''], ['warm', 'hot']] },
+  { name: 'justified', content: set('justify'), edits: [['cat sleeps', 'black and white cat sleeps soundly'], ['small ', ''], ['warm', 'cool']] },
+  { name: 'centred', content: set('center'), edits: [['cat sleeps', 'black and white cat sleeps soundly'], ['small ', '']] },
+  { name: 'aligned right', content: set('right'), edits: [['cat sleeps', 'black and white cat sleeps soundly'], ['small ', '']] },
+  { name: 'indented first line', content: set('left', { indent: 24 }), edits: [['The', 'So the'], ['quick ', '']] },
+  { name: 'size, colour and font', content: set(), edits: [['', '', { size: 15 }], ['', '', { size: 9 }], ['', '', { color: '#cc0000' }], ['', '', { family: 'serif', bold: true }], ['lazy', 'very lazy', { italic: true, size: 13, color: '#0000ff' }], ['', '', { family: 'mono' }], ['', '', { size: 60 }]] },
+  { name: 'mixed fonts and colours', block: 'one', content: 'BT /F1 12 Tf 40 200 Td (one two three) Tj /F2 12 Tf 1 0 0 rg ( bold) Tj /F1 12 Tf 0 g ( four five six seven) Tj 0 -15 Td (eight nine ten) Tj ET',
+    edits: [['two', 'TWO'], [/two(.*)five/, 'TWO$1FIVE'], ['bold ', ''], ['', '', { color: '#00aa00' }], ['', '', { bold: false }]] },
+  { name: 'text below', content: `${set()} BT /F1 12 Tf 40 160 Td (Something else is here) Tj ET`, edits: [['dog', `dog${older}`], ['dog', 'dog and cat']] },
+  { name: 'a drawing below', content: `${set()} 40 150 200 20 re S`, edits: [['dog', `dog${older}`]] },
+  { name: 'in a table cell', content: `${set()} 30 190 240 80 re S`, edits: [['dog', `dog${older}`], ['dog', 'old dog']] },
+  { name: 'in a frame', content: `${set()} 10 10 380 280 re S`, edits: [['dog', `dog${older}`]] },
+  { name: 'a line that stands alone', content: 'BT /F1 12 Tf 40 200 Td (A single line) Tj ET', edits: [['line', 'line that goes on and on until it does not fit the width of this page any more'], ['line', 'row'], ['line', 'line\nand one more'], ['', '', { size: 20 }]] },
+  { name: 'headings, lists and columns', content: 'BT /F2 16 Tf 40 270 Td (A heading) Tj ET BT /F1 12 Tf 40 240 Td (1. First of the points to make) Tj 0 -15 Td (2. Second of the points to make) Tj ET BT /F1 10 Tf 40 150 Td (Left column text that is long) Tj 0 -12 Td (enough to go on here) Tj ET BT /F1 10 Tf 220 150 Td (Right column text that is long) Tj 0 -12 Td (enough to go on there) Tj ET BT /F1 12 Tf 40 80 Td (1,200.50) Tj 0 -14 Td (1,300.75) Tj 0 -14 Td (980.00) Tj ET',
+    block: 'Left', edits: [['long', 'very long'], ['column ', '']] },
+  { name: 'spaces of their own and TJ', block: 'Some', content: 'BT /F1 12 Tf 0.3 Tc 40 200 Td [(Some) -300 (words) -300 (that) -300 (are) -300 (kerned) -300 (and) -300 (long)] TJ 0 -15 Td [(enou) 20 (gh) -300 (for) -300 (two) -300 (lines)] TJ ET', edits: [['kerned', 'not kerned'], ['that ', ''], ['enough', 'enough space']] },
+  { name: 'turned and scaled', block: 'Turned', content: 'q 2 0 0 2 10 10 cm BT /F1 6 Tf 0 1 -1 0 50 25 Tm (Turned text that runs up the) Tj 0 -8 Td (page in two lines) Tj ET Q', edits: [['that', 'which'], ['two', 'more than two or three'], ['', '', { size: 10 }]] },
+  { name: 'drawn twice', block: 'Shadow', content: [0, 0.4].map((d) => `BT /F1 12 Tf ${40 + d} 200 Td (Shadow text that is drawn again) Tj 0 -15 Td (for a bold look) Tj ET`).join(' '), edits: [['drawn', 'always drawn'], ['look', 'and heavy look']] },
+  { name: 'two-byte font', content: 'BT /C 10 Tf 50 200 Td <0001000200030005000200010003000500040002000300050001000200030004000500010002> Tj 0 -13 Td <00030002000500010001> Tj ET', more: font('C', (doc) => ({
+    Subtype: 'Type0', BaseFont: 'ABCDEF+NotoSerif-BoldItalic', Encoding: 'Identity-H',
+    ToUnicode: stream(doc, '1 begincodespacerange <0000> <ffff> endcodespacerange 2 beginbfchar <0001> <0066 0069> <0005> <0020> endbfchar 1 beginbfrange <0002> <0004> <0061> endbfrange'),
+    DescendantFonts: [{ Type: 'Font', Subtype: 'CIDFontType2', BaseFont: 'ABCDEF+NotoSerif-BoldItalic', DW: 600, W: [1, [580, 520], 3, 4, 610, 5, 5, 250], FontDescriptor: { Type: 'FontDescriptor', Flags: 6, StemV: 120 } }],
+  })), edits: [['cab', 'bac'], ['cab', 'cab cab cab'], ['', '', { size: 12 }]] },
+  { name: 'in a form', content: 'q 1 0 0 1 0 50 cm /Fm Do Q', more: (doc, res) => {
+    const form = stream(doc, 'BT /F1 12 Tf 40 150 Td (A paragraph inside a form that is) Tj 0 -15 Td (drawn by the page) Tj ET', { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 400, 300] });
+    res.set(n('XObject'), doc.context.obj({ Fm: form }));
+  }, edits: [['inside', 'found inside'], ['page', 'whole page']] },
+  { name: 'joined words and long words', block: 'Read', content: 'BT /F1 12 Tf 40 200 Td (Read about the well-known and self-) Tj 0 -15 Td (made people of the world) Tj ET', edits: [['Read', 'Please read'], ['about', 'x'.repeat(80)], ['world', 'state-of-the-art world']] },
+];
+
+const changed = (was: string, [from, to]: Change) => (from === '' ? was : was.replace(from, to));
+
+async function recordParagraphs(name: string, bytes: Uint8Array, page: number, start: string | undefined, edits: Change[] | ((text: string) => Change[])) {
+  const blocks = (await TextEditSession.open(bytes)).blocks(page), done = [];
+  const list = typeof edits === 'function' ? blocks.flatMap((b) => (b.locked ? [] : edits(b.text).map((e) => [b.id, e] as const)))
+    : edits.map((e) => [blocks.find((b) => b.text.startsWith(start ?? ''))!.id, e] as const);
+  for (const [id, e] of list) {
+    const s = await TextEditSession.open(bytes), b = s.blocks(page)[id], now = changed(b.text, e), look = e[2] ?? {};
+    if (now === b.text && !e[2]) continue;
+    try {
+      const r = await s.replaceBlock(page, id, b.text, now, look);
+      done.push({ block: id, now, look, content: await contentOf(r.bytes, page), substitute: r.substitute ?? null, narrowed: r.narrowed });
+    } catch (x) {
+      if (!(x as EditTextError).code) throw x;
+      done.push({ block: id, now, look, error: (x as EditTextError).code, chars: (x as EditTextError).chars });
+    }
+  }
+  return {
+    name, page, edits: done,
+    blocks: blocks.map((l) => ({ text: l.text, lines: l.lines, quad: l.quad.flat().map(round), size: round(l.size), font: l.font, family: l.family, bold: l.bold, italic: l.italic, color: l.color, locked: l.locked ?? null })),
+  };
+}
+
+it('the shared paragraphs are what the web engine does', async () => {
+  const cases = [];
+  for (const s of PARAGRAPHS) { const pdf = await build({ ...s, edits: [] }); cases.push({ pdf: Buffer.from(pdf).toString('base64'), ...await recordParagraphs(s.name, pdf, 0, s.block, s.edits) }); }
+  const json = JSON.stringify({ about: 'Written by packages/react-viewer/test/edit-text-fixtures.test.ts', cases }, null, 1) + '\n';
+  if (process.env.UPDATE_FIXTURES || !existsSync(paragraphFile)) writeFileSync(paragraphFile, json);
+  expect(JSON.parse(readFileSync(paragraphFile, 'utf8'))).toEqual(JSON.parse(json));
+});
+
 it('the shared fixtures are what the web engine does', async () => {
   const cases = [];
   for (const s of SOURCES) { const pdf = await build(s); cases.push({ pdf: Buffer.from(pdf).toString('base64'), ...await record(s.name, pdf, 0, s.edits) }); }
@@ -150,7 +241,7 @@ it('the shared fixtures are what the web engine does', async () => {
 });
 
 it.runIf(process.env.EDIT_TEXT_CORPUS)('records the files of a folder', async () => {
-  const dir = process.env.EDIT_TEXT_CORPUS!, cases = [];
+  const dir = process.env.EDIT_TEXT_CORPUS!, cases = [], paragraphs = [];
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.pdf')).sort()) {
     const bytes = new Uint8Array(readFileSync(join(dir, f)));
     const pages = Math.min(3, (await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount());
@@ -161,7 +252,11 @@ it.runIf(process.env.EDIT_TEXT_CORPUS)('records the files of a folder', async ()
       const edits = pick.filter((l, i) => pick.findIndex((o) => o.text === l.text) === i && lines.find((o) => o.text === l.text) === l)
         .map((l, i): [string, string] => [l.text, i % 3 === 0 ? l.text.slice(0, 2) + l.text.slice(3) : i % 3 === 1 ? l.text.replace(/(\w)(\w)/, '$2$1') : `${l.text} ok`]);
       cases.push({ file: f, ...await record(`${f} page ${p + 1}`, bytes, p, edits) });
+      let left = 6;
+      paragraphs.push({ file: f, ...await recordParagraphs(`${f} page ${p + 1}`, bytes, p, undefined, (t) => (t.split(' ').length < 12 || left <= 0 ? []
+        : [[/^(\S+ \S+ )\S+ /, '$1'], [/ (\S+)$/, ' and $1 again'], ['', '', { size: 9 }]].filter((_, i) => i === left-- % 3) as Change[])) });
     }
   }
   writeFileSync(join(dir, 'edit-text-corpus.json'), JSON.stringify({ cases }));
+  writeFileSync(join(dir, 'edit-paragraph-corpus.json'), JSON.stringify({ cases: paragraphs }));
 }, 300_000);
