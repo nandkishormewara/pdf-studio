@@ -87,8 +87,8 @@ internal object ShapedText {
 
     private const val REACH = 100_000f
 
-    /** One word for the text of a page (see [WordDrawer]), in the fonts of the device. */
-    fun word(doc: PDDocument, word: String, family: FontFamilyKind, bold: Boolean, italic: Boolean, color: String): WordDrawer.Word {
+    /** One word for the text of a page (see [WordDrawer]), in the fonts of the device. All of it goes one way, so its letters are shaped together. */
+    fun word(doc: PDDocument, word: String, rtl: Boolean, family: FontFamilyKind, bold: Boolean, italic: Boolean, color: String): WordDrawer.Word {
         val size = WordDrawer.SIZE.toFloat()
         val paint = paint(size).style(TextRun(word, bold = bold, italic = italic)).apply { this.color = Rgb.of(color).argb(1.0) }
         val style = paint.typeface.style
@@ -99,19 +99,20 @@ internal object ShapedText {
             c in 0x1F000..0x1FBFF || c == 0xFE0F || Character.getType(c).toByte() !in listOf(Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK, Character.FORMAT) && !paint.hasGlyph(string(c))
         }
         if (missing.isNotEmpty()) throw EditTextException(EditTextException.Reason.NO_FONT, missing.distinct().joinToString("") { string(it) })
-        val advance = paint.measureText(word)
+        val advance = paint.getRunAdvance(word, 0, word.length, 0, word.length, rtl, word.length)
         val left = size; val above = size * 2; val height = size * 3.5f
         val bytes = ByteArrayOutputStream()
         val pdf = PdfDocument()
         try {
             val page = pdf.startPage(PdfDocument.PageInfo.Builder(ceil(advance + 2 * left).toInt() + 1, height.toInt(), 1).create())
-            page.canvas.drawText(word, left, above, paint)
+            page.canvas.drawTextRun(word, 0, word.length, 0, word.length, left, above, rtl, paint)
             pdf.finishPage(page)
             pdf.writeTo(bytes)
         } finally { pdf.close() }
         PDDocument.load(ByteArrayInputStream(bytes.toByteArray()), MemoryUsageSetting.setupMainMemoryOnly()).use { made ->
             val form = LayerUtility(doc).importPageAsForm(made, 0)
             form.resources?.let { res -> res.fontNames.forEach { n -> (res.cosObject.getCOSDictionary(COSName.FONT)?.getDictionaryObject(n) as? COSDictionary)?.let(::plainIdeographs) } }
+            form.resources?.let { res -> res.fontNames.forEach { n -> (res.cosObject.getCOSDictionary(COSName.FONT)?.getDictionaryObject(n) as? COSDictionary)?.let { markStyle(it, bold, italic) } } }
             // a later edit can move the word far along its line, or make it larger: its glyphs must not be cut off then
             form.bBox = PDRectangle(-REACH, -REACH, 2 * REACH, 2 * REACH)
             unclip(form.cosObject)
@@ -119,6 +120,16 @@ internal object ShapedText {
             return WordDrawer.Word(form.cosObject, advance.toDouble(), "the system font")
         }
     }
+
+    /** Android makes letters bold or slanted itself where a script has no such font. The font then says so, for the next edit. */
+    private fun markStyle(font: COSDictionary, bold: Boolean, italic: Boolean) {
+        val part = font.getCOSArray(COSName.DESCENDANT_FONTS)?.getObject(0) as? COSDictionary ?: font
+        val about = part.getCOSDictionary(COSName.FONT_DESC) ?: return
+        about.setInt(COSName.FLAGS, about.getInt(COSName.FLAGS, 0) or (if (bold) FORCE_BOLD else 0) or if (italic) ITALIC else 0)
+    }
+
+    private const val FORCE_BOLD = 0x40000
+    private const val ITALIC = 0x40
 
     private val PAGE_CLIP = Regex("""(?<=\s|^)(?:[-+.\d]+\s+){4}re\s+W\*?\s+n(?=\s)""")
 
