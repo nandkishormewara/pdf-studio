@@ -38,8 +38,8 @@ files, OCR, redaction, digital signatures and live sharing need the server, so t
   print, XFDF (incl. Apryse `<add>/<modify>/<delete>` commands) and JSON.
 - **Protected and signed PDFs:** copies keep their passwords. Comments and form entries keep a signature valid.
 - **Work together:** several people can mark up one document at the same time.
-- **Accessibility and languages:** the web app passes an automated accessibility audit, and VoiceOver and TalkBack
-  read the pages and marks in the mobile viewers. The web app is available in 23 languages. The translations
+- **Accessibility and languages:** the web app passes an automated accessibility audit, and the mobile viewers
+  give page text and marks to VoiceOver and TalkBack. The web app is available in 23 languages. The translations
   still need a check by [native speakers](https://github.com/nandkishormewara/pdf-studio/issues/14).
 - **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction, PAdES sign and verify.
 
