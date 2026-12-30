@@ -1,9 +1,9 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as RPointerEvent } from 'react';
-import { RenderingCancelledException, TextLayer } from 'pdfjs-dist';
+import { AnnotationMode, RenderingCancelledException, TextLayer } from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { bbox, normRect, translate, uid } from '../sdk/geometry';
-import { readPageInteractive } from '../sdk/forms';
+import { canLeaveOutFields, readPageInteractive } from '../sdk/forms';
 import type { PageInteractive } from '../sdk/forms';
 import type { Annotation, FormValues, MeasureScale, PageLink, PageSize, Pt, Rect, SearchHit, Tool, ToolStyle } from '../sdk/types';
 import { FormLayer } from './FormLayer';
@@ -105,6 +105,9 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
     return () => { cancelled = true; };
   }, [pdf, index, visible]);
 
+  /** Fields are controls on top of the page, except while the form is being built. */
+  const showsControls = tool !== 'formedit';
+  const [cover, setCover] = useState(false);
   // --- Rendering: canvas + selectable text layer, only while near the viewport.
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -121,6 +124,8 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
     (async () => {
       const page = await pdf.getPage(index + 1);
       if (cancelled) return;
+      const leaveOut = showsControls && canLeaveOutFields(await page.getAnnotations({ intent: 'display' }));
+      if (cancelled) return;
       const vp = page.getViewport({ scale });
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const off = document.createElement('canvas'); // render off-screen to avoid flashing blank on zoom
@@ -129,9 +134,11 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
       task = page.render({
         canvas: off, viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
         optionalContentConfigPromise: layerConfig ? Promise.resolve(layerConfig) : undefined,
+        annotationMode: leaveOut ? AnnotationMode.ENABLE_FORMS : AnnotationMode.ENABLE,
       });
       await task.promise;
       if (cancelled) return;
+      setCover(!leaveOut);
       canvas.width = off.width;
       canvas.height = off.height;
       canvas.getContext('2d')!.drawImage(off, 0, 0);
@@ -148,7 +155,7 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
       textLayer?.cancel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- layerHash stands for layerConfig's (mutable) state
-  }, [pdf, index, scale, visible, layerHash]);
+  }, [pdf, index, scale, visible, layerHash, showsControls]);
 
   // --- Pointer helpers
   const toPage = (e: { clientX: number; clientY: number }): Pt => {
@@ -323,8 +330,8 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
       <canvas ref={canvasRef} className="page-canvas" />
       <div ref={textRef} className={`textLayer ${MARKUP_KINDS.has(tool) ? 'markup' : ''}`} />
       {error && <div className="page-error">{t('Couldn\'t render this page:')} {error}</div>}
-      {inter && tool !== 'formedit' && (inter.widgets.length > 0 || inter.links.length > 0) && (
-        <FormLayer data={inter} signedFields={ctx.signedFields} scale={scale} values={ctx.formValues} interactive={tool === 'select'} readOnly={store.readOnly}
+      {inter && showsControls && (inter.widgets.length > 0 || inter.links.length > 0) && (
+        <FormLayer data={inter} signedFields={ctx.signedFields} scale={scale} values={ctx.formValues} interactive={tool === 'select'} readOnly={store.readOnly} cover={cover}
           onChange={ctx.setFormValue} onLink={ctx.onLink} />
       )}
       <div className="hit-layer">

@@ -13,10 +13,12 @@ interface Props {
   onLink: (link: PageLink) => void;
   signedFields?: string[];
   readOnly?: boolean;
+  /** The page below shows the saved values too: hide them behind the controls. */
+  cover?: boolean;
 }
 
 /** HTML form controls and link hot-spots positioned over the rendered page. */
-export function FormLayer({ data, scale, values, interactive, onChange, onLink, signedFields = [], readOnly = false }: Props) {
+export function FormLayer({ data, scale, values, interactive, onChange, onLink, signedFields = [], readOnly = false, cover = false }: Props) {
   const t = useT();
   const box = (r: { x: number; y: number; w: number; h: number }): CSSProperties => ({
     left: r.x * scale, top: r.y * scale, width: r.w * scale, height: r.h * scale,
@@ -24,7 +26,7 @@ export function FormLayer({ data, scale, values, interactive, onChange, onLink, 
   const stop = { onKeyDown: (e: React.KeyboardEvent) => e.stopPropagation() };
 
   return (
-    <div className={`form-layer ${interactive ? '' : 'passive'}`}>
+    <div className={`form-layer ${interactive ? '' : 'passive'} ${cover ? 'cover' : ''}`}>
       {data.links.map((l, i) => (
         <a key={`l${i}`} className="link-spot" style={box(l.rect)} href={l.url ?? '#'}
           title={l.url ?? t('Go to page {n}', { n: (l.destPage ?? 0) + 1 })} target="_blank" rel="noopener noreferrer"
@@ -35,7 +37,8 @@ export function FormLayer({ data, scale, values, interactive, onChange, onLink, 
         // 0 / missing means "auto"; some writers also size multi-line fields to the full box height.
         const declared = w.fontSize && !(w.multiline && w.fontSize > 14) ? w.fontSize : 0;
         const fontSize = Math.min(declared || 12, w.rect.h * 0.75) * scale;
-        const style: CSSProperties = { ...box(w.rect), fontSize, textAlign: w.align };
+        const style: CSSProperties = { ...box(w.rect), fontSize, textAlign: w.align,
+          ...(w.type === 'checkbox' || w.type === 'radio' || w.type === 'signature' ? {} : { color: w.colors?.text, borderColor: w.colors?.border, backgroundColor: w.colors?.fill }) };
         const common = { title: w.name, disabled: w.readOnly || readOnly, 'aria-label': w.name, required: w.required, ...stop };
         switch (w.type) {
           case 'text':
