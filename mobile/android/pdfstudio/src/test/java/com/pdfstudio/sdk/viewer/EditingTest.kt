@@ -126,12 +126,38 @@ class EditingTest {
         for (rotation in listOf(0, 90, 180, 270)) {
             val g = com.pdfstudio.sdk.PageGeometry(com.pdfstudio.sdk.PdfRect(0.0, 0.0, 600.0, 800.0), rotation)
             val lines = listOf(line(1, 700.0), line(2, 685.0)) // 5 units apart
-            fun at(x: Double, y: Double) = Editing.lineAt(lines, g, g.toPage(com.pdfstudio.sdk.PdfPoint(x, y)), slop = 20.0)?.id
+            fun at(x: Double, y: Double) = Editing.nearest(lines, g, g.toPage(com.pdfstudio.sdk.PdfPoint(x, y)), slop = 20.0) { it.quad }?.id
             assertEquals(1, at(60.0, 705.0)); assertEquals(2, at(60.0, 690.0))
             assertEquals("in the gap, nearer to the first", 1, at(60.0, 699.0))
             assertEquals("in the gap, nearer to the second", 2, at(60.0, 696.0))
             assertEquals("beside the line", 2, at(165.0, 690.0))
             assertNull(at(200.0, 690.0)); assertNull(at(60.0, 750.0))
         }
+    }
+
+    private fun block(size: Double = 12.0, lines: Int = 2, locked: com.pdfstudio.sdk.EditableLine.Lock? = null) = com.pdfstudio.sdk.EditableBlock(0, "Some text", List(lines) { it }, emptyList(), size,
+        "Helvetica-Bold", com.pdfstudio.sdk.FontFamilyKind.SANS, bold = true, italic = false, color = "#cc0000", locked = locked)
+
+    @Test fun onlyWhatWasChangedAboutTheLookIsAskedFor() {
+        val none = com.pdfstudio.sdk.TextLook()
+        val d = LookDraft(block(11.96))
+        assertEquals("12", d.size); assertEquals(none, d.look); assertTrue(d.sizeValid)
+        assertEquals(none.copy(size = 14.5), d.copy(size = "14,5").look)
+        assertEquals("typing the same size changes nothing", none, d.copy(size = "12.0").look)
+        for (bad in listOf("", "1", "201", "x", "NaN", "-4")) { assertFalse(bad, d.copy(size = bad).sizeValid); assertEquals(bad, none, d.copy(size = bad).look) }
+        assertEquals(none.copy(bold = false), d.copy(bold = false).look); assertEquals(none.copy(italic = true), d.copy(italic = true).look)
+        assertEquals(none, d.copy(bold = false).copy(bold = true).look)
+        assertEquals(none.copy(family = com.pdfstudio.sdk.FontFamilyKind.MONO, color = "#000000"), d.copy(family = com.pdfstudio.sdk.FontFamilyKind.MONO, color = "#000000").look)
+        assertEquals("#cc0000" to "Keep", d.colors.first()); assertEquals(d.colors.size, d.colors.map { it.first }.toSet().size)
+        // a size outside the range is fine as long as it is left alone
+        assertTrue(LookDraft(block(1.0)).sizeValid)
+    }
+
+    @Test fun textsAboutEditingText() {
+        assertEquals("Edit paragraph: Some text", Editing.outlineLabel(block())); assertEquals("Edit line: Some text", Editing.outlineLabel(block(lines = 1)))
+        assertEquals("This text can't be edited: Some text", Editing.outlineLabel(block(locked = com.pdfstudio.sdk.EditableLine.Lock.UNREADABLE)))
+        fun note(font: String?, narrowed: Double, look: com.pdfstudio.sdk.TextLook = com.pdfstudio.sdk.TextLook()) = Editing.editNote(com.pdfstudio.sdk.TextEditResult(font, narrowed), look)
+        assertNull(note(null, 1.0)); assertNull(note("Times-Bold", 1.0, com.pdfstudio.sdk.TextLook(bold = true)))
+        assertEquals("The PDF's own font lacks some of these characters, so part of the text is in Helvetica. The text was made narrower to fit.", note("Helvetica", 0.9))
     }
 }
