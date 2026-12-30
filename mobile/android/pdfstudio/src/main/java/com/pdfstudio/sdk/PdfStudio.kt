@@ -306,6 +306,27 @@ object PdfStudio {
             com.pdfstudio.sdk.pdf.text.TextEdits.replace(doc, page, line, text).also { Documents.save(doc, output) }
         }
 
+    /** The paragraphs on [page] (0-based) that [replaceTextBlock] can change, and the lines that belong to none. Empty for a scan. */
+    fun readTextBlocks(file: File, page: Int, password: String = ""): List<EditableBlock> =
+        Documents.load(file, password).use { doc ->
+            require(page in 0 until doc.numberOfPages) { "No page ${page + 1}" }
+            com.pdfstudio.sdk.pdf.text.TextEditSession(doc, null).blocks(page)
+        }
+
+    /**
+     * Writes a copy of `source` with [text] in place of [block], one of the paragraphs [readTextBlocks] found on [page], with
+     * another [look], or both (pass `block.text` to change only the look). The words go into lines again from the change on; a
+     * line break in [text] stays one. The paragraph may grow into free space below it. Like [replaceText] otherwise.
+     *
+     * @throws EditTextException when the text can't be written, for example because there is no room for it.
+     */
+    fun replaceTextBlock(source: File, output: File, page: Int, block: EditableBlock, text: String, look: TextLook = TextLook(), password: String = ""): TextEditResult =
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, PdfPermission.MODIFY)
+            require(page in 0 until doc.numberOfPages) { "No page ${page + 1}" }
+            com.pdfstudio.sdk.pdf.text.TextEdits.replace(doc, page, block, text, look).also { Documents.save(doc, output) }
+        }
+
     /** Exports a PDF's annotations as XFDF. */
     fun exportXfdf(file: File, password: String = ""): String = Documents.load(file, password).use { doc ->
         val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }

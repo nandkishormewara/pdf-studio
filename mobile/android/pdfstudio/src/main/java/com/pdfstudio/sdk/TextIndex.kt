@@ -43,6 +43,30 @@ class PageText(
         return lines
     }
 
+    /** The text in pieces of about a paragraph, for screen readers: lines right under each other and of about the same size belong together. */
+    internal fun blocks(): List<Pair<String, Box>> {
+        val blocks = ArrayList<Pair<String, Box>>()
+        var last: Box? = null
+        var start = 0
+        while (start < text.length) {
+            val end = text.indexOf('\n', start).let { if (it < 0) text.length else it }
+            val words = text.substring(start, end).trim()
+            val line = lineRects(start, end).takeIf { it.isNotEmpty() && words.isNotEmpty() }?.let { Box.union(it) }
+            if (line != null) {
+                val above = last
+                val block = blocks.lastOrNull()
+                val gap = if (above == null) 0.0 else line.y - above.maxY
+                if (above != null && block != null && gap > -0.5 * line.h && gap < 0.8 * line.h &&
+                    max(line.h, above.h) < 1.25 * min(line.h, above.h) && overlaps(above.x, above.maxX, line.x, line.maxX)
+                ) blocks[blocks.size - 1] = "${block.first} $words" to Box.union(listOf(block.second, line))!!
+                else blocks += words to line
+                last = line
+            }
+            start = end + 1
+        }
+        return blocks
+    }
+
     /** Index of the character nearest to [p] (inside its box, or the closest box), or -1 on an empty page. */
     fun charAt(p: Pt): Int {
         var best = -1; var bestD = Double.MAX_VALUE

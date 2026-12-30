@@ -539,8 +539,8 @@ positions that follow are unchanged. Every other byte stays the same. Points to 
 - The app opens the new bytes the same way as after a page change, which gives undo and redo.
 
 iOS (`TextEditing/`) and Android (`pdf/text/`) are the same algorithm and must write the same bytes. Change all three
-together, add a case to `packages/react-viewer/test/edit-text-fixtures.test.ts`, and refresh `mobile/shared/edit-text.json`,
-which every suite runs:
+together, add a case to `packages/react-viewer/test/edit-text-fixtures.test.ts`, and refresh `mobile/shared/edit-text.json` and
+`mobile/shared/edit-paragraph.json`, which every suite runs:
 
 ```bash
 cd packages/react-viewer && UPDATE_FIXTURES=1 npx vitest run test/edit-text-fixtures.test.ts
@@ -550,7 +550,9 @@ To compare the three on your own PDFs, run the same test with `EDIT_TEXT_CORPUS=
 the same variable. Only words neither the PDF's font nor a standard font can write differ: each platform draws them with its
 own fonts, as a form placed after the page content with the word as its `/ActualText`.
 
-Tests: `packages/react-viewer/test/edit-text.test.ts`, `TextEditTests.swift`, `TextEditTest.kt`, `TextEditDeviceTest.kt`.
+A word drawn that way must not be clipped to the page it was drawn on: a later change can move it far along its line.
+
+Tests: `packages/react-viewer/test/edit-text.test.ts`, `edit-paragraph.test.ts`, `edit-rtl.test.ts`, `TextEditTests.swift`, `TextEditTest.kt`, `TextEditDeviceTest.kt`.
 
 ### Comparing
 

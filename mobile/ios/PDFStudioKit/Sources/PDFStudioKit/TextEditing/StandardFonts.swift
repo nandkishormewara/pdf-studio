@@ -180,7 +180,8 @@ enum StandardFonts {
     ]
     private static let byName: [String: String] = {
         var out = extra
-        for (c, g) in glyphs { out[g.name] = String(Unicode.Scalar(c)!) }
+        // two characters share a name (hyphen, space): the last one counts, as on the web
+        for (c, g) in glyphs.sorted(by: { $0.key < $1.key }) { out[g.name] = String(Unicode.Scalar(c)!) }
         for c in UInt32(0x100)..<0x250 {
             let s = String(Unicode.Scalar(c)!), d = Array(s.decomposedStringWithCanonicalMapping.unicodeScalars)
             guard d.count == 2, let accent = accents[d[1].value] else { continue }

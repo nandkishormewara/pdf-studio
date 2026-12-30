@@ -28,7 +28,7 @@ import java.io.File
 import java.util.Base64
 import kotlin.math.abs
 
-/** Editing the text of a page writes the same page content as the web and iOS (mobile/shared/edit-text.json). */
+/** Editing the text of a page writes the same page content as the web and iOS (mobile/shared/edit-text.json, edit-paragraph.json). */
 class TextEditTest {
     private val shared = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "shared") }.first { File(it, "edit-text.json").exists() }
     private val failures = ArrayList<String>()
@@ -59,28 +59,35 @@ class TextEditTest {
         return out
     }
 
-    /** Runs what the web engine recorded; returns how many edits were compared. */
-    private fun compare(cases: JsonElement, pdf: (JsonObject) -> ByteArray): Int {
+    /** Runs what the web engine recorded for lines, or for paragraphs; returns how many edits were compared. */
+    private fun compare(cases: JsonElement, blocks: Boolean, pdf: (JsonObject) -> ByteArray): Int {
         var count = 0
         for (c in cases.jsonObject["cases"]!!.jsonArray.map { it.jsonObject }) {
             val name = c.text("name")!!; val page = c["page"]!!.jsonPrimitive.int; val bytes = pdf(c)
-            val want = c["lines"]!!.jsonArray.map { it.jsonObject }
-            val lines = PDDocument.load(bytes).use { TextEditSession(it, null).lines(page) }
-            check(name, want.map { it.text("text") }, lines.map { it.text })
-            if (want.size != lines.size) continue
-            for ((w, l) in want.zip(lines)) {
+            val want = c[if (blocks) "blocks" else "lines"]!!.jsonArray.map { it.jsonObject }
+            val found = PDDocument.load(bytes).use { doc ->
+                val s = TextEditSession(doc, null)
+                if (blocks) s.blocks(page) else s.lines(page).map { EditableBlock(it.id, it.text, listOf(it.id), it.quad, it.size, it.font, it.family, it.bold, it.italic, it.color, it.locked) }
+            }
+            check(name, want.map { it.text("text") }, found.map { it.text })
+            if (want.size != found.size) continue
+            for ((w, l) in want.zip(found)) {
                 check("$name: ${l.text}", listOf(w.text("font"), w.text("family"), w["bold"]!!.jsonPrimitive.boolean, w["italic"]!!.jsonPrimitive.boolean, w.text("color"), w.text("locked")),
                     listOf(l.font, l.family.name.lowercase(), l.bold, l.italic, l.color, l.locked?.name?.lowercase()?.replace('_', '-')))
+                if (blocks) check("$name: ${l.text}", w["lines"]!!.jsonArray.map { it.jsonPrimitive.int }, l.lines)
                 val quad = w["quad"]!!.jsonArray.map { it.jsonPrimitive.double } + w["size"]!!.jsonPrimitive.double
                 val have = l.quad.flatMap { listOf(it.x, it.y) } + l.size
                 if (quad.zip(have).any { (a, b) -> abs(a - b) > 0.002 }) failures += "$name: ${l.text}\n  want $quad\n  have $have"
             }
             for (e in c["edits"]!!.jsonArray.map { it.jsonObject }) {
                 count++
-                val id = e["line"]!!.jsonPrimitive.int; val was = want[id].text("text")!!; val now = e.text("now")!!; val what = "$name: $was → $now"
+                val id = e[if (blocks) "block" else "line"]!!.jsonPrimitive.int; val was = want[id].text("text")!!; val now = e.text("now")!!
+                val look = e["look"]?.jsonObject; val what = "$name: $was → $now ${look ?: ""}"
                 try {
                     PDDocument.load(bytes).use { doc ->
-                        val r = TextEditSession(doc, null).replace(page, id, was, now)
+                        val s = TextEditSession(doc, null)
+                        val r = if (blocks) s.replaceBlock(page, id, was, now, TextLook(look!!["size"]?.jsonPrimitive?.double, look.text("color"),
+                            look.text("family")?.let { FontFamilyKind.valueOf(it.uppercase()) }, look["bold"]?.jsonPrimitive?.boolean, look["italic"]?.jsonPrimitive?.boolean)) else s.replace(page, id, was, now)
                         check(what, e.text("error"), null)
                         if (e.text("error") != null) return@use
                         check(what, e.text("substitute"), r.substitute)
@@ -91,24 +98,34 @@ class TextEditTest {
                         check(what, expected.keys.sorted(), content.keys.toList())
                         for ((k, v) in expected) check("$what in \"$k\"", v, content[k])
                     }
-                } catch (x: EditTextException) { check(what, e.text("error"), x.reason.name.lowercase().replace('_', '-')) }
+                } catch (x: EditTextException) {
+                    check(what, e.text("error"), x.reason.name.lowercase().replace('_', '-'))
+                    if (blocks) check(what, e.text("chars"), x.characters)
+                }
             }
         }
         assertTrue("${failures.size} of $count\n" + failures.take(12).joinToString("\n") { it.take(900) }, failures.isEmpty())
         return count
     }
 
+    private fun shared(name: String, blocks: Boolean) = compare(Json.parseToJsonElement(File(shared, name).readText()), blocks) { Base64.getDecoder().decode(it.text("pdf")!!) }
+
     @Test fun writesTheSamePageContentAsTheWeb() {
-        val n = compare(Json.parseToJsonElement(File(shared, "edit-text.json").readText())) { Base64.getDecoder().decode(it.text("pdf")!!) }
+        val n = shared("edit-text.json", false)
         assertTrue("$n", n > 30)
+    }
+
+    @Test fun writesTheSameParagraphsAsTheWeb() {
+        val n = shared("edit-paragraph.json", true)
+        assertTrue("$n", n > 50)
     }
 
     /** See edit-text-fixtures.test.ts for making the file from your own PDFs. Folders are separated by commas. */
     @Test fun writesTheSamePageContentAsTheWebForAFolder() {
         val folders = System.getenv("EDIT_TEXT_CORPUS")
         assumeTrue(folders != null)
-        for (folder in folders!!.split(","))
-            println("compared " + compare(Json.parseToJsonElement(File(folder, "edit-text-corpus.json").readText())) { File(folder, it.text("file")!!).readBytes() } + " edits")
+        for (folder in folders!!.split(",")) for ((file, blocks) in listOf("edit-text-corpus.json" to false, "edit-paragraph-corpus.json" to true)) if (File(folder, file).exists())
+            println("compared " + compare(Json.parseToJsonElement(File(folder, file).readText()), blocks) { File(folder, it.text("file")!!).readBytes() } + " edits of $file")
     }
 
     @Test fun readsNamesAndNumbers() {

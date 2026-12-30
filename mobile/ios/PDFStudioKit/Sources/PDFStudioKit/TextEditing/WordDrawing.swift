@@ -7,20 +7,31 @@ import Foundation
 struct WordDrawing {
     static let size = 100.0
 
+    struct Style: Equatable { let family: FontFamilyKind; let bold: Bool; let italic: Bool }
+
+    let text: String
+    let style: Style
+    let color: String
     let width: Double
     /// families of the fonts it is drawn in
     let fonts: [String]
-    private let pdf: Data
+    private let line: CTLine
 
-    init(_ word: String, family: FontFamilyKind, bold: Bool, italic: Bool, color: String) throws {
-        let base = switch family { case .sans: "Helvetica"; case .serif: "Times New Roman"; case .mono: "Courier New" }
+    func looks(like o: WordDrawing) -> Bool { style == o.style && color == o.color }
+    func isSame(as o: WordDrawing) -> Bool { looks(like: o) && text.utf16.elementsEqual(o.text.utf16) }
+
+    init(_ word: String, _ style: Style, color: String) throws {
+        text = word
+        self.style = style
+        self.color = color
+        let base = switch style.family { case .sans: "Helvetica"; case .serif: "Times New Roman"; case .mono: "Courier New" }
         var traits: CTFontSymbolicTraits = []
-        if bold { traits.insert(.traitBold) }
-        if italic { traits.insert(.traitItalic) }
+        if style.bold { traits.insert(.traitBold) }
+        if style.italic { traits.insert(.traitItalic) }
         let plain = CTFontCreateWithName(base as CFString, Self.size, nil)
         let font = CTFontCreateCopyWithSymbolicTraits(plain, Self.size, nil, traits, [.traitBold, .traitItalic]) ?? plain
         let c = RGB(hex: color)
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: word, attributes: [
+        line = CTLineCreateWithAttributedString(NSAttributedString(string: word, attributes: [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(srgbRed: c.r, green: c.g, blue: c.b, alpha: 1),
         ]))
@@ -39,24 +50,37 @@ struct WordDrawing {
         if !missing.isEmpty { throw EditTextError.noFont(missing) }
         fonts = names.map { $0.hasPrefix(".") ? "the system font" : $0 }
         width = CTLineGetTypographicBounds(line, nil, nil, nil)
+    }
 
+    /// The word on a page of its own.
+    private func drawn() -> Data? {
         let data = NSMutableData()
         var box = CGRect(x: -Self.size, y: -Self.size, width: width + 2 * Self.size, height: 3.5 * Self.size)
-        guard let consumer = CGDataConsumer(data: data), let ctx = CGContext(consumer: consumer, mediaBox: &box, nil) else { throw EditTextError.noFont(word) }
+        guard let consumer = CGDataConsumer(data: data), let ctx = CGContext(consumer: consumer, mediaBox: &box, nil) else { return nil }
         ctx.beginPDFPage(nil)
         ctx.textPosition = .zero
         CTLineDraw(line, ctx)
         ctx.endPDFPage()
         ctx.closePDF()
-        pdf = data as Data
+        return data as Data
     }
+
+    /// What a form made by `add(to:)` was drawn like: its fonts don't tell what was asked for.
+    static func style(of form: PDFNode) -> Style? {
+        guard let look = form["/PDFStudio"], let family = look["/Family"]?.name.flatMap(FontFamilyKind.init) else { return nil }
+        return Style(family: family, bold: look["/Bold"]?.text == "true", italic: look["/Italic"]?.text == "true")
+    }
+
+    /// Bounds that cut nothing off, for a form whose letters are moved.
+    static let everywhere = PDFNode.array([-32000, -32000, 32000, 32000].map { .raw(String($0)) })
 
     /// Adds the drawing to `file` as a form XObject.
     func add(to file: PDFFile) -> PDFNode? {
-        guard let made = PDFObjects(pdf), let page = made.pages()?.first, let node = made.object(page)?.node,
+        guard let pdf = drawn(), let made = PDFObjects(pdf), let page = made.pages()?.first, let node = made.object(page)?.node,
               let content = node["/Contents"]?.reference, let (dict, stream) = made.object(content), let stream else { return nil }
         var numbers: [Int: PDFNode] = [:]
-        var form: [(String, PDFNode)] = [("/Type", .raw("/XObject")), ("/Subtype", .raw("/Form")),
+        let look = PDFNode.dict([("/Family", .raw("/\(style.family.rawValue)")), ("/Bold", .raw("\(style.bold)")), ("/Italic", .raw("\(style.italic)"))])
+        var form: [(String, PDFNode)] = [("/Type", .raw("/XObject")), ("/Subtype", .raw("/Form")), ("/PDFStudio", look),
                                          ("/BBox", .array([-Self.size, -Self.size, width + Self.size, 2.5 * Self.size].map { .raw(String(Int($0.rounded(.up)))) }))]
         if let r = node["/Resources"] { form.append(("/Resources", file.take(r, from: made, &numbers))) }
         for key in ["/Filter", "/DecodeParms"] { if let v = dict[key] { form.append((key, file.take(v, from: made, &numbers))) } }

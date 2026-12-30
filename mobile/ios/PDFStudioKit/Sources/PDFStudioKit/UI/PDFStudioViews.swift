@@ -100,7 +100,7 @@ struct StudioCanvas: UIViewRepresentable {
     let controller: EditorController
     var requestText: (String, String, @escaping (String?) -> Void) -> Void
     var onToolFinished: () -> Void
-    var onEditLine: (Int, EditableLine) -> Void
+    var onEditText: (Int, EditableBlock, EditableLine) -> Void
 
     func makeUIView(context: Context) -> StudioPDFView {
         let v = StudioPDFView()
@@ -129,7 +129,7 @@ struct StudioCanvas: UIViewRepresentable {
         v.measureScale = measureScale
         v.requestText = requestText
         v.onToolFinished = onToolFinished
-        v.onEditLine = onEditLine
+        v.onEditText = onEditText
     }
 }
 
@@ -192,8 +192,8 @@ struct EditorContent: View {
     @State private var notice: String?
     @State private var failure: String?
     @State private var askOwner = false
-    @State private var lineEdit: LineEdit?
-    @State private var signedEdit: LineEdit?
+    @State private var textEdit: TextEdit?
+    @State private var signedEdit: TextEdit?
     @State private var showPeople = false
 
     /// Everyone has the same file open, so the file itself can't change while it is shared.
@@ -219,6 +219,8 @@ struct EditorContent: View {
             if showThumbnails { thumbnails }
             if !document.isLocked { bottomBar }
         }
+        .onChange(of: busy) { _, text in announce(text) }
+        .onChange(of: notice) { _, text in announce(text) }
     }
 
     private var canvas: some View {
@@ -226,7 +228,7 @@ struct EditorContent: View {
             StudioCanvas(document: document, tool: tool, style: style, author: author, signature: signature,
                          measureScale: measureScale, controller: controller, requestText: { title, initial, done in
                              textPrompt = TextPrompt(title: title, text: initial, done: done)
-                         }, onToolFinished: { tool = .select }, onEditLine: editLine)
+                         }, onToolFinished: { tool = .select }, onEditText: editText)
                 .ignoresSafeArea(edges: .bottom)
             if tool.isTextMarkup {
                 hintPill(controller.hasTextSelection ? nil : "Select text, then tap \(tool.title)") {
@@ -236,15 +238,21 @@ struct EditorContent: View {
             if tool.placesPoints { measurePill }
             if tool == .distance { notePill("Drag between two points to measure") }
             if tool == .editText, busy == nil, notice == nil {
-                notePill(controller.hasEditableText ? "Tap a line to change its text." : "There is no text to edit on this page. The text of a scan is part of the picture.")
+                notePill(controller.hasEditableText ? "Tap a paragraph or line to change its text." : "There is no text to edit on this page. The text of a scan is part of the picture.")
             }
             if redacting { redactionHint }
             if let busy {
                 ProgressView(busy).padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.top, 80)
             } else if let notice {
                 notePill(notice).onTapGesture { self.notice = nil }
+                    .accessibilityAddTraits(.isButton).accessibilityHint("Closes this message")
             }
         }
+    }
+
+    /// Messages over the page come and go by themselves, so VoiceOver has to be told.
+    private func announce(_ text: String?) {
+        if let text { UIAccessibility.post(notification: .announcement, argument: text) }
     }
 
     private var redacting: Bool {
@@ -339,15 +347,16 @@ struct EditorContent: View {
 
     private func withDialogs(_ view: some View) -> some View {
         view
-        .sheet(item: $lineEdit) { edit in
-            LineSheet(document: document, edit: edit) { result in
-                notice = [result.substitute.map { "The PDF's own font lacks some of these characters, so part of the line is in \($0)." },
-                          result.narrowed < 1 ? "The line was made narrower to fit." : nil].compactMap { $0 }.joined(separator: " ")
-                if notice?.isEmpty == true { notice = nil }
+        .sheet(item: $textEdit) { edit in
+            TextEditSheet(document: document, edit: edit) { result, restyled in
+                // another font was asked for with a change of the look
+                if let font = result.substitute, !restyled {
+                    notice = "The PDF's own font lacks some of these characters, so part of the text is in \(font)."
+                } else { notice = result.narrowed < 1 ? "The text was made narrower to fit." : nil }
             }
         }
         .alert("Change signed document?", isPresented: Binding(get: { signedEdit != nil }, set: { if !$0 { signedEdit = nil } }), presenting: signedEdit) { edit in
-            Button("Continue") { lineEdit = edit }
+            Button("Continue") { textEdit = edit }
             Button("Cancel", role: .cancel) {}
         } message: { _ in Text("This document is digitally signed. Changing its text makes the signature invalid.") }
         .sheet(item: $share) { item in ActivityView(items: [item.url]) }
@@ -479,11 +488,11 @@ struct EditorContent: View {
                         .font(.footnote).accessibilityLabel("Measurement scale \(measureScale.summary)")
                 }
                 if [.ink, .rect, .ellipse, .line, .arrow, .distance, .perimeter, .area].contains(tool) {
-                    Stepper(value: $style.strokeWidth, in: 0.5...12, step: 0.5) { Text("\(style.strokeWidth, specifier: "%.1f")").font(.footnote.monospacedDigit()) }
+                    Stepper(value: $style.strokeWidth, in: 0.5...12, step: 0.5) { Text("\(style.strokeWidth, specifier: "%.1f")").font(.footnote.monospacedDigit()).accessibilityLabel("Line width") }
                         .fixedSize()
                 }
             }
-            .padding(.horizontal, 16) }
+            .padding(.horizontal, 16).padding(.vertical, 4) } // room for the ring round the chosen colour
         }
         .padding(.vertical, 8)
         .background(.bar)
@@ -491,9 +500,9 @@ struct EditorContent: View {
 
     private func selectionBar(_ a: Annotation) -> some View {
         HStack {
-            Text(a.kind.rawValue.capitalized).font(.footnote.bold())
+            Text(a.kind.title).font(.footnote.bold())
             if a.kind.isMeasurement { Text(Measure.label(a)).font(.footnote.monospacedDigit()) }
-            Text("p.\(a.page + 1) · \(a.author)").font(.footnote).foregroundStyle(.secondary)
+            Text("p.\(a.page + 1) · \(a.author)").accessibilityLabel("Page \(a.page + 1), \(a.author)").font(.footnote).foregroundStyle(.secondary)
             Spacer()
             Button("Comment") {
                 textPrompt = TextPrompt(title: "Comment", text: a.comment ?? "") { t in
@@ -595,15 +604,15 @@ struct EditorContent: View {
         }
     }
 
-    private func editLine(_ page: Int, _ line: EditableLine) {
-        notice = switch line.locked {
+    private func editText(_ page: Int, _ block: EditableBlock, _ line: EditableLine) {
+        notice = switch block.locked {
         case .rightToLeft: "Right-to-left text can't be edited yet."
         case .unreadable: "This text can't be edited, because the PDF doesn't say which letters it shows."
         case nil: nil
         }
-        guard line.locked == nil else { return }
-        let edit = LineEdit(page: page, line: line)
-        if document.keepsSignatures { signedEdit = edit } else { lineEdit = edit }
+        guard block.locked == nil else { return }
+        let edit = TextEdit(page: page, block: block, line: line)
+        if document.keepsSignatures { signedEdit = edit } else { textEdit = edit }
     }
 
     private func choose(_ t: StudioTool) {
@@ -721,74 +730,6 @@ struct TextPrompt {
     var done: (String?) -> Void
 }
 
-struct LineEdit: Identifiable {
-    let id = UUID()
-    let page: Int
-    let line: EditableLine
-}
-
-/// Changes or removes one line of the page's own text.
-struct LineSheet: View {
-    let document: StudioDocument
-    let edit: LineEdit
-    let onSaved: (TextEditResult) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var text: String
-    @State private var saving = false
-    @State private var problem: String?
-    @FocusState private var focused: Bool
-
-    init(document: StudioDocument, edit: LineEdit, onSaved: @escaping (TextEditResult) -> Void) {
-        self.document = document
-        self.edit = edit
-        self.onSaved = onSaved
-        _text = State(initialValue: edit.line.text)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField("Text of the line", text: $text)
-                        .focused($focused).submitLabel(.done).onSubmit { save(text) }
-                        .autocorrectionDisabled().accessibilityLabel("Text of the line")
-                } footer: {
-                    if let problem { Text(problem).foregroundStyle(.red) } else if saving { Text("Saving…") }
-                }
-                Section { Button("Delete line", role: .destructive) { save("") } }
-            }
-            .disabled(saving)
-            .navigationTitle("Edit text")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
-                ToolbarItem(placement: .confirmationAction) { Button("Save text") { save(text) }.disabled(saving || text == edit.line.text) }
-            }
-            .onAppear { focused = true }
-        }
-        .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(saving)
-    }
-
-    private func save(_ next: String) {
-        guard !saving else { return }
-        guard next != edit.line.text else { dismiss(); return }
-        saving = true
-        problem = nil
-        Task {
-            do {
-                let result = try await document.replaceText(page: edit.page, line: edit.line, with: next)
-                dismiss()
-                onSaved(result)
-            } catch {
-                problem = error.localizedDescription
-                UIAccessibility.post(notification: .announcement, argument: error.localizedDescription)
-            }
-            saving = false
-        }
-    }
-}
-
 struct Comparison: Identifiable {
     let id = UUID()
     let other: StudioDocument
@@ -810,7 +751,7 @@ struct ThumbnailStrip: UIViewRepresentable {
     func makeUIView(context: Context) -> PDFThumbnailView {
         let v = PDFThumbnailView()
         v.layoutMode = .horizontal
-        v.thumbnailSize = CGSize(width: 56, height: 76)
+        v.thumbnailSize = CGSize(width: 44, height: 60) // the current page is drawn half as large again
         v.backgroundColor = .secondarySystemBackground
         v.pdfView = pdfView
         return v
@@ -846,8 +787,9 @@ struct SearchSheet: View {
             .onChange(of: query) { _, q in
                 results = q.count < 2 ? [] : document.pdf.findString(q, withOptions: [.caseInsensitive, .diacriticInsensitive])
                 pdfView?.highlightedSelections = results
+                if q.count >= 2 { UIAccessibility.post(notification: .announcement, argument: "\(results.count) results") }
             }
-            .navigationTitle("\(results.count) results")
+            .navigationTitle(query.count < 2 ? "Search" : "\(results.count) results")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
@@ -873,8 +815,8 @@ struct CommentsSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Circle().fill(Color(uiColor: UIColor(hex: a.color))).frame(width: 10, height: 10)
-                            Text(a.kind.rawValue.capitalized).bold()
-                            Text("p.\(a.page + 1) · \(a.author)").font(.caption).foregroundStyle(.secondary)
+                            Text(a.kind.title).bold()
+                            Text("p.\(a.page + 1) · \(a.author)").accessibilityLabel("Page \(a.page + 1), \(a.author)").font(.caption).foregroundStyle(.secondary)
                             Spacer()
                             Button { go(a) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.borderless).accessibilityLabel("Go to page \(a.page + 1)")
                         }
