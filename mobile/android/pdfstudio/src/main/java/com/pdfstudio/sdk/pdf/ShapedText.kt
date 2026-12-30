@@ -18,6 +18,7 @@ import com.tom_roush.pdfbox.cos.COSStream
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.multipdf.LayerUtility
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.graphics.form.PDFormXObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -84,6 +85,8 @@ internal object ShapedText {
         }
     }
 
+    private const val REACH = 100_000f
+
     /** One word for the text of a page (see [WordDrawer]), in the fonts of the device. */
     fun word(doc: PDDocument, word: String, family: FontFamilyKind, bold: Boolean, italic: Boolean, color: String): WordDrawer.Word {
         val size = WordDrawer.SIZE.toFloat()
@@ -109,6 +112,8 @@ internal object ShapedText {
         PDDocument.load(ByteArrayInputStream(bytes.toByteArray()), MemoryUsageSetting.setupMainMemoryOnly()).use { made ->
             val form = LayerUtility(doc).importPageAsForm(made, 0)
             form.resources?.let { res -> res.fontNames.forEach { n -> (res.cosObject.getCOSDictionary(COSName.FONT)?.getDictionaryObject(n) as? COSDictionary)?.let(::plainIdeographs) } }
+            // a later edit can move the word far along its line, or make it larger: its glyphs must not be cut off then
+            form.bBox = PDRectangle(-REACH, -REACH, 2 * REACH, 2 * REACH)
             form.setMatrix(AffineTransform.getTranslateInstance(-left.toDouble(), -(height.toInt() - above).toDouble()))
             return WordDrawer.Word(form.cosObject, advance.toDouble(), "the system font")
         }
