@@ -59,7 +59,7 @@
 
 ```json
 {
-  "ok": true, "version": "0.7.0",
+  "ok": true, "version": "0.8.0",
   "features": { "convert": true, "ocr": true, "redact": true, "sign": true, "verify": true, "optimize": true, "extract": true, "share": false },
   "shareDays": 7,
   "ocrLanguages": ["afr", "…", "eng", "hin", "…"],
