@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platforms: web, iOS, Android](https://img.shields.io/badge/platforms-web%20%7C%20iOS%20%7C%20Android-lightgrey)
 
-An open-source PDF viewer and editor you can embed in your own apps — **web, iOS and Android** — plus an
+An open-source PDF viewer and editor you can embed in your own apps on **web, iOS and Android**, plus an
 optional server for Office files, OCR, redaction and digital signatures.
 
 It is a free, licence-key-free alternative to commercial SDKs such as Apryse / PDFTron, built only from
@@ -15,29 +15,49 @@ permissively licensed parts: [PDF.js](https://github.com/mozilla/pdf.js) (Apache
 [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) (Apache-2.0). It reads and writes XFDF the way
 Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app keep opening.
 
-**[Try the live demo →](https://nandkishormewara.github.io/pdf-studio/)** It runs entirely in your browser: your files never leave your device.
+**[Try the live demo →](https://nandkishormewara.github.io/pdf-studio/)** It runs in your browser, and your files never leave your device.
 
-![PDF Studio web app: opening a PDF, then adding a highlight, underline, rectangle, ink, arrow and a text comment, and opening the comments panel](docs/images/demo.gif)
+![PDF Studio web app: highlighting a sentence, adding words to a paragraph of the PDF, drawing a form field and opening the comments panel](docs/images/demo.gif)
+
+Things to try with the sample document: highlight a sentence, change a paragraph, draw a form field, compare two PDFs. Office
+files, OCR, redaction, digital signatures and live sharing need the server, so they are off in the demo.
 
 ## What it does
 
 - **View and search:** continuous scroll, zoom, thumbnails, outline, dark mode, links, regex / whole-word search.
+- **Edit text:** correct the text already in a PDF, whole paragraphs or single lines. The words wrap again, and the size, font
+  and colour can be changed. Hindi, Arabic, Urdu and Hebrew text too.
 - **Annotate:** highlight, underline, strikeout, squiggly, text boxes, notes, ink, shapes, arrows, clouds,
-  stamps and signatures, with comments, replies and review status.
-- **Measure:** distance, perimeter and area, with scale and calibration.
-- **Forms:** build a form in any PDF (web), fill all common field types, import/export JSON, flatten.
+  stamps and signatures, with comments, replies and review status. Text in any script stays searchable in saved files.
+- **Forms:** build a form in any PDF, fill all common field types, import/export JSON, flatten.
 - **Pages:** rotate, delete, reorder by drag, insert blank, merge PDFs, images to pages, extract pages.
+- **Compare:** two versions of a PDF, by their text or laid on top of each other.
+- **Extract:** text, tables (to Excel or CSV), images and fonts.
+- **Measure:** distance, perimeter and area, with scale and calibration.
 - **Save and exchange:** PDF with **editable** annotations (Acrobat- and Chrome-compatible) or flattened,
   print, XFDF (incl. Apryse `<add>/<modify>/<delete>` commands) and JSON.
-- **Any script:** text in annotations stays searchable in saved files, from Hindi and Arabic to Chinese and emoji.
-- **Protected and signed PDFs:** copies keep their passwords; comments and form entries keep a signature valid.
-- **Extract:** text, tables (to Excel or CSV), images and fonts.
-- **Edit text:** correct the text already in a PDF, whole paragraphs or single lines, on the web, iOS and Android.
-- **Compare:** two versions of a PDF, by their text or laid on top of each other.
-- **Work together:** share a document from the web app, and several people can mark it up at the same time on the web, iOS and
-  Android (needs the server).
-- **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction (web, iOS and Android),
-  PAdES sign and verify.
+- **Protected and signed PDFs:** copies keep their passwords. Comments and form entries keep a signature valid.
+- **Work together:** several people can mark up one document at the same time.
+- **Accessibility and languages:** the web app passes an automated accessibility audit, and the mobile viewers
+  give page text and marks to VoiceOver and TalkBack. The web app is available in 23 languages. The translations
+  still need a check by [native speakers](https://github.com/nandkishormewara/pdf-studio/issues/14).
+- **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction, PAdES sign and verify.
+
+### On each platform
+
+| | Web | iOS | Android |
+|---|---|---|---|
+| View, search, annotate, organise pages | ✅ | ✅ | ✅ |
+| Edit text, also right-to-left | ✅ | ✅ | ✅ |
+| Fill in forms | ✅ | ✅ | ✅ |
+| Build forms | ✅ | — | — |
+| Compare two PDFs | ✅ | ✅ | ✅ |
+| Extract text | ✅ | ✅ | ✅ |
+| Extract tables, images and fonts | ✅ | — | — |
+| OCR, redaction, digital signatures | server | server | server |
+| Live collaboration | server | server, join only | server, join only |
+
+The full list, with limits, is in [docs/product-and-features.md](docs/product-and-features.md).
 
 ## Repository layout
 

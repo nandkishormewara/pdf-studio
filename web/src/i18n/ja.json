@@ -442,7 +442,7 @@
   "Valid; the document was changed after this signature": "有効です。この署名の後に文書が変更されています",
   "Value of this button": "このボタンの値",
   "Verify signatures": "署名を検証",
-  "View, search, annotate, measure, fill forms, organise pages and sign. Everything runs in your browser. Files never leave your device.": "表示、検索、注釈、計測、フォーム入力、ページの整理、署名ができます。すべての処理はブラウザー内で行われます。ファイルがデバイスの外に送られることはありません。",
+  "View, search, annotate, edit text, measure, fill forms, organise pages and sign. Everything runs in your browser. Files never leave your device.": "表示、検索、注釈、テキストの編集、計測、フォーム入力、ページの整理、署名ができます。すべての処理はブラウザー内で行われます。ファイルがデバイスの外に送られることはありません。",
   "Viewing link": "閲覧用リンク",
   "Visible box, bottom-right of page {n}": "枠を表示 (ページ {n} の右下)",
   "Whole word": "単語全体に一致",
