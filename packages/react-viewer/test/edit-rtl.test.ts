@@ -235,7 +235,7 @@ describe('the shared right-to-left cases', () => {
     const next = (k: number) => { seed = Math.imul(seed, 48271) & 0x7fffffff; return (seed >> 8) % k; };
     const orders = [];
     while (orders.length < 250 + NUMBERS.length) {
-      const typed = NUMBERS[orders.length] ?? Array.from({ length: 2 + next(6) }, () => words[next(words.length)]).join(' ');
+      const typed: string = NUMBERS[orders.length] ?? Array.from({ length: 2 + next(6) }, () => words[next(words.length)]).join(' ');
       if (!/[\u0590-\u06ff]/.test(typed)) continue;
       const c = Array.from(typed), b = bidiLevels(c.map((x) => x.codePointAt(0)!)), shown = visual(b.levels, b.base).map((i) => c[i]);
       const found = readingOrderOf(shown.map((t, i) => ({ text: t, pos: i, end: i + 1 })));
