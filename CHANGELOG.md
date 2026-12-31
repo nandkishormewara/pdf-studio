@@ -4,6 +4,8 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+- The Android library is on Maven Central from version 1.9.0: `io.github.nandkishormewara:pdfstudio`.
+
 ## 1.9.0 (2026-12-31)
 
 The React package and the server are the same as in 1.8.0.
