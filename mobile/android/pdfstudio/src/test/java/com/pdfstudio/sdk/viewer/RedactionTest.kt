@@ -46,7 +46,6 @@ class RedactionTest {
 
     @Test fun words() {
         assertEquals("Report-redacted.pdf", Redaction.fileName("Report.PDF")); assertEquals("Contract-redacted.pdf", Redaction.fileName("Contract"))
-        assertEquals("1 redaction", Redaction.count(1)); assertEquals("3 redactions", Redaction.count(3))
         assertEquals("Redacted 1 area on 1 page. Tap Save to keep the redacted copy.",
             Redaction.describe(PdfStudioServer.RedactReport(listOf(0), 1, 0, emptyList(), emptyList())))
         assertEquals("Redacted 3 areas on 2 pages. 1 overlapping mark or form field removed. Hidden information cleaned: document info, JavaScript. Tap Save to keep the redacted copy.",

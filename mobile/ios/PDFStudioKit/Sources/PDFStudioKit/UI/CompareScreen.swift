@@ -32,27 +32,28 @@ public struct PDFStudioCompareView: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("How to compare", selection: $overlay) {
-                    Text("Text").tag(false)
-                    Text("Overlay").tag(true)
+                Picker(tr("How to compare"), selection: $overlay) {
+                    Text(tr("Text")).tag(false)
+                    Text(tr("Overlay")).tag(true)
                 }
                 .pickerStyle(.segmented).padding(.horizontal, 16).padding(.vertical, 8)
                 if second.isLocked || first.isLocked { Spacer() }
                 else if overlay { CompareOverlay(before: before, after: after).id(swapped) }
                 else { textMode }
             }
-            .navigationTitle("Compare PDFs").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(tr("Compare PDFs")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Menu {
-                        Button("Swap before and after", systemImage: "arrow.left.arrow.right") { swapped.toggle() }
-                        Toggle("Ignore capital letters", isOn: $ignoreCase)
-                    } label: { Label("Options", systemImage: "ellipsis.circle") }
+                        Button(tr("Swap before and after"), systemImage: "arrow.left.arrow.right") { swapped.toggle() }
+                        Toggle(tr("Ignore capital letters"), isOn: $ignoreCase)
+                    } label: { Label(tr("Options"), systemImage: "ellipsis.circle") }
                 }
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } }
             }
             .pdfPasswordPrompt(second)
         }
+        .viewerLanguage()
         .task(id: second.isLocked) { await readText() }
         .task(id: Input(ready: texts != nil, swapped: swapped, ignoreCase: ignoreCase)) { await compare() }
     }
@@ -109,9 +110,9 @@ public struct PDFStudioCompareView: View {
                 VStack(spacing: 0) {
                     list.frame(height: g.size.height * 0.38)
                     Divider()
-                    Picker("Document", selection: $showsAfter) {
-                        Text("Before").tag(false)
-                        Text("After").tag(true)
+                    Picker(tr("Document"), selection: $showsAfter) {
+                        Text(tr("Before")).tag(false)
+                        Text(tr("After")).tag(true)
                     }
                     .pickerStyle(.segmented).padding(.horizontal, 16).padding(.top, 8)
                     column(isAfter: showsAfter)
@@ -140,16 +141,16 @@ public struct PDFStudioCompareView: View {
                 VStack(spacing: 0) {
                     HStack {
                         VStack(alignment: .leading) {
-                            Text(changes.isEmpty ? "No changes in the text" : changes.count == 1 ? "1 change" : "\(changes.count) changes").font(.headline)
-                            if !changes.isEmpty { Text("\(result.added) words added, \(result.removed) removed").font(.footnote).foregroundStyle(.secondary) }
+                            Text(changes.isEmpty ? tr("No changes in the text") : changes.count == 1 ? tr("1 change") : tr("{n} changes", ["n": changes.count])).font(.headline)
+                            if !changes.isEmpty { Text(tr("{added} words added, {removed} removed", ["added": result.added, "removed": result.removed])).font(.footnote).foregroundStyle(.secondary) }
                         }
                         .accessibilityElement(children: .combine)
                         Spacer()
                         if changes.count > 1 {
                             Button { choose((active + changes.count - 1) % changes.count) } label: { Image(systemName: "chevron.up").frame(width: 36, height: 36) }
-                                .accessibilityLabel("Previous change")
+                                .accessibilityLabel(tr("Previous change"))
                             Button { choose((active + 1) % changes.count) } label: { Image(systemName: "chevron.down").frame(width: 36, height: 36) }
-                                .accessibilityLabel("Next change")
+                                .accessibilityLabel(tr("Next change"))
                         }
                     }
                     .padding(.horizontal, 16).padding(.bottom, 4)
@@ -165,7 +166,7 @@ public struct PDFStudioCompareView: View {
             } else {
                 let total = first.pageCount + second.pageCount
                 ProgressView(value: Double(min(read, total)), total: Double(max(total, 1))) {
-                    Text(texts == nil ? "Reading page \(min(read + 1, total)) of \(total)…" : "Comparing…").font(.footnote)
+                    Text(texts == nil ? tr("Reading page {done} of {total}…", ["done": min(read + 1, total), "total": total]) : tr("Comparing…")).font(.footnote)
                 }
                 .padding(24).frame(maxHeight: .infinity)
             }
@@ -176,12 +177,12 @@ public struct PDFStudioCompareView: View {
         Button { choose(i) } label: {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(c.kind == .added ? "Added" : c.kind == .removed ? "Removed" : "Changed").font(.footnote.bold())
+                    Text(c.kind == .added ? tr("Added") : c.kind == .removed ? tr("Removed") : tr("Changed")).font(.footnote.bold())
                     Spacer()
-                    Text("Page \((c.after.marks.isEmpty ? c.before : c.after).page + 1)").font(.footnote).foregroundStyle(.secondary)
+                    Text(tr("Page {n}", ["n": (c.after.marks.isEmpty ? c.before : c.after).page + 1])).font(.footnote).foregroundStyle(.secondary)
                 }
-                if !c.before.text.isEmpty { part(c.before.text, isAfter: false).accessibilityLabel("Before: \(c.before.text)") }
-                if !c.after.text.isEmpty { part(c.after.text, isAfter: true).accessibilityLabel("After: \(c.after.text)") }
+                if !c.before.text.isEmpty { part(c.before.text, isAfter: false).accessibilityLabel(tr("Before: {text}", ["text": c.before.text])) }
+                if !c.after.text.isEmpty { part(c.after.text, isAfter: true).accessibilityLabel(tr("After: {text}", ["text": c.after.text])) }
             }
             .foregroundStyle(Color.primary)
         }
@@ -197,9 +198,10 @@ public struct PDFStudioCompareView: View {
     private func notes(_ r: TextCompare.Result) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach([(before.name, r.noTextBefore), (after.name, r.noTextAfter)].filter { !$0.1.isEmpty }, id: \.0) { name, pages in
-                Label("\"\(name)\" has no text on page(s) \(pages.prefix(8).map { String($0 + 1) }.joined(separator: ", "))\(pages.count > 8 ? "…" : ""), so they were not compared. Use Overlay, or recognise their text first.", systemImage: "exclamationmark.triangle")
+                Label(tr("\"{name}\" has no text on page(s) {pages}, so they were not compared. Use Overlay, or recognise their text first.",
+                         ["name": name, "pages": pages.prefix(8).map { String($0 + 1) }.joined(separator: ", ") + (pages.count > 8 ? "…" : "")]), systemImage: "exclamationmark.triangle")
             }
-            Text("Compares the text of the pages. Annotations, form entries and pictures are not compared.")
+            Text(tr("Compares the text of the pages. Annotations, form entries and pictures are not compared."))
         }
         .font(.footnote)
     }
@@ -209,7 +211,7 @@ private struct CompareTag: View {
     let isAfter: Bool
     static func color(_ isAfter: Bool) -> Color { Color(uiColor: UIColor(hex: isAfter ? "#1455d9" : "#d6202b")) }
     var body: some View {
-        Text(isAfter ? "After" : "Before").font(.footnote.bold()).foregroundStyle(.white)
+        Text(isAfter ? tr("After") : tr("Before")).font(.footnote.bold()).foregroundStyle(.white)
             .padding(.horizontal, 10).padding(.vertical, 3).background(Self.color(isAfter), in: Capsule())
     }
 }
@@ -228,19 +230,19 @@ private struct CompareOverlay: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack {
-                Button { step(-1) } label: { Image(systemName: "chevron.left").frame(width: 36, height: 36) }
-                    .accessibilityLabel("Previous page").disabled(pages.before == 0 && pages.after == 0)
+                Button { step(-1) } label: { Image(systemName: "chevron.backward").frame(width: 36, height: 36) }
+                    .accessibilityLabel(tr("Previous page")).disabled(pages.before == 0 && pages.after == 0)
                 Spacer()
                 picker(isAfter: false, before, $pages.before)
                 picker(isAfter: true, after, $pages.after)
                 Spacer()
-                Button { step(1) } label: { Image(systemName: "chevron.right").frame(width: 36, height: 36) }
-                    .accessibilityLabel("Next page").disabled(pages.before == before.pageCount - 1 && pages.after == after.pageCount - 1)
+                Button { step(1) } label: { Image(systemName: "chevron.forward").frame(width: 36, height: 36) }
+                    .accessibilityLabel(tr("Next page")).disabled(pages.before == before.pageCount - 1 && pages.after == after.pageCount - 1)
             }
             .padding(.horizontal, 12)
-            Text(shown.map { $0.differs ? "Red was removed, blue was added." : "These two pages look the same." } ?? "Comparing…")
+            Text(shown.map { $0.differs ? tr("Red was removed, blue was added.") : tr("These two pages look the same.") } ?? tr("Comparing…"))
                 .font(.footnote).foregroundStyle(.secondary)
-            ZoomedImage(image: shown?.image).accessibilityLabel("Both pages on top of each other")
+            ZoomedImage(image: shown?.image).accessibilityLabel(tr("Both pages on top of each other"))
         }
         .task(id: pages) {
             shown = nil
@@ -255,7 +257,7 @@ private struct CompareOverlay: View {
     private func picker(isAfter: Bool, _ doc: StudioDocument, _ page: Binding<Int>) -> some View {
         HStack(spacing: 0) {
             CompareTag(isAfter: isAfter)
-            Picker(isAfter ? "Page of the second PDF" : "Page of the first PDF", selection: page) {
+            Picker(isAfter ? tr("Page of the second PDF") : tr("Page of the first PDF"), selection: page) {
                 ForEach(0..<doc.pageCount, id: \.self) { Text("\($0 + 1)").tag($0) }
             }
         }
@@ -332,8 +334,9 @@ private struct ZoomedImage: UIViewRepresentable {
             delegate = self
             maximumZoomScale = 6
             picture.isAccessibilityElement = true
-            picture.accessibilityLabel = "Both pages on top of each other"
+            picture.accessibilityLabel = tr("Both pages on top of each other")
             addSubview(picture)
+            traitOverrides.layoutDirection = .leftToRight
         }
         required init?(coder: NSCoder) { nil }
         func viewForZooming(in scrollView: UIScrollView) -> UIView? { picture }
@@ -399,11 +402,12 @@ final class ComparePagesView: UIScrollView, UIScrollViewDelegate {
         maximumZoomScale = 5
         backgroundColor = .secondarySystemBackground
         addSubview(content)
+        traitOverrides.layoutDirection = .leftToRight // the frames below are page coordinates
         pages = sizes.indices.map { i in
             let p = Page()
             p.backgroundColor = .white
             p.isAccessibilityElement = true
-            p.accessibilityLabel = "Page \(i + 1)"
+            p.accessibilityLabel = tr("Page {n}", ["n": i + 1])
             p.addSubview(p.picture)
             content.addSubview(p)
             return p

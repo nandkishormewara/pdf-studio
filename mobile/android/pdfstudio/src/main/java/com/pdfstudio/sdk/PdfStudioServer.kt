@@ -1,6 +1,8 @@
 package com.pdfstudio.sdk
 
 import com.pdfstudio.sdk.sharing.SharedDocumentLink
+import com.pdfstudio.sdk.viewer.UserText
+import com.pdfstudio.sdk.viewer.trKey
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -18,7 +20,13 @@ import java.net.URL
 import java.util.UUID
 
 /** An error answer from the server ([status] is its HTTP code), or a server that can't be reached. */
-class PdfStudioServerException(message: String, val status: Int? = null) : IOException(message)
+class PdfStudioServerException(message: String, val status: Int? = null) : IOException(message) {
+    /** The message with its values apart, to show it translated. */
+    @Transient internal var text: UserText? = null
+        private set
+
+    internal constructor(text: UserText, status: Int? = null) : this(text.toString(), status) { this.text = text }
+}
 
 /**
  * Client for the PDF Studio processing server (`server/`), the counterpart of the web SDK's `PdfServer`. Calls block: use a
@@ -52,7 +60,7 @@ class PdfStudioServer(baseUrl: String) {
             val f = o["features"] as JsonObject
             Health(o["version"]?.jsonPrimitive?.contentOrNull.orEmpty(), f["convert"]?.jsonPrimitive?.booleanOrNull ?: false, f["ocr"]?.jsonPrimitive?.booleanOrNull ?: false,
                 (o["ocrLanguages"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }, f["sign"]?.jsonPrimitive?.booleanOrNull ?: false)
-        }.getOrElse { throw PdfStudioServerException("Not a PDF Studio server: $base") }
+        }.getOrElse { throw PdfStudioServerException(UserText(trKey("Not a PDF Studio server: {server}"), "server" to base)) }
     }
 
     /** `POST /convert`: an Office document as a PDF. */
@@ -119,7 +127,7 @@ class PdfStudioServer(baseUrl: String) {
     /** `POST /verify`: what the server found out about each signature of [source]; empty when it has none. */
     fun verify(source: File): List<SignatureCheck> {
         val text = send("verify", source, "doc.pdf", "application/pdf", emptyMap(), 120_000) { c -> c.inputStream.use { it.readBytes().decodeToString() } }
-        return runCatching { SignatureCheck.list(Json.parseToJsonElement(text)) }.getOrElse { throw PdfStudioServerException("Unexpected answer from the server.") }
+        return runCatching { SignatureCheck.list(Json.parseToJsonElement(text)) }.getOrElse { throw PdfStudioServerException(trKey("Unexpected answer from the server.")) }
     }
 
     /** `GET /shared/{id}/file`: writes the PDF of a shared document to [output] and returns its name. */
@@ -159,7 +167,7 @@ class PdfStudioServer(baseUrl: String) {
     private fun saved(c: HttpURLConnection, output: File, valid: (File) -> Boolean = { PdfStudio.isValidPdf(it) }): JsonObject? {
         output.absoluteFile.parentFile?.mkdirs()
         c.inputStream.use { input -> FileOutputStream(output).use { input.copyTo(it) } }
-        if (!valid(output)) { output.delete(); throw PdfStudioServerException("The server did not return a PDF.") }
+        if (!valid(output)) { output.delete(); throw PdfStudioServerException(trKey("The server did not return a PDF.")) }
         return c.getHeaderField("X-PDFStudio-Report")?.let { h ->
             runCatching { Json.parseToJsonElement(android.util.Base64.decode(h, android.util.Base64.DEFAULT).decodeToString()) as JsonObject }.getOrNull()
         }
@@ -172,11 +180,11 @@ class PdfStudioServer(baseUrl: String) {
             val status = try {
                 send?.let { s -> conn.outputStream.use(s) }
                 conn.responseCode
-            } catch (e: IOException) { throw PdfStudioServerException("Can't reach the PDF Studio server at $base. Is it running?") }
+            } catch (e: IOException) { throw PdfStudioServerException(UserText(trKey("Can't reach the PDF Studio server at {server}. Is it running?"), "server" to base)) }
             if (status !in 200..299) {
                 val body = runCatching { conn.errorStream?.use { it.readBytes().decodeToString() } }.getOrNull().orEmpty()
                 val said = runCatching { (Json.parseToJsonElement(body) as JsonObject).let { it["error"] ?: it["detail"] }?.jsonPrimitive?.contentOrNull }.getOrNull()
-                throw PdfStudioServerException(said ?: "Server error $status", status)
+                throw if (said != null) PdfStudioServerException(said, status) else PdfStudioServerException(UserText(trKey("Server error {status}"), "status" to status), status)
             }
             return read(conn)
         } finally { conn.disconnect() }

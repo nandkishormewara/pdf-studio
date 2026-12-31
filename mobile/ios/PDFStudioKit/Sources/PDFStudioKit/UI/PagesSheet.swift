@@ -34,35 +34,35 @@ struct PagesSheet: View {
                 }
             }
             .environment(\.editMode, $editMode)
-            .navigationTitle(editMode.isEditing && !selected.isEmpty ? "\(selected.count) selected" : "Pages")
+            .navigationTitle(editMode.isEditing && !selected.isEmpty ? tr("{n} selected", ["n": selected.count]) : tr("Pages"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(editMode.isEditing ? "Cancel" : "Select") {
+                    Button(editMode.isEditing ? tr("Cancel") : tr("Select")) {
                         withAnimation { editMode = editMode.isEditing ? .inactive : .active }
                         selection = []
                     }
                 }
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } }
                 ToolbarItemGroup(placement: .bottomBar) {
                     if editMode.isEditing {
                         Button { rotate(selected, clockwise: false) } label: { Image(systemName: "rotate.left") }
-                            .accessibilityLabel("Rotate left").disabled(selected.isEmpty)
+                            .accessibilityLabel(tr("Rotate left")).disabled(selected.isEmpty)
                         Button { rotate(selected, clockwise: true) } label: { Image(systemName: "rotate.right") }
-                            .accessibilityLabel("Rotate right").disabled(selected.isEmpty)
-                        Button("Extract") { extract() }.disabled(selected.isEmpty)
+                            .accessibilityLabel(tr("Rotate right")).disabled(selected.isEmpty)
+                        Button(tr("Extract")) { extract() }.disabled(selected.isEmpty)
                         Button(role: .destructive) { delete(selected) } label: { Image(systemName: "trash") }
-                            .accessibilityLabel("Delete pages").disabled(selected.isEmpty || selected.count == document.pageCount)
+                            .accessibilityLabel(tr("Delete pages")).disabled(selected.isEmpty || selected.count == document.pageCount)
                     } else {
                         Button { document.undo() } label: { Image(systemName: "arrow.uturn.backward") }
-                            .accessibilityLabel("Undo").disabled(!document.canUndo)
+                            .accessibilityLabel(tr("Undo")).disabled(!document.canUndo)
                         Button { document.redo() } label: { Image(systemName: "arrow.uturn.forward") }
-                            .accessibilityLabel("Redo").disabled(!document.canRedo)
+                            .accessibilityLabel(tr("Redo")).disabled(!document.canRedo)
                         Spacer()
                         Menu {
-                            Button("Blank page at the end", systemImage: "doc") { attempt { try document.insertBlankPage(at: document.pageCount) } }
-                            Button("Another PDF at the end…", systemImage: "doc.badge.plus") { importing = true }
-                        } label: { Label("Add pages", systemImage: "plus") }
+                            Button(tr("Blank page at the end"), systemImage: "doc") { attempt { try document.insertBlankPage(at: document.pageCount) } }
+                            Button(tr("Another PDF at the end…"), systemImage: "doc.badge.plus") { importing = true }
+                        } label: { Label(tr("Add pages"), systemImage: "plus") }
                     }
                 }
             }
@@ -74,10 +74,11 @@ struct PagesSheet: View {
                     try document.insertPages(from: Data(contentsOf: url), at: document.pageCount)
                 }
             }
-            .alert("Couldn't change the pages", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
-                Button("OK", role: .cancel) {}
+            .alert(tr("Couldn't change the pages"), isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+                Button(tr("OK"), role: .cancel) {}
             } message: { Text(failure ?? "") }
         }
+        .viewerLanguage()
     }
 
     private func row(_ index: Int, _ page: PDFPage) -> some View {
@@ -85,23 +86,23 @@ struct PagesSheet: View {
             PageThumbnail(page: page, version: document.pagesVersion)
                 .frame(width: 64, height: 84)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Page \(index + 1)")
+                Text(tr("Page {n}", ["n": index + 1]))
                 let marks = document.annotations.filter { $0.page == index }.count
-                if marks > 0 { Text(marks == 1 ? "1 mark" : "\(marks) marks").font(.caption).foregroundStyle(.secondary) }
+                if marks > 0 { Text(marks == 1 ? tr("1 mark") : tr("{n} marks", ["n": marks])).font(.caption).foregroundStyle(.secondary) }
             }
             Spacer()
             if !editMode.isEditing {
                 Menu {
-                    Button("Rotate right", systemImage: "rotate.right") { rotate([index], clockwise: true) }
-                    Button("Rotate left", systemImage: "rotate.left") { rotate([index], clockwise: false) }
-                    Button("Move up", systemImage: "arrow.up") { edit([.move(from: index, to: index - 1)]) }.disabled(index == 0)
-                    Button("Move down", systemImage: "arrow.down") { edit([.move(from: index, to: index + 1)]) }
+                    Button(tr("Rotate right"), systemImage: "rotate.right") { rotate([index], clockwise: true) }
+                    Button(tr("Rotate left"), systemImage: "rotate.left") { rotate([index], clockwise: false) }
+                    Button(tr("Move up"), systemImage: "arrow.up") { edit([.move(from: index, to: index - 1)]) }.disabled(index == 0)
+                    Button(tr("Move down"), systemImage: "arrow.down") { edit([.move(from: index, to: index + 1)]) }
                         .disabled(index == document.pageCount - 1)
-                    Button("Add blank page after", systemImage: "doc") { attempt { try document.insertBlankPage(at: index + 1) } }
+                    Button(tr("Add blank page after"), systemImage: "doc") { attempt { try document.insertBlankPage(at: index + 1) } }
                     Divider()
-                    Button("Delete", systemImage: "trash", role: .destructive) { delete([index]) }.disabled(document.pageCount == 1)
+                    Button(tr("Delete"), systemImage: "trash", role: .destructive) { delete([index]) }.disabled(document.pageCount == 1)
                 } label: { Image(systemName: "ellipsis.circle").font(.title3) }
-                .accessibilityLabel("Actions for page \(index + 1)")
+                .accessibilityLabel(tr("Actions for page {n}", ["n": index + 1]))
             }
         }
         .contentShape(Rectangle())

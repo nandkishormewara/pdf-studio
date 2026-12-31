@@ -20,12 +20,13 @@ struct OutlineSheet: View {
                     .padding(.leading, CGFloat(min(e.level, 6)) * 16)
                 }
                 .disabled(e.page == nil)
-                .accessibilityLabel(e.page.map { "\(e.title), page \($0 + 1)" } ?? e.title)
+                .accessibilityLabel(e.page.map { tr("{name}, page {n}", ["name": e.title, "n": $0 + 1]) } ?? e.title)
             }
-            .navigationTitle("Outline")
+            .navigationTitle(tr("Outline"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } } }
         }
+        .viewerLanguage()
     }
 }
 

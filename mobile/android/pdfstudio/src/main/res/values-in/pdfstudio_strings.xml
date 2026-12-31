@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/i18n/build.mjs -->
+<resources>
+    <string name="pdfstudio_name_has_no_text_on_page_s_pages_so_they_b886" formatted="false">“{name}” tidak memiliki teks di halaman {pages}, jadi halaman itu tidak dibandingkan. Gunakan Tumpuk, atau kenali teksnya terlebih dahulu.</string>
+    <string name="pdfstudio_0_results_ff70" formatted="false">0 hasil</string>
+    <string name="pdfstudio_1_change_27b0" formatted="false">1 perubahan</string>
+    <string name="pdfstudio_1_overlapping_mark_or_form_field_removed_1b83" formatted="false">1 anotasi atau bidang formulir yang tumpang tindih dihapus.</string>
+    <string name="pdfstudio_1_page_saved_as_a_new_pdf_8efd" formatted="false">1 halaman disimpan sebagai PDF baru.</string>
+    <string name="pdfstudio_1_point_863f" formatted="false">1 titik</string>
+    <string name="pdfstudio_2_to_200_7847" formatted="false">2 sampai 200</string>
+    <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">Perubahan tidak dapat dibagikan dan telah diurungkan: {msg}</string>
+    <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">Baris tidak boleh berisi pemisah baris.</string>
+    <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">PDF yang dilindungi kata sandi tidak dapat ditandatangani.</string>
+    <string name="pdfstudio_accepted_a00f" formatted="false">Diterima</string>
+    <string name="pdfstudio_add_9fd7" formatted="false">Tambah</string>
+    <string name="pdfstudio_added_6b02" formatted="false">Ditambahkan</string>
+    <string name="pdfstudio_after_7b68" formatted="false">Sesudah</string>
+    <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">Setelah keluar, dokumen tetap terbuka di sini sebagai salinan Anda sendiri.</string>
+    <string name="pdfstudio_after_text_4fde" formatted="false">Sesudah: {text}</string>
+    <string name="pdfstudio_apply_31e3" formatted="false">Terapkan</string>
+    <string name="pdfstudio_apply_1_redaction_8177" formatted="false">Terapkan 1 sensor?</string>
+    <string name="pdfstudio_apply_1_redaction_c131" formatted="false">Terapkan 1 sensor…</string>
+    <string name="pdfstudio_apply_redactions_236f" formatted="false">Terapkan sensor</string>
+    <string name="pdfstudio_apply_n_redactions_9837" formatted="false">Terapkan {n} sensor?</string>
+    <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">Terapkan {n} sensor…</string>
+    <string name="pdfstudio_area_024d" formatted="false">Luas</string>
+    <string name="pdfstudio_arrow_0580" formatted="false">Panah</string>
+    <string name="pdfstudio_back_7690" formatted="false">Kembali</string>
+    <string name="pdfstudio_before_9bb7" formatted="false">Sebelum</string>
+    <string name="pdfstudio_before_text_e307" formatted="false">Sebelum: {text}</string>
+    <string name="pdfstudio_black_c6cf" formatted="false">Hitam</string>
+    <string name="pdfstudio_blank_page_after_0a57" formatted="false">Halaman kosong setelahnya</string>
+    <string name="pdfstudio_blue_ec7d" formatted="false">Biru</string>
+    <string name="pdfstudio_bold_94fe" formatted="false">Tebal</string>
+    <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">Kedua halaman saling bertumpuk</string>
+    <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">Kanan bawah halaman {n}</string>
+    <string name="pdfstudio_box_512f" formatted="false">Persegi panjang</string>
+    <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">Tidak dapat membuka {uri}</string>
+    <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">Server PDF Studio di {server} tidak dapat dijangkau. Apakah server sedang berjalan?</string>
+    <string name="pdfstudio_cancel_1976" formatted="false">Batal</string>
+    <string name="pdfstudio_change_signed_document_a650" formatted="false">Ubah dokumen yang ditandatangani?</string>
+    <string name="pdfstudio_changed_2a61" formatted="false">Diubah</string>
+    <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">Mengubah halaman, mengedit teks, mengenali teks, dan menerapkan sensor dinonaktifkan selama dokumen dibagikan.</string>
+    <string name="pdfstudio_check_signatures_262a" formatted="false">Periksa tanda tangan…</string>
+    <string name="pdfstudio_checking_signatures_8a8b" formatted="false">Memeriksa tanda tangan…</string>
+    <string name="pdfstudio_close_7d9e" formatted="false">Tutup</string>
+    <string name="pdfstudio_colour_3a9d" formatted="false">Warna</string>
+    <string name="pdfstudio_colour_name_a5ba" formatted="false">Warna: {name}</string>
+    <string name="pdfstudio_comment_44f5" formatted="false">Komentar</string>
+    <string name="pdfstudio_comments_or_markup_d355" formatted="false">Komentar atau markup</string>
+    <string name="pdfstudio_compare_pdfs_f369" formatted="false">Bandingkan PDF</string>
+    <string name="pdfstudio_compare_capital_letters_38ee" formatted="false">Bedakan huruf besar/kecil</string>
+    <string name="pdfstudio_compare_with_another_pdf_0a8c" formatted="false">Bandingkan dengan PDF lain…</string>
+    <string name="pdfstudio_compares_the_text_of_the_pages_annotatio_d372" formatted="false">Membandingkan teks halaman. Anotasi, isian formulir, dan gambar tidak dibandingkan.</string>
+    <string name="pdfstudio_comparing_d753" formatted="false">Membandingkan…</string>
+    <string name="pdfstudio_completed_22a9" formatted="false">Selesai</string>
+    <string name="pdfstudio_connecting_7202" formatted="false">Menghubungkan…</string>
+    <string name="pdfstudio_continue_31fb" formatted="false">Lanjutkan</string>
+    <string name="pdfstudio_copy_e21f" formatted="false">Salin</string>
+    <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">Tidak dapat memuat dokumen ini</string>
+    <string name="pdfstudio_decimals_7467" formatted="false">Angka desimal</string>
+    <string name="pdfstudio_delete_e2d0" formatted="false">Hapus</string>
+    <string name="pdfstudio_delete_line_5f19" formatted="false">Hapus baris</string>
+    <string name="pdfstudio_delete_paragraph_14d3" formatted="false">Hapus paragraf</string>
+    <string name="pdfstudio_distance_b7bd" formatted="false">Jarak</string>
+    <string name="pdfstudio_document_d6bd" formatted="false">Dokumen</string>
+    <string name="pdfstudio_document_languages_e941" formatted="false">Bahasa dokumen</string>
+    <string name="pdfstudio_done_11a6" formatted="false">Selesai</string>
+    <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">Seret di atas konten yang akan dihapus.</string>
+    <string name="pdfstudio_drag_to_measure_001c" formatted="false">Seret untuk mengukur</string>
+    <string name="pdfstudio_drawing_39de" formatted="false">Gambar bebas</string>
+    <string name="pdfstudio_edit_464c" formatted="false">Edit</string>
+    <string name="pdfstudio_edit_line_text_3234" formatted="false">Edit baris: {text}</string>
+    <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">Edit paragraf: {text}</string>
+    <string name="pdfstudio_edit_text_7967" formatted="false">Edit teks</string>
+    <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">Akhir pilihan</string>
+    <string name="pdfstudio_error_54a0" formatted="false">Kesalahan</string>
+    <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">Semua halaman sudah berisi teks.</string>
+    <string name="pdfstudio_extract_pages_0247" formatted="false">Ekstrak halaman</string>
+    <string name="pdfstudio_extract_fc08" formatted="false">Ekstrak…</string>
+    <string name="pdfstudio_field_f45f" formatted="false">Bidang</string>
+    <string name="pdfstudio_field_name_f05c" formatted="false">Bidang “{name}”</string>
+    <string name="pdfstudio_font_64d0" formatted="false">Font</string>
+    <string name="pdfstudio_font_name_5e26" formatted="false">Font: {name}</string>
+    <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">Misalnya 1-3, 5. Dokumen ini memiliki {n} halaman.</string>
+    <string name="pdfstudio_form_2e0e" formatted="false">Formulir</string>
+    <string name="pdfstudio_form_entries_or_another_signature_df31" formatted="false">Isian formulir atau tanda tangan lain</string>
+    <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">Mengambil anotasi…</string>
+    <string name="pdfstudio_go_to_a8aa" formatted="false">Buka</string>
+    <string name="pdfstudio_green_d486" formatted="false">Hijau</string>
+    <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">Informasi tersembunyi yang dibersihkan: {cleaned}.</string>
+    <string name="pdfstudio_highlight_07cc" formatted="false">Sorotan</string>
+    <string name="pdfstudio_highlighter_3144" formatted="false">Penyorot</string>
+    <string name="pdfstudio_ignore_capital_letters_1041" formatted="false">Abaikan huruf besar/kecil</string>
+    <string name="pdfstudio_in_the_real_world_f088" formatted="false">Di dunia nyata</string>
+    <string name="pdfstudio_in_this_document_now_47e8" formatted="false">Sedang di dokumen ini</string>
+    <string name="pdfstudio_indexing_740c" formatted="false">Mengindeks…</string>
+    <string name="pdfstudio_insert_file_after_a1e9" formatted="false">Sisipkan file setelahnya…</string>
+    <string name="pdfstudio_invisible_4ee4" formatted="false">Tidak terlihat</string>
+    <string name="pdfstudio_italic_9bf3" formatted="false">Miring</string>
+    <string name="pdfstudio_keep_183f" formatted="false">Pertahankan</string>
+    <string name="pdfstudio_later_changes_2355" formatted="false">Perubahan setelahnya</string>
+    <string name="pdfstudio_leave_fc6e" formatted="false">Keluar</string>
+    <string name="pdfstudio_line_d785" formatted="false">Garis</string>
+    <string name="pdfstudio_loading_document_d71a" formatted="false">Memuat dokumen…</string>
+    <string name="pdfstudio_location_15b6" formatted="false">Lokasi</string>
+    <string name="pdfstudio_location_optional_9dc1" formatted="false">Lokasi (opsional)</string>
+    <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">Kunci dokumen: hanya pengisian formulir yang tetap diizinkan</string>
+    <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">Tanda sensor dapat diterapkan setelah dokumen tidak lagi dibagikan.</string>
+    <string name="pdfstudio_move_down_40bb" formatted="false">Pindahkan ke bawah</string>
+    <string name="pdfstudio_move_up_c66f" formatted="false">Pindahkan ke atas</string>
+    <string name="pdfstudio_name_dcd1" formatted="false">Nama</string>
+    <string name="pdfstudio_next_change_d7b5" formatted="false">Perubahan berikutnya</string>
+    <string name="pdfstudio_next_page_c08a" formatted="false">Halaman berikutnya</string>
+    <string name="pdfstudio_next_result_bf56" formatted="false">Hasil berikutnya</string>
+    <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">Server PDF Studio belum diatur.</string>
+    <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">Tidak ada perubahan pada teks</string>
+    <string name="pdfstudio_no_comment_f23d" formatted="false">Tidak ada komentar</string>
+    <string name="pdfstudio_none_dc93" formatted="false">Tidak ada</string>
+    <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">Bukan server PDF Studio: {server}</string>
+    <string name="pdfstudio_note_d8da" formatted="false">Catatan</string>
+    <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">Tidak ada yang dihapus sampai tanda sensor diterapkan.</string>
+    <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Dokumen Office perlu dikonversi. Konfigurasikan ViewerConfig.conversionServer (server PDF Studio).</string>
+    <string name="pdfstudio_on_the_page_af10" formatted="false">Di halaman</string>
+    <string name="pdfstudio_only_this_line_29cf" formatted="false">Hanya baris ini</string>
+    <string name="pdfstudio_open_ed07" formatted="false">Buka</string>
+    <string name="pdfstudio_open_a_shared_document_0626" formatted="false">Buka dokumen bersama</string>
+    <string name="pdfstudio_options_d0db" formatted="false">Opsi</string>
+    <string name="pdfstudio_other_content_0f8d" formatted="false">Konten lain</string>
+    <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">Orang lain yang membuka dokumen ini melihat nama Anda dan halaman yang sedang Anda buka.</string>
+    <string name="pdfstudio_outline_eabb" formatted="false">Daftar isi</string>
+    <string name="pdfstudio_oval_9d56" formatted="false">Elips</string>
+    <string name="pdfstudio_overlay_2af9" formatted="false">Tumpuk</string>
+    <string name="pdfstudio_page_n_a456" formatted="false">Halaman {n}</string>
+    <string name="pdfstudio_page_n_of_total_3734" formatted="false">Halaman {n} dari {total}</string>
+    <string name="pdfstudio_pages_9046" formatted="false">Halaman</string>
+    <string name="pdfstudio_password_e7cf" formatted="false">Kata sandi</string>
+    <string name="pdfstudio_pen_a04b" formatted="false">Pena</string>
+    <string name="pdfstudio_people_7db2" formatted="false">Orang</string>
+    <string name="pdfstudio_perimeter_e015" formatted="false">Keliling</string>
+    <string name="pdfstudio_placement_4df9" formatted="false">Penempatan</string>
+    <string name="pdfstudio_previous_change_55b2" formatted="false">Perubahan sebelumnya</string>
+    <string name="pdfstudio_previous_page_1208" formatted="false">Halaman sebelumnya</string>
+    <string name="pdfstudio_previous_result_965b" formatted="false">Hasil sebelumnya</string>
+    <string name="pdfstudio_purple_7d46" formatted="false">Ungu</string>
+    <string name="pdfstudio_read_scanned_pages_b209" formatted="false">Baca halaman hasil pindai</string>
+    <string name="pdfstudio_read_scans_9efc" formatted="false">Baca hasil pindai…</string>
+    <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">Membaca halaman hasil pindai…</string>
+    <string name="pdfstudio_reason_f81a" formatted="false">Alasan</string>
+    <string name="pdfstudio_reason_optional_0f7d" formatted="false">Alasan (opsional)</string>
+    <string name="pdfstudio_red_ba19" formatted="false">Merah</string>
+    <string name="pdfstudio_red_was_removed_blue_was_added_1f2a" formatted="false">Merah dihapus, biru ditambahkan.</string>
+    <string name="pdfstudio_redact_cbea" formatted="false">Sensor</string>
+    <string name="pdfstudio_redacted_1_area_on_1_page_e9f1" formatted="false">1 area disensor di 1 halaman.</string>
+    <string name="pdfstudio_redacted_n_areas_on_1_page_1e2e" formatted="false">{n} area disensor di 1 halaman.</string>
+    <string name="pdfstudio_redacted_n_areas_on_pages_pages_ae79" formatted="false">{n} area disensor di {pages} halaman.</string>
+    <string name="pdfstudio_redacting_dc0c" formatted="false">Menyensor…</string>
+    <string name="pdfstudio_redaction_mark_448f" formatted="false">Tanda sensor</string>
+    <string name="pdfstudio_rejected_aea4" formatted="false">Ditolak</string>
+    <string name="pdfstudio_removed_4118" formatted="false">Dihapus</string>
+    <string name="pdfstudio_retry_9420" formatted="false">Coba lagi</string>
+    <string name="pdfstudio_rotate_c361" formatted="false">Putar</string>
+    <string name="pdfstudio_save_1509" formatted="false">Simpan</string>
+    <string name="pdfstudio_save_as_0635" formatted="false">Simpan sebagai…</string>
+    <string name="pdfstudio_save_text_7930" formatted="false">Simpan teks</string>
+    <string name="pdfstudio_saved_b5c1" formatted="false">Tersimpan</string>
+    <string name="pdfstudio_saved_the_signature_is_still_valid_119d" formatted="false">Tersimpan. Tanda tangan masih valid.</string>
+    <string name="pdfstudio_saved_this_copy_no_longer_has_a_valid_si_fc13" formatted="false">Tersimpan. Salinan ini tidak lagi memiliki tanda tangan yang valid.</string>
+    <string name="pdfstudio_saving_23e3" formatted="false">Menyimpan…</string>
+    <string name="pdfstudio_scale_f102" formatted="false">Skala</string>
+    <string name="pdfstudio_search_49c2" formatted="false">Cari</string>
+    <string name="pdfstudio_search_document_bd42" formatted="false">Cari di dokumen</string>
+    <string name="pdfstudio_second_document_51b3" formatted="false">Dokumen kedua</string>
+    <string name="pdfstudio_select_2a78" formatted="false">Pilih</string>
+    <string name="pdfstudio_server_error_status_d871" formatted="false">Kesalahan server {status}</string>
+    <string name="pdfstudio_set_b6f6" formatted="false">Atur</string>
+    <string name="pdfstudio_shared_document_7a4a" formatted="false">Dokumen bersama</string>
+    <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">Dibagikan, tidak ada orang lain di sini</string>
+    <string name="pdfstudio_show_all_n_languages_452e" formatted="false">Tampilkan semua {n} bahasa</string>
+    <string name="pdfstudio_sign_0c96" formatted="false">Tanda tangani</string>
+    <string name="pdfstudio_sign_digitally_5a4c" formatted="false">Tanda tangani secara digital</string>
+    <string name="pdfstudio_sign_digitally_3210" formatted="false">Tanda tangani secara digital…</string>
+    <string name="pdfstudio_signature_f1a7" formatted="false">Tanda tangan</string>
+    <string name="pdfstudio_signature_information_f326" formatted="false">Informasi tanda tangan</string>
+    <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">Tanda tangan tidak valid</string>
+    <string name="pdfstudio_signatures_d348" formatted="false">Tanda tangan</string>
+    <string name="pdfstudio_signed_by_3bb4" formatted="false">Ditandatangani oleh</string>
+    <string name="pdfstudio_signed_by_signer_development_certificate_bf02" formatted="false">Ditandatangani oleh {signer} (sertifikat pengembangan). Ketuk Simpan untuk menyimpan salinan yang ditandatangani.</string>
+    <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">Ditandatangani oleh {signer}. Ketuk Simpan untuk menyimpan salinan yang ditandatangani.</string>
+    <string name="pdfstudio_signing_bdab" formatted="false">Menandatangani…</string>
+    <string name="pdfstudio_size_1af8" formatted="false">Ukuran</string>
+    <string name="pdfstudio_squiggly_9c52" formatted="false">Garis bergelombang</string>
+    <string name="pdfstudio_stamp_2910" formatted="false">Stempel</string>
+    <string name="pdfstudio_start_e4bb" formatted="false">Mulai</string>
+    <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">Awal pilihan</string>
+    <string name="pdfstudio_status_920e" formatted="false">Status</string>
+    <string name="pdfstudio_strike_92c8" formatted="false">Coret</string>
+    <string name="pdfstudio_strikeout_92e4" formatted="false">Coret</string>
+    <string name="pdfstudio_swap_before_and_after_a813" formatted="false">Tukar sebelum dan sesudah</string>
+    <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">Ketuk Simpan untuk menyimpan salinan yang telah disensor.</string>
+    <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">Ketuk paragraf untuk mengubah teksnya.</string>
+    <string name="pdfstudio_tap_points_e87f" formatted="false">Ketuk titik-titiknya</string>
+    <string name="pdfstudio_text_7198" formatted="false">Teks</string>
+    <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">Teks dengan sistem tulisan ini belum dapat diedit.</string>
+    <string name="pdfstudio_text_of_the_line_d838" formatted="false">Teks baris</string>
+    <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">Teks paragraf</string>
+    <string name="pdfstudio_text_on_the_page_4da6" formatted="false">Teks di halaman</string>
+    <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">Teks dikenali di 1 halaman. Sekarang Anda dapat mencarinya.</string>
+    <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">Teks dikenali di {n} halaman. Sekarang Anda dapat mencarinya.</string>
+    <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">File itu tidak dapat dibaca.</string>
+    <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">Kata sandi itu salah.</string>
+    <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">PDF yang Anda bandingkan dilindungi kata sandi.</string>
+    <string name="pdfstudio_the_pdf_you_are_inserting_is_password_pr_1074" formatted="false">PDF yang Anda sisipkan dilindungi kata sandi.</string>
+    <string name="pdfstudio_the_pdf_s_own_font_lacks_some_of_these_c_317a" formatted="false">Font milik PDF ini tidak memiliki beberapa karakter tersebut, jadi sebagian teks memakai {font}.</string>
+    <string name="pdfstudio_the_annotations_of_this_file_could_not_b_013a" formatted="false">Anotasi dalam file ini tidak dapat dicocokkan.</string>
+    <string name="pdfstudio_the_document_could_not_be_converted_msg_312b" formatted="false">Dokumen tidak dapat dikonversi: {msg}</string>
+    <string name="pdfstudio_the_document_could_not_be_downloaded_htt_a8a2" formatted="false">Dokumen tidak dapat diunduh (HTTP {code}).</string>
+    <string name="pdfstudio_the_document_could_not_be_signed_02c0" formatted="false">Dokumen tidak dapat ditandatangani.</string>
+    <string name="pdfstudio_the_document_has_changed_try_again_1efe" formatted="false">Dokumen telah berubah. Coba lagi.</string>
+    <string name="pdfstudio_the_document_is_larger_than_n_mb_6783" formatted="false">Dokumen lebih besar dari {n} MB.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_88e2" formatted="false">Dokumen dikirim ke server PDF Studio dan ditandatangani dengan sertifikat server. Setiap perubahan pada file setelahnya akan terdeteksi. Anda lalu mendapatkan salinan yang ditandatangani. File asli tidak diubah.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_c0f1" formatted="false">Dokumen dikirim ke server PDF Studio, yang menghapus secara permanen teks, gambar, dan grafik di bawah tanda sensor serta membersihkan informasi tersembunyi. Bagian lain dari halaman yang ditandai tetap seperti semula. Jika tidak memungkinkan, halaman menjadi gambar. Anda lalu mendapatkan salinan yang telah disensor. File asli tidak diubah.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_3594" formatted="false">Dokumen dikirim ke server PDF Studio. Halaman hasil pindai mendapat teks yang dapat Anda cari. Halaman yang sudah berisi teks tetap seperti semula.</string>
+    <string name="pdfstudio_the_document_was_altered_after_signing_t_5df2" formatted="false">Dokumen diubah setelah ditandatangani. Tanda tangannya rusak.</string>
+    <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">Dokumen diubah setelah ditandatangani dengan cara yang tidak diizinkan oleh tanda tangan</string>
+    <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">Tanda sensor tidak dapat diterapkan.</string>
+    <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">Tanda sensor telah diterapkan.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">Pemilik PDF ini tidak mengizinkan perubahan. Masukkan kata sandi pemilik untuk mengeditnya.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">Pemilik PDF ini tidak mengizinkan perubahan. Kata sandi pemilik diperlukan.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">Pemilik PDF ini tidak mengizinkan perubahan ini. Gunakan kata sandi pemilik.</string>
+    <string name="pdfstudio_the_pages_are_saved_as_a_new_pdf_with_th_2e42" formatted="false">Halaman disimpan sebagai PDF baru beserta anotasinya. Dokumen ini tetap seperti semula.</string>
+    <string name="pdfstudio_the_pages_could_not_be_added_7f93" formatted="false">Halaman tidak dapat ditambahkan.</string>
+    <string name="pdfstudio_the_pages_could_not_be_saved_6d3b" formatted="false">Halaman tidak dapat disimpan.</string>
+    <string name="pdfstudio_the_password_is_not_correct_0708" formatted="false">Kata sandi salah.</string>
+    <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">Server tidak mengembalikan PDF.</string>
+    <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">Server mengembalikan halaman web, bukan dokumennya (tautan mungkin sudah kedaluwarsa).</string>
+    <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">Tanda tangan tidak dapat diperiksa.</string>
+    <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">Teks tidak dapat dikenali.</string>
+    <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">Teks kedua PDF ini tidak dapat dibaca. Gunakan Tumpuk sebagai gantinya.</string>
+    <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">Teks dipersempit agar muat.</string>
+    <string name="pdfstudio_there_are_no_redaction_marks_to_apply_d4b8" formatted="false">Tidak ada tanda sensor untuk diterapkan.</string>
+    <string name="pdfstudio_there_is_no_room_for_this_much_text_here_8a0d" formatted="false">Tidak ada ruang untuk teks sebanyak ini di sini. Persingkat, atau pilih ukuran yang lebih kecil.</string>
+    <string name="pdfstudio_there_is_no_text_to_edit_on_this_page_th_a6ce" formatted="false">Tidak ada teks untuk diedit di halaman ini. Teks pada hasil pindai adalah bagian dari gambar.</string>
+    <string name="pdfstudio_these_characters_can_t_be_written_into_t_1d44" formatted="false">Karakter ini tidak dapat ditulis ke PDF ini: {chars}</string>
+    <string name="pdfstudio_these_two_pages_look_the_same_9964" formatted="false">Kedua halaman ini terlihat sama.</string>
+    <string name="pdfstudio_this_pdf_is_only_partly_encrypted_which_a04d" formatted="false">PDF ini hanya dienkripsi sebagian, jadi tidak dapat disimpan.</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_ced9" formatted="false">PDF ini dilindungi kata sandi</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_a288" formatted="false">PDF ini dilindungi kata sandi.</string>
+    <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">Dokumen ini sudah memiliki tanda tangan digital dan telah diubah dengan cara yang merusaknya.</string>
+    <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">Dokumen ini tidak memiliki tanda tangan digital.</string>
+    <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">Dokumen ini rusak.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">Dokumen ini ditandatangani secara digital. Mengubah teksnya membuat tanda tangan tidak valid.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">Dokumen ini ditandatangani secara digital. Salinan yang telah disensor tidak memiliki tanda tangan yang valid.</string>
+    <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">Dokumen ini tidak lagi dibagikan. Yang ada di layar Anda tetap ada sampai Anda menutupnya.</string>
+    <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">File ini bukan PDF atau gambar yang didukung.</string>
+    <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">Tautan ini tidak menyebutkan di server mana dokumen berada.</string>
+    <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">Tautan ini membuka dokumen dari {origin}.</string>
+    <string name="pdfstudio_this_server_can_t_sign_documents_0af7" formatted="false">Server ini tidak dapat menandatangani dokumen.</string>
+    <string name="pdfstudio_this_server_has_no_text_recognition_inst_b3b4" formatted="false">Pengenalan teks tidak terpasang di server ini.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_because_the_pd_276d" formatted="false">Teks ini tidak dapat diedit karena PDF tidak menyebutkan huruf apa yang ditampilkannya.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_4b60" formatted="false">Teks ini tidak dapat diedit.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_text_85af" formatted="false">Teks ini tidak dapat diedit: {text}</string>
+    <string name="pdfstudio_this_text_is_too_long_for_the_line_short_8228" formatted="false">Teks ini terlalu panjang untuk baris tersebut. Persingkat, atau pindahkan sebagian ke baris lain.</string>
+    <string name="pdfstudio_time_33b9" formatted="false">Waktu</string>
+    <string name="pdfstudio_too_many_people_have_this_document_open_26e6" formatted="false">Terlalu banyak orang yang membuka dokumen ini. Coba lagi nanti.</string>
+    <string name="pdfstudio_underline_02f8" formatted="false">Garis bawah</string>
+    <string name="pdfstudio_undo_a828" formatted="false">Urungkan</string>
+    <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">Respons tak terduga dari server.</string>
+    <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">Valid dan tepercaya</string>
+    <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">Valid, tetapi sertifikat penanda tangan tidak tepercaya</string>
+    <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">Valid, tetapi dokumen diubah setelah tanda tangan ini</string>
+    <string name="pdfstudio_white_3495" formatted="false">Putih</string>
+    <string name="pdfstudio_xmp_metadata_bba4" formatted="false">metadata XMP</string>
+    <string name="pdfstudio_yellow_19dd" formatted="false">Kuning</string>
+    <string name="pdfstudio_you_can_look_at_this_shared_document_cha_b25a" formatted="false">Anda dapat melihat dokumen bersama ini. Untuk mengubahnya diperlukan tautan pengeditan.</string>
+    <string name="pdfstudio_your_name_2c6b" formatted="false">Nama Anda</string>
+    <string name="pdfstudio_document_actions_1cc1" formatted="false">tindakan dokumen</string>
+    <string name="pdfstudio_document_info_63f9" formatted="false">informasi dokumen</string>
+    <string name="pdfstudio_embedded_files_dada" formatted="false">file yang disematkan</string>
+    <string name="pdfstudio_go_to_this_page_0f92" formatted="false">membuka halaman ini</string>
+    <string name="pdfstudio_open_action_bd13" formatted="false">tindakan saat dibuka</string>
+    <string name="pdfstudio_page_n_7292" formatted="false">halaman {n}</string>
+    <string name="pdfstudio_show_who_has_it_open_7b2f" formatted="false">melihat siapa yang sedang membukanya</string>
+    <string name="pdfstudio_the_system_font_92c1" formatted="false">font sistem</string>
+    <string name="pdfstudio_view_only_6b11" formatted="false">hanya lihat</string>
+    <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">{added} kata ditambahkan, {removed} dihapus</string>
+    <string name="pdfstudio_name_you_f6bb" formatted="false">{name} (Anda)</string>
+    <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} dan {n} lainnya</string>
+    <string name="pdfstudio_name_and_other_5271" formatted="false">{name} dan {other}</string>
+    <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name} oleh {author}</string>
+    <string name="pdfstudio_n_changes_4967" formatted="false">{n} perubahan</string>
+    <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">{n} anotasi dan bidang formulir yang tumpang tindih dihapus.</string>
+    <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">{n} halaman disimpan sebagai PDF baru.</string>
+    <string name="pdfstudio_n_points_566f" formatted="false">{n} titik</string>
+    <string name="pdfstudio_time_timestamped_81d0" formatted="false">{time} (dengan stempel waktu)</string>
+    <string name="pdfstudio__b493" formatted="false">…</string>
+</resources>

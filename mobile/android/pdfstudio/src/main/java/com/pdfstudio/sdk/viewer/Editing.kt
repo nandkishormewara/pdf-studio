@@ -17,13 +17,13 @@ import kotlin.math.min
 
 /** Viewer tools. Drag tools draw while the finger moves; tap tools ask for text where the page is tapped. */
 internal enum class Tool(val label: String, val drag: Boolean = true) {
-    VIEW("Select", drag = false), PEN("Pen"), HIGHLIGHTER("Highlighter"), RECT("Box"), ELLIPSE("Oval"),
-    LINE("Line"), ARROW("Arrow"), TEXT("Text", drag = false), NOTE("Note", drag = false),
-    DISTANCE("Distance"), PERIMETER("Perimeter", drag = false), AREA("Area", drag = false),
+    VIEW(trKey("Select"), drag = false), PEN(trKey("Pen")), HIGHLIGHTER(trKey("Highlighter")), RECT(trKey("Box")), ELLIPSE(trKey("Oval")),
+    LINE(trKey("Line")), ARROW(trKey("Arrow")), TEXT(trKey("Text"), drag = false), NOTE(trKey("Note"), drag = false),
+    DISTANCE(trKey("Distance")), PERIMETER(trKey("Perimeter"), drag = false), AREA(trKey("Area"), drag = false),
     /** Changes the text that is already on the page. */
-    EDIT_TEXT("Edit text", drag = false),
+    EDIT_TEXT(trKey("Edit text"), drag = false),
     /** Marks an area whose content a server removes. */
-    REDACT("Redact");
+    REDACT(trKey("Redact"));
 
     val asksForText get() = this == TEXT || this == NOTE
     /** Tap to add points, then finish (Done, or tap the first point). */
@@ -32,7 +32,7 @@ internal enum class Tool(val label: String, val drag: Boolean = true) {
 }
 
 /** The colours offered for new marks, as on the web toolbar. */
-internal val MARK_COLOR_NAMES = mapOf("#e5484d" to "Red", "#1f6feb" to "Blue", "#2f9e44" to "Green", "#7c3aed" to "Purple", "#111111" to "Black", "#ffd84d" to "Yellow")
+internal val MARK_COLOR_NAMES = mapOf("#e5484d" to trKey("Red"), "#1f6feb" to trKey("Blue"), "#2f9e44" to trKey("Green"), "#7c3aed" to trKey("Purple"), "#111111" to trKey("Black"), "#ffd84d" to trKey("Yellow"))
 internal val MARK_COLORS = listOf("#e5484d", "#1f6feb", "#2f9e44", "#7c3aed", "#111111", "#ffd84d")
 
 /** The look of a paragraph as it is being chosen; [look] is what differs from how [block] is. */
@@ -50,11 +50,11 @@ internal data class LookDraft(
     )
 
     /** The colours to choose from with their names: the text's own first. */
-    val colors get() = listOf(block.color to "Keep") + TEXT_COLORS.filter { it.first != block.color }
+    val colors get() = listOf(block.color to trKey("Keep")) + TEXT_COLORS.filter { it.first != block.color }
 
     companion object {
-        val FAMILIES = listOf(null to "Keep", FontFamilyKind.SANS to "Helvetica", FontFamilyKind.SERIF to "Times", FontFamilyKind.MONO to "Courier")
-        private val TEXT_COLORS = listOf("#000000" to "Black", "#ffffff" to "White") + MARK_COLORS.filter { it != "#111111" }.map { it to MARK_COLOR_NAMES.getValue(it) }
+        val FAMILIES = listOf(null to trKey("Keep"), FontFamilyKind.SANS to "Helvetica", FontFamilyKind.SERIF to "Times", FontFamilyKind.MONO to "Courier")
+        private val TEXT_COLORS = listOf("#000000" to trKey("Black"), "#ffffff" to trKey("White")) + MARK_COLORS.filter { it != "#111111" }.map { it to MARK_COLOR_NAMES.getValue(it) }
 
         private fun shown(size: Double): String = (Math.round(size * 10) / 10.0).toString().removeSuffix(".0")
     }
@@ -155,14 +155,15 @@ internal object Editing {
             .filter { it.second <= slop }.minByOrNull { it.second }?.first
 
     /** What TalkBack says for a paragraph or line of the page's own text. */
-    fun outlineLabel(block: EditableBlock): String =
-        if (block.locked != null) "This text can't be edited: ${block.text}" else "Edit ${if (block.lines.size > 1) "paragraph" else "line"}: ${block.text}"
+    fun outlineLabel(block: EditableBlock, tr: Translator = ENGLISH): String =
+        if (block.locked != null) tr("This text can't be edited: {text}", "text" to block.text)
+        else if (block.lines.size > 1) tr("Edit paragraph: {text}", "text" to block.text) else tr("Edit line: {text}", "text" to block.text)
 
     /** What to tell after a change of the page's own text; null when it came out as asked. */
-    fun editNote(r: TextEditResult, look: TextLook): String? = listOfNotNull(
+    fun editNote(r: TextEditResult, look: TextLook, tr: Translator = ENGLISH): String? = listOfNotNull(
         // another font that was asked for is no news
-        r.substitute?.takeIf { look.family == null && look.bold == null && look.italic == null }?.let { "The PDF's own font lacks some of these characters, so part of the text is in $it." },
-        if (r.narrowed < 1) "The text was made narrower to fit." else null,
+        r.substitute?.takeIf { look.family == null && look.bold == null && look.italic == null }?.let { tr("The PDF's own font lacks some of these characters, so part of the text is in {font}.", "font" to it.split(", ").joinToString(", ") { name -> tr(name) }) },
+        if (r.narrowed < 1) tr("The text was made narrower to fit.") else null,
     ).joinToString(" ").ifEmpty { null }
 
     /** [a] with a new comment and review status, stamped as modified now. Unchanged values return [a] itself. */
@@ -173,13 +174,19 @@ internal object Editing {
     }
 
     /** Short name of a mark for the details sheet. */
-    fun title(a: Annotation): String = when (a.kind) {
-        AnnotationKind.HIGHLIGHT -> "Highlight"; AnnotationKind.UNDERLINE -> if (a.subtype == "squiggly") "Squiggly" else "Underline"
-        AnnotationKind.STRIKEOUT -> "Strikeout"; AnnotationKind.RECT -> "Box"; AnnotationKind.ELLIPSE -> "Oval"
-        AnnotationKind.LINE -> "Line"; AnnotationKind.ARROW -> "Arrow"; AnnotationKind.INK -> "Drawing"
-        AnnotationKind.FREETEXT -> "Text"; AnnotationKind.NOTE -> "Note"; AnnotationKind.STAMP -> "Stamp"
-        AnnotationKind.SIGNATURE -> "Signature"; AnnotationKind.DISTANCE -> "Distance"; AnnotationKind.PERIMETER -> "Perimeter"
-        AnnotationKind.AREA -> "Area"; AnnotationKind.REDACT -> "Redaction mark"
+    fun title(a: Annotation, tr: Translator): String = when (a.kind) {
+        AnnotationKind.HIGHLIGHT -> tr("Highlight"); AnnotationKind.UNDERLINE -> if (a.subtype == "squiggly") tr("Squiggly") else tr("Underline")
+        AnnotationKind.STRIKEOUT -> tr("Strikeout"); AnnotationKind.RECT -> tr("Box"); AnnotationKind.ELLIPSE -> tr("Oval")
+        AnnotationKind.LINE -> tr("Line"); AnnotationKind.ARROW -> tr("Arrow"); AnnotationKind.INK -> tr("Drawing")
+        AnnotationKind.FREETEXT -> tr("Text"); AnnotationKind.NOTE -> tr("Note"); AnnotationKind.STAMP -> tr("Stamp")
+        AnnotationKind.SIGNATURE -> tr("Signature"); AnnotationKind.DISTANCE -> tr("Distance"); AnnotationKind.PERIMETER -> tr("Perimeter")
+        AnnotationKind.AREA -> tr("Area"); AnnotationKind.REDACT -> tr("Redaction mark")
+    }
+
+    /** Name of a review status, in English. */
+    fun statusName(s: ReviewStatus): String = when (s) {
+        ReviewStatus.NONE -> trKey("None"); ReviewStatus.ACCEPTED -> trKey("Accepted")
+        ReviewStatus.REJECTED -> trKey("Rejected"); ReviewStatus.COMPLETED -> trKey("Completed")
     }
 }
 

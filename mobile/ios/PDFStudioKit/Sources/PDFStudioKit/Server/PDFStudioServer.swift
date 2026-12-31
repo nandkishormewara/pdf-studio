@@ -113,7 +113,7 @@ public struct PDFStudioServer: Sendable {
     }
 
     static func pdf(_ data: Data) throws -> Data {
-        guard data.prefix(1024).range(of: Data("%PDF".utf8)) != nil else { throw PDFStudioServerError(message: "The server did not return a PDF.") }
+        guard data.prefix(1024).range(of: Data("%PDF".utf8)) != nil else { throw PDFStudioServerError(message: tr("The server did not return a PDF.")) }
         return data
     }
 
@@ -138,7 +138,7 @@ public struct PDFStudioServer: Sendable {
         request.timeoutInterval = timeout
         let (data, _) = try await send(request)
         do { return try JSONDecoder().decode(Health.self, from: data) } catch {
-            throw PDFStudioServerError(message: "Not a PDF Studio server: \(baseURL.absoluteString)")
+            throw PDFStudioServerError(message: tr("Not a PDF Studio server: {url}", ["url": baseURL.absoluteString]))
         }
     }
 
@@ -149,9 +149,9 @@ public struct PDFStudioServer: Sendable {
         do {
             (data, response) = try await session.data(for: request)
         } catch {
-            throw PDFStudioServerError(message: "Can't reach the PDF Studio server at \(baseURL.absoluteString). Is it running?")
+            throw PDFStudioServerError(message: tr("Can't reach the PDF Studio server at {url}. Is it running?", ["url": baseURL.absoluteString]))
         }
-        guard let http = response as? HTTPURLResponse else { throw PDFStudioServerError(message: "Unexpected response from the server.") }
+        guard let http = response as? HTTPURLResponse else { throw PDFStudioServerError(message: tr("Unexpected response from the server.")) }
         guard (200..<300).contains(http.statusCode) else {
             throw PDFStudioServerError(message: Self.errorMessage(data, status: http.statusCode), status: http.statusCode)
         }
@@ -160,11 +160,11 @@ public struct PDFStudioServer: Sendable {
 
     /// `{"error": "…"}` (or FastAPI's `detail`) from an error response, as the web client reads it.
     static func errorMessage(_ data: Data, status: Int) -> String {
-        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return "Server error \(status)" }
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return tr("Server error {status}", ["status": status]) }
         let v = obj["error"] ?? obj["detail"]
         if let s = v as? String { return s }
         if let v, JSONSerialization.isValidJSONObject(v), let d = try? JSONSerialization.data(withJSONObject: v) { return String(decoding: d, as: UTF8.self) }
-        return "Server error \(status)"
+        return tr("Server error {status}", ["status": status])
     }
 }
 

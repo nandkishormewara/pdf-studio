@@ -7,6 +7,7 @@ import com.pdfstudio.sdk.pdf.AnnotationReader
 import com.pdfstudio.sdk.pdf.AnnotationWriter
 import com.pdfstudio.sdk.pdf.Documents
 import com.pdfstudio.sdk.pdf.Signatures
+import com.pdfstudio.sdk.viewer.trKey
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
@@ -185,7 +186,7 @@ object PdfStudio {
                 val all = annotations ?: inFile
                 val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
                 val regions = redactionRegions(all, geometries)
-                require(regions.isNotEmpty()) { "There are no redaction marks to apply." }
+                require(regions.isNotEmpty()) { trKey("There are no redaction marks to apply.") }
                 AnnotationWriter.write(doc, all.filter { it.kind != AnnotationKind.REDACT }, AnnotationWriter.Mode.EDITABLE)
                 Documents.saveOpen(doc, upload)
                 regions

@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/i18n/build.mjs -->
+<resources>
+    <string name="pdfstudio_name_has_no_text_on_page_s_pages_so_they_b886" formatted="false">لا يوجد نص في الصفحات {pages} من \"{name}\"، لذلك لم تُقارَن. استخدم التراكب، أو تعرّف على نصها أولًا.</string>
+    <string name="pdfstudio_0_results_ff70" formatted="false">لا نتائج</string>
+    <string name="pdfstudio_1_change_27b0" formatted="false">تغيير واحد</string>
+    <string name="pdfstudio_1_overlapping_mark_or_form_field_removed_1b83" formatted="false">أُزيل تعليق توضيحي أو حقل نموذج واحد متداخل.</string>
+    <string name="pdfstudio_1_page_saved_as_a_new_pdf_8efd" formatted="false">حُفظت صفحة واحدة في ملف PDF جديد.</string>
+    <string name="pdfstudio_1_point_863f" formatted="false">نقطة واحدة</string>
+    <string name="pdfstudio_2_to_200_7847" formatted="false">من 2 إلى 200</string>
+    <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">تعذّرت مشاركة أحد التغييرات وتم التراجع عنه: {msg}</string>
+    <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">لا يمكن أن يحتوي السطر على فاصل أسطر.</string>
+    <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">لا يمكن توقيع ملف PDF محمي بكلمة مرور.</string>
+    <string name="pdfstudio_accepted_a00f" formatted="false">مقبول</string>
+    <string name="pdfstudio_add_9fd7" formatted="false">إضافة</string>
+    <string name="pdfstudio_added_6b02" formatted="false">مضاف</string>
+    <string name="pdfstudio_after_7b68" formatted="false">بعد</string>
+    <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">بعد المغادرة، يبقى المستند مفتوحًا هنا كنسخة خاصة بك.</string>
+    <string name="pdfstudio_after_text_4fde" formatted="false">بعد: {text}</string>
+    <string name="pdfstudio_apply_31e3" formatted="false">تطبيق</string>
+    <string name="pdfstudio_apply_1_redaction_8177" formatted="false">هل تريد تطبيق علامة حجب واحدة؟</string>
+    <string name="pdfstudio_apply_1_redaction_c131" formatted="false">تطبيق علامة حجب واحدة…</string>
+    <string name="pdfstudio_apply_redactions_236f" formatted="false">تطبيق الحجب</string>
+    <string name="pdfstudio_apply_n_redactions_9837" formatted="false">هل تريد تطبيق علامات الحجب ({n})؟</string>
+    <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">تطبيق علامات الحجب ({n})…</string>
+    <string name="pdfstudio_area_024d" formatted="false">المساحة</string>
+    <string name="pdfstudio_arrow_0580" formatted="false">سهم</string>
+    <string name="pdfstudio_back_7690" formatted="false">رجوع</string>
+    <string name="pdfstudio_before_9bb7" formatted="false">قبل</string>
+    <string name="pdfstudio_before_text_e307" formatted="false">قبل: {text}</string>
+    <string name="pdfstudio_black_c6cf" formatted="false">أسود</string>
+    <string name="pdfstudio_blank_page_after_0a57" formatted="false">صفحة فارغة بعدها</string>
+    <string name="pdfstudio_blue_ec7d" formatted="false">أزرق</string>
+    <string name="pdfstudio_bold_94fe" formatted="false">غامق</string>
+    <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">الصفحتان فوق بعضهما</string>
+    <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">أسفل يمين الصفحة {n}</string>
+    <string name="pdfstudio_box_512f" formatted="false">مستطيل</string>
+    <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">لا يمكن فتح {uri}</string>
+    <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">تعذّر الوصول إلى خادم PDF Studio على {server}. هل هو قيد التشغيل؟</string>
+    <string name="pdfstudio_cancel_1976" formatted="false">إلغاء</string>
+    <string name="pdfstudio_change_signed_document_a650" formatted="false">هل تريد تغيير المستند الموقّع؟</string>
+    <string name="pdfstudio_changed_2a61" formatted="false">مُغيَّر</string>
+    <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">لا يتوفر تغيير الصفحات وتحرير النص والتعرّف على النص وتطبيق الحجب أثناء مشاركة المستند.</string>
+    <string name="pdfstudio_check_signatures_262a" formatted="false">التحقق من التوقيعات…</string>
+    <string name="pdfstudio_checking_signatures_8a8b" formatted="false">جارٍ التحقق من التوقيعات…</string>
+    <string name="pdfstudio_close_7d9e" formatted="false">إغلاق</string>
+    <string name="pdfstudio_colour_3a9d" formatted="false">اللون</string>
+    <string name="pdfstudio_colour_name_a5ba" formatted="false">اللون: {name}</string>
+    <string name="pdfstudio_comment_44f5" formatted="false">تعليق</string>
+    <string name="pdfstudio_comments_or_markup_d355" formatted="false">تعليقات أو علامات</string>
+    <string name="pdfstudio_compare_pdfs_f369" formatted="false">مقارنة ملفات PDF</string>
+    <string name="pdfstudio_compare_capital_letters_38ee" formatted="false">مراعاة حالة الأحرف</string>
+    <string name="pdfstudio_compare_with_another_pdf_0a8c" formatted="false">مقارنة بملف PDF آخر…</string>
+    <string name="pdfstudio_compares_the_text_of_the_pages_annotatio_d372" formatted="false">تُقارَن نصوص الصفحات. لا تُقارَن التعليقات التوضيحية ولا بيانات النماذج ولا الصور.</string>
+    <string name="pdfstudio_comparing_d753" formatted="false">جارٍ المقارنة…</string>
+    <string name="pdfstudio_completed_22a9" formatted="false">مكتمل</string>
+    <string name="pdfstudio_connecting_7202" formatted="false">جارٍ الاتصال…</string>
+    <string name="pdfstudio_continue_31fb" formatted="false">متابعة</string>
+    <string name="pdfstudio_copy_e21f" formatted="false">نسخ</string>
+    <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">تعذّر تحميل هذا المستند</string>
+    <string name="pdfstudio_decimals_7467" formatted="false">المنازل العشرية</string>
+    <string name="pdfstudio_delete_e2d0" formatted="false">حذف</string>
+    <string name="pdfstudio_delete_line_5f19" formatted="false">حذف السطر</string>
+    <string name="pdfstudio_delete_paragraph_14d3" formatted="false">حذف الفقرة</string>
+    <string name="pdfstudio_distance_b7bd" formatted="false">المسافة</string>
+    <string name="pdfstudio_document_d6bd" formatted="false">المستند</string>
+    <string name="pdfstudio_document_languages_e941" formatted="false">لغات المستند</string>
+    <string name="pdfstudio_done_11a6" formatted="false">تم</string>
+    <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">اسحب فوق المحتوى المراد إزالته.</string>
+    <string name="pdfstudio_drag_to_measure_001c" formatted="false">اسحب للقياس</string>
+    <string name="pdfstudio_drawing_39de" formatted="false">رسم حر</string>
+    <string name="pdfstudio_edit_464c" formatted="false">تحرير</string>
+    <string name="pdfstudio_edit_line_text_3234" formatted="false">تحرير السطر: {text}</string>
+    <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">تحرير الفقرة: {text}</string>
+    <string name="pdfstudio_edit_text_7967" formatted="false">تحرير النص</string>
+    <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">نهاية التحديد</string>
+    <string name="pdfstudio_error_54a0" formatted="false">خطأ</string>
+    <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">كل الصفحات تحتوي على نص بالفعل.</string>
+    <string name="pdfstudio_extract_pages_0247" formatted="false">استخراج الصفحات</string>
+    <string name="pdfstudio_extract_fc08" formatted="false">استخراج…</string>
+    <string name="pdfstudio_field_f45f" formatted="false">الحقل</string>
+    <string name="pdfstudio_field_name_f05c" formatted="false">الحقل \"{name}\"</string>
+    <string name="pdfstudio_font_64d0" formatted="false">الخط</string>
+    <string name="pdfstudio_font_name_5e26" formatted="false">الخط: {name}</string>
+    <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">مثال: ‎1-3, 5‎. عدد صفحات هذا المستند: {n}.</string>
+    <string name="pdfstudio_form_2e0e" formatted="false">النموذج</string>
+    <string name="pdfstudio_form_entries_or_another_signature_df31" formatted="false">بيانات نموذج أو توقيع آخر</string>
+    <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">جارٍ جلب التعليقات التوضيحية…</string>
+    <string name="pdfstudio_go_to_a8aa" formatted="false">انتقال</string>
+    <string name="pdfstudio_green_d486" formatted="false">أخضر</string>
+    <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">المعلومات المخفية التي أُزيلت: {cleaned}.</string>
+    <string name="pdfstudio_highlight_07cc" formatted="false">تظليل</string>
+    <string name="pdfstudio_highlighter_3144" formatted="false">قلم تظليل</string>
+    <string name="pdfstudio_ignore_capital_letters_1041" formatted="false">تجاهل حالة الأحرف</string>
+    <string name="pdfstudio_in_the_real_world_f088" formatted="false">في الواقع</string>
+    <string name="pdfstudio_in_this_document_now_47e8" formatted="false">الموجودون في هذا المستند الآن</string>
+    <string name="pdfstudio_indexing_740c" formatted="false">جارٍ الفهرسة…</string>
+    <string name="pdfstudio_insert_file_after_a1e9" formatted="false">إدراج ملف بعدها…</string>
+    <string name="pdfstudio_invisible_4ee4" formatted="false">غير مرئي</string>
+    <string name="pdfstudio_italic_9bf3" formatted="false">مائل</string>
+    <string name="pdfstudio_keep_183f" formatted="false">بلا تغيير</string>
+    <string name="pdfstudio_later_changes_2355" formatted="false">تغييرات لاحقة</string>
+    <string name="pdfstudio_leave_fc6e" formatted="false">مغادرة</string>
+    <string name="pdfstudio_line_d785" formatted="false">خط</string>
+    <string name="pdfstudio_loading_document_d71a" formatted="false">جارٍ تحميل المستند…</string>
+    <string name="pdfstudio_location_15b6" formatted="false">الموقع</string>
+    <string name="pdfstudio_location_optional_9dc1" formatted="false">الموقع (اختياري)</string>
+    <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">قفل المستند: لا يُسمح إلا بتعبئة النماذج</string>
+    <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">يمكن تطبيق علامات الحجب بعد انتهاء مشاركة المستند.</string>
+    <string name="pdfstudio_move_down_40bb" formatted="false">نقل لأسفل</string>
+    <string name="pdfstudio_move_up_c66f" formatted="false">نقل لأعلى</string>
+    <string name="pdfstudio_name_dcd1" formatted="false">الاسم</string>
+    <string name="pdfstudio_next_change_d7b5" formatted="false">التغيير التالي</string>
+    <string name="pdfstudio_next_page_c08a" formatted="false">الصفحة التالية</string>
+    <string name="pdfstudio_next_result_bf56" formatted="false">النتيجة التالية</string>
+    <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">لم يُضبط أي خادم PDF Studio.</string>
+    <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">لا تغييرات في النص</string>
+    <string name="pdfstudio_no_comment_f23d" formatted="false">لا يوجد تعليق</string>
+    <string name="pdfstudio_none_dc93" formatted="false">بلا</string>
+    <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">ليس خادم PDF Studio: {server}</string>
+    <string name="pdfstudio_note_d8da" formatted="false">ملاحظة</string>
+    <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">لا يُزال شيء حتى تُطبَّق علامات الحجب.</string>
+    <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">يجب تحويل مستندات Office. اضبط ViewerConfig.conversionServer (خادم PDF Studio).</string>
+    <string name="pdfstudio_on_the_page_af10" formatted="false">على الصفحة</string>
+    <string name="pdfstudio_only_this_line_29cf" formatted="false">هذا السطر فقط</string>
+    <string name="pdfstudio_open_ed07" formatted="false">فتح</string>
+    <string name="pdfstudio_open_a_shared_document_0626" formatted="false">فتح مستند مشترك</string>
+    <string name="pdfstudio_options_d0db" formatted="false">خيارات</string>
+    <string name="pdfstudio_other_content_0f8d" formatted="false">محتوى آخر</string>
+    <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">يرى الآخرون الذين فتحوا هذا المستند اسمك والصفحة التي أنت فيها.</string>
+    <string name="pdfstudio_outline_eabb" formatted="false">المخطط التفصيلي</string>
+    <string name="pdfstudio_oval_9d56" formatted="false">شكل بيضاوي</string>
+    <string name="pdfstudio_overlay_2af9" formatted="false">تراكب</string>
+    <string name="pdfstudio_page_n_a456" formatted="false">الصفحة {n}</string>
+    <string name="pdfstudio_page_n_of_total_3734" formatted="false">الصفحة {n} من {total}</string>
+    <string name="pdfstudio_pages_9046" formatted="false">الصفحات</string>
+    <string name="pdfstudio_password_e7cf" formatted="false">كلمة المرور</string>
+    <string name="pdfstudio_pen_a04b" formatted="false">قلم</string>
+    <string name="pdfstudio_people_7db2" formatted="false">الأشخاص</string>
+    <string name="pdfstudio_perimeter_e015" formatted="false">المحيط</string>
+    <string name="pdfstudio_placement_4df9" formatted="false">الموضع</string>
+    <string name="pdfstudio_previous_change_55b2" formatted="false">التغيير السابق</string>
+    <string name="pdfstudio_previous_page_1208" formatted="false">الصفحة السابقة</string>
+    <string name="pdfstudio_previous_result_965b" formatted="false">النتيجة السابقة</string>
+    <string name="pdfstudio_purple_7d46" formatted="false">بنفسجي</string>
+    <string name="pdfstudio_read_scanned_pages_b209" formatted="false">قراءة الصفحات الممسوحة ضوئيًا</string>
+    <string name="pdfstudio_read_scans_9efc" formatted="false">قراءة الصفحات الممسوحة…</string>
+    <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">جارٍ قراءة الصفحات الممسوحة ضوئيًا…</string>
+    <string name="pdfstudio_reason_f81a" formatted="false">السبب</string>
+    <string name="pdfstudio_reason_optional_0f7d" formatted="false">السبب (اختياري)</string>
+    <string name="pdfstudio_red_ba19" formatted="false">أحمر</string>
+    <string name="pdfstudio_red_was_removed_blue_was_added_1f2a" formatted="false">الأحمر حُذف، والأزرق أُضيف.</string>
+    <string name="pdfstudio_redact_cbea" formatted="false">حجب</string>
+    <string name="pdfstudio_redacted_1_area_on_1_page_e9f1" formatted="false">حُجبت منطقة واحدة في صفحة واحدة.</string>
+    <string name="pdfstudio_redacted_n_areas_on_1_page_1e2e" formatted="false">عدد المناطق المحجوبة في صفحة واحدة: {n}.</string>
+    <string name="pdfstudio_redacted_n_areas_on_pages_pages_ae79" formatted="false">تم الحجب. عدد المناطق: {n}، عدد الصفحات: {pages}.</string>
+    <string name="pdfstudio_redacting_dc0c" formatted="false">جارٍ الحجب…</string>
+    <string name="pdfstudio_redaction_mark_448f" formatted="false">علامة حجب</string>
+    <string name="pdfstudio_rejected_aea4" formatted="false">مرفوض</string>
+    <string name="pdfstudio_removed_4118" formatted="false">محذوف</string>
+    <string name="pdfstudio_retry_9420" formatted="false">إعادة المحاولة</string>
+    <string name="pdfstudio_rotate_c361" formatted="false">تدوير</string>
+    <string name="pdfstudio_save_1509" formatted="false">حفظ</string>
+    <string name="pdfstudio_save_as_0635" formatted="false">حفظ باسم…</string>
+    <string name="pdfstudio_save_text_7930" formatted="false">حفظ النص</string>
+    <string name="pdfstudio_saved_b5c1" formatted="false">تم الحفظ</string>
+    <string name="pdfstudio_saved_the_signature_is_still_valid_119d" formatted="false">تم الحفظ. لا يزال التوقيع صالحًا.</string>
+    <string name="pdfstudio_saved_this_copy_no_longer_has_a_valid_si_fc13" formatted="false">تم الحفظ. لم تعد هذه النسخة تحمل توقيعًا صالحًا.</string>
+    <string name="pdfstudio_saving_23e3" formatted="false">جارٍ الحفظ…</string>
+    <string name="pdfstudio_scale_f102" formatted="false">المقياس</string>
+    <string name="pdfstudio_search_49c2" formatted="false">بحث</string>
+    <string name="pdfstudio_search_document_bd42" formatted="false">البحث في المستند</string>
+    <string name="pdfstudio_second_document_51b3" formatted="false">المستند الثاني</string>
+    <string name="pdfstudio_select_2a78" formatted="false">تحديد</string>
+    <string name="pdfstudio_server_error_status_d871" formatted="false">خطأ في الخادم {status}</string>
+    <string name="pdfstudio_set_b6f6" formatted="false">ضبط</string>
+    <string name="pdfstudio_shared_document_7a4a" formatted="false">مستند مشترك</string>
+    <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">مشترك، لا يوجد أحد آخر هنا</string>
+    <string name="pdfstudio_show_all_n_languages_452e" formatted="false">عرض كل اللغات ({n})</string>
+    <string name="pdfstudio_sign_0c96" formatted="false">توقيع</string>
+    <string name="pdfstudio_sign_digitally_5a4c" formatted="false">توقيع رقمي</string>
+    <string name="pdfstudio_sign_digitally_3210" formatted="false">توقيع رقمي…</string>
+    <string name="pdfstudio_signature_f1a7" formatted="false">التوقيع</string>
+    <string name="pdfstudio_signature_information_f326" formatted="false">معلومات التوقيع</string>
+    <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">التوقيع غير صالح</string>
+    <string name="pdfstudio_signatures_d348" formatted="false">التوقيعات</string>
+    <string name="pdfstudio_signed_by_3bb4" formatted="false">وقّعه</string>
+    <string name="pdfstudio_signed_by_signer_development_certificate_bf02" formatted="false">وقّعه {signer} (شهادة تطوير). انقر على \"حفظ\" للاحتفاظ بالنسخة الموقّعة.</string>
+    <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">وقّعه {signer}. انقر على \"حفظ\" للاحتفاظ بالنسخة الموقّعة.</string>
+    <string name="pdfstudio_signing_bdab" formatted="false">جارٍ التوقيع…</string>
+    <string name="pdfstudio_size_1af8" formatted="false">الحجم</string>
+    <string name="pdfstudio_squiggly_9c52" formatted="false">تسطير متموّج</string>
+    <string name="pdfstudio_stamp_2910" formatted="false">ختم</string>
+    <string name="pdfstudio_start_e4bb" formatted="false">بدء</string>
+    <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">بداية التحديد</string>
+    <string name="pdfstudio_status_920e" formatted="false">الحالة</string>
+    <string name="pdfstudio_strike_92c8" formatted="false">شطب</string>
+    <string name="pdfstudio_strikeout_92e4" formatted="false">شطب</string>
+    <string name="pdfstudio_swap_before_and_after_a813" formatted="false">عكس ترتيب قبل وبعد</string>
+    <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">انقر على \"حفظ\" للاحتفاظ بالنسخة بعد الحجب.</string>
+    <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">انقر على فقرة لتغيير نصها.</string>
+    <string name="pdfstudio_tap_points_e87f" formatted="false">انقر لتحديد النقاط</string>
+    <string name="pdfstudio_text_7198" formatted="false">نص</string>
+    <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">لا يمكن بعد تحرير النص المكتوب بنظام الكتابة هذا.</string>
+    <string name="pdfstudio_text_of_the_line_d838" formatted="false">نص السطر</string>
+    <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">نص الفقرة</string>
+    <string name="pdfstudio_text_on_the_page_4da6" formatted="false">النص على الصفحة</string>
+    <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">تم التعرّف على النص في صفحة واحدة. يمكنك البحث فيه الآن.</string>
+    <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">عدد الصفحات التي تم التعرّف على نصها: {n}. يمكنك البحث في النص الآن.</string>
+    <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">تعذّرت قراءة ذلك الملف.</string>
+    <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">كلمة المرور هذه غير صحيحة.</string>
+    <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">ملف PDF الذي تقارن به محمي بكلمة مرور.</string>
+    <string name="pdfstudio_the_pdf_you_are_inserting_is_password_pr_1074" formatted="false">ملف PDF الذي تُدرجه محمي بكلمة مرور.</string>
+    <string name="pdfstudio_the_pdf_s_own_font_lacks_some_of_these_c_317a" formatted="false">لا يحتوي خط ملف PDF على بعض هذه الأحرف، لذا كُتب جزء من النص بخط {font}.</string>
+    <string name="pdfstudio_the_annotations_of_this_file_could_not_b_013a" formatted="false">تعذّرت مطابقة التعليقات التوضيحية في هذا الملف.</string>
+    <string name="pdfstudio_the_document_could_not_be_converted_msg_312b" formatted="false">تعذّر تحويل المستند: {msg}</string>
+    <string name="pdfstudio_the_document_could_not_be_downloaded_htt_a8a2" formatted="false">تعذّر تنزيل المستند (HTTP {code}).</string>
+    <string name="pdfstudio_the_document_could_not_be_signed_02c0" formatted="false">تعذّر توقيع المستند.</string>
+    <string name="pdfstudio_the_document_has_changed_try_again_1efe" formatted="false">تغيّر المستند. حاول مرة أخرى.</string>
+    <string name="pdfstudio_the_document_is_larger_than_n_mb_6783" formatted="false">حجم المستند أكبر من {n} MB.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_88e2" formatted="false">يُرسَل المستند إلى خادم PDF Studio ويُوقَّع بشهادة الخادم. يُكتشف أي تغيير لاحق على الملف. تحصل بعد ذلك على نسخة موقّعة. لا يتغير الملف الأصلي.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_c0f1" formatted="false">يُرسَل المستند إلى خادم PDF Studio الذي يزيل نهائيًا النص والصور والرسومات الموجودة تحت علامات الحجب ويزيل المعلومات المخفية. يبقى باقي الصفحة المحددة كما هو. وحين يتعذر ذلك تتحول الصفحة إلى صورة. تحصل بعد ذلك على نسخة بعد الحجب. لا يتغير الملف الأصلي.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_3594" formatted="false">يُرسَل المستند إلى خادم PDF Studio. يُضاف إلى الصفحات الممسوحة ضوئيًا نص يمكنك البحث فيه. تبقى الصفحات التي تحتوي على نص كما هي.</string>
+    <string name="pdfstudio_the_document_was_altered_after_signing_t_5df2" formatted="false">عُدِّل المستند بعد التوقيع. التوقيع غير صالح.</string>
+    <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">تم تغيير المستند بعد التوقيع بطريقة لا يسمح بها التوقيع</string>
+    <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">تعذّر تطبيق علامات الحجب.</string>
+    <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">تم تطبيق علامات الحجب.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">لا يسمح مالك ملف PDF هذا بإجراء تغييرات. أدخل كلمة مرور المالك لتحريره.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">لا يسمح مالك ملف PDF هذا بإجراء تغييرات. كلمة مرور المالك مطلوبة.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">لا يسمح مالك ملف PDF هذا بهذا التغيير. استخدم كلمة مرور المالك.</string>
+    <string name="pdfstudio_the_pages_are_saved_as_a_new_pdf_with_th_2e42" formatted="false">تُحفظ الصفحات مع تعليقاتها التوضيحية في ملف PDF جديد. يبقى هذا المستند كما هو.</string>
+    <string name="pdfstudio_the_pages_could_not_be_added_7f93" formatted="false">تعذّرت إضافة الصفحات.</string>
+    <string name="pdfstudio_the_pages_could_not_be_saved_6d3b" formatted="false">تعذّر حفظ الصفحات.</string>
+    <string name="pdfstudio_the_password_is_not_correct_0708" formatted="false">كلمة المرور غير صحيحة.</string>
+    <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">لم يُرجع الخادم ملف PDF.</string>
+    <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">أرجع الخادم صفحة ويب بدلًا من المستند (ربما انتهت صلاحية الرابط).</string>
+    <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">تعذّر التحقق من التوقيعات.</string>
+    <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">تعذّر التعرّف على النص.</string>
+    <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">تعذّرت قراءة نص ملفات PDF هذه. استخدم التراكب بدلًا من ذلك.</string>
+    <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">جُعل النص أضيق ليلائم المساحة.</string>
+    <string name="pdfstudio_there_are_no_redaction_marks_to_apply_d4b8" formatted="false">لا توجد علامات حجب لتطبيقها.</string>
+    <string name="pdfstudio_there_is_no_room_for_this_much_text_here_8a0d" formatted="false">لا توجد مساحة كافية هنا لهذا النص. اختصره أو اختر حجمًا أصغر.</string>
+    <string name="pdfstudio_there_is_no_text_to_edit_on_this_page_th_a6ce" formatted="false">لا يوجد نص لتحريره في هذه الصفحة. نص الصفحة الممسوحة ضوئيًا جزء من الصورة.</string>
+    <string name="pdfstudio_these_characters_can_t_be_written_into_t_1d44" formatted="false">لا يمكن كتابة هذه الأحرف في ملف PDF هذا: {chars}</string>
+    <string name="pdfstudio_these_two_pages_look_the_same_9964" formatted="false">تبدو هاتان الصفحتان متطابقتين.</string>
+    <string name="pdfstudio_this_pdf_is_only_partly_encrypted_which_a04d" formatted="false">ملف PDF هذا مشفّر جزئيًا فقط، ولا يمكن حفظه بهذا الشكل.</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_ced9" formatted="false">ملف PDF هذا محمي بكلمة مرور</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_a288" formatted="false">ملف PDF هذا محمي بكلمة مرور.</string>
+    <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">يحتوي هذا المستند على توقيع رقمي وقد تم تغييره بطريقة تُبطل التوقيع.</string>
+    <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">لا يحتوي هذا المستند على توقيعات رقمية.</string>
+    <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">هذا المستند تالف.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">هذا المستند موقّع رقميًا. تغيير نصه يجعل التوقيع غير صالح.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">هذا المستند موقّع رقميًا. لا تحمل النسخة بعد الحجب توقيعًا صالحًا.</string>
+    <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">لم يعد هذا المستند مشتركًا. يبقى ما على شاشتك حتى تغلقه.</string>
+    <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">هذا الملف ليس ملف PDF ولا صورة مدعومة.</string>
+    <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">لا يحدد هذا الرابط الخادم الموجود عليه المستند.</string>
+    <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">يفتح هذا الرابط مستندًا من {origin}.</string>
+    <string name="pdfstudio_this_server_can_t_sign_documents_0af7" formatted="false">لا يمكن لهذا الخادم توقيع المستندات.</string>
+    <string name="pdfstudio_this_server_has_no_text_recognition_inst_b3b4" formatted="false">ميزة التعرّف على النص غير مثبّتة على هذا الخادم.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_because_the_pd_276d" formatted="false">لا يمكن تحرير هذا النص لأن ملف PDF لا يحدد الحروف التي يعرضها.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_4b60" formatted="false">لا يمكن تحرير هذا النص.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_text_85af" formatted="false">لا يمكن تحرير هذا النص: {text}</string>
+    <string name="pdfstudio_this_text_is_too_long_for_the_line_short_8228" formatted="false">هذا النص أطول من السطر. اختصره، أو ضع جزءًا منه في سطر آخر.</string>
+    <string name="pdfstudio_time_33b9" formatted="false">الوقت</string>
+    <string name="pdfstudio_too_many_people_have_this_document_open_26e6" formatted="false">عدد كبير جدًا من الأشخاص يفتحون هذا المستند. حاول مرة أخرى لاحقًا.</string>
+    <string name="pdfstudio_underline_02f8" formatted="false">تسطير</string>
+    <string name="pdfstudio_undo_a828" formatted="false">تراجع</string>
+    <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">استجابة غير متوقعة من الخادم.</string>
+    <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">صالح وموثوق</string>
+    <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">صالح، لكن شهادة الموقّع غير موثوقة</string>
+    <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">صالح؛ تم تغيير المستند بعد هذا التوقيع</string>
+    <string name="pdfstudio_white_3495" formatted="false">أبيض</string>
+    <string name="pdfstudio_xmp_metadata_bba4" formatted="false">بيانات XMP الوصفية</string>
+    <string name="pdfstudio_yellow_19dd" formatted="false">أصفر</string>
+    <string name="pdfstudio_you_can_look_at_this_shared_document_cha_b25a" formatted="false">يمكنك مشاهدة هذا المستند المشترك. يتطلب تغييره رابط تحرير.</string>
+    <string name="pdfstudio_your_name_2c6b" formatted="false">اسمك</string>
+    <string name="pdfstudio_document_actions_1cc1" formatted="false">إجراءات المستند</string>
+    <string name="pdfstudio_document_info_63f9" formatted="false">معلومات المستند</string>
+    <string name="pdfstudio_embedded_files_dada" formatted="false">الملفات المضمّنة</string>
+    <string name="pdfstudio_go_to_this_page_0f92" formatted="false">الانتقال إلى هذه الصفحة</string>
+    <string name="pdfstudio_open_action_bd13" formatted="false">إجراء الفتح</string>
+    <string name="pdfstudio_page_n_7292" formatted="false">الصفحة {n}</string>
+    <string name="pdfstudio_show_who_has_it_open_7b2f" formatted="false">عرض من يفتح المستند الآن</string>
+    <string name="pdfstudio_the_system_font_92c1" formatted="false">النظام</string>
+    <string name="pdfstudio_view_only_6b11" formatted="false">مشاهدة فقط</string>
+    <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">الكلمات المضافة: {added}، المحذوفة: {removed}</string>
+    <string name="pdfstudio_name_you_f6bb" formatted="false">{name} (أنت)</string>
+    <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} وآخرون ({n})</string>
+    <string name="pdfstudio_name_and_other_5271" formatted="false">{name} و{other}</string>
+    <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name} بواسطة {author}</string>
+    <string name="pdfstudio_n_changes_4967" formatted="false">التغييرات: {n}</string>
+    <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">التعليقات التوضيحية وحقول النماذج المتداخلة التي أُزيلت: {n}.</string>
+    <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">عدد الصفحات المحفوظة في ملف PDF جديد: {n}.</string>
+    <string name="pdfstudio_n_points_566f" formatted="false">النقاط: {n}</string>
+    <string name="pdfstudio_time_timestamped_81d0" formatted="false">{time} (بختم زمني)</string>
+    <string name="pdfstudio__b493" formatted="false">…</string>
+</resources>

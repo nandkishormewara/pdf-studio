@@ -31,28 +31,36 @@ import kotlinx.coroutines.launch
 
 /** The words the viewer uses for redaction. */
 internal object Redaction {
-    fun count(n: Int) = if (n == 1) "1 redaction" else "$n redactions"
-
-    fun hint(shared: Boolean) = "Drag over content to remove. " +
-        if (shared) "Marks can be applied once the document is no longer shared." else "Nothing is removed until the marks are applied."
+    fun hint(shared: Boolean, tr: Translator) = tr("Drag over content to remove.") + " " +
+        if (shared) tr("Marks can be applied once the document is no longer shared.") else tr("Nothing is removed until the marks are applied.")
 
     fun fileName(title: String) = (if (title.endsWith(".pdf", ignoreCase = true)) title.dropLast(4) else title) + "-redacted.pdf"
 
     /** What was done, from the server's report. */
-    fun describe(r: PdfStudioServer.RedactReport): String = listOfNotNull(
-        if (r.regions == 0) "The marks were applied."
-        else "Redacted ${plural(r.regions, "area")} on ${plural(r.pages.size, "page")}.",
-        if (r.annotationsRemoved > 0) "${plural(r.annotationsRemoved, "overlapping mark or form field", "overlapping marks and form fields")} removed." else null,
-        if (r.sanitized.isNotEmpty()) "Hidden information cleaned: ${r.sanitized.joinToString(", ")}." else null,
-        "Tap Save to keep the redacted copy.",
+    fun describe(r: PdfStudioServer.RedactReport, tr: Translator = ENGLISH): String = listOfNotNull(
+        when {
+            r.regions == 0 -> tr("The marks were applied.")
+            r.regions == 1 -> tr("Redacted 1 area on 1 page.")
+            r.pages.size == 1 -> tr("Redacted {n} areas on 1 page.", "n" to r.regions)
+            else -> tr("Redacted {n} areas on {pages} pages.", "n" to r.regions, "pages" to r.pages.size)
+        },
+        when (r.annotationsRemoved) {
+            0 -> null
+            1 -> tr("1 overlapping mark or form field removed.")
+            else -> tr("{n} overlapping marks and form fields removed.", "n" to r.annotationsRemoved)
+        },
+        if (r.sanitized.isNotEmpty()) tr("Hidden information cleaned: {cleaned}.", "cleaned" to r.sanitized.joinToString(", ") { tr(it) }) else null,
+        tr("Tap Save to keep the redacted copy."),
     ).joinToString(" ")
 
-    private fun plural(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
+    /** What the server says it cleaned (server/app/redact.py). */
+    val CLEANED = listOf(trKey("document info"), trKey("XMP metadata"), trKey("open action"), trKey("document actions"), trKey("embedded files"))
 }
 
 /** Asks before the marks are applied, and stays open while the server works; [onApply] throws what went wrong. */
 @Composable
 internal fun RedactDialog(count: Int, signed: Boolean, onDismiss: () -> Unit, onApply: suspend () -> Unit) {
+    val tr = translator()
     val scope = rememberCoroutineScope()
     var job by remember { mutableStateOf<Job?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -60,14 +68,13 @@ internal fun RedactDialog(count: Int, signed: Boolean, onDismiss: () -> Unit, on
     AlertDialog(
         // a tap beside the dialog must not stop the server's work; Cancel does
         onDismissRequest = { if (job == null) onDismiss() },
-        title = { Text("Apply ${Redaction.count(count)}?") },
+        title = { Text(if (count == 1) tr("Apply 1 redaction?") else tr("Apply {n} redactions?", "n" to count)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("The document is sent to the PDF Studio server, which permanently removes the text, images and drawings under the marks and cleans hidden information. " +
-                    "The rest of a marked page stays as it is. Where that isn't possible, the page becomes a picture. You then get a redacted copy. The original file is not changed.")
-                if (signed) Text("This document is digitally signed. The redacted copy has no valid signature.", Modifier.padding(top = 12.dp))
+                Text(tr("The document is sent to the PDF Studio server, which permanently removes the text, images and drawings under the marks and cleans hidden information. The rest of a marked page stays as it is. Where that isn't possible, the page becomes a picture. You then get a redacted copy. The original file is not changed."))
+                if (signed) Text(tr("This document is digitally signed. The redacted copy has no valid signature."), Modifier.padding(top = 12.dp))
                 if (job != null) Row(Modifier.padding(top = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(24.dp)); Text("Redacting…", Modifier.padding(start = 12.dp))
+                    CircularProgressIndicator(Modifier.size(24.dp)); Text(tr("Redacting…"), Modifier.padding(start = 12.dp))
                 }
                 problem?.let { Text(it, Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
             }
@@ -77,12 +84,12 @@ internal fun RedactDialog(count: Int, signed: Boolean, onDismiss: () -> Unit, on
                 problem = null
                 job = scope.launch {
                     try { onApply() } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                        problem = e.message ?: "The marks could not be applied."
+                        problem = tr.error(e) ?: tr("The marks could not be applied.")
                     }
                     job = null
                 }
-            }) { Text("Apply redactions") }
+            }) { Text(tr("Apply redactions")) }
         },
-        dismissButton = { TextButton(onClick = { close() }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = { close() }) { Text(tr("Cancel")) } },
     )
 }

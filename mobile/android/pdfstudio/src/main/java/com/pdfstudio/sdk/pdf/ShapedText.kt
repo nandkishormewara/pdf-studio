@@ -1,5 +1,6 @@
 package com.pdfstudio.sdk.pdf
 
+import com.pdfstudio.sdk.viewer.trKey
 import com.pdfstudio.sdk.EditTextException
 import com.pdfstudio.sdk.FontFamilyKind
 import com.pdfstudio.sdk.pdf.text.WordDrawer
@@ -117,7 +118,7 @@ internal object ShapedText {
             form.bBox = PDRectangle(-REACH, -REACH, 2 * REACH, 2 * REACH)
             unclip(form.cosObject)
             form.setMatrix(AffineTransform.getTranslateInstance(-left.toDouble(), -(height.toInt() - above).toDouble()))
-            return WordDrawer.Word(form.cosObject, advance.toDouble(), "the system font")
+            return WordDrawer.Word(form.cosObject, advance.toDouble(), trKey("the system font"))
         }
     }
 

@@ -1641,7 +1641,7 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
                 }}>{t('Open from link…')}</button>}
               </div>
               {!embed && <p className="muted">{t('or drop files anywhere on this window')}</p>}
-              {!embed && <p className="muted"><a href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noreferrer">{t('Open-source licences')}</a></p>}
+              {!embed && <p className="muted"><a href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noreferrer">{t('Open-source licences')}</a>{' · '}<a href="https://github.com/nandkishormewara/pdf-studio" target="_blank" rel="noreferrer">GitHub</a></p>}
             </div>
           )}
           {doc?.signed && (

@@ -174,19 +174,19 @@ internal fun CompareScreen(first: CompareDoc, second: CompareDoc, onClose: () ->
 
             Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Compare PDFs", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(tr("Compare PDFs"), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Box {
-                        TextButton(onClick = { menu = true }) { Text("Options", maxLines = 1) }
+                        TextButton(onClick = { menu = true }) { Text(tr("Options"), maxLines = 1) }
                         DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem({ Text("Swap before and after") }, onClick = { swapped = !swapped; menu = false })
-                            DropdownMenuItem({ Text(if (ignoreCase) "Compare capital letters" else "Ignore capital letters") }, onClick = { ignoreCase = !ignoreCase; menu = false })
+                            DropdownMenuItem({ Text(tr("Swap before and after")) }, onClick = { swapped = !swapped; menu = false })
+                            DropdownMenuItem({ Text(if (ignoreCase) tr("Compare capital letters") else tr("Ignore capital letters")) }, onClick = { ignoreCase = !ignoreCase; menu = false })
                         }
                     }
-                    TextButton(onClick = onClose) { Text("Close", maxLines = 1) }
+                    TextButton(onClick = onClose) { Text(tr("Close"), maxLines = 1) }
                 }
                 Row(Modifier.padding(horizontal = 16.dp)) {
-                    FilterChip(!overlay, { overlay = false }, { Text("Text") }, Modifier.padding(end = 8.dp))
-                    FilterChip(overlay, { overlay = true }, { Text("Overlay") })
+                    FilterChip(!overlay, { overlay = false }, { Text(tr("Text")) }, Modifier.padding(end = 8.dp))
+                    FilterChip(overlay, { overlay = true }, { Text(tr("Overlay")) })
                 }
                 if (overlay) OverlayMode(before, after, drawer) else TextMode(first, second, swapped, ignoreCase, drawer)
             }
@@ -195,7 +195,7 @@ internal fun CompareScreen(first: CompareDoc, second: CompareDoc, onClose: () ->
 }
 
 @Composable
-private fun Tag(isAfter: Boolean) = Text(if (isAfter) "After" else "Before",
+private fun Tag(isAfter: Boolean) = Text(if (isAfter) tr("After") else tr("Before"),
     Modifier.background(if (isAfter) AFTER else BEFORE, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp), color = Color.White, style = MaterialTheme.typography.labelMedium)
 
 @Composable
@@ -217,8 +217,8 @@ private fun TextMode(first: CompareDoc, second: CompareDoc, swapped: Boolean, ig
     val before = if (swapped) second else first
     val after = if (swapped) first else second
 
-    if (failed) return Text("The text of these PDFs could not be read. Use Overlay instead.", Modifier.padding(16.dp))
-    val r = result ?: return Column(Modifier.padding(24.dp)) { Text("Comparing…", Modifier.padding(bottom = 12.dp)); LinearProgressIndicator(Modifier.fillMaxWidth()) }
+    if (failed) return Text(tr("The text of these PDFs could not be read. Use Overlay instead."), Modifier.padding(16.dp))
+    val r = result ?: return Column(Modifier.padding(24.dp)) { Text(tr("Comparing…"), Modifier.padding(bottom = 12.dp)); LinearProgressIndicator(Modifier.fillMaxWidth()) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth >= 720.dp) Row(Modifier.fillMaxSize()) {
@@ -231,8 +231,8 @@ private fun TextMode(first: CompareDoc, second: CompareDoc, swapped: Boolean, ig
             ChangeList(r, before, after, active, ::choose, Modifier.fillMaxWidth().height(this@BoxWithConstraints.maxHeight * 0.4f))
             HorizontalDivider()
             Row(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                FilterChip(!showsAfter, { showsAfter = false }, { Text("Before") })
-                FilterChip(showsAfter, { showsAfter = true }, { Text("After") })
+                FilterChip(!showsAfter, { showsAfter = false }, { Text(tr("Before")) })
+                FilterChip(showsAfter, { showsAfter = true }, { Text(tr("After")) })
                 DocName(if (showsAfter) after else before)
             }
             androidx.compose.runtime.key(showsAfter) { MarkedPages(if (showsAfter) after else before, showsAfter, changes, active, drawer, ::choose) }
@@ -245,18 +245,19 @@ private fun DocName(doc: CompareDoc) = Text(doc.name, style = MaterialTheme.typo
 
 @Composable
 private fun ChangeList(r: TextComparison, before: CompareDoc, after: CompareDoc, active: Int, onPick: (Int) -> Unit, modifier: Modifier) {
+    val tr = translator()
     val list = rememberLazyListState()
     val n = r.changes.size
     LaunchedEffect(active, r) { if (n > 0 && list.layoutInfo.visibleItemsInfo.none { it.index == active && it.offset >= 0 && it.offset + it.size <= list.layoutInfo.viewportEndOffset }) list.animateScrollToItem(active) }
     Column(modifier) {
         Row(Modifier.padding(start = 16.dp, end = 4.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
-                Text(if (n == 0) "No changes in the text" else if (n == 1) "1 change" else "$n changes", style = MaterialTheme.typography.titleMedium)
-                if (n > 0) Text("${r.added} words added, ${r.removed} removed", style = MaterialTheme.typography.bodySmall)
+                Text(if (n == 0) tr("No changes in the text") else if (n == 1) tr("1 change") else tr("{n} changes", "n" to n), style = MaterialTheme.typography.titleMedium)
+                if (n > 0) Text(tr("{added} words added, {removed} removed", "added" to r.added, "removed" to r.removed), style = MaterialTheme.typography.bodySmall)
             }
             if (n > 1) {
-                TextButton(onClick = { onPick((active + n - 1) % n) }) { Text("▲", Modifier.semantics { contentDescription = "Previous change" }) }
-                TextButton(onClick = { onPick((active + 1) % n) }) { Text("▼", Modifier.semantics { contentDescription = "Next change" }) }
+                TextButton(onClick = { onPick((active + n - 1) % n) }) { Text("▲", Modifier.semantics { contentDescription = tr("Previous change") }) }
+                TextButton(onClick = { onPick((active + 1) % n) }) { Text("▼", Modifier.semantics { contentDescription = tr("Next change") }) }
             }
         }
         LazyColumn(Modifier.fillMaxSize(), list) {
@@ -264,8 +265,8 @@ private fun ChangeList(r: TextComparison, before: CompareDoc, after: CompareDoc,
                 Column(Modifier.fillMaxWidth().background(if (i == active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .clickable { onPick(i) }.semantics(mergeDescendants = true) { selected = i == active }.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Row {
-                        Text(when (c.kind) { TextChange.Kind.ADDED -> "Added"; TextChange.Kind.REMOVED -> "Removed"; TextChange.Kind.CHANGED -> "Changed" }, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                        Text("Page ${(if (c.after.marks.isEmpty()) c.before else c.after).page + 1}", style = MaterialTheme.typography.labelMedium)
+                        Text(when (c.kind) { TextChange.Kind.ADDED -> tr("Added"); TextChange.Kind.REMOVED -> tr("Removed"); TextChange.Kind.CHANGED -> tr("Changed") }, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        Text(tr("Page {n}", "n" to (if (c.after.marks.isEmpty()) c.before else c.after).page + 1), style = MaterialTheme.typography.labelMedium)
                     }
                     if (c.before.text.isNotEmpty()) ChangedText(c.before.text, isAfter = false)
                     if (c.after.text.isNotEmpty()) ChangedText(c.after.text, isAfter = true)
@@ -274,11 +275,11 @@ private fun ChangeList(r: TextComparison, before: CompareDoc, after: CompareDoc,
             }
             items(listOf(before.name to r.noTextBefore, after.name to r.noTextAfter).filter { it.second.isNotEmpty() }) { (name, pages) ->
                 val shown = pages.take(8).joinToString(", ") { "${it + 1}" } + if (pages.size > 8) "…" else ""
-                Text("\"$name\" has no text on page(s) $shown, so they were not compared. Use Overlay, or recognise their text first.",
+                Text(tr("\"{name}\" has no text on page(s) {pages}, so they were not compared. Use Overlay, or recognise their text first.", "name" to name, "pages" to shown),
                     Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall)
             }
             item {
-                Text("Compares the text of the pages. Annotations, form entries and pictures are not compared.", Modifier.padding(16.dp),
+                Text(tr("Compares the text of the pages. Annotations, form entries and pictures are not compared."), Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -287,14 +288,16 @@ private fun ChangeList(r: TextComparison, before: CompareDoc, after: CompareDoc,
 
 @Composable
 private fun ChangedText(text: String, isAfter: Boolean) = Row(Modifier.padding(top = 4.dp).height(IntrinsicSize.Min)) {
+    val spoken = if (isAfter) tr("After: {text}", "text" to text) else tr("Before: {text}", "text" to text)
     Box(Modifier.width(3.dp).fillMaxHeight().background(if (isAfter) AFTER else BEFORE))
-    Text(text, Modifier.padding(start = 8.dp).semantics { contentDescription = (if (isAfter) "After: " else "Before: ") + text }, maxLines = 6, overflow = TextOverflow.Ellipsis,
+    Text(text, Modifier.padding(start = 8.dp).semantics { contentDescription = spoken }, maxLines = 6, overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.bodyMedium, textDecoration = if (isAfter) null else TextDecoration.LineThrough)
 }
 
 /** The pages under each other with their changes marked. Pinch to zoom. */
 @Composable
 private fun MarkedPages(doc: CompareDoc, isAfter: Boolean, changes: List<TextChange>, active: Int, drawer: PageDrawer, onPick: (Int) -> Unit) {
+    val tr = translator()
     fun side(c: TextChange): CompareSide = if (isAfter) c.after else c.before
     val marks = remember(changes, isAfter) { changes.flatMapIndexed { i, c -> side(c).marks.map { i to it } }.groupBy { it.second.page } }
     val list = rememberLazyListState()
@@ -306,7 +309,7 @@ private fun MarkedPages(doc: CompareDoc, isAfter: Boolean, changes: List<TextCha
         zoom = (zoom * by).coerceIn(1f, 4f)
         scope.launch { across.scrollTo((across.value - pan.x).toInt()) }
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant).transformable(pinch, canPan = { false })) {
+    LeftToRight { BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant).transformable(pinch, canPan = { false })) {
         val width = (maxWidth - 24.dp) * zoom
         val viewport = with(density) { maxHeight.toPx() }
         // the chosen change goes into the upper third
@@ -327,7 +330,7 @@ private fun MarkedPages(doc: CompareDoc, isAfter: Boolean, changes: List<TextCha
                     drawer.draw(doc.file, i, px)?.let { value = it }
                 }
                 Box(Modifier.width(width).aspectRatio((size.width / size.height).toFloat()).background(Color.White)
-                    .semantics { contentDescription = "Page ${i + 1}" }
+                    .semantics { contentDescription = tr("Page {n}", "n" to i + 1) }
                     .pointerInput(marks, scale) {
                         detectTapGestures { p ->
                             val x = p.x / scale.toPx()
@@ -344,12 +347,13 @@ private fun MarkedPages(doc: CompareDoc, isAfter: Boolean, changes: List<TextCha
                 }
             }
         }
-    }
+    } }
 }
 
 /** One page on top of another: what was removed in red, what was added in blue, the rest in grey. */
 @Composable
 private fun OverlayMode(before: CompareDoc, after: CompareDoc, drawer: PageDrawer) {
+    val tr = translator()
     var pages by remember(before, after) { mutableStateOf(0 to 0) }
     val shown by produceState<Pair<Bitmap, Boolean>?>(null, before, after, pages) {
         value = null
@@ -362,12 +366,12 @@ private fun OverlayMode(before: CompareDoc, after: CompareDoc, drawer: PageDrawe
     fun step(d: Int) { pages = (pages.first + d).coerceIn(0, lastA) to (pages.second + d).coerceIn(0, lastB) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            TextButton(enabled = pages != 0 to 0, onClick = { step(-1) }) { Text("‹", Modifier.semantics { contentDescription = "Previous page" }, style = MaterialTheme.typography.titleLarge) }
+            TextButton(enabled = pages != 0 to 0, onClick = { step(-1) }) { Text("‹", Modifier.semantics { contentDescription = tr("Previous page") }, style = MaterialTheme.typography.titleLarge) }
             PagePicker(false, pages.first, lastA) { pages = it to pages.second }
             PagePicker(true, pages.second, lastB) { pages = pages.first to it }
-            TextButton(enabled = pages != lastA to lastB, onClick = { step(1) }) { Text("›", Modifier.semantics { contentDescription = "Next page" }, style = MaterialTheme.typography.titleLarge) }
+            TextButton(enabled = pages != lastA to lastB, onClick = { step(1) }) { Text("›", Modifier.semantics { contentDescription = tr("Next page") }, style = MaterialTheme.typography.titleLarge) }
         }
-        Text(shown?.let { if (it.second) "Red was removed, blue was added." else "These two pages look the same." } ?: "Comparing…",
+        Text(shown?.let { if (it.second) tr("Red was removed, blue was added.") else tr("These two pages look the same.") } ?: tr("Comparing…"),
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodySmall)
         var zoom by remember { mutableStateOf(1f) }
         val across = rememberScrollState()
@@ -378,14 +382,14 @@ private fun OverlayMode(before: CompareDoc, after: CompareDoc, drawer: PageDrawe
             scope.launch { across.scrollTo((across.value - pan.x).toInt()) }
             scope.launch { down.scrollTo((down.value - pan.y).toInt()) }
         }
-        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant).transformable(pinch, canPan = { false })) {
+        LeftToRight { BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant).transformable(pinch, canPan = { false })) {
             val width = maxWidth * zoom
             shown?.first?.let {
                 Box(Modifier.fillMaxSize().verticalScroll(down).horizontalScroll(across)) {
-                    Image(it.asImageBitmap(), "Both pages on top of each other", Modifier.width(width).aspectRatio(it.width.toFloat() / it.height), contentScale = ContentScale.FillBounds)
+                    Image(it.asImageBitmap(), tr("Both pages on top of each other"), Modifier.width(width).aspectRatio(it.width.toFloat() / it.height), contentScale = ContentScale.FillBounds)
                 }
             }
-        }
+        } }
     }
 }
 
@@ -395,11 +399,11 @@ private fun PagePicker(isAfter: Boolean, page: Int, last: Int, onPick: (Int) -> 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Tag(isAfter)
         Box {
-            TextButton(onClick = { open = true }) { Text("Page ${page + 1}", maxLines = 1) }
+            TextButton(onClick = { open = true }) { Text(tr("Page {n}", "n" to page + 1), maxLines = 1) }
             // a long document's menu is built lazily
             DropdownMenu(open, onDismissRequest = { open = false }) {
                 LazyColumn(Modifier.size(140.dp, min(48 * (last + 1), 320).dp), rememberLazyListState(page)) {
-                    items(last + 1) { i -> DropdownMenuItem({ Text("Page ${i + 1}") }, onClick = { open = false; onPick(i) }) }
+                    items(last + 1) { i -> DropdownMenuItem({ Text(tr("Page {n}", "n" to i + 1)) }, onClick = { open = false; onPick(i) }) }
                 }
             }
         }

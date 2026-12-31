@@ -2,12 +2,14 @@ package com.pdfstudio.sdk.viewer
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -145,6 +147,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -159,6 +162,7 @@ import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import com.pdfstudio.sdk.ScaleSetting
 import com.pdfstudio.sdk.pdf.PageWriter
 import com.pdfstudio.sdk.EditTextException
@@ -192,7 +196,12 @@ class PdfStudioViewerActivity : ComponentActivity() {
     private val workDir by lazy { File(cacheDir, "pdfstudio/open-${java.util.UUID.randomUUID()}") }
     private var fetched: File? = null
 
+    /** The app's resources in [ViewerConfig.language]. Dialogs and sheets get theirs from here too. */
+    private var translated: Resources? = null
+    override fun getResources(): Resources = translated ?: super.getResources()
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        translated = resourcesIn(baseContext, intentConfig().language)
         super.onCreate(savedInstanceState)
         val link = intentLink()
         val appServer = intent.getStringExtra(PdfStudioViewer.EXTRA_SERVER)
@@ -208,7 +217,9 @@ class PdfStudioViewerActivity : ComponentActivity() {
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
             }
-            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+            val direction = if (translated == null) LocalLayoutDirection.current
+                else if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
+            CompositionLocalProvider(LocalLayoutDirection provides direction) { MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 val names = remember { getSharedPreferences("pdfstudio", MODE_PRIVATE) }
                 val otherServer = link?.server?.takeIf { !SharedDocumentLink.sameServer(it, appServer) }?.let { SharedDocumentLink.host(it) }
                 var name by rememberSaveable { mutableStateOf(intent.getStringExtra(PdfStudioViewer.EXTRA_NAME)?.trim()?.ifEmpty { null }) }
@@ -236,7 +247,7 @@ class PdfStudioViewerActivity : ComponentActivity() {
                                 // a wrong owner password leaves the document open as it was
                                 it is PdfPasswordException && before != null -> LoadState.Ready(before, wrongOwnerPassword = attempt)
                                 it is PdfPasswordException -> LoadState.NeedsPassword(it.wrong)
-                                else -> LoadState.Failed(it.message ?: "The document could not be opened.")
+                                else -> LoadState.Failed(Translator(this@PdfStudioViewerActivity).error(it) ?: tr(this@PdfStudioViewerActivity, "The document could not be opened."))
                             }
                         }
                     }
@@ -246,15 +257,15 @@ class PdfStudioViewerActivity : ComponentActivity() {
                 var redacted by remember { mutableStateOf<RedactedCopy?>(null) }
                 key(redacted) { ViewerScreen(redacted?.let { LoadState.Ready(it.doc) } ?: state, onPassword = { password = it; attempt++ },
                     redacted?.let { config.copy(title = it.title) } ?: config, redacted, onRedact = { doc, file, anns, page ->
-                        val name = redacted?.title ?: config.title ?: "Document"
+                        val name = redacted?.title ?: config.title ?: tr(this@PdfStudioViewerActivity, "Document")
                         redacted = withContext(Dispatchers.IO) { redact(doc, file, anns, config, name, page) }
                     }, onSign = { doc, file, anns, pagesEdited, options, page ->
-                        val name = redacted?.title ?: config.title ?: "Document"
+                        val name = redacted?.title ?: config.title ?: tr(this@PdfStudioViewerActivity, "Document")
                         redacted = withContext(Dispatchers.IO) { sign(doc, file, anns, pagesEdited, options, config, name, page) }
                     }, onBack = { finish() }, onRetry = { recreate() }, openRenderer = ::openRenderer,
                     render = ::render, onSave = { doc, file, anns, pagesEdited -> save(doc, file, anns, pagesEdited) }, workDir = workDir,
                     session = if (link == null || server == null || redacted != null) null else ({ SharedSession(link.key, config.author, MainClock) { WebSocketConnection(PdfStudioServer(server).liveUrl(link.room)) } })) }
-            }
+            } }
         }
     }
 
@@ -269,7 +280,7 @@ class PdfStudioViewerActivity : ComponentActivity() {
     private suspend fun fetchShared(link: SharedDocumentLink, server: String?, onName: (String) -> Unit): File {
         PdfStudio.init(this)
         val file = File(workDir.also { it.mkdirs() }, "shared-${java.util.UUID.randomUUID()}.pdf")
-        val name = PdfStudioServer(server ?: throw DocumentLoadException("This link doesn't say which server the document is on.")).sharedFile(link, file)
+        val name = PdfStudioServer(server ?: throw DocumentLoadException(trKey("This link doesn't say which server the document is on."))).sharedFile(link, file)
         withContext(Dispatchers.Main) { onName(name) }
         return file
     }
@@ -312,25 +323,25 @@ class PdfStudioViewerActivity : ComponentActivity() {
 
     /** Has the server remove what is under the redaction marks of [base] with [annotations], and opens the result. */
     private fun redact(doc: LoadedDocument, base: File, annotations: List<Annotation>, config: ViewerConfig, title: String, page: Int): RedactedCopy {
-        val server = PdfStudioServer(config.conversionServer ?: throw PdfStudioServerException("No PDF Studio server is set."))
+        val server = PdfStudioServer(config.conversionServer ?: throw PdfStudioServerException(trKey("No PDF Studio server is set.")))
         val id = java.util.UUID.randomUUID()
         val plain = File(workDir, "redacted-$id.pdf"); val done = File(workDir, "redacted-$id-done.pdf")
         val report = PdfStudio.applyRedactions(base, plain, server, annotations = annotations)
         // the working copy is open, so the protection comes from the file it was made from
         Documents.protectLike(doc.original, doc.password, plain, done)
         plain.delete()
-        return RedactedCopy(DocumentLoader.open(done, config.copy(xfdfLayers = emptyList()), workDir, doc.password), Redaction.fileName(title), Redaction.describe(report), page)
+        return RedactedCopy(DocumentLoader.open(done, config.copy(xfdfLayers = emptyList()), workDir, doc.password), Redaction.fileName(title), Redaction.describe(report, Translator(this)), page)
     }
 
     /** Has the server sign [base] with [annotations], as it would be saved, and opens the signed copy. */
     private fun sign(doc: LoadedDocument, base: File, annotations: List<Annotation>, pagesEdited: Boolean, options: PdfStudioServer.SignOptions, config: ViewerConfig, title: String, page: Int): RedactedCopy {
-        val server = PdfStudioServer(config.conversionServer ?: throw PdfStudioServerException("No PDF Studio server is set."))
+        val server = PdfStudioServer(config.conversionServer ?: throw PdfStudioServerException(trKey("No PDF Studio server is set.")))
         val id = java.util.UUID.randomUUID()
         val upload = File(workDir, "sign-$id.pdf"); val done = File(workDir, "signed-$id.pdf")
         try {
             DocumentLoader.save(doc, base, annotations, upload, pagesEdited, workDir)
             val report = server.sign(upload, done, options)
-            return RedactedCopy(DocumentLoader.open(done, config.copy(xfdfLayers = emptyList()), workDir, ""), Signing.fileName(title), Signing.describe(report), page)
+            return RedactedCopy(DocumentLoader.open(done, config.copy(xfdfLayers = emptyList()), workDir, ""), Signing.fileName(title), Signing.describe(report, Translator(this)), page)
         } finally { upload.delete() }
     }
 
@@ -447,30 +458,30 @@ private fun ViewerScreen(
 
     Scaffold(topBar = {
         if (ui.searchOpen) SearchBar(ui) else TopAppBar(
-            title = { Text(config.title ?: "Document", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            navigationIcon = { TextButton(onClick = onBack) { Text("‹ Back") } },
+            title = { Text(config.title ?: tr("Document"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            navigationIcon = { TextButton(onClick = onBack) { Text("‹ ${tr("Back")}") } },
             actions = {
-                if (doc != null && !asked.readOnly && PdfPermission.ANNOTATE !in doc.permissions) TextButton(onClick = { askOwner = true }) { Text("Edit", maxLines = 1) }
-                if (doc != null && ui.formFields.any { !it.readOnly } && ui.sharing?.isViewOnly != true) TextButton(onClick = { ui.formOpen = true }) { Text("Form", maxLines = 1) }
-                if (doc != null && config.searchEnabled) TextButton(onClick = { ui.searchOpen = true }) { Text("Search", maxLines = 1) }
-                if (doc != null && config.thumbnailsEnabled) TextButton(onClick = { ui.thumbsOpen = true }) { Text("Pages", maxLines = 1) }
+                if (doc != null && !asked.readOnly && PdfPermission.ANNOTATE !in doc.permissions) TextButton(onClick = { askOwner = true }) { Text(tr("Edit"), maxLines = 1) }
+                if (doc != null && ui.formFields.any { !it.readOnly } && ui.sharing?.isViewOnly != true) TextButton(onClick = { ui.formOpen = true }) { Text(tr("Form"), maxLines = 1) }
+                if (doc != null && config.searchEnabled) TextButton(onClick = { ui.searchOpen = true }) { Text(tr("Search"), maxLines = 1) }
+                if (doc != null && config.thumbnailsEnabled) TextButton(onClick = { ui.thumbsOpen = true }) { Text(tr("Pages"), maxLines = 1) }
             },
         )
     }) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.surfaceVariant)) {
             when (state) {
                 LoadState.Loading -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(); Spacer(Modifier.size(8.dp)); Text("Loading document…")
+                    CircularProgressIndicator(); Spacer(Modifier.size(8.dp)); Text(tr("Loading document…"))
                 }
                 is LoadState.Failed -> Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Couldn't load this document", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Couldn't load this document"), style = MaterialTheme.typography.titleMedium)
                     Text(state.message, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp))
-                    Button(onClick = onRetry) { Text("Retry") }
+                    Button(onClick = onRetry) { Text(tr("Retry")) }
                 }
-                is LoadState.NeedsPassword -> PasswordDialog("This PDF is password-protected", state.wrong, onDismiss = onBack, onDone = onPassword)
+                is LoadState.NeedsPassword -> PasswordDialog(tr("This PDF is password-protected"), state.wrong, onDismiss = onBack, onDone = onPassword)
                 is LoadState.Ready -> DocumentPages(state.doc, config, ui, openRenderer, render, onSave, workDir, session, redacted, onRedact, onSign, onAskOwner = { askOwner = true })
             }
-            if (askOwner) PasswordDialog("The owner of this PDF doesn't allow changes. Enter the owner password to edit it.",
+            if (askOwner) PasswordDialog(tr("The owner of this PDF doesn't allow changes. Enter the owner password to edit it."),
                 ((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0, onDismiss = { askOwner = false }) { askOwner = false; onPassword(it) }
         }
     }
@@ -483,6 +494,7 @@ private fun DocumentPages(
     render: suspend (Int, Int) -> Bitmap?, onSave: suspend (LoadedDocument, File, List<Annotation>, Boolean) -> Boolean, workDir: File,
     session: (() -> SharedSession)?, redacted: RedactedCopy?, onRedact: suspend (LoadedDocument, File, List<Annotation>, Int) -> Unit, onSign: SignAction, onAskOwner: () -> Unit,
 ) {
+    val tr = translator()
     val file = ui.filled ?: doc.file
     val geometries = ui.geometries ?: doc.geometries
     var rendererPages by remember { mutableStateOf(0) }
@@ -561,13 +573,13 @@ private fun DocumentPages(
                     if (tool == Tool.EDIT_TEXT || it.isViewOnly) tool = Tool.VIEW
                 } else if (ui.isShared) {
                     endSharing()
-                    note = if (it.status == ShareStatus.FULL) "Too many people have this document open. Try again later."
-                        else "This document is no longer shared. What is on your screen stays until you close it."
+                    note = if (it.status == ShareStatus.FULL) tr("Too many people have this document open. Try again later.")
+                        else tr("This document is no longer shared. What is on your screen stays until you close it.")
                 }
             }
             shared.onMarks = { undoCount = history.states.size; saved = false }
             shared.onFields = { entries = shared.fields; saved = false }
-            shared.onRefused = { note = "A change could not be shared and was undone: $it" }
+            shared.onRefused = { note = tr("A change could not be shared and was undone: {msg}", "msg" to tr(it)) }
             val lifecycle = (context as? ComponentActivity)?.lifecycle
             val back = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_START) shared.reconnect() }
             shared.start()
@@ -627,8 +639,8 @@ private fun DocumentPages(
     /** Opens a paragraph; [tapped] is where on the page. */
     fun openText(page: Int, block: EditableBlock, all: List<EditableLine>, tapped: Pt? = null) {
         when (block.locked) {
-            EditableLine.Lock.RIGHT_TO_LEFT -> note = "Text in this script can't be edited yet."
-            EditableLine.Lock.UNREADABLE -> note = "This text can't be edited, because the PDF doesn't say which letters it shows."
+            EditableLine.Lock.RIGHT_TO_LEFT -> note = tr("Text in this script can't be edited yet.")
+            EditableLine.Lock.UNREADABLE -> note = tr("This text can't be edited, because the PDF doesn't say which letters it shows.")
             null -> {
                 note = null; textProblem = null
                 val lines = block.lines.map { all[it] }
@@ -654,8 +666,8 @@ private fun DocumentPages(
                 history.record(snapshot()); undoCount++
                 ui.filled = out; ui.geometries = geometries
                 saved = false; selectedId = null; selection = null; textEdit = null
-                note = Editing.editNote(r, look)
-            }.onFailure { textProblem = (it as? EditTextException)?.message ?: "This text can't be edited." }
+                note = Editing.editNote(r, look, tr)
+            }.onFailure { textProblem = (it as? EditTextException)?.let(tr::error) ?: tr("This text can't be edited.") }
             pageBusy = false
         }
     }
@@ -678,7 +690,7 @@ private fun DocumentPages(
                 annotations.clear()
                 annotations.addAll(before.map { if (it.page >= index) it.copy(page = it.page + added.second) else it } + added.first)
                 saved = false; selectedId = null; selection = null; poly = null
-            }.onFailure { note = "The pages could not be added." }
+            }.onFailure { note = tr("The pages could not be added.") }
             pageBusy = false
         }
     }
@@ -689,7 +701,7 @@ private fun DocumentPages(
             val problem = withContext(Dispatchers.IO) { runCatching { Documents.load(pdf, password).close() }.exceptionOrNull() }
             when {
                 problem is PdfPasswordException -> locked = Triple(pdf, index, problem.wrong)
-                problem != null -> note = "That file could not be read."
+                problem != null -> note = tr("That file could not be read.")
                 else -> addPages(index) { out ->
                     val used = annotations.map { it.id }.toSet()
                     Documents.load(pdf, password).use { other ->
@@ -709,7 +721,7 @@ private fun DocumentPages(
         if (uri != null) scope.launch {
             val at = insertAt
             withContext(Dispatchers.IO) { runCatching { DocumentLoader.fetch(context, uri, ViewerConfig(maxDownloadBytes = config.maxDownloadBytes), workDir) } }
-                .onSuccess { insertFile(it, at) }.onFailure { note = it.message ?: "That file could not be read." }
+                .onSuccess { insertFile(it, at) }.onFailure { note = tr.error(it) ?: tr("That file could not be read.") }
         }
     }
     /** Opens [pdf] beside the document; asks for its password when it needs one. */
@@ -717,13 +729,13 @@ private fun DocumentPages(
         scope.launch {
             withContext(Dispatchers.IO) { runCatching { DocumentLoader.open(pdf, ViewerConfig(), workDir, password) } }
                 .onSuccess { comparing = CompareDoc(it.file, name, it.geometries) }
-                .onFailure { if (it is PdfPasswordException) compareLocked = Triple(pdf, name, it.wrong) else note = it.message ?: "That file could not be read." }
+                .onFailure { if (it is PdfPasswordException) compareLocked = Triple(pdf, name, it.wrong) else note = tr.error(it) ?: tr("That file could not be read.") }
         }
     }
     val pickCompare = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             withContext(Dispatchers.IO) { runCatching { DocumentLoader.fetch(context, uri, ViewerConfig(maxDownloadBytes = config.maxDownloadBytes), workDir) to DocumentTitle.of(context, uri) } }
-                .onSuccess { (pdf, name) -> compareWith(pdf, name ?: "Second document") }.onFailure { note = it.message ?: "That file could not be read." }
+                .onSuccess { (pdf, name) -> compareWith(pdf, name ?: tr("Second document")) }.onFailure { note = tr.error(it) ?: tr("That file could not be read.") }
         }
     }
     val savePages = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
@@ -742,7 +754,7 @@ private fun DocumentPages(
                     part.delete(); done.delete()
                 }.isSuccess
             }
-            note = if (!ok) "The pages could not be saved." else if (pages.size == 1) "1 page saved as a new PDF." else "${pages.size} pages saved as a new PDF."
+            note = if (!ok) tr("The pages could not be saved.") else if (pages.size == 1) tr("1 page saved as a new PDF.") else tr("{n} pages saved as a new PDF.", "n" to pages.size)
         }
     }
 
@@ -771,7 +783,7 @@ private fun DocumentPages(
     Column(Modifier.fillMaxSize()) {
     ui.sharing?.let { SharingBar(it) { peopleOpen = true } }
     Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged { widthPx = it.width; heightPx = it.height }) {
-        LazyColumn(
+        LeftToRight { LazyColumn(
             state = listState,
             userScrollEnabled = !tool.drag,
             contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = if (config.readOnly) 12.dp else 120.dp),
@@ -890,7 +902,7 @@ private fun DocumentPages(
                         }
                     }
                     // its own heading: TalkBack skips what is inside an element that has a name
-                    Box(Modifier.fillMaxWidth().height(12.dp).semantics { heading(); contentDescription = "Page ${index + 1} of $pageCount" })
+                    Box(Modifier.fillMaxWidth().height(12.dp).semantics { heading(); contentDescription = tr("Page {n} of {total}", "n" to index + 1, "total" to pageCount) })
                     if (tool != Tool.EDIT_TEXT) SpokenPage(
                         text, annotations.filter { it.page == index }, selectedId, (widthPx - with(density) { 24.dp.toPx() }) / g.width,
                     ) { id -> selectedId = id; selection = null }
@@ -910,12 +922,12 @@ private fun DocumentPages(
                     }
                 }
             }
-        }
+        } }
 
         if (config.showPageIndicator && pageCount > 0) {
             val page by remember { derivedStateOf { listState.firstVisibleItemIndex + 1 } }
             Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = if (config.readOnly) 16.dp else 124.dp), shape = RoundedCornerShape(50), tonalElevation = 3.dp, shadowElevation = 3.dp) {
-                Text("$page / $pageCount", Modifier.padding(horizontal = 14.dp, vertical = 6.dp).semantics { contentDescription = "Page $page of $pageCount" }, style = MaterialTheme.typography.labelLarge)
+                Text("$page / $pageCount", Modifier.padding(horizontal = 14.dp, vertical = 6.dp).semantics { contentDescription = tr("Page {n} of {total}", "n" to page, "total" to pageCount) }, style = MaterialTheme.typography.labelLarge)
             }
         }
 
@@ -927,12 +939,12 @@ private fun DocumentPages(
                         TextButton(onClick = {
                             text?.let { textMarkup(kind, sel.page, it.lineRects(sel.start, sel.end), config.author, color) }?.let { a -> change { add(a) } }
                             selection = null
-                        }) { Text(kind.name.lowercase().replaceFirstChar { it.uppercase() }.replace("Strikeout", "Strike"), maxLines = 1) }
+                        }) { Text(when (kind) { AnnotationKind.HIGHLIGHT -> tr("Highlight"); AnnotationKind.UNDERLINE -> tr("Underline"); else -> tr("Strike") }, maxLines = 1) }
                     }
                     if (!config.secure && text != null) TextButton(onClick = {
                         clipboard.setText(AnnotatedString(text.text.substring(sel.start, sel.end))); selection = null
-                    }) { Text("Copy", maxLines = 1) }
-                    TextButton(onClick = { selection = null }) { Text("✕", Modifier.semantics { contentDescription = "Close" }) }
+                    }) { Text(tr("Copy"), maxLines = 1) }
+                    TextButton(onClick = { selection = null }) { Text("✕", Modifier.semantics { contentDescription = tr("Close") }) }
                 }
             }
         }
@@ -942,14 +954,15 @@ private fun DocumentPages(
                 Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val pts = poly?.second.orEmpty()
                     Text(when {
-                        tool == Tool.DISTANCE -> "Drag to measure"
-                        pts.isEmpty() -> "Tap points"
-                        else -> "${pts.size} point${if (pts.size == 1) "" else "s"}"
+                        tool == Tool.DISTANCE -> tr("Drag to measure")
+                        pts.isEmpty() -> tr("Tap points")
+                        pts.size == 1 -> tr("1 point")
+                        else -> tr("{n} points", "n" to pts.size)
                     }, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     TextButton(onClick = { scaleOpen = true }) { Text(scaleSetting.describe(), maxLines = 1) }
                     if (poly != null) {
-                        TextButton(enabled = pts.size >= (if (tool == Tool.AREA) 3 else 2), onClick = { finishPoly() }) { Text("Done", maxLines = 1) }
-                        TextButton(onClick = { poly = null }) { Text("✕", Modifier.semantics { contentDescription = "Close" }) }
+                        TextButton(enabled = pts.size >= (if (tool == Tool.AREA) 3 else 2), onClick = { finishPoly() }) { Text(tr("Done"), maxLines = 1) }
+                        TextButton(onClick = { poly = null }) { Text("✕", Modifier.semantics { contentDescription = tr("Close") }) }
                     }
                 }
             }
@@ -961,7 +974,7 @@ private fun DocumentPages(
         val firstPage by remember { derivedStateOf { listState.firstVisibleItemIndex } }
         if (note == null && (tool == Tool.EDIT_TEXT && (hint || pagesWithText[firstPage] == false) || tool == Tool.REDACT && hint)) {
             // not a Surface, which would keep a drag from starting on the page under it
-            Text(if (tool == Tool.REDACT) Redaction.hint(ui.isShared) else if (pagesWithText[firstPage] == false) "There is no text to edit on this page. The text of a scan is part of the picture." else "Tap a paragraph to change its text.",
+            Text(if (tool == Tool.REDACT) Redaction.hint(ui.isShared, tr) else if (pagesWithText[firstPage] == false) tr("There is no text to edit on this page. The text of a scan is part of the picture.") else tr("Tap a paragraph to change its text."),
                 Modifier.align(Alignment.TopCenter).padding(8.dp).shadow(6.dp, RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .padding(horizontal = 16.dp, vertical = 10.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
         }
@@ -974,19 +987,19 @@ private fun DocumentPages(
         }
 
         locked?.let { (pdf, index, wrong) ->
-            PasswordDialog("The PDF you are inserting is password-protected.", wrong, onDismiss = { locked = null }) { locked = null; insertFile(pdf, index, it) }
+            PasswordDialog(tr("The PDF you are inserting is password-protected."), wrong, onDismiss = { locked = null }) { locked = null; insertFile(pdf, index, it) }
         }
 
         compareLocked?.let { (pdf, name, wrong) ->
-            PasswordDialog("The PDF you are comparing with is password-protected.", wrong, onDismiss = { compareLocked = null }) { compareLocked = null; compareWith(pdf, name, it) }
+            PasswordDialog(tr("The PDF you are comparing with is password-protected."), wrong, onDismiss = { compareLocked = null }) { compareLocked = null; compareWith(pdf, name, it) }
         }
-        comparing?.let { CompareScreen(CompareDoc(file, config.title ?: "Document", geometries), it) { comparing = null } }
+        comparing?.let { CompareScreen(CompareDoc(file, config.title ?: tr("Document"), geometries), it) { comparing = null } }
 
         ui.canRecognize = !ui.isShared && config.conversionServer != null && PdfPermission.MODIFY in doc.permissions && ui.pageText?.any { it.text.isBlank() } == true
         if (ui.recognizeOpen && config.conversionServer != null) RecognizeDialog(config.conversionServer, onDismiss = { ui.recognizeOpen = false }) { languages ->
             ui.recognizeOpen = false
             if (!pageBusy) {
-                pageBusy = true; working = "Reading the scanned pages…"
+                pageBusy = true; working = tr("Reading the scanned pages…")
                 scope.launch {
                     val out = File(workDir, "text-${System.currentTimeMillis()}.pdf")
                     withContext(Dispatchers.IO) { runCatching { PdfStudioServer(config.conversionServer).recognizeText(file, out, languages) } }.onSuccess { report ->
@@ -994,9 +1007,10 @@ private fun DocumentPages(
                             history.record(snapshot()); undoCount++
                             ui.filled = out; ui.geometries = geometries; saved = false; selection = null
                         }
-                        note = if (report.ocrPages.isEmpty()) "Every page already has text."
-                            else "Text recognised on ${report.ocrPages.size} page${if (report.ocrPages.size == 1) "" else "s"}. You can search it now."
-                    }.onFailure { note = it.message ?: "The text could not be recognised." }
+                        note = if (report.ocrPages.isEmpty()) tr("Every page already has text.")
+                            else if (report.ocrPages.size == 1) tr("Text recognised on 1 page. You can search it now.")
+                            else tr("Text recognised on {n} pages. You can search it now.", "n" to report.ocrPages.size)
+                    }.onFailure { note = tr.error(it) ?: tr("The text could not be recognised.") }
                     pageBusy = false; working = null
                 }
             }
@@ -1010,7 +1024,7 @@ private fun DocumentPages(
         askPages?.let { page ->
             ExtractDialog(page, pageCount, onDismiss = { askPages = null }) { pages ->
                 askPages = null; extracting = pages
-                savePages.launch((config.title ?: "Document").removeSuffix(".pdf").replace('/', '-') + "-pages.pdf")
+                savePages.launch((config.title ?: tr("Document")).removeSuffix(".pdf").replace('/', '-') + "-pages.pdf")
             }
         }
 
@@ -1033,33 +1047,33 @@ private fun DocumentPages(
             Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), tonalElevation = 3.dp, shadowElevation = 6.dp) {
                 Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
                     if (ui.sharing?.isViewOnly == true) Text(
-                        if (ui.sharing?.role == ShareRole.VIEW) "You can look at this shared document. Changing it needs an editing link." else "Getting the marks…",
+                        if (ui.sharing?.role == ShareRole.VIEW) tr("You can look at this shared document. Changing it needs an editing link.") else tr("Getting the marks…"),
                         Modifier.padding(8.dp), style = MaterialTheme.typography.bodyMedium)
                     if (canMark) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                         Tool.entries.filter { it != Tool.EDIT_TEXT || (config.textEditingEnabled && !ui.isShared) }.forEach { t ->
                             FilterChip(selected = tool == t, onClick = {
                                 if (t == Tool.EDIT_TEXT && PdfPermission.MODIFY !in doc.permissions) {
                                     // the document is opened again with the owner password, without changes made until then
-                                    if (undoCount == 0) onAskOwner() else note = "The owner of this PDF doesn't allow changes. The owner password is needed."
+                                    if (undoCount == 0) onAskOwner() else note = tr("The owner of this PDF doesn't allow changes. The owner password is needed.")
                                 } else { tool = t; selectedId = null }
-                            }, label = { Text(t.label, maxLines = 1) }, modifier = Modifier.padding(horizontal = 3.dp))
+                            }, label = { Text(tr(t.label), maxLines = 1) }, modifier = Modifier.padding(horizontal = 3.dp))
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                             // redaction marks have one colour, so their Apply button takes that place
                             if (canMark && tool == Tool.REDACT) {
                                 if (redactions > 0 && config.conversionServer != null && !ui.isShared) TextButton(onClick = {
                                     if (PdfPermission.MODIFY in doc.permissions) redactOpen = true
-                                    else note = "The owner of this PDF doesn't allow changes. The owner password is needed."
-                                }) { Text("Apply ${Redaction.count(redactions)}…", maxLines = 1) }
+                                    else note = tr("The owner of this PDF doesn't allow changes. The owner password is needed.")
+                                }) { Text(if (redactions == 1) tr("Apply 1 redaction…") else tr("Apply {n} redactions…", "n" to redactions), maxLines = 1) }
                             } else if (canMark) MARK_COLORS.forEach { c ->
                                 val on = c == color
                                 Box(Modifier.padding(horizontal = 4.dp).size(if (on) 30.dp else 26.dp).clip(CircleShape)
                                     .background(Color(android.graphics.Color.parseColor(c)))
                                     .border(if (on) 3.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape)
                                     .clickable(role = Role.RadioButton) { color = c }
-                                    .semantics { contentDescription = MARK_COLOR_NAMES[c] ?: c; selected = on })
+                                    .semantics { contentDescription = MARK_COLOR_NAMES[c]?.let { tr(it) } ?: c; selected = on })
                             }
                         }
                         if (ui.sharing?.isViewOnly != true) TextButton(enabled = undoCount > 0 && history.canUndo, onClick = {
@@ -1069,14 +1083,14 @@ private fun DocumentPages(
                                 undoCount--; saved = false; selectedId = null; poly = null
                                 shared?.changed()
                             }
-                        }) { Text("Undo", maxLines = 1) }
+                        }) { Text(tr("Undo"), maxLines = 1) }
                         Button(onClick = {
                             scope.launch {
                                 val valid = onSave(doc, file, annotations.toList(), ui.geometries != null)
                                 saved = true
-                                if (doc.signatures.signed) note = if (valid) "Saved. The signature is still valid." else "Saved. This copy no longer has a valid signature."
+                                if (doc.signatures.signed) note = if (valid) tr("Saved. The signature is still valid.") else tr("Saved. This copy no longer has a valid signature.")
                             }
-                        }) { Text(if (saved) "Saved" else "Save", maxLines = 1) }
+                        }) { Text(if (saved) tr("Saved") else tr("Save"), maxLines = 1) }
                     }
                 }
             }
@@ -1107,10 +1121,10 @@ private fun DocumentPages(
         signedEdit?.let { edit ->
             AlertDialog(
                 onDismissRequest = { signedEdit = null },
-                title = { Text("Change signed document?") },
-                text = { Text("This document is digitally signed. Changing its text makes the signature invalid.") },
-                confirmButton = { Button(onClick = { signedEdit = null; textEdit = edit }) { Text("Continue") } },
-                dismissButton = { TextButton(onClick = { signedEdit = null }) { Text("Cancel") } },
+                title = { Text(tr("Change signed document?")) },
+                text = { Text(tr("This document is digitally signed. Changing its text makes the signature invalid.")) },
+                confirmButton = { Button(onClick = { signedEdit = null; textEdit = edit }) { Text(tr("Continue")) } },
+                dismissButton = { TextButton(onClick = { signedEdit = null }) { Text(tr("Cancel")) } },
             )
         }
         textEdit?.let { edit ->
@@ -1158,11 +1172,11 @@ private fun DocumentPages(
                     scope.launch { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; listState.scrollToItem(page, px) }
                 }
                 if (ui.outline.isNotEmpty()) Row(Modifier.padding(horizontal = 16.dp)) {
-                    FilterChip(!showOutline, { showOutline = false }, { Text("Pages") }, Modifier.padding(end = 8.dp))
-                    FilterChip(showOutline, { showOutline = true }, { Text("Outline") })
+                    FilterChip(!showOutline, { showOutline = false }, { Text(tr("Pages")) }, Modifier.padding(end = 8.dp))
+                    FilterChip(showOutline, { showOutline = true }, { Text(tr("Outline")) })
                 }
                 if (!config.readOnly && config.compareEnabled) TextButton(onClick = { ui.thumbsOpen = false; pickCompare.launch(arrayOf("application/pdf")) }, Modifier.padding(horizontal = 8.dp)) {
-                    Text("Compare with another PDF…")
+                    Text(tr("Compare with another PDF…"))
                 }
                 if (config.conversionServer != null) Row(Modifier.padding(horizontal = 8.dp).horizontalScroll(rememberScrollState())) {
                     if (!config.readOnly && !ui.isShared) TextButton(onClick = {
@@ -1171,10 +1185,10 @@ private fun DocumentPages(
                             val page = listState.firstVisibleItemIndex
                             // null: protected
                             val fields = withContext(Dispatchers.IO) { runCatching { if (Documents.isProtected(doc.original, doc.password)) null else FormFields.emptySignatures(file) }.getOrDefault(emptyList()) }
-                            if (fields == null) note = "A password-protected PDF can't be signed." else signing = page to fields
+                            if (fields == null) note = tr("A password-protected PDF can't be signed.") else signing = page to fields
                         }
-                    }) { Text("Sign digitally…") }
-                    TextButton(onClick = { ui.thumbsOpen = false; checkingSignatures = true }) { Text("Check signatures…") }
+                    }) { Text(tr("Sign digitally…")) }
+                    TextButton(onClick = { ui.thumbsOpen = false; checkingSignatures = true }) { Text(tr("Check signatures…")) }
                 }
                 if (showOutline && ui.outline.isNotEmpty()) OutlineList(ui.outline) { go(it.page!!, it.y ?: 0.0) }
                 else Thumbnails(geometries, opened?.takeIf { it == file }, pageCount, listState.firstVisibleItemIndex, render,
@@ -1192,13 +1206,12 @@ private fun DocumentPages(
 /** A mark's author, date, comment and review status; Delete and Done when the viewer is editable. */
 @Composable
 private fun MarkDetails(a: Annotation, editable: Boolean, onDone: (String?, ReviewStatus) -> Unit, onDelete: () -> Unit) {
+    val tr = translator()
     var comment by remember(a.id) { mutableStateOf(a.comment.orEmpty()) }
     var status by remember(a.id) { mutableStateOf(a.status) }
-    val date = remember(a.modifiedAt) {
-        Annotation.parseIso(a.modifiedAt)?.let { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(it) }.orEmpty()
-    }
+    val date = remember(a.modifiedAt) { Annotation.parseIso(a.modifiedAt)?.let(tr::date).orEmpty() }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-        Text(Editing.title(a), style = MaterialTheme.typography.titleLarge)
+        Text(Editing.title(a, tr), style = MaterialTheme.typography.titleLarge)
         Text(listOf(a.author, date).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (a.kind == AnnotationKind.FREETEXT && !a.text.isNullOrBlank())
             Text(a.text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
@@ -1206,22 +1219,22 @@ private fun MarkDetails(a: Annotation, editable: Boolean, onDone: (String?, Revi
             Text(Measure.label(a), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
         Spacer(Modifier.size(12.dp))
         if (editable) {
-            OutlinedTextField(value = comment, onValueChange = { comment = it }, label = { Text("Comment") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-            Text("Status", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+            OutlinedTextField(value = comment, onValueChange = { comment = it }, label = { Text(tr("Comment")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            Text(tr("Status"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 ReviewStatus.entries.forEach { s ->
                     FilterChip(selected = status == s, onClick = { status = s },
-                        label = { Text(if (s == ReviewStatus.NONE) "None" else s.json.replaceFirstChar { it.uppercase() }) }, modifier = Modifier.padding(end = 6.dp))
+                        label = { Text(tr(Editing.statusName(s))) }, modifier = Modifier.padding(end = 6.dp))
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = onDelete) { Text(tr("Delete"), color = MaterialTheme.colorScheme.error) }
                 Spacer(Modifier.weight(1f))
-                Button(onClick = { onDone(comment, status) }) { Text("Done") }
+                Button(onClick = { onDone(comment, status) }) { Text(tr("Done")) }
             }
         } else {
-            Text(a.comment?.takeIf { it.isNotBlank() } ?: "No comment", style = MaterialTheme.typography.bodyLarge)
-            if (a.status != ReviewStatus.NONE) Text("Status: ${a.status.json}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+            Text(a.comment?.takeIf { it.isNotBlank() } ?: tr("No comment"), style = MaterialTheme.typography.bodyLarge)
+            if (a.status != ReviewStatus.NONE) Text("${tr("Status")}: ${tr(Editing.statusName(a.status))}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }
@@ -1233,20 +1246,20 @@ private fun PasswordDialog(message: String, wrong: Boolean, onDismiss: () -> Uni
     LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Password") },
+        title = { Text(tr("Password")) },
         text = {
             Column {
                 Text(message)
                 OutlinedTextField(value = value, onValueChange = { value = it }, singleLine = true, isError = wrong,
-                    label = { Text("Password") }, supportingText = { if (wrong) Text("That password is not correct.") },
+                    label = { Text(tr("Password")) }, supportingText = { if (wrong) Text(tr("That password is not correct.")) },
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (value.isNotEmpty()) onDone(value) }),
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp).focusRequester(focus))
             }
         },
-        confirmButton = { Button(enabled = value.isNotEmpty(), onClick = { onDone(value) }) { Text("Open") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(enabled = value.isNotEmpty(), onClick = { onDone(value) }) { Text(tr("Open")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -1257,14 +1270,14 @@ private fun TextPromptDialog(tool: Tool, onDismiss: () -> Unit, onDone: (String)
     LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (tool == Tool.NOTE) "Note" else "Text") },
+        title = { Text(if (tool == Tool.NOTE) tr("Note") else tr("Text")) },
         text = {
             OutlinedTextField(value = value, onValueChange = { value = it }, minLines = 2,
-                placeholder = { Text(if (tool == Tool.NOTE) "Comment" else "Text on the page") },
+                placeholder = { Text(if (tool == Tool.NOTE) tr("Comment") else tr("Text on the page")) },
                 modifier = Modifier.fillMaxWidth().focusRequester(focus))
         },
-        confirmButton = { Button(enabled = value.isNotBlank(), onClick = { onDone(value) }) { Text("Add") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(enabled = value.isNotBlank(), onClick = { onDone(value) }) { Text(tr("Add")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -1276,13 +1289,14 @@ private class ExactTargets(base: ViewConfiguration) : ViewConfiguration by base 
 /** An outline around a paragraph of the page's own text; a button for TalkBack, taps are taken by the page. [px]: pixels per page unit. */
 @Composable
 private fun TextOutline(block: EditableBlock, g: PageGeometry, px: Double, onClick: () -> Unit) {
+    val tr = translator()
     val b = Editing.bounds(block.quad, g)
     val free = block.locked == null
     with(LocalDensity.current) {
         Box(Modifier.offset { IntOffset((b.x * px).toInt(), (b.y * px).toInt()) }.size((b.w * px).toFloat().toDp(), (b.h * px).toFloat().toDp())
             .background(if (free) Color(0x141F6FEB) else Color.Transparent)
             .border(1.dp, if (free) Color(0xFF1F6FEB) else Color(0x66808080))
-            .semantics { contentDescription = Editing.outlineLabel(block); role = Role.Button; onClick { onClick(); true } })
+            .semantics { contentDescription = Editing.outlineLabel(block, tr); role = Role.Button; onClick { onClick(); true } })
     }
 }
 
@@ -1290,6 +1304,7 @@ private fun TextOutline(block: EditableBlock, g: PageGeometry, px: Double, onCli
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TextDialog(edit: TextEdit, saving: Boolean, problem: String?, onDismiss: () -> Unit, onChange: () -> Unit, onOnlyLine: () -> Unit, onDone: (String, TextLook) -> Unit) {
+    val tr = translator()
     val block = edit.block
     val many = !edit.only && edit.lines.size > 1
     val was = if (edit.only) edit.at.text else block.text; val rtl = if (edit.only) edit.at.rtl else block.rtl
@@ -1304,38 +1319,38 @@ private fun TextDialog(edit: TextEdit, saving: Boolean, problem: String?, onDism
         onDismissRequest = onDismiss,
         // the buttons stay above the keyboard
         modifier = Modifier.imePadding(), properties = DialogProperties(decorFitsSystemWindows = false),
-        title = { Text("Edit text") },
+        title = { Text(tr("Edit text")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(value = value, onValueChange = { if (it.text != value.text) onChange(); value = it }, singleLine = !many, maxLines = if (many) 8 else 1, enabled = !saving, isError = problem != null,
-                    label = { Text(if (many) "Text of the paragraph" else "Text of the line") },
-                    supportingText = { if (problem != null) Text(problem, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) else if (saving) Text("Saving…") },
+                    label = { Text(if (many) tr("Text of the paragraph") else tr("Text of the line")) },
+                    supportingText = { if (problem != null) Text(problem, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) else if (saving) Text(tr("Saving…")) },
                     keyboardOptions = if (many) KeyboardOptions.Default else KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { save() }),
                     // the text goes the way it goes on the page, whatever its first word is; without this, the way of the app
                     textStyle = LocalTextStyle.current.copy(textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus))
                 FlowRow {
-                    TextButton(enabled = !saving, onClick = { onDone("", TextLook()) }) { Text(if (many) "Delete paragraph" else "Delete line", color = MaterialTheme.colorScheme.error) }
-                    if (many) TextButton(enabled = !saving, onClick = onOnlyLine) { Text("Only this line") }
+                    TextButton(enabled = !saving, onClick = { onDone("", TextLook()) }) { Text(if (many) tr("Delete paragraph") else tr("Delete line"), color = MaterialTheme.colorScheme.error) }
+                    if (many) TextButton(enabled = !saving, onClick = onOnlyLine) { Text(tr("Only this line")) }
                 }
                 if (!edit.only) {
                     FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(value = draft.size, onValueChange = { set(draft.copy(size = it)) }, singleLine = true, enabled = !saving, isError = !draft.sizeValid, label = { Text("Size") },
-                            supportingText = if (draft.sizeValid) null else ({ Text("2 to 200") }),
+                        OutlinedTextField(value = draft.size, onValueChange = { set(draft.copy(size = it)) }, singleLine = true, enabled = !saving, isError = !draft.sizeValid, label = { Text(tr("Size")) },
+                            supportingText = if (draft.sizeValid) null else ({ Text(tr("2 to 200")) }),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), modifier = Modifier.padding(end = 8.dp).width(96.dp))
-                        FilterChip(selected = draft.bold, enabled = !saving, onClick = { set(draft.copy(bold = !draft.bold)) }, label = { Text("Bold") }, modifier = Modifier.padding(end = 6.dp))
-                        FilterChip(selected = draft.italic, enabled = !saving, onClick = { set(draft.copy(italic = !draft.italic)) }, label = { Text("Italic") })
+                        FilterChip(selected = draft.bold, enabled = !saving, onClick = { set(draft.copy(bold = !draft.bold)) }, label = { Text(tr("Bold")) }, modifier = Modifier.padding(end = 6.dp))
+                        FilterChip(selected = draft.italic, enabled = !saving, onClick = { set(draft.copy(italic = !draft.italic)) }, label = { Text(tr("Italic")) })
                     }
-                    Text("Font", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelLarge)
+                    Text(tr("Font"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelLarge)
                     FlowRow {
-                        for ((family, name) in LookDraft.FAMILIES) FilterChip(selected = draft.family == family, enabled = !saving, onClick = { set(draft.copy(family = family)) }, label = { Text(name) },
-                            modifier = Modifier.padding(end = 6.dp).semantics { contentDescription = "Font: $name" })
+                        for ((family, name) in LookDraft.FAMILIES) FilterChip(selected = draft.family == family, enabled = !saving, onClick = { set(draft.copy(family = family)) }, label = { Text(tr(name)) },
+                            modifier = Modifier.padding(end = 6.dp).semantics { contentDescription = tr("Font: {name}", "name" to tr(name)) })
                     }
-                    Text("Colour", Modifier.padding(top = 8.dp, bottom = 4.dp), style = MaterialTheme.typography.labelLarge)
+                    Text(tr("Colour"), Modifier.padding(top = 8.dp, bottom = 4.dp), style = MaterialTheme.typography.labelLarge)
                     FlowRow {
                         for ((hex, name) in draft.colors) {
                             val on = hex == draft.color
-                            Box(Modifier.size(44.dp).clickable(enabled = !saving, role = Role.RadioButton) { set(draft.copy(color = hex)) }.semantics { contentDescription = "Colour: $name"; selected = on },
+                            Box(Modifier.size(44.dp).clickable(enabled = !saving, role = Role.RadioButton) { set(draft.copy(color = hex)) }.semantics { contentDescription = tr("Colour: {name}", "name" to tr(name)); selected = on },
                                 contentAlignment = Alignment.Center) {
                                 Box(Modifier.size(if (on) 32.dp else 26.dp).clip(CircleShape).background(Color(android.graphics.Color.parseColor(hex)))
                                     .border(if (on) 3.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape))
@@ -1345,8 +1360,8 @@ private fun TextDialog(edit: TextEdit, saving: Boolean, problem: String?, onDism
                 }
             }
         },
-        confirmButton = { Button(enabled = !saving && changed && draft.sizeValid, onClick = { save() }) { Text("Save text") } },
-        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(enabled = !saving && changed && draft.sizeValid, onClick = { save() }) { Text(tr("Save text")) } },
+        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -1355,7 +1370,7 @@ private fun TextDialog(edit: TextEdit, saving: Boolean, problem: String?, onDism
 private fun FormSheet(fields: List<FormField>, onCancel: () -> Unit, onApply: (Map<String, String>) -> Unit) {
     val values = remember(fields) { mutableStateMapOf<String, String>().apply { fields.forEach { put(it.name, it.value) } } }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-        Text("Form", style = MaterialTheme.typography.titleLarge)
+        Text(tr("Form"), style = MaterialTheme.typography.titleLarge)
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp).padding(vertical = 8.dp)) {
             items(fields.size) { i ->
                 val f = fields[i]
@@ -1387,8 +1402,8 @@ private fun FormSheet(fields: List<FormField>, onCancel: () -> Unit, onApply: (M
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onCancel) { Text("Cancel") }
-            Button(onClick = { onApply(fields.filter { !it.readOnly && values[it.name] != it.value }.associate { it.name to values[it.name].orEmpty() }) }) { Text("Apply") }
+            TextButton(onClick = onCancel) { Text(tr("Cancel")) }
+            Button(onClick = { onApply(fields.filter { !it.readOnly && values[it.name] != it.value }.associate { it.name to values[it.name].orEmpty() }) }) { Text(tr("Apply")) }
         }
     }
 }
@@ -1396,14 +1411,15 @@ private fun FormSheet(fields: List<FormField>, onCancel: () -> Unit, onApply: (M
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchBar(ui: ViewerUi) {
+    val tr = translator()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     TopAppBar(
-        navigationIcon = { TextButton(onClick = { ui.searchOpen = false; ui.query = "" }) { Text("✕", Modifier.semantics { contentDescription = "Close" }) } },
+        navigationIcon = { TextButton(onClick = { ui.searchOpen = false; ui.query = "" }) { Text("✕", Modifier.semantics { contentDescription = tr("Close") }) } },
         title = {
             TextField(
                 value = ui.query, onValueChange = { ui.query = it }, singleLine = true,
-                placeholder = { Text("Search document") },
+                placeholder = { Text(tr("Search document")) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { ui.step(1) }),
                 colors = TextFieldDefaults.colors(
@@ -1415,15 +1431,15 @@ private fun SearchBar(ui: ViewerUi) {
         },
         actions = {
             val label = when {
-                ui.pageText == null -> "Indexing…"
+                ui.pageText == null -> tr("Indexing…")
                 ui.query.isBlank() -> ""
-                ui.hits.isEmpty() -> "0 results"
+                ui.hits.isEmpty() -> tr("0 results")
                 else -> "${ui.current + 1} / ${ui.hits.size}"
             }
             Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-            if (ui.canRecognize && ui.hits.isEmpty()) TextButton(onClick = { ui.recognizeOpen = true }) { Text("Read scans…", maxLines = 1) }
-            TextButton(enabled = ui.hits.isNotEmpty(), onClick = { ui.step(-1) }) { Text("‹", Modifier.semantics { contentDescription = "Previous result" }) }
-            TextButton(enabled = ui.hits.isNotEmpty(), onClick = { ui.step(1) }) { Text("›", Modifier.semantics { contentDescription = "Next result" }) }
+            if (ui.canRecognize && ui.hits.isEmpty()) TextButton(onClick = { ui.recognizeOpen = true }) { Text(tr("Read scans…"), maxLines = 1) }
+            TextButton(enabled = ui.hits.isNotEmpty(), onClick = { ui.step(-1) }) { Text("‹", Modifier.semantics { contentDescription = tr("Previous result") }) }
+            TextButton(enabled = ui.hits.isNotEmpty(), onClick = { ui.step(1) }) { Text("›", Modifier.semantics { contentDescription = tr("Next result") }) }
         },
     )
 }
@@ -1444,20 +1460,20 @@ private fun Thumbnails(
     val sel = picked.coerceIn(0, maxOf(0, pageCount - 1))
     Column(Modifier.fillMaxWidth()) {
         if (editable) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Page ${sel + 1}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 8.dp))
-                TextButton(onClick = { onPick(sel) }) { Text("Go to", maxLines = 1) }
-                TextButton(enabled = !busy, onClick = { onEdit(PageOp.Rotate(sel)) }) { Text("Rotate", maxLines = 1) }
-                TextButton(enabled = !busy && sel > 0, onClick = { onEdit(PageOp.Move(sel, sel - 1)); picked = sel - 1 }) { Text("Move up", maxLines = 1) }
-                TextButton(enabled = !busy && sel < pageCount - 1, onClick = { onEdit(PageOp.Move(sel, sel + 1)); picked = sel + 1 }) { Text("Move down", maxLines = 1) }
+            FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Page {n}", "n" to sel + 1), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 8.dp))
+                TextButton(onClick = { onPick(sel) }) { Text(tr("Go to"), maxLines = 1) }
+                TextButton(enabled = !busy, onClick = { onEdit(PageOp.Rotate(sel)) }) { Text(tr("Rotate"), maxLines = 1) }
+                TextButton(enabled = !busy && sel > 0, onClick = { onEdit(PageOp.Move(sel, sel - 1)); picked = sel - 1 }) { Text(tr("Move up"), maxLines = 1) }
+                TextButton(enabled = !busy && sel < pageCount - 1, onClick = { onEdit(PageOp.Move(sel, sel + 1)); picked = sel + 1 }) { Text(tr("Move down"), maxLines = 1) }
                 TextButton(enabled = !busy && pageCount > 1, onClick = { onEdit(PageOp.Delete(sel)); picked = minOf(sel, pageCount - 2) }) {
-                    Text("Delete", color = if (pageCount > 1) MaterialTheme.colorScheme.error else Color.Unspecified, maxLines = 1)
+                    Text(tr("Delete"), color = if (pageCount > 1) MaterialTheme.colorScheme.error else Color.Unspecified, maxLines = 1)
                 }
             }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(enabled = !busy, onClick = { onBlank(sel) }) { Text("Blank page after", maxLines = 1) }
-                TextButton(enabled = !busy, onClick = { onInsert(sel) }) { Text("Insert file after…", maxLines = 1) }
-                if (onExtract != null) TextButton(enabled = !busy, onClick = { onExtract(sel) }) { Text("Extract…", maxLines = 1) }
+            FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                TextButton(enabled = !busy, onClick = { onBlank(sel) }) { Text(tr("Blank page after"), maxLines = 1) }
+                TextButton(enabled = !busy, onClick = { onInsert(sel) }) { Text(tr("Insert file after…"), maxLines = 1) }
+                if (onExtract != null) TextButton(enabled = !busy, onClick = { onExtract(sel) }) { Text(tr("Extract…"), maxLines = 1) }
             }
         }
         LazyVerticalGrid(
@@ -1474,7 +1490,7 @@ private fun Thumbnails(
                 Column(Modifier.padding(6.dp).clickable { if (editable) picked = index else onPick(index) }, horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.fillMaxWidth().aspectRatio((g.width / g.height).toFloat()).background(Color.White)
                         .border(if (marked) 3.dp else 1.dp, if (marked) MaterialTheme.colorScheme.primary else Color(0x22000000))) {
-                        bitmap?.let { androidx.compose.foundation.Image(it.asImageBitmap(), "Page ${index + 1}", Modifier.fillMaxSize()) }
+                        bitmap?.let { androidx.compose.foundation.Image(it.asImageBitmap(), tr("Page {n}", "n" to index + 1), Modifier.fillMaxSize()) }
                     }
                     Text("${index + 1}", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp))
                 }
@@ -1502,39 +1518,40 @@ private fun OutlineList(entries: List<OutlineEntry>, onPick: (OutlineEntry) -> U
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecognizeDialog(server: String, onDismiss: () -> Unit, onDone: (List<String>) -> Unit) {
+    val tr = translator()
     var problem by remember { mutableStateOf<String?>(null) }
     var languages by remember { mutableStateOf<List<String>?>(null) }
     var chosen by remember { mutableStateOf(setOf<String>()) }
     var all by remember { mutableStateOf(false) }
     LaunchedEffect(server) {
         withContext(Dispatchers.IO) { runCatching { PdfStudioServer(server).health() } }.onSuccess { h ->
-            if (!h.ocr) { problem = "This server has no text recognition installed."; return@onSuccess }
+            if (!h.ocr) { problem = tr("This server has no text recognition installed."); return@onSuccess }
             val device = runCatching { java.util.Locale.getDefault().isO3Language }.getOrDefault("")
             languages = h.ocrLanguages.filter { it != "osd" }.sortedBy { l -> PdfStudioServer.LANGUAGE_NAMES.keys.indexOf(l).let { if (it < 0) 999 else it } }
             chosen = setOf("eng", device).filter { it in h.ocrLanguages }.toSet()
-        }.onFailure { problem = it.message }
+        }.onFailure { problem = tr.error(it) }
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Read scanned pages") },
+        title = { Text(tr("Read scanned pages")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(problem ?: "The document is sent to the PDF Studio server. Scanned pages get text you can search. Pages that already have text stay as they are.")
+                Text(problem ?: tr("The document is sent to the PDF Studio server. Scanned pages get text you can search. Pages that already have text stay as they are."))
                 if (problem == null) {
-                    Text("Document languages", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
+                    Text(tr("Document languages"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
                     val list = languages
                     if (list == null) CircularProgressIndicator(Modifier.padding(12.dp)) else {
                         val shown = list.filter { all || it in PdfStudioServer.LANGUAGE_NAMES || it in chosen }
                         FlowRow { shown.forEach { l ->
-                            FilterChip(l in chosen, { chosen = if (l in chosen) chosen - l else chosen + l }, { Text(PdfStudioServer.LANGUAGE_NAMES[l] ?: l) }, Modifier.padding(end = 6.dp))
+                            FilterChip(l in chosen, { chosen = if (l in chosen) chosen - l else chosen + l }, { Text(tr.languageName(l)) }, Modifier.padding(end = 6.dp))
                         } }
-                        if (shown.size < list.size) TextButton(onClick = { all = true }) { Text("Show all ${list.size} languages") }
+                        if (shown.size < list.size) TextButton(onClick = { all = true }) { Text(tr("Show all {n} languages", "n" to list.size)) }
                     }
                 }
             }
         },
-        confirmButton = { if (problem == null) Button(enabled = chosen.isNotEmpty(), onClick = { onDone(chosen.toList()) }) { Text("Start") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(if (problem == null) "Cancel" else "Close") } },
+        confirmButton = { if (problem == null) Button(enabled = chosen.isNotEmpty(), onClick = { onDone(chosen.toList()) }) { Text(tr("Start")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(if (problem == null) tr("Cancel") else tr("Close")) } },
     )
 }
 
@@ -1545,16 +1562,16 @@ private fun ExtractDialog(page: Int, pageCount: Int, onDismiss: () -> Unit, onDo
     val pages = PageEdits.parsePages(value, pageCount)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Extract pages") },
+        title = { Text(tr("Extract pages")) },
         text = {
             Column {
-                Text("The pages are saved as a new PDF with their marks. This document stays as it is.")
-                OutlinedTextField(value, { value = it }, singleLine = true, isError = pages == null, label = { Text("Pages") },
-                    supportingText = { Text("For example 1-3, 5. This document has $pageCount.") }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+                Text(tr("The pages are saved as a new PDF with their marks. This document stays as it is."))
+                OutlinedTextField(value, { value = it }, singleLine = true, isError = pages == null, label = { Text(tr("Pages")) },
+                    supportingText = { Text(tr("For example 1-3, 5. This document has {n}.", "n" to pageCount)) }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
         },
-        confirmButton = { Button(enabled = pages != null, onClick = { onDone(pages!!) }) { Text("Save as…") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(enabled = pages != null, onClick = { onDone(pages!!) }) { Text(tr("Save as…")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -1562,6 +1579,7 @@ private fun ExtractDialog(page: Int, pageCount: Int, onDismiss: () -> Unit, onDo
 @Composable
 private fun SelectionHandle(text: PageText, start: Int, end: Int, first: Boolean, px: Double, onDrag: (Pt) -> Unit) {
     val at = text.edge(start, end, first) ?: return
+    val tr = translator()
     val density = LocalDensity.current
     val size = 44.dp
     val wide = with(density) { size.toPx() }
@@ -1572,7 +1590,7 @@ private fun SelectionHandle(text: PageText, start: Int, end: Int, first: Boolean
     val drag = androidx.compose.runtime.rememberUpdatedState(onDrag)
     // the touch area is larger than the dot, and its top is at the text's bottom so the finger doesn't cover the line
     Box(Modifier.offset { IntOffset((at.x * px - if (left) wide else 0f).toInt(), (at.y * px).toInt()) }.size(size)
-        .semantics { contentDescription = if (first) "Start of the selection" else "End of the selection" }
+        .semantics { contentDescription = if (first) tr("Start of the selection") else tr("End of the selection") }
         .pointerInput(text, first, px) {
             var from = Pt(0.0, 0.0); var moved = androidx.compose.ui.geometry.Offset.Zero
             detectDragGestures(onDragStart = { from = now.value; moved = androidx.compose.ui.geometry.Offset.Zero }) { change, by ->
@@ -1604,25 +1622,25 @@ private fun ScaleDialog(initial: ScaleSetting, onDismiss: () -> Unit, onDone: (S
     val w = world.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Scale") },
+        title = { Text(tr("Scale")) },
         text = {
             Column {
-                Text("On the page", style = MaterialTheme.typography.labelLarge)
+                Text(tr("On the page"), style = MaterialTheme.typography.labelLarge)
                 OutlinedTextField(paper, { paper = it }, singleLine = true, isError = p == null, modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 FlowRow { Measure.PAPER_UNITS.keys.forEach { u -> FilterChip(paperUnit == u, { paperUnit = u }, { Text(u) }, Modifier.padding(end = 6.dp)) } }
-                Text("In the real world", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Text(tr("In the real world"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 OutlinedTextField(world, { world = it }, singleLine = true, isError = w == null, modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 FlowRow { Measure.WORLD_UNITS.forEach { u -> FilterChip(worldUnit == u, { worldUnit = u }, { Text(u) }, Modifier.padding(end = 6.dp)) } }
-                Text("Decimals", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Text(tr("Decimals"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Row { (0..4).forEach { d -> FilterChip(precision == d, { precision = d }, { Text("$d") }, Modifier.padding(end = 6.dp)) } }
             }
         },
         confirmButton = {
-            Button(enabled = p != null && w != null, onClick = { onDone(ScaleSetting(p!!, paperUnit, w!!, worldUnit, precision)) }) { Text("Set") }
+            Button(enabled = p != null && w != null, onClick = { onDone(ScaleSetting(p!!, paperUnit, w!!, worldUnit, precision)) }) { Text(tr("Set")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 

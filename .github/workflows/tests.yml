@@ -37,6 +37,8 @@ jobs:
           npm run lint
           npm run i18n:check
           npm run build
+      - name: Translations of the iOS and Android viewers
+        run: node mobile/i18n/build.mjs --check
       - name: React viewer type check and tests
         working-directory: packages/react-viewer
         run: |

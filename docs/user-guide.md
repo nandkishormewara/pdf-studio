@@ -383,6 +383,7 @@ results, and when a long task starts or ends.
 ## iPhone and iPad (apps using PDFStudioKit)
 
 Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's PDF viewer: scroll, pinch to zoom, rotate the device.
+It has the same 23 languages as the web app and uses the app's language, as far as the app offers it.
 
 - **Read-only copies** show saved marks (for example a reviewer's marks on an answer sheet) on top of the document.
 - In apps that allow editing, the tool bar offers highlight, underline, strikeout (select text first), text, note, pen,
@@ -407,7 +408,8 @@ Apps that embed PDF Studio's iOS SDK use its viewer. It looks like the system's 
 
 ## Android (apps using the pdfstudio library)
 
-Apps that embed PDF Studio's Android SDK use its viewer.
+Apps that embed PDF Studio's Android SDK use its viewer. It has the same 23 languages as the web app and uses the device's
+language, unless the app sets another.
 
 - **Search** in the top bar: type, then ‹ › to step through results; the count shows how many.
 - **Pages** opens thumbnails and, when the file has one, its **Outline**; tap to jump. Where editing is allowed, pages

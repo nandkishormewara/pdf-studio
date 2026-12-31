@@ -36,21 +36,21 @@ public struct SignatureCheck: Decodable, Equatable, Identifiable, Sendable {
 
     /// The same words as in the web app.
     public var headline: String {
-        if !intact { return "The document was altered after signing. The signature is broken." }
-        if !valid { return "Signature is not valid" }
-        if altered { return "The document was changed after signing in a way the signature doesn't allow" }
-        if !trusted { return "Valid, but the signer's certificate is not trusted" }
-        return coversAll ? "Valid and trusted" : "Valid; the document was changed after this signature"
+        if !intact { return tr("The document was altered after signing. The signature is broken.") }
+        if !valid { return tr("Signature is not valid") }
+        if altered { return tr("The document was changed after signing in a way the signature doesn't allow") }
+        if !trusted { return tr("Valid, but the signer's certificate is not trusted") }
+        return coversAll ? tr("Valid and trusted") : tr("Valid; the document was changed after this signature")
     }
 
     /// What was changed after signing; nil when nothing was.
     public var laterChanges: String? {
         guard !coversAll, let level = modificationLevel else { return nil }
         return switch level {
-        case "ANNOTATIONS": "Comments or markup"
-        case "FORM_FILLING": "Form entries or another signature"
-        case "OTHER": "Other content"
-        default: "Signature information"
+        case "ANNOTATIONS": tr("Comments or markup")
+        case "FORM_FILLING": tr("Form entries or another signature")
+        case "OTHER": tr("Other content")
+        default: tr("Signature information")
         }
     }
 
@@ -116,7 +116,7 @@ extension PDFStudioServer {
         var form = MultipartForm()
         form.file("file", filename: "doc.pdf", type: "application/pdf", data: pdf)
         let (data, _) = try await send(form.request(url: baseURL.appendingPathComponent("verify")))
-        guard let answer = try? JSONDecoder().decode(Answer.self, from: data) else { throw PDFStudioServerError(message: "Unexpected response from the server.") }
+        guard let answer = try? JSONDecoder().decode(Answer.self, from: data) else { throw PDFStudioServerError(message: tr("Unexpected response from the server.")) }
         return answer.signatures
     }
 }
@@ -159,19 +159,19 @@ extension StudioDocument {
     /// (named "…-signed.pdf"). This document is left unchanged.
     public func sign(using server: PDFStudioServer, options: PDFStudioServer.SignOptions) async throws -> (document: StudioDocument, report: PDFStudioServer.SignReport) {
         guard !isShared else { throw SharedDocumentError() }
-        guard !isPasswordProtected else { throw PDFStudioServerError(message: "A password-protected PDF can't be signed.") }
-        guard let upload = pdfData(.editable) else { throw PDFStudioServerError(message: "Couldn't write the document.") }
+        guard !isPasswordProtected else { throw PDFStudioServerError(message: tr("A password-protected PDF can't be signed.")) }
+        guard let upload = pdfData(.editable) else { throw PDFStudioServerError(message: tr("Couldn't write the document.")) }
         let result = try await server.sign(pdf: upload, options: options)
         let base = name.lowercased().hasSuffix(".pdf") ? String(name.dropLast(4)) : name
         guard let doc = StudioDocument(data: result.pdf, name: base + "-signed.pdf") else {
-            throw PDFStudioServerError(message: "The server returned a PDF that couldn't be opened.")
+            throw PDFStudioServerError(message: tr("The server returned a PDF that couldn't be opened."))
         }
         return (doc, result.report)
     }
 
     /// Has a PDF Studio server check the signatures of the file as it was opened.
     public func verifySignatures(using server: PDFStudioServer) async throws -> [SignatureCheck] {
-        guard let data = fileData else { throw PDFStudioServerError(message: "Couldn't read the document.") }
+        guard let data = fileData else { throw PDFStudioServerError(message: tr("Couldn't read the document.")) }
         return try await server.verify(pdf: data)
     }
 }
