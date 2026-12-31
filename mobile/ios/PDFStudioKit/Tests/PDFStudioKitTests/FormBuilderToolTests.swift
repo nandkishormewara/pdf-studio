@@ -22,6 +22,7 @@ import XCTest
         for i in 1...20 {
             b.place(try XCTUnwrap(b.selected), at: Box(x: 40, y: 100 + Double(i) * 10, w: 100 + Double(i), h: 20))
             if i % 3 == 0 { try await Task.sleep(for: .milliseconds(15)) }
+            XCTAssertEqual(b.fields[0].rect.y, 100 + Double(i) * 10, accuracy: 0.1, "it doesn't jump back while a move is waiting")
         }
         b.duplicate(try XCTUnwrap(b.selected))
         try await wait("copied") { b.fields.count == 2 }

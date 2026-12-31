@@ -38,26 +38,34 @@ public final class FormBuilder: ObservableObject {
         guard doc === document, key == doc.contentKey else { return }
         loaded = key
         isReady = true
-        if found != fields { fields = found }
+        // a field that jumped back while its move is still waiting would be missed by the next touch
+        let now = moves.reduce(into: found) { all, m in if let i = all.firstIndex(where: { $0.id == m.id }) { all[i].rect = m.rect } }
+        if now != fields { fields = now }
         if let id = selectedID, !found.contains(where: { $0.id == id }) { selectedID = nil }
     }
+
+    /// Where fields were moved to by changes that are still waiting.
+    private var moves: [(token: UUID, id: FormFieldBox.ID, rect: Box)] = []
 
     /// Runs `action` now, or once it is agreed that the signature becomes invalid.
     func whenAgreed(_ action: @escaping () -> Void) {
         if let document, document.keepsSignatures, let confirmSigned { confirmSigned(action) } else { action() }
     }
 
-    /// Makes a change after the ones that are still running. `change` gives the box to select.
-    private func queue(_ change: @escaping (StudioDocument) async throws -> FormFieldBox?) -> Task<Void, Error> {
+    /// Makes a change after the ones that are still running. `change` gives the box to select; a `move` leaves the selection as it is by then.
+    private func queue(move: UUID? = nil, _ change: @escaping (StudioDocument) async throws -> FormFieldBox?) -> Task<Void, Error> {
         let before = last, doc = document
         let task = Task { [weak self] in
             await before?.value
-            guard let self, let doc, doc === self.document else { return }
+            guard let self else { return }
+            guard let doc, doc === self.document else { self.moves.removeAll { $0.token == move }; return }
             do {
                 let made = try await change(doc)
+                self.moves.removeAll { $0.token == move }
                 await self.load()
-                self.selectedID = made?.id
+                if move == nil { self.selectedID = made?.id }
             } catch {
+                self.moves.removeAll { $0.token == move }
                 await self.load()
                 throw error
             }
@@ -66,9 +74,9 @@ public final class FormBuilder: ObservableObject {
         return task
     }
 
-    private func start(_ change: @escaping (StudioDocument) async throws -> FormFieldBox?) {
+    private func start(move: UUID? = nil, _ change: @escaping (StudioDocument) async throws -> FormFieldBox?) {
         problem = nil
-        let task = queue(change)
+        let task = queue(move: move, change)
         Task { do { try await task.value } catch { problem = error.localizedDescription } }
     }
 
@@ -93,7 +101,9 @@ public final class FormBuilder: ObservableObject {
         whenAgreed { [self] in
             // there at once, not only when the new version of the file is ready
             if let i = fields.firstIndex(where: { $0.id == field.id }) { fields[i].rect = rect }
-            start { try await $0.changeField(field, FormFieldChange(rect: rect)) }
+            let token = UUID()
+            moves.append((token, field.id, rect))
+            start(move: token) { try await $0.changeField(field, FormFieldChange(rect: rect)) }
         }
     }
 

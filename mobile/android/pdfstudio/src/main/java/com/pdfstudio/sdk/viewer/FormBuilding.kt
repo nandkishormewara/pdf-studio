@@ -94,13 +94,24 @@ internal class FormBuilding {
     var drag by mutableStateOf<FieldDrag?>(null)
     val selected get() = fields.firstOrNull { it.id == selectedId }
 
+    /** Where fields were moved to by changes that are still waiting. */
+    private val moves = ArrayList<Pair<String, PageBox>>()
+
+    /** The fields of [from], with the moves that are still waiting: a field that jumped back for a moment would be missed by the next touch. */
     fun show(from: File, now: List<FormFieldBox>) {
-        file = from; fields = now
-        if (selected == null) selectedId = null
+        val was = selected
+        file = from; fields = moves.fold(now) { all, (id, rect) -> all.map { if (it.id == id) it.copy(rect = rect) else it } }
+        // after an undo the id can be that of another field
+        if (selected == null || was != null && (selected?.name != was.name || selected?.type != was.type)) selectedId = null
     }
 
-    /** There at once, not only when the new version of the file is ready. */
-    fun moved(field: FormFieldBox, rect: PageBox) { fields = fields.map { if (it.id == field.id) it.copy(rect = rect) else it } }
+    /** There at once, not only when the new version of the file is ready. Call what it returns when that is ready, before [show]. */
+    fun moved(field: FormFieldBox, rect: PageBox): () -> Unit {
+        val move = field.id to rect
+        moves += move
+        fields = fields.map { if (it.id == field.id) it.copy(rect = rect) else it }
+        return { moves.removeAll { it === move } }
+    }
 
     fun on(page: Int) = fields.filter { it.page == page }
     fun others(page: Int, but: FormFieldBox? = null) = fields.filter { it.page == page && it.id != but?.id }.map { it.rect }

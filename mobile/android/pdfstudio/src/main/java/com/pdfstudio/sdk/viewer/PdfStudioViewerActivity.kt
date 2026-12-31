@@ -701,20 +701,26 @@ private fun DocumentPages(
     var signedForm by remember(form) { mutableStateOf<(() -> Unit)?>(null) }
     val formQueue = remember(form) { Mutex() }
 
-    /** Changes the form after the changes that are still running, each on what the one before left; undoable. [edit] returns the field to select. */
-    fun changeForm(inSettings: Boolean = false, edit: suspend (File, File) -> FormFieldBox?) {
+    /**
+     * Changes the form after the changes that are still running, each on what the one before left; undoable. [edit] returns the
+     * field to select. [move] shows a moved field in its new place and returns what ends that.
+     */
+    fun changeForm(inSettings: Boolean = false, move: (() -> (() -> Unit))? = null, edit: suspend (File, File) -> FormFieldBox?) {
         val run = {
+            val after = move?.invoke() ?: {}
             scope.launch {
                 formQueue.withLock {
                     // something else is changing the file
-                    if (pageBusy) return@withLock
+                    if (pageBusy) { after(); form.file?.let { f -> withContext(Dispatchers.IO) { runCatching { PdfStudio.readFormBoxes(f) } }.onSuccess { form.show(f, it) } }; return@withLock }
                     pageBusy = true
                     val from = ui.filled ?: doc.file
                     val out = File(workDir, "form-${java.util.UUID.randomUUID()}.pdf")
-                    withContext(Dispatchers.IO) { runCatching { val made = edit(from, out); made to PdfStudio.readFormBoxes(out) } }.onSuccess { (made, fields) ->
+                    withContext(Dispatchers.IO) { runCatching { val made = edit(from, out); made to PdfStudio.readFormBoxes(out) } }.also { after() }.onSuccess { (made, fields) ->
                         history.record(snapshot()); undoCount++
                         ui.sameText[out] = ui.sameText[from] ?: from; ui.filled = out; ui.geometries = geometries
-                        form.show(out, fields); form.selectedId = made?.id
+                        form.show(out, fields)
+                        // something else may be selected by the time a move is written
+                        if (move == null) form.selectedId = made?.id
                         saved = false; selectedId = null; selection = null
                         if (inSettings) fieldSettings = null
                     }.onFailure {
@@ -740,7 +746,7 @@ private fun DocumentPages(
         }
     }
 
-    fun placeField(f: FormFieldBox, rect: Box) = changeForm { from, out -> PdfStudio.changeFormField(from, out, f, FormFieldChange(rect = rect)) }.also { if (signedForm == null) form.moved(f, rect) }
+    fun placeField(f: FormFieldBox, rect: Box) = changeForm(move = { form.moved(f, rect) }) { from, out -> PdfStudio.changeFormField(from, out, f, FormFieldChange(rect = rect)) }
 
     fun openField(f: FormFieldBox) { fieldProblem = null; fieldSettings = f }
 

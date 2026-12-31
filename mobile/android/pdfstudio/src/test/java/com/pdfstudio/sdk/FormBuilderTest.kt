@@ -3,6 +3,7 @@ package com.pdfstudio.sdk
 import com.pdfstudio.sdk.FormBuilderException.Reason
 import com.pdfstudio.sdk.pdf.FormEditor
 import com.pdfstudio.sdk.viewer.FieldDraft
+import com.pdfstudio.sdk.viewer.FormBuilding
 import com.tom_roush.pdfbox.cos.COSDictionary
 import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.cos.COSStream
@@ -119,6 +120,21 @@ class FormBuilderTest {
         assertEquals(FormFieldChange(), draft.change(f))
         assertEquals(FormFieldChange(maxLength = 0, fontSize = 72.0, required = true), draft.copy(maxLength = "", fontSize = "100", required = true).change(f))
         assertEquals(FormFieldChange(name = "b", fontSize = 10.5), draft.copy(name = "b", fontSize = "10,5").change(f))
+    }
+
+    @Test fun aWaitingMoveStaysInPlace() {
+        val form = FormBuilding(); val f = FormFieldBox("0/0", 0, Box(0.0, 0.0, 50.0, 20.0), FormFieldType.TEXT, "a"); val g = f.copy(id = "0/1", name = "b")
+        val first = Box(10.0, 0.0, 50.0, 20.0); val second = Box(20.0, 0.0, 50.0, 20.0)
+        form.show(File("0"), listOf(f, g))
+        val one = form.moved(f, first); val two = form.moved(f, second)
+        one(); form.show(File("1"), listOf(f.copy(rect = first), g))
+        assertEquals(second, form.fields[0].rect)
+        two(); form.show(File("2"), listOf(f, g))
+        assertEquals(f.rect, form.fields[0].rect)
+        // the same id, but another field
+        form.selectedId = g.id
+        form.show(File("3"), listOf(g.copy(id = "0/0"), f.copy(id = "0/1")))
+        assertNull(form.selectedId)
     }
 
     @Test fun filesOnDisk() {
