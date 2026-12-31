@@ -53,7 +53,6 @@
     "@modelcontextprotocol/server": "^2.6.0",
     "@napi-rs/canvas": "^1.2.1",
     "harfbuzzjs": "^1.6.4",
-    "linkedom": "^0.18.15",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "zod": "^4.6.7"
