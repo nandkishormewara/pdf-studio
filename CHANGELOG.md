@@ -4,6 +4,10 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+## 1.9.0 (2026-12-31)
+
+The React package and the server are the same as in 1.8.0.
+
 ### iOS and Android SDKs
 - **The viewers speak 23 languages**, the same ones as the web app. They follow the app's or the device's language, or the
   one you set with `PDFStudioSettings.language` on iOS and `ViewerConfig(language = "de")` on Android. Arabic and
@@ -14,8 +18,11 @@ All notable changes are listed here. The project follows [semantic versioning](h
   the buttons beside them need more room.
 - Some English texts changed slightly, such as the password questions on iOS.
 
-### PDF tools for AI assistants 0.1.1
+### PDF tools for AI assistants 0.1.1 (2026-12-31)
 - Listed in the official MCP Registry, so AI apps and directories that read it can find the package.
+
+### Web app
+- The start page links to the project on GitHub, and the page has a description for search engines and shared links.
 
 ## 1.8.0 (2026-12-31)
 
