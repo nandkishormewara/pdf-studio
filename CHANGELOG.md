@@ -4,6 +4,10 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+## 1.10.0 (2026-12-31)
+
+The web app, the React package, the PDF tools for AI assistants and the server are the same as in 1.9.0.
+
 ### iOS and Android SDKs
 - **Build a form on a phone or tablet.** The new **Build a form** tool adds text fields, checkboxes, radio buttons, dropdowns and
   signature fields to any PDF, and moves, resizes, changes, copies and removes the ones it has. The web app, iOS and
@@ -15,8 +19,6 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - iOS 26: saved copies keep the texts of radio buttons that the form only numbers, and list the boxes on the pages
   as the fields of the form.
 - iOS: a touch right after an undo of a text or form change is no longer taken for one on a page that is gone.
-
-### Other changes
 - The Android library is on Maven Central from version 1.9.0: `io.github.nandkishormewara:pdfstudio`.
 
 ## 1.9.0 (2026-12-31)
