@@ -221,6 +221,13 @@ let { bytes, id } = await addField(doc.bytes, { page: 0, rect: { x: 180, y: 90, 
 // throws FormBuilderError with code 'name-empty' | 'name-taken' | 'value-empty' | 'value-taken' | 'no-options' | 'signed' | 'not-found'
 ```
 
+The iOS SDK (`Forms/FormEditor.swift`) and the Android SDK (`pdf/FormEditor.kt`) write the same fields. Change all three
+together, add a case to `packages/react-viewer/test/form-builder-fixtures.test.ts`, and refresh `mobile/shared/form-builder.json`, which every suite runs:
+
+```bash
+cd packages/react-viewer && UPDATE_FIXTURES=1 npx vitest run test/form-builder-fixtures.test.ts
+```
+
 ### Compare
 
 ```ts
