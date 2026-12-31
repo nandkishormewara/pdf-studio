@@ -632,7 +632,11 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
             guard let r = frame(rect, page: f.page) else { continue }
             if f.id == formBuilder.selectedID {
                 chosen.addRect(r)
-                if !f.isSigned { chosen.addEllipse(in: CGRect(x: r.maxX - 6, y: r.maxY - 6, width: 12, height: 12)) }
+                if !f.isSigned {
+                    // beside a small box, which it would hide
+                    let isSmall = min(r.width, r.height) < 30, d: CGFloat = isSmall ? 8 : 12, out: CGFloat = isSmall ? 5 : 0
+                    chosen.addEllipse(in: CGRect(x: r.maxX + out - d / 2, y: r.maxY + out - d / 2, width: d, height: d))
+                }
             } else { (f.isSigned ? signed : free).addRect(r) }
         }
         if case .draw(let page, let from, let to) = fieldDrag, let rect = newBox(page: page, from: from, to: to), let r = frame(rect, page: page) { free.addRect(r) }
