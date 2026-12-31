@@ -9,14 +9,19 @@
     <string name="pdfstudio_1_point_863f" formatted="false">1 点</string>
     <string name="pdfstudio_2_to_200_7847" formatted="false">2～200</string>
     <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">変更を共有できなかったため、元に戻しました: {msg}</string>
+    <string name="pdfstudio_a_field_needs_a_name_dots_divide_a_name_5366" formatted="false">フィールドには名前が必要です。ピリオドは名前をグループに分けるため、その両側に文字が必要です。</string>
     <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">1 行の中に改行を含めることはできません。</string>
     <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">パスワードで保護された PDF には署名できません。</string>
+    <string name="pdfstudio_a_radio_button_needs_a_value_d023" formatted="false">ラジオボタンには値が必要です。</string>
     <string name="pdfstudio_accepted_a00f" formatted="false">承認済み</string>
     <string name="pdfstudio_add_9fd7" formatted="false">追加</string>
+    <string name="pdfstudio_add_to_the_middle_of_the_page_805b" formatted="false">ページの中央に追加</string>
     <string name="pdfstudio_added_6b02" formatted="false">追加</string>
     <string name="pdfstudio_after_7b68" formatted="false">変更後</string>
     <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">退出した後も、文書は自分用のコピーとしてここに開いたまま残ります。</string>
     <string name="pdfstudio_after_text_4fde" formatted="false">変更後: {text}</string>
+    <string name="pdfstudio_another_button_of_this_group_already_has_4d2d" formatted="false">このグループの別のボタンがすでにこの値を使用しています。</string>
+    <string name="pdfstudio_another_field_or_group_already_has_this_887d" formatted="false">別のフィールドまたはグループがすでにこの名前を使用しています。</string>
     <string name="pdfstudio_apply_31e3" formatted="false">適用</string>
     <string name="pdfstudio_apply_1_redaction_8177" formatted="false">1 件の墨消しを適用しますか?</string>
     <string name="pdfstudio_apply_1_redaction_c131" formatted="false">1 件の墨消しを適用…</string>
@@ -32,9 +37,11 @@
     <string name="pdfstudio_blank_page_after_0a57" formatted="false">後に空白ページ</string>
     <string name="pdfstudio_blue_ec7d" formatted="false">青</string>
     <string name="pdfstudio_bold_94fe" formatted="false">太字</string>
+    <string name="pdfstudio_border_3b4b" formatted="false">枠線</string>
     <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">2 つのページを重ねて表示</string>
     <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">ページ {n} の右下</string>
     <string name="pdfstudio_box_512f" formatted="false">長方形</string>
+    <string name="pdfstudio_build_a_form_0cad" formatted="false">フォームを作成</string>
     <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">{uri} を開けません</string>
     <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">PDF Studio サーバー ({server}) に接続できません。サーバーが動作しているか確認してください。</string>
     <string name="pdfstudio_cancel_1976" formatted="false">キャンセル</string>
@@ -42,6 +49,7 @@
     <string name="pdfstudio_changed_2a61" formatted="false">変更</string>
     <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">文書の共有中は、ページの変更、テキストの編集、テキスト認識、墨消しの適用は使用できません。</string>
     <string name="pdfstudio_check_signatures_262a" formatted="false">署名を確認…</string>
+    <string name="pdfstudio_checkbox_d103" formatted="false">チェックボックス</string>
     <string name="pdfstudio_checking_signatures_8a8b" formatted="false">署名を確認しています…</string>
     <string name="pdfstudio_close_7d9e" formatted="false">閉じる</string>
     <string name="pdfstudio_colour_3a9d" formatted="false">色</string>
@@ -60,26 +68,34 @@
     <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">この文書を読み込めませんでした</string>
     <string name="pdfstudio_decimals_7467" formatted="false">小数点以下の桁数</string>
     <string name="pdfstudio_delete_e2d0" formatted="false">削除</string>
+    <string name="pdfstudio_delete_field_0a73" formatted="false">フィールドを削除</string>
     <string name="pdfstudio_delete_line_5f19" formatted="false">行を削除</string>
     <string name="pdfstudio_delete_paragraph_14d3" formatted="false">段落を削除</string>
+    <string name="pdfstudio_description_526e" formatted="false">説明</string>
     <string name="pdfstudio_distance_b7bd" formatted="false">距離</string>
     <string name="pdfstudio_document_d6bd" formatted="false">文書</string>
     <string name="pdfstudio_document_languages_e941" formatted="false">文書の言語</string>
     <string name="pdfstudio_done_11a6" formatted="false">完了</string>
+    <string name="pdfstudio_drag_on_the_page_to_add_a_field_or_tap_f_d2d1" formatted="false">ページ上をドラッグしてフィールドを追加します。タップすると標準の大きさで追加します。</string>
     <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">削除する内容の上をドラッグします。</string>
     <string name="pdfstudio_drag_to_measure_001c" formatted="false">ドラッグして計測</string>
     <string name="pdfstudio_drawing_39de" formatted="false">フリーハンド</string>
+    <string name="pdfstudio_dropdown_2c84" formatted="false">ドロップダウン</string>
+    <string name="pdfstudio_duplicate_02cd" formatted="false">複製</string>
     <string name="pdfstudio_edit_464c" formatted="false">編集</string>
     <string name="pdfstudio_edit_line_text_3234" formatted="false">行を編集: {text}</string>
     <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">段落を編集: {text}</string>
     <string name="pdfstudio_edit_text_7967" formatted="false">テキストを編集</string>
     <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">選択範囲の終わり</string>
+    <string name="pdfstudio_enter_at_least_one_option_047e" formatted="false">選択肢を 1 つ以上入力してください。</string>
     <string name="pdfstudio_error_54a0" formatted="false">エラー</string>
     <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">すべてのページにすでにテキストがあります。</string>
     <string name="pdfstudio_extract_pages_0247" formatted="false">ページを抽出</string>
     <string name="pdfstudio_extract_fc08" formatted="false">抽出…</string>
     <string name="pdfstudio_field_f45f" formatted="false">フィールド</string>
     <string name="pdfstudio_field_name_f05c" formatted="false">フィールド「{name}」</string>
+    <string name="pdfstudio_field_settings_2490" formatted="false">フィールドの設定</string>
+    <string name="pdfstudio_fits_the_box_f456" formatted="false">枠に合わせる</string>
     <string name="pdfstudio_font_64d0" formatted="false">フォント</string>
     <string name="pdfstudio_font_name_5e26" formatted="false">フォント: {name}</string>
     <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">例: 1-3, 5。この文書は {n} ページあります。</string>
@@ -88,6 +104,7 @@
     <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">注釈を取得しています…</string>
     <string name="pdfstudio_go_to_a8aa" formatted="false">移動</string>
     <string name="pdfstudio_green_d486" formatted="false">緑</string>
+    <string name="pdfstudio_group_name_762e" formatted="false">グループ名</string>
     <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">消去した非表示の情報: {cleaned}。</string>
     <string name="pdfstudio_highlight_07cc" formatted="false">ハイライト</string>
     <string name="pdfstudio_highlighter_3144" formatted="false">蛍光ペン</string>
@@ -102,10 +119,12 @@
     <string name="pdfstudio_later_changes_2355" formatted="false">署名後の変更</string>
     <string name="pdfstudio_leave_fc6e" formatted="false">退出</string>
     <string name="pdfstudio_line_d785" formatted="false">直線</string>
+    <string name="pdfstudio_list_6f20" formatted="false">リストボックス</string>
     <string name="pdfstudio_loading_document_d71a" formatted="false">文書を読み込んでいます…</string>
     <string name="pdfstudio_location_15b6" formatted="false">場所</string>
     <string name="pdfstudio_location_optional_9dc1" formatted="false">場所 (省略可)</string>
     <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">文書をロックする: フォームへの入力のみ許可</string>
+    <string name="pdfstudio_longest_text_characters_0b1c" formatted="false">最大文字数</string>
     <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">墨消しマークは、文書の共有が終了すると適用できます。</string>
     <string name="pdfstudio_move_down_40bb" formatted="false">下へ移動</string>
     <string name="pdfstudio_move_up_c66f" formatted="false">上へ移動</string>
@@ -116,16 +135,20 @@
     <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">PDF Studio サーバーが設定されていません。</string>
     <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">テキストに変更はありません</string>
     <string name="pdfstudio_no_comment_f23d" formatted="false">コメントなし</string>
+    <string name="pdfstudio_no_limit_f7fc" formatted="false">制限なし</string>
     <string name="pdfstudio_none_dc93" formatted="false">なし</string>
     <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">PDF Studio サーバーではありません: {server}</string>
     <string name="pdfstudio_note_d8da" formatted="false">付箋</string>
     <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">墨消しマークを適用するまで何も削除されません。</string>
     <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Office 文書は変換が必要です。ViewerConfig.conversionServer (PDF Studio サーバー) を設定してください。</string>
     <string name="pdfstudio_on_the_page_af10" formatted="false">ページ上の長さ</string>
+    <string name="pdfstudio_only_one_button_of_a_group_can_be_chosen_34ac" formatted="false">グループ内で選択できるボタンは 1 つだけです。</string>
     <string name="pdfstudio_only_this_line_29cf" formatted="false">この行のみ</string>
     <string name="pdfstudio_open_ed07" formatted="false">開く</string>
     <string name="pdfstudio_open_a_shared_document_0626" formatted="false">共有文書を開く</string>
+    <string name="pdfstudio_option_n_51dc" formatted="false">選択肢 {n}</string>
     <string name="pdfstudio_options_d0db" formatted="false">オプション</string>
+    <string name="pdfstudio_options_one_per_line_2f28" formatted="false">選択肢 (1 行に 1 つ)</string>
     <string name="pdfstudio_other_content_0f8d" formatted="false">その他の内容</string>
     <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">この文書を開いている他の人には、あなたの名前と表示中のページが見えます。</string>
     <string name="pdfstudio_outline_eabb" formatted="false">しおり</string>
@@ -143,6 +166,9 @@
     <string name="pdfstudio_previous_page_1208" formatted="false">前のページ</string>
     <string name="pdfstudio_previous_result_965b" formatted="false">前の結果</string>
     <string name="pdfstudio_purple_7d46" formatted="false">紫</string>
+    <string name="pdfstudio_radio_button_26e2" formatted="false">ラジオボタン</string>
+    <string name="pdfstudio_read_aloud_by_screen_readers_9f02" formatted="false">スクリーンリーダーで読み上げられます。</string>
+    <string name="pdfstudio_read_only_8ac7" formatted="false">読み取り専用</string>
     <string name="pdfstudio_read_scanned_pages_b209" formatted="false">スキャンしたページを読み取る</string>
     <string name="pdfstudio_read_scans_9efc" formatted="false">スキャンを読み取る…</string>
     <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">スキャンしたページを読み取っています…</string>
@@ -158,6 +184,7 @@
     <string name="pdfstudio_redaction_mark_448f" formatted="false">墨消しマーク</string>
     <string name="pdfstudio_rejected_aea4" formatted="false">却下</string>
     <string name="pdfstudio_removed_4118" formatted="false">削除</string>
+    <string name="pdfstudio_required_4850" formatted="false">必須</string>
     <string name="pdfstudio_retry_9420" formatted="false">再試行</string>
     <string name="pdfstudio_rotate_c361" formatted="false">回転</string>
     <string name="pdfstudio_save_1509" formatted="false">保存</string>
@@ -174,6 +201,7 @@
     <string name="pdfstudio_select_2a78" formatted="false">選択</string>
     <string name="pdfstudio_server_error_status_d871" formatted="false">サーバーエラー {status}</string>
     <string name="pdfstudio_set_b6f6" formatted="false">設定</string>
+    <string name="pdfstudio_several_lines_8ff9" formatted="false">複数行</string>
     <string name="pdfstudio_shared_document_7a4a" formatted="false">共有文書</string>
     <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">共有中。他に開いている人はいません</string>
     <string name="pdfstudio_show_all_n_languages_452e" formatted="false">{n} 言語すべてを表示</string>
@@ -181,6 +209,7 @@
     <string name="pdfstudio_sign_digitally_5a4c" formatted="false">デジタル署名</string>
     <string name="pdfstudio_sign_digitally_3210" formatted="false">デジタル署名…</string>
     <string name="pdfstudio_signature_f1a7" formatted="false">署名</string>
+    <string name="pdfstudio_signature_field_fea9" formatted="false">署名フィールド</string>
     <string name="pdfstudio_signature_information_f326" formatted="false">署名情報</string>
     <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">署名は無効です</string>
     <string name="pdfstudio_signatures_d348" formatted="false">署名</string>
@@ -192,21 +221,25 @@
     <string name="pdfstudio_squiggly_9c52" formatted="false">波線</string>
     <string name="pdfstudio_stamp_2910" formatted="false">スタンプ</string>
     <string name="pdfstudio_start_e4bb" formatted="false">開始</string>
+    <string name="pdfstudio_start_a_new_group_d5fc" formatted="false">新しいグループを開始</string>
     <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">選択範囲の始まり</string>
     <string name="pdfstudio_status_920e" formatted="false">ステータス</string>
     <string name="pdfstudio_strike_92c8" formatted="false">取り消し線</string>
     <string name="pdfstudio_strikeout_92e4" formatted="false">取り消し線</string>
     <string name="pdfstudio_swap_before_and_after_a813" formatted="false">変更前と変更後を入れ替え</string>
     <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">墨消し済みのコピーを残すには「保存」をタップしてください。</string>
+    <string name="pdfstudio_tap_a_field_to_select_it_then_drag_it_to_88a2" formatted="false">フィールドをタップして選択します。その後、ドラッグで移動、角のドラッグで大きさを変更できます。</string>
     <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">段落をタップしてテキストを変更します。</string>
     <string name="pdfstudio_tap_points_e87f" formatted="false">点をタップ</string>
     <string name="pdfstudio_text_7198" formatted="false">テキスト</string>
+    <string name="pdfstudio_text_field_4610" formatted="false">テキストフィールド</string>
     <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">この文字体系のテキストはまだ編集できません。</string>
     <string name="pdfstudio_text_of_the_line_d838" formatted="false">行のテキスト</string>
     <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">段落のテキスト</string>
     <string name="pdfstudio_text_on_the_page_4da6" formatted="false">ページに表示するテキスト</string>
     <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">1 ページのテキストを認識しました。検索できるようになりました。</string>
     <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">{n} ページのテキストを認識しました。検索できるようになりました。</string>
+    <string name="pdfstudio_text_size_d687" formatted="false">文字サイズ</string>
     <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">ファイルを読み取れませんでした。</string>
     <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">パスワードが正しくありません。</string>
     <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">比較する PDF はパスワードで保護されています。</string>
@@ -225,6 +258,8 @@
     <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">署名後に、署名で許可されていない変更が文書に加えられました</string>
     <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">墨消しマークを適用できませんでした。</string>
     <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">墨消しマークを適用しました。</string>
+    <string name="pdfstudio_the_next_button_joins_the_group_name_f550" formatted="false">次のボタンはグループ「{name}」に追加されます。</string>
+    <string name="pdfstudio_the_next_button_starts_a_new_group_2e51" formatted="false">次のボタンから新しいグループが始まります。</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">この PDF の所有者は変更を許可していません。編集するには所有者パスワードを入力してください。</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">この PDF の所有者は変更を許可していません。所有者パスワードが必要です。</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">この PDF の所有者はこの変更を許可していません。所有者パスワードを使用してください。</string>
@@ -249,9 +284,12 @@
     <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">この文書にはすでにデジタル署名があり、署名が壊れる変更が加えられています。</string>
     <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">この文書にデジタル署名はありません。</string>
     <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">この文書は破損しています。</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_0967" formatted="false">この文書はデジタル署名されています。フォームを変更すると署名が無効になります。続行しますか?</string>
     <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">この文書はデジタル署名されています。テキストを変更すると署名が無効になります。</string>
     <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">この文書はデジタル署名されています。墨消し済みのコピーの署名は有効ではありません。</string>
     <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">この文書は共有されなくなりました。画面に表示されている内容は、閉じるまで残ります。</string>
+    <string name="pdfstudio_this_field_can_t_be_changed_4790" formatted="false">このフィールドは変更できません。</string>
+    <string name="pdfstudio_this_field_is_signed_so_it_can_t_be_chan_fb13" formatted="false">このフィールドは署名済みのため、変更できません。</string>
     <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">このファイルは PDF でも、対応している画像でもありません。</string>
     <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">このリンクには、文書があるサーバーの情報が含まれていません。</string>
     <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">このリンクは {origin} の文書を開きます。</string>
@@ -266,9 +304,11 @@
     <string name="pdfstudio_underline_02f8" formatted="false">下線</string>
     <string name="pdfstudio_undo_a828" formatted="false">元に戻す</string>
     <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">サーバーから予期しない応答がありました。</string>
+    <string name="pdfstudio_used_in_exported_form_data_each_field_ne_5542" formatted="false">書き出したフォームデータで使われます。フィールドごとに別の名前が必要です。</string>
     <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">有効で、信頼済みです</string>
     <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">有効ですが、署名者の証明書は信頼されていません</string>
     <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">有効です。この署名の後に文書が変更されています</string>
+    <string name="pdfstudio_value_of_this_button_72e7" formatted="false">このボタンの値</string>
     <string name="pdfstudio_white_3495" formatted="false">白</string>
     <string name="pdfstudio_xmp_metadata_bba4" formatted="false">XMP メタデータ</string>
     <string name="pdfstudio_yellow_19dd" formatted="false">黄</string>

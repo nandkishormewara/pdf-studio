@@ -23,8 +23,12 @@ internal enum class Tool(val label: String, val drag: Boolean = true) {
     /** Changes the text that is already on the page. */
     EDIT_TEXT(trKey("Edit text"), drag = false),
     /** Marks an area whose content a server removes. */
-    REDACT(trKey("Redact"));
+    REDACT(trKey("Redact")),
+    /** Adds, moves and changes the form's fields. */
+    BUILD_FORM(trKey("Build a form"), drag = false);
 
+    /** Changes the file itself, not the marks on it. */
+    val changesFile get() = this == EDIT_TEXT || this == BUILD_FORM
     val asksForText get() = this == TEXT || this == NOTE
     /** Tap to add points, then finish (Done, or tap the first point). */
     val placesPoints get() = this == PERIMETER || this == AREA
@@ -87,7 +91,7 @@ internal object Editing {
             Tool.REDACT -> if (span.w < 3 && span.h < 3) null else Annotation(
                 page = page, kind = AnnotationKind.REDACT, color = "#e5484d", strokeWidth = 1.0, rect = span, author = author,
             )
-            Tool.VIEW, Tool.TEXT, Tool.NOTE, Tool.PERIMETER, Tool.AREA, Tool.EDIT_TEXT -> null
+            Tool.VIEW, Tool.TEXT, Tool.NOTE, Tool.PERIMETER, Tool.AREA, Tool.EDIT_TEXT, Tool.BUILD_FORM -> null
         }
     }
 

@@ -131,7 +131,16 @@ import com.pdfstudio.sdk.sharing.Sharing
 import com.pdfstudio.sdk.sharing.WebSocketConnection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.pdfstudio.sdk.FormDrawing
+import com.pdfstudio.sdk.FormFieldBox
+import com.pdfstudio.sdk.FormFieldChange
 import com.pdfstudio.sdk.FormFieldKind
+import com.pdfstudio.sdk.lines
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import com.pdfstudio.sdk.ReviewStatus
 import com.pdfstudio.sdk.Measure
 import com.pdfstudio.sdk.PageEdits
@@ -393,6 +402,12 @@ private class ViewerUi {
     /** Set while the document is one that several people have open. */
     var sharing by mutableStateOf<Sharing?>(null)
     val isShared get() = sharing != null
+    /** For copies that differ from another file only in their form's fields: that file. Their pages look nearly the same and have the same text. */
+    val sameText = HashMap<File, File>()
+    /** The file [pageText] is of. */
+    var textOf: File? = null
+
+    fun looksLike(a: File?, b: File?) = a != null && b != null && (sameText[a] ?: a) == (sameText[b] ?: b)
 
     fun step(d: Int) {
         if (hits.isEmpty()) return
@@ -427,14 +442,15 @@ private fun ViewerScreen(
     val config = if (doc == null || PdfPermission.FILL_FORMS in doc.permissions) asked else asked.copy(readOnly = true)
     var askOwner by remember(state) { mutableStateOf(((state as? LoadState.Ready)?.wrongOwnerPassword ?: 0) > 0) }
     val spokenContext = LocalContext.current
-    val wantsText = config.searchEnabled || (!config.readOnly && config.textMarkupEnabled) ||
+    // a new form field is named after the words next to it
+    val wantsText = config.searchEnabled || (!config.readOnly && (config.textMarkupEnabled || config.formBuildingEnabled)) ||
         remember { spokenContext.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isEnabled == true } // TalkBack reads it
     // Read again after page edits (page numbers and text boxes move with the pages) and form fills. In a shared document
     // only form entries change, from anyone at any time, and they are not part of the page's text.
     LaunchedEffect(doc, ui.filled.takeIf { !ui.isShared }) {
         val f = ui.filled ?: doc?.file
-        if (doc != null && wantsText && f != null) {
-            ui.pageText = null
+        if (doc != null && wantsText && f != null && !(ui.pageText != null && ui.looksLike(f, ui.textOf))) {
+            ui.pageText = null; ui.textOf = f
             ui.pageText = withContext(Dispatchers.IO) { runCatching { TextExtractor.extract(f) }.getOrDefault(emptyList()) }
         }
     }
@@ -570,7 +586,7 @@ private fun DocumentPages(
             shared.onInfo = {
                 if (it.isActive) {
                     ui.sharing = it
-                    if (tool == Tool.EDIT_TEXT || it.isViewOnly) tool = Tool.VIEW
+                    if (tool.changesFile || it.isViewOnly) tool = Tool.VIEW
                 } else if (ui.isShared) {
                     endSharing()
                     note = if (it.status == ShareStatus.FULL) tr("Too many people have this document open. Try again later.")
@@ -631,6 +647,8 @@ private fun DocumentPages(
     /** the same, waiting for "continue" because the document is signed */
     var signedEdit by remember { mutableStateOf<TextEdit?>(null) }
     var textProblem by remember { mutableStateOf<String?>(null) }
+    /** for touch handlers, which stay while the file changes */
+    val currentFile by androidx.compose.runtime.rememberUpdatedState(file)
     val textReader = remember(file) { TextReader(file) }
     DisposableEffect(textReader) { onDispose { Thread { textReader.close() }.start() } }
     /** the pages read so far, and whether they have text */
@@ -671,6 +689,60 @@ private fun DocumentPages(
             pageBusy = false
         }
     }
+
+    val form = remember(doc) { FormBuilding() }
+    LaunchedEffect(form, file, tool == Tool.BUILD_FORM) {
+        if (tool == Tool.BUILD_FORM && form.file != file) withContext(Dispatchers.IO) { runCatching { PdfStudio.readFormBoxes(file) } }
+            .onSuccess { form.show(file, it) }.onFailure { note = tr("That file could not be read.") }
+    }
+    var fieldSettings by remember(form) { mutableStateOf<FormFieldBox?>(null) }
+    var fieldProblem by remember { mutableStateOf<String?>(null) }
+    /** a change of the form, waiting for "continue" because the document is signed */
+    var signedForm by remember(form) { mutableStateOf<(() -> Unit)?>(null) }
+    val formQueue = remember(form) { Mutex() }
+
+    /** Changes the form after the changes that are still running, each on what the one before left; undoable. [edit] returns the field to select. */
+    fun changeForm(inSettings: Boolean = false, edit: suspend (File, File) -> FormFieldBox?) {
+        val run = {
+            scope.launch {
+                formQueue.withLock {
+                    // something else is changing the file
+                    if (pageBusy) return@withLock
+                    pageBusy = true
+                    val from = ui.filled ?: doc.file
+                    val out = File(workDir, "form-${java.util.UUID.randomUUID()}.pdf")
+                    withContext(Dispatchers.IO) { runCatching { val made = edit(from, out); made to PdfStudio.readFormBoxes(out) } }.onSuccess { (made, fields) ->
+                        history.record(snapshot()); undoCount++
+                        ui.sameText[out] = ui.sameText[from] ?: from; ui.filled = out; ui.geometries = geometries
+                        form.show(out, fields); form.selectedId = made?.id
+                        saved = false; selectedId = null; selection = null
+                        if (inSettings) fieldSettings = null
+                    }.onFailure {
+                        val message = tr.error(it) ?: tr("This field can't be changed.")
+                        if (inSettings) fieldProblem = message else note = message
+                        // a field that was shown in its new place goes back
+                        withContext(Dispatchers.IO) { runCatching { PdfStudio.readFormBoxes(from) } }.onSuccess { fields -> form.show(from, fields) }
+                    }
+                    pageBusy = false
+                }
+            }
+            Unit
+        }
+        if (doc.signatures.signed && ui.geometries == null) signedForm = run else run()
+    }
+
+    fun addField(page: Int, rect: Box) {
+        val kind = form.kind ?: return
+        val group = form.selected
+        changeForm { from, out ->
+            val text = withTimeoutOrNull(5000) { snapshotFlow { ui.pageText }.first { it != null } }?.getOrNull(page)
+            PdfStudio.addFormField(from, out, FormBuilding.new(kind, page, rect, text?.lines().orEmpty().flatMap { it.words }, group, tr))
+        }
+    }
+
+    fun placeField(f: FormFieldBox, rect: Box) = changeForm { from, out -> PdfStudio.changeFormField(from, out, f, FormFieldChange(rect = rect)) }.also { if (signedForm == null) form.moved(f, rect) }
+
+    fun openField(f: FormFieldBox) { fieldProblem = null; fieldSettings = f }
 
     /** Adds pages at [index]: a new copy of the file made by [write], which returns the added marks and how many pages; undoable. */
     fun addPages(index: Int, write: (File) -> Pair<List<Annotation>, Int>) {
@@ -786,9 +858,9 @@ private fun DocumentPages(
         LeftToRight { LazyColumn(
             state = listState,
             userScrollEnabled = !tool.drag,
-            contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = if (config.readOnly) 12.dp else 120.dp),
+            contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = if (config.readOnly) 12.dp else if (tool == Tool.BUILD_FORM) 196.dp else 120.dp),
             modifier = Modifier.fillMaxSize()
-                .then(if (tool == Tool.VIEW || tool == Tool.EDIT_TEXT) Modifier.transformable(transform) else Modifier)
+                .then(if (tool == Tool.VIEW || tool.changesFile) Modifier.transformable(transform) else Modifier)
                 .graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y },
         ) {
             items(pageCount) { index ->
@@ -836,6 +908,7 @@ private fun DocumentPages(
                             Editing.nearest(pageText.blocks, g, p, slop = 20.0 * g.width / size.width * density.density) { it.quad }?.let { openText(index, it, pageText.lines, p) }
                         })
                     }
+                    tool == Tool.BUILD_FORM -> Modifier.buildForm(form, index, g, { zoom }, { form.file == currentFile }, { addField(index, it) }, { f, to -> placeField(f, to) }, { openField(it) })
                     else -> Modifier
                         // tap a mark to see its details (read-only viewers can read comments too)
                         .pointerInput(index) {
@@ -867,8 +940,8 @@ private fun DocumentPages(
                         val scale = size.width / g.width.toFloat()
                         // The page is drawn on the same canvas as the marks, so highlights can multiply with the text under them.
                         // (until the renderer has a page-edited file open, the old page would show stretched)
-                        // (a form entry in a shared document leaves the page as it is, so the old one stays until then)
-                        bitmap?.takeIf { opened == file || ui.isShared }?.let { drawImage(it.asImageBitmap(), dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) }
+                        // (a form entry in a shared document, or another field, leaves the page as it is, so the old one stays until then)
+                        bitmap?.takeIf { opened == file || ui.isShared || ui.looksLike(opened, file) }?.let { drawImage(it.asImageBitmap(), dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) }
                         fun rect(b: com.pdfstudio.sdk.Box) = Pair(
                             androidx.compose.ui.geometry.Offset((b.x * scale).toFloat(), (b.y * scale).toFloat()),
                             androidx.compose.ui.geometry.Size((b.w * scale).toFloat(), (b.h * scale).toFloat()),
@@ -903,7 +976,7 @@ private fun DocumentPages(
                     }
                     // its own heading: TalkBack skips what is inside an element that has a name
                     Box(Modifier.fillMaxWidth().height(12.dp).semantics { heading(); contentDescription = tr("Page {n} of {total}", "n" to index + 1, "total" to pageCount) })
-                    if (tool != Tool.EDIT_TEXT) SpokenPage(
+                    if (!tool.changesFile) SpokenPage(
                         text, annotations.filter { it.page == index }, selectedId, (widthPx - with(density) { 24.dp.toPx() }) / g.width,
                     ) { id -> selectedId = id; selection = null }
                     if (tool == Tool.EDIT_TEXT) {
@@ -911,6 +984,9 @@ private fun DocumentPages(
                         CompositionLocalProvider(LocalViewConfiguration provides ExactTargets(LocalViewConfiguration.current)) {
                             for (block in pageText.blocks) TextOutline(block, g, px) { openText(index, block, pageText.lines) }
                         }
+                    }
+                    if (tool == Tool.BUILD_FORM) CompositionLocalProvider(LocalViewConfiguration provides ExactTargets(LocalViewConfiguration.current)) {
+                        FieldOutlines(form, index, (widthPx - with(density) { 24.dp.toPx() }) / g.width, zoom) { openField(it) }
                     }
                     if (canSelect && text != null) selection?.takeIf { it.page == index }?.let { sel ->
                         val px = (widthPx - with(density) { 24.dp.toPx() }) / g.width
@@ -926,7 +1002,7 @@ private fun DocumentPages(
 
         if (config.showPageIndicator && pageCount > 0) {
             val page by remember { derivedStateOf { listState.firstVisibleItemIndex + 1 } }
-            Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = if (config.readOnly) 16.dp else 124.dp), shape = RoundedCornerShape(50), tonalElevation = 3.dp, shadowElevation = 3.dp) {
+            Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = if (config.readOnly) 16.dp else if (tool == Tool.BUILD_FORM) 200.dp else 124.dp), shape = RoundedCornerShape(50), tonalElevation = 3.dp, shadowElevation = 3.dp) {
                 Text("$page / $pageCount", Modifier.padding(horizontal = 14.dp, vertical = 6.dp).semantics { contentDescription = tr("Page {n} of {total}", "n" to page, "total" to pageCount) }, style = MaterialTheme.typography.labelLarge)
             }
         }
@@ -1049,10 +1125,13 @@ private fun DocumentPages(
                     if (ui.sharing?.isViewOnly == true) Text(
                         if (ui.sharing?.role == ShareRole.VIEW) tr("You can look at this shared document. Changing it needs an editing link.") else tr("Getting the marks…"),
                         Modifier.padding(8.dp), style = MaterialTheme.typography.bodyMedium)
+                    if (canMark && tool == Tool.BUILD_FORM) FormFieldBar(form, onSettings = { openField(it) },
+                        onDuplicate = { f -> changeForm { from, out -> PdfStudio.copyFormField(from, out, f, FormDrawing.placeForCopy(f.rect, geometries[f.page])) } },
+                        onDelete = { f -> changeForm { from, out -> PdfStudio.removeFormField(from, out, f); null } })
                     if (canMark) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                        Tool.entries.filter { it != Tool.EDIT_TEXT || (config.textEditingEnabled && !ui.isShared) }.forEach { t ->
+                        Tool.entries.filter { !it.changesFile || !ui.isShared && (if (it == Tool.EDIT_TEXT) config.textEditingEnabled else config.formBuildingEnabled) }.forEach { t ->
                             FilterChip(selected = tool == t, onClick = {
-                                if (t == Tool.EDIT_TEXT && PdfPermission.MODIFY !in doc.permissions) {
+                                if (t.changesFile && PdfPermission.MODIFY !in doc.permissions) {
                                     // the document is opened again with the owner password, without changes made until then
                                     if (undoCount == 0) onAskOwner() else note = tr("The owner of this PDF doesn't allow changes. The owner password is needed.")
                                 } else { tool = t; selectedId = null }
@@ -1067,6 +1146,13 @@ private fun DocumentPages(
                                     if (PdfPermission.MODIFY in doc.permissions) redactOpen = true
                                     else note = tr("The owner of this PDF doesn't allow changes. The owner password is needed.")
                                 }) { Text(if (redactions == 1) tr("Apply 1 redaction…") else tr("Apply {n} redactions…", "n" to redactions), maxLines = 1) }
+                            } else if (canMark && tool == Tool.BUILD_FORM) FormKinds(form) { kind ->
+                                form.kind = kind
+                                val page = listState.firstVisibleItemIndex.coerceAtMost(pageCount - 1)
+                                geometries.getOrNull(page)?.let { g ->
+                                    val (w, h) = FormDrawing.defaultSize(kind)
+                                    addField(page, FormDrawing.inside(Box((g.width - w) / 2, (g.height - h) / 2, w, h), g))
+                                }
                             } else if (canMark) MARK_COLORS.forEach { c ->
                                 val on = c == color
                                 Box(Modifier.padding(horizontal = 4.dp).size(if (on) 30.dp else 26.dp).clip(CircleShape)
@@ -1076,7 +1162,7 @@ private fun DocumentPages(
                                     .semantics { contentDescription = MARK_COLOR_NAMES[c]?.let { tr(it) } ?: c; selected = on })
                             }
                         }
-                        if (ui.sharing?.isViewOnly != true) TextButton(enabled = undoCount > 0 && history.canUndo, onClick = {
+                        if (ui.sharing?.isViewOnly != true) TextButton(enabled = undoCount > 0 && history.canUndo && !pageBusy, onClick = {
                             history.undo()?.let { before ->
                                 annotations.clear(); annotations.addAll(before.annotations)
                                 if (!ui.isShared) { ui.filled = before.file; ui.geometries = before.geometries }
@@ -1131,6 +1217,23 @@ private fun DocumentPages(
             key(edit) {
                 TextDialog(edit, pageBusy, textProblem, onDismiss = { if (!pageBusy) textEdit = null }, onChange = { textProblem = null },
                     onOnlyLine = { textProblem = null; textEdit = edit.copy(only = true) }) { text, look -> replaceText(edit, text, look) }
+            }
+        }
+
+        signedForm?.let { go ->
+            AlertDialog(
+                onDismissRequest = { signedForm = null },
+                title = { Text(tr("Change signed document?")) },
+                text = { Text(tr("This document is digitally signed. Changing its form makes the signature invalid. Continue?")) },
+                confirmButton = { Button(onClick = { signedForm = null; go() }) { Text(tr("Continue")) } },
+                dismissButton = { TextButton(onClick = { signedForm = null }) { Text(tr("Cancel")) } },
+            )
+        }
+        fieldSettings?.let { f ->
+            key(f) {
+                FieldDialog(f, pageBusy, fieldProblem, onDismiss = { if (!pageBusy) fieldSettings = null }, onChange = { fieldProblem = null }) { change ->
+                    changeForm(inSettings = true) { from, out -> PdfStudio.changeFormField(from, out, f, change) }
+                }
             }
         }
 
@@ -1198,7 +1301,7 @@ private fun DocumentPages(
                     onExtract = if (config.secure) null else { page -> askPages = page }) { go(it) }
             }
         }
-        LaunchedEffect(tool) { poly = null; if (tool == Tool.EDIT_TEXT) selection = null else if (tool != Tool.VIEW) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; selection = null } }
+        LaunchedEffect(tool) { poly = null; form.selectedId = null; if (tool.changesFile) selection = null else if (tool != Tool.VIEW) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero; selection = null } }
     }
     }
 }
