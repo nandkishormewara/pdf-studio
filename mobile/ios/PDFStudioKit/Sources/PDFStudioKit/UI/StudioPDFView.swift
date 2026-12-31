@@ -81,6 +81,8 @@ public final class StudioPDFKitView: PDFView {
 public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     public let pdfView = StudioPDFKitView()
     private let overlay = DrawingOverlay()
+    /// What two fingers took hold of: the page, the spot on it, and the zoom then.
+    private var held: (page: PDFPage, point: CGPoint, scale: CGFloat)?
     private let selectionLayer = CAShapeLayer()
     private var bag = Set<AnyCancellable>()
     private var scrollObservation: NSKeyValueObservation?
@@ -196,6 +198,15 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         pointTap.addTarget(self, action: #selector(handlePointTap(_:)))
         pointTap.isEnabled = false
         overlay.addGestureRecognizer(pointTap)
+        // PDFKit's own zooming doesn't see touches on the overlay
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(twoFingers)), twoFingerPan = UIPanGestureRecognizer(target: self, action: #selector(twoFingers))
+        twoFingerPan.minimumNumberOfTouches = 2
+        twoFingerPan.maximumNumberOfTouches = 2
+        for g in [pinch, twoFingerPan] {
+            g.allowedTouchTypes = [UITouch.TouchType.direct.rawValue as NSNumber]
+            g.delegate = overlay
+            overlay.addGestureRecognizer(g)
+        }
 
         let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
         tap.delegate = self
@@ -669,6 +680,33 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         tool != .buildForm || formBuilder.kind != nil || isOnHandle(p) != nil || field(at: p) != nil
     }
 
+    /// Two fingers zoom and move the page while a tool is on: the spot they took hold of stays between them.
+    @objc private func twoFingers(_ g: UIGestureRecognizer) {
+        let at = g.location(in: pdfView)
+        switch g.state {
+        case .began, .changed:
+            guard g.numberOfTouches == 2 else { return }
+            if held == nil || (g.state == .began && g is UIPinchGestureRecognizer) {
+                guard let page = pdfView.page(for: at, nearest: true) else { return }
+                held = (page, pdfView.convert(at, to: page), pdfView.scaleFactor)
+            }
+            guard let held else { return }
+            if let pinch = g as? UIPinchGestureRecognizer {
+                pdfView.scaleFactor = min(pdfView.maxScaleFactor, max(pdfView.minScaleFactor, held.scale * pinch.scale))
+                pdfView.layoutIfNeeded()
+            }
+            guard let scroll = pdfView.firstSubview(of: UIScrollView.self) else { return }
+            let now = pdfView.convert(held.point, from: held.page), inset = scroll.adjustedContentInset
+            func kept(_ to: CGFloat, _ from: CGFloat, _ content: CGFloat, _ room: CGFloat, _ before: CGFloat, _ after: CGFloat) -> CGFloat {
+                content + before + after <= room ? from : min(content + after - room, max(-before, to))
+            }
+            scroll.contentOffset = CGPoint(
+                x: kept(scroll.contentOffset.x + now.x - at.x, scroll.contentOffset.x, scroll.contentSize.width, scroll.bounds.width, inset.left, inset.right),
+                y: kept(scroll.contentOffset.y + now.y - at.y, scroll.contentOffset.y, scroll.contentSize.height, scroll.bounds.height, inset.top, inset.bottom))
+        default: held = nil
+        }
+    }
+
     fileprivate func fieldTouchBegan(_ p: CGPoint) {
         guard formBuilder.isReady, let (page, at) = pageLocation(convert(p, from: overlay)) else { return }
         if let f = isOnHandle(p) { fieldDrag = .resize(f, from: at, now: f.rect) }
@@ -937,7 +975,7 @@ private final class LinkBlocker: NSObject, PDFViewDelegate {
 }
 
 /// Transparent view that receives touches for drawing tools and shows a live preview.
-final class DrawingOverlay: UIView {
+final class DrawingOverlay: UIView, UIGestureRecognizerDelegate {
     weak var host: StudioPDFView?
     private let preview = CAShapeLayer()
     private var page = 0
@@ -945,11 +983,13 @@ final class DrawingOverlay: UIView {
     private var path: [Pt] = []
     private var screenPath: [CGPoint] = []
     private var startScreen: CGPoint = .zero
+    /// The finger or pencil that draws.
+    private var drawing: UITouch?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
-        isMultipleTouchEnabled = false
+        isMultipleTouchEnabled = true
         preview.fillColor = UIColor.clear.cgColor
         preview.lineCap = .round
         preview.lineJoin = .round
@@ -962,18 +1002,44 @@ final class DrawingOverlay: UIView {
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
-        return hit === self && host?.takesTouch(at: point) == false ? nil : hit
+        return hit === self && drawing == nil && host?.takesTouch(at: point) == false ? nil : hit
     }
 
     func resetPreview() { preview.path = nil; start = nil; path = []; screenPath = [] }
 
+    /// A second finger soon after the first one means zooming. Later it is a resting hand, as is any finger beside a pencil.
+    static func startsZoom(pencil: Bool, moved: CGFloat) -> Bool { !pencil && moved < 12 }
+
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        g.view === self && (g is UIPinchGestureRecognizer || g is UIPanGestureRecognizer) ? drawing == nil : super.gestureRecognizerShouldBegin(g)
+    }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        (g is UIPinchGestureRecognizer && other is UIPanGestureRecognizer) || (g is UIPanGestureRecognizer && other is UIPinchGestureRecognizer)
+    }
+
+    private func drop() {
+        drawing = nil
+        if let host, host.tool == .buildForm { host.fieldTouchEnded(cancelled: true) }
+        resetPreview()
+    }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        if let host, host.tool == .buildForm { touches.first.map { host.fieldTouchBegan($0.location(in: self)) }; return }
-        guard let host, let t = touches.first, let loc = host.pageLocation(t.location(in: host)) else { return }
+        let pencil = touches.first { $0.type == .pencil }
+        if let first = drawing {
+            let at = first.location(in: self)
+            guard pencil != nil && first.type != .pencil || Self.startsZoom(pencil: first.type == .pencil, moved: hypot(at.x - startScreen.x, at.y - startScreen.y)) else { return }
+            drop()
+        }
+        let fingers = event?.allTouches?.filter { $0.type != .pencil && $0.phase != .ended && $0.phase != .cancelled }.count ?? 1
+        guard let t = pencil ?? (fingers < 2 ? touches.first : nil) else { return }
+        drawing = t
+        startScreen = t.location(in: self)
+        if let host, host.tool == .buildForm { host.fieldTouchBegan(startScreen); return }
+        guard let host, let loc = host.pageLocation(t.location(in: host)) else { return }
         page = loc.0
         start = loc.1
         path = [loc.1]
-        startScreen = t.location(in: self)
         screenPath = [startScreen]
         preview.strokeColor = UIColor(hex: host.style.color, alpha: host.style.opacity).cgColor
         preview.lineWidth = max(1, host.style.strokeWidth * host.zoom)
@@ -981,8 +1047,9 @@ final class DrawingOverlay: UIView {
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        if let host, host.tool == .buildForm { touches.first.map { host.fieldTouchMoved($0.location(in: self)) }; return }
-        guard let host, start != nil, let t = touches.first else { return }
+        guard let t = drawing, touches.contains(t) else { return }
+        if let host, host.tool == .buildForm { host.fieldTouchMoved(t.location(in: self)); return }
+        guard let host, start != nil else { return }
         let all = (event?.coalescedTouches(for: t) ?? [t])
         for c in all {
             screenPath.append(c.location(in: self))
@@ -1006,17 +1073,18 @@ final class DrawingOverlay: UIView {
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let t = drawing, touches.contains(t) else { return }
+        drawing = nil
         if let host, host.tool == .buildForm { host.fieldTouchEnded(cancelled: false); return }
         defer { resetPreview() }
-        guard let host, let s = start, let t = touches.first else { return }
+        guard let host, let s = start else { return }
         if host.tool.placesPoints { return } // points are placed by `pointTap`
         let end = host.pageLocation(t.location(in: host)).flatMap { $0.0 == page ? $0.1 : nil } ?? path.last ?? s
         if let a = host.makeAnnotation(page: page, start: s, end: end, path: path) { host.commit(a) }
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        if let host, host.tool == .buildForm { host.fieldTouchEnded(cancelled: true) }
-        resetPreview()
+        if let t = drawing, touches.contains(t) { drop() }
     }
 }
 
