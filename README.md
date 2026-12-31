@@ -2,7 +2,8 @@
 
 [![Tests](https://github.com/nandkishormewara/pdf-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/nandkishormewara/pdf-studio/actions/workflows/tests.yml)
 [![Live demo](https://github.com/nandkishormewara/pdf-studio/actions/workflows/pages.yml/badge.svg)](https://nandkishormewara.github.io/pdf-studio/)
-[![npm](https://img.shields.io/npm/v/@pdf-studio/react-viewer.svg)](https://www.npmjs.com/package/@pdf-studio/react-viewer)
+[![npm: React viewer](https://img.shields.io/npm/v/@pdf-studio/react-viewer.svg?label=react-viewer)](https://www.npmjs.com/package/@pdf-studio/react-viewer)
+[![npm: MCP server](https://img.shields.io/npm/v/@pdf-studio/mcp.svg?label=mcp)](https://www.npmjs.com/package/@pdf-studio/mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platforms: web, iOS, Android](https://img.shields.io/badge/platforms-web%20%7C%20iOS%20%7C%20Android-lightgrey)
 
@@ -19,8 +20,9 @@ Acrobat and Apryse WebViewer do, so annotations saved by an existing PDFTron app
 
 ![PDF Studio web app: highlighting a sentence, adding words to a paragraph of the PDF, drawing a form field and opening the comments panel](docs/images/demo.gif)
 
-Things to try with the sample document: highlight a sentence, change a paragraph, draw a form field, compare two PDFs. Office
-files, OCR, redaction, digital signatures and live sharing need the server, so they are off in the demo.
+Things to try with the sample document: highlight a sentence, change a paragraph, draw a form field, compare two PDFs, measure a
+distance, or switch to one of 23 languages in the top bar. Office files, OCR, redaction, digital signatures and live sharing need
+the server, so they are off in the demo.
 
 ## What it does
 
@@ -39,8 +41,8 @@ files, OCR, redaction, digital signatures and live sharing need the server, so t
 - **Protected and signed PDFs:** copies keep their passwords. Comments and form entries keep a signature valid.
 - **Work together:** several people can mark up one document at the same time.
 - **Accessibility and languages:** the web app passes an automated accessibility audit, and the mobile viewers
-  give page text and marks to VoiceOver and TalkBack. The web app and the mobile viewers are available in
-  23 languages. The translations still need a check by [native speakers](https://github.com/nandkishormewara/pdf-studio/issues/14).
+  give page text and marks to VoiceOver and TalkBack. The web app and the mobile viewers (from 1.9.0) are
+  available in 23 languages. The translations still need a check by [native speakers](https://github.com/nandkishormewara/pdf-studio/issues/14).
 - **AI assistants:** apps such as Claude can fill in, edit and comment on PDFs through a local [MCP server](packages/mcp/README.md).
 - **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction, PAdES sign and verify.
 
@@ -127,6 +129,7 @@ own computer, and originals are never changed. For Claude Code:
 claude mcp add pdf-studio -- npx -y @pdf-studio/mcp ~/Documents/pdfs
 ```
 
+It is also in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.nandkishormewara/pdf-studio`.
 Other apps, the list of tools and what happens to your files: [package README](packages/mcp/README.md).
 
 ### iOS (Swift Package Manager)
