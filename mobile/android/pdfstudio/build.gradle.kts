@@ -1,6 +1,7 @@
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.vanniktech.maven.publish")
 }
 
 android {
@@ -20,6 +21,38 @@ android {
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+
+// io.github.nandkishormewara:pdfstudio. `./gradlew :pdfstudio:publishToMavenLocal` tries it out on this computer;
+// .github/workflows/maven-central.yml signs it and uploads it.
+mavenPublishing {
+    coordinates("io.github.nandkishormewara", "pdfstudio", providers.gradleProperty("pdfstudio.version").get())
+    publishToMavenCentral()
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+    pom {
+        name.set("PDF Studio")
+        description.set("PDF viewer and editor for Android: annotations, forms, text editing, signatures and pages.")
+        url.set("https://github.com/nandkishormewara/pdf-studio")
+        inceptionYear.set("2026")
+        licenses {
+            license {
+                name.set("MIT License")
+                url.set("https://opensource.org/license/mit")
+            }
+        }
+        developers {
+            developer {
+                id.set("nandkishormewara")
+                name.set("Nandkishor Mewara")
+                url.set("https://github.com/nandkishormewara")
+            }
+        }
+        scm {
+            url.set("https://github.com/nandkishormewara/pdf-studio")
+            connection.set("scm:git:https://github.com/nandkishormewara/pdf-studio.git")
+            developerConnection.set("scm:git:ssh://git@github.com/nandkishormewara/pdf-studio.git")
+        }
+    }
+}
 
 dependencies {
     // Apps that pin Compose (for example 1.9.4) build their copy against the same version:
