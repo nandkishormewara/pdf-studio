@@ -3,9 +3,10 @@ package com.pdfstudio.sdk
 import android.graphics.Color
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
-import android.os.ParcelFileDescriptor
+import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.pdfstudio.sdk.pdf.PageRenderer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -45,14 +46,13 @@ class BuildFormDeviceTest {
     }
 
     /** Dark points inside a box as Android draws the page. */
-    private fun ink(pdf: File, b: FormFieldBox): Int = ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-        PdfRenderer(fd).use { r -> r.openPage(b.page).use { p ->
+    private fun ink(pdf: File, b: FormFieldBox, formsAreDrawn: Boolean): Int =
+        PageRenderer.open(pdf, formsAreDrawn).use { r -> r.openPage(b.page).use { p ->
             val map = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
             p.render(map, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
             val i = b.rect.inset(2.0)
             ((i.x * 2).toInt() until (i.maxX * 2).toInt()).sumOf { x -> ((i.y * 2).toInt() until (i.maxY * 2).toInt()).count { y -> Color.red(map.getPixel(x, y)) < 100 } }
         } }
-    }
 
     @Test fun aFormFromNothing() {
         var pdf = next()
@@ -73,7 +73,10 @@ class BuildFormDeviceTest {
         val full = fill(pdf, "Name" to "Asha Rao", "ok" to "true", "City" to "Pune", "Kind" to "Online")
         assertEquals("true", values(full)["ok"]); assertEquals("Asha Rao", values(full)["Name"]); assertEquals("Online", values(full)["Kind"])
         // the page Android draws shows them
-        for (i in listOf(0, 1, 2, 4)) assertTrue("field $i", ink(full, made[i]) > ink(pdf, made[i]) + 10)
-        assertEquals(ink(pdf, made[3]), ink(full, made[3]))
+        for (system in listOf(Build.VERSION.SDK_INT >= 35, false).distinct()) {
+            for (i in listOf(0, 1, 2, 4)) assertTrue("field $i, by the system: $system", ink(full, made[i], system) > ink(pdf, made[i], system) + 10)
+            assertEquals(ink(pdf, made[3], system), ink(full, made[3], system))
+        }
+        assertEquals("a copy was left behind", emptyList<String>(), dir.list()!!.filter { it.startsWith("pages") })
     }
 }

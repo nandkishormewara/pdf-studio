@@ -2,7 +2,6 @@ package com.pdfstudio.sdk.viewer
 
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
-import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -100,11 +99,11 @@ private val AFTER = Color(0xFF1455D9)
 /** Draws pages of both documents, one at a time (PdfRenderer is not thread-safe). */
 private class PageDrawer {
     private val thread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
-    private val open = HashMap<File, Pair<ParcelFileDescriptor, PdfRenderer>>()
+    private val open = HashMap<File, PdfRenderer>()
 
     suspend fun draw(file: File, page: Int, widthPx: Int): Bitmap? = withContext(thread) {
         runCatching {
-            val r = open.getOrPut(file) { ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).let { it to PdfRenderer(it) } }.second
+            val r = open.getOrPut(file) { com.pdfstudio.sdk.pdf.PageRenderer.open(file) }
             r.openPage(page).use { p ->
                 val w = widthPx.coerceIn(64, 3000)
                 Bitmap.createBitmap(w, (w.toFloat() * p.height / p.width).toInt().coerceIn(1, 8192), Bitmap.Config.ARGB_8888).also {
@@ -116,7 +115,7 @@ private class PageDrawer {
     }
 
     fun close() {
-        thread.executor.execute { open.values.forEach { (fd, r) -> runCatching { r.close() }; runCatching { fd.close() } } }
+        thread.executor.execute { open.values.forEach { runCatching { it.close() } } }
         thread.close()
     }
 }
