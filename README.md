@@ -4,6 +4,7 @@
 [![Live demo](https://github.com/nandkishormewara/pdf-studio/actions/workflows/pages.yml/badge.svg)](https://nandkishormewara.github.io/pdf-studio/)
 [![npm: React viewer](https://img.shields.io/npm/v/@pdf-studio/react-viewer.svg?label=react-viewer)](https://www.npmjs.com/package/@pdf-studio/react-viewer)
 [![npm: MCP server](https://img.shields.io/npm/v/@pdf-studio/mcp.svg?label=mcp)](https://www.npmjs.com/package/@pdf-studio/mcp)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.nandkishormewara/pdfstudio?label=maven%20central)](https://central.sonatype.com/artifact/io.github.nandkishormewara/pdfstudio)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platforms: web, iOS, Android](https://img.shields.io/badge/platforms-web%20%7C%20iOS%20%7C%20Android-lightgrey)
 
@@ -154,29 +155,21 @@ PDFStudioViewer(document: doc)      // SwiftUI
 
 ### Android
 
-Download `pdfstudio-release.aar` from the [latest release](https://github.com/nandkishormewara/pdf-studio/releases/latest),
-put it in your app's `libs/` folder and add it with its dependencies (an AAR doesn't carry them):
+The library is on [Maven Central](https://central.sonatype.com/artifact/io.github.nandkishormewara/pdfstudio) and brings its dependencies with it:
 
 ```kotlin
 dependencies {
-    implementation(files("libs/pdfstudio-release.aar"))
-    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")   // from 1.6.0: shared documents
-    implementation(platform("androidx.compose:compose-bom:2025.12.00"))
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.activity:activity-compose:1.11.0")
+    implementation("io.github.nandkishormewara:pdfstudio:1.9.0")
 }
 ```
 
-Or include the `mobile/android/pdfstudio` module from source. Then:
+Then:
 
 ```kotlin
 PdfStudioViewer.open(context, uri, ViewerConfig(title = "Document", xfdfLayers = listOf(savedXfdf)))
 ```
 
+Without Maven Central, use the AAR from the release or the source: [mobile SDK guide](docs/mobile-sdks.md#add-to-an-app-1).
 More in [mobile/README.md](mobile/README.md).
 
 ### Server (optional)
