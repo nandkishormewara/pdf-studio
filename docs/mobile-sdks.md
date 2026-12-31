@@ -150,6 +150,17 @@ The library's consumer ProGuard rules (`consumer-rules.pro`) keep the PdfBox cla
 
 Other `ViewerConfig` options: `secure = true` blocks screenshots and screen recording (FLAG_SECURE); `headers` adds HTTP headers such as `Authorization` for http(s) links; `maxDownloadBytes` (default 50 MB) limits downloads; `extensionHint` helps when a link has no file extension.
 
+### Release to Maven Central
+
+The library's Maven name is `io.github.nandkishormewara:pdfstudio`. It is not on Maven Central yet.
+
+1. Set `pdfstudio.version` in `mobile/android/gradle.properties` to the version of the release.
+2. Try the package: `./gradlew :pdfstudio:publishToMavenLocal`, then use it from an app with `mavenLocal()`.
+3. After the release tag exists, run the *Maven Central* workflow for that tag. It tests, signs and uploads the library. The
+   secrets it needs are listed in `.github/workflows/maven-central.yml`.
+4. Check the upload on [central.sonatype.com](https://central.sonatype.com/publishing/deployments) and press *Publish*. A
+   published version can't be changed or removed.
+
 ## 3. What both SDKs guarantee (tested)
 
 - The same annotation JSON and coordinate system as the web SDK (`shared/annotations.sample.json`, `shared/geometry-vectors.json`, which were produced from PDF.js).
