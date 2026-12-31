@@ -2,7 +2,9 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.8.0 (2026-12-31)
+
+The iOS and Android SDKs and the server are the same as in 1.7.0.
 
 ### PDF tools for AI assistants 0.1.0 (2026-12-31)
 - **New package `@pdf-studio/mcp`.** With it, AI apps that support MCP, such as Claude, can work with the PDFs in folders you
