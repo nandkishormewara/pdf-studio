@@ -56,37 +56,38 @@ internal fun JoinDialog(name: String, otherServer: String?, onDismiss: () -> Uni
     fun join() { if (value.isNotBlank()) onJoin(value.trim().take(60)) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Open a shared document") },
+        title = { Text(tr("Open a shared document")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value, { value = it }, label = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                OutlinedTextField(value, { value = it }, label = { Text(tr("Your name")) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { join() }))
-                Text("Others who have this document open see your name and the page you are on.", style = MaterialTheme.typography.bodySmall)
-                otherServer?.let { Text("This link opens a document from $it.") }
+                Text(tr("Others who have this document open see your name and the page you are on."), style = MaterialTheme.typography.bodySmall)
+                otherServer?.let { Text(tr("This link opens a document from {origin}.", "origin" to it)) }
             }
         },
-        confirmButton = { Button(enabled = value.isNotBlank(), onClick = ::join) { Text("Open") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(enabled = value.isNotBlank(), onClick = ::join) { Text(tr("Open")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
 /** Who else has the shared document open, above the page. A tap shows everyone. */
 @Composable
 internal fun SharingBar(sharing: Sharing, onOpen: () -> Unit) {
+    val tr = translator()
     val names = sharing.others.map { it.name }
     val summary = when (names.size) {
-        0 -> "Shared, nobody else is here"
+        0 -> tr("Shared, nobody else is here")
         1 -> names[0]
-        2 -> "${names[0]} and ${names[1]}"
-        else -> "${names[0]} and ${names.size - 1} others"
+        2 -> tr("{name} and {other}", "name" to names[0], "other" to names[1])
+        else -> tr("{name} and {n} others", "name" to names[0], "n" to names.size - 1)
     }
     val connecting = sharing.status == ShareStatus.CONNECTING
     Surface(tonalElevation = 3.dp) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onOpen).clearAndSetSemantics {
-                contentDescription = "Shared document. $summary" + if (connecting) ". Connecting" else ""
+                contentDescription = listOfNotNull(tr("Shared document"), summary, if (connecting) tr("Connecting…") else null).joinToString(". ")
                 role = Role.Button
-                onClick("show who has it open") { onOpen(); true }
+                onClick(tr("show who has it open")) { onOpen(); true }
             }.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -94,8 +95,8 @@ internal fun SharingBar(sharing: Sharing, onOpen: () -> Unit) {
             Text(summary, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (connecting) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                Text("Connecting…", style = MaterialTheme.typography.bodySmall)
-            } else Text("People", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(tr("Connecting…"), style = MaterialTheme.typography.bodySmall)
+            } else Text(tr("People"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -118,23 +119,23 @@ private fun PersonBadge(name: String) {
 internal fun PeopleSheet(sharing: Sharing, onDismiss: () -> Unit, onPage: (Int) -> Unit, onLeave: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-            Text("In this document now", style = MaterialTheme.typography.titleLarge)
+            Text(tr("In this document now"), style = MaterialTheme.typography.titleLarge)
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp).padding(vertical = 8.dp)) {
                 items(sharing.people.size) { i ->
                     val p: SharedPerson = sharing.people[i]
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClickLabel = "go to this page") { onPage(p.page) },
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClickLabel = tr("go to this page")) { onPage(p.page) },
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.clearAndSetSemantics {}) { PersonBadge(p.name) }
-                        Text(if (p.id == sharing.me) "${p.name} (you)" else p.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("page ${p.page + 1}" + if (p.canEdit) "" else " · view only", style = MaterialTheme.typography.bodySmall)
+                        Text(if (p.id == sharing.me) tr("{name} (you)", "name" to p.name) else p.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(tr("page {n}", "n" to p.page + 1) + if (p.canEdit) "" else " · " + tr("view only"), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
-            Text("After leaving, the document stays open here as your own copy.", style = MaterialTheme.typography.bodySmall)
-            Text("Changing pages, editing text, text recognition and applying redactions are off while the document is shared.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
+            Text(tr("After leaving, the document stays open here as your own copy."), style = MaterialTheme.typography.bodySmall)
+            Text(tr("Changing pages, editing text, text recognition and applying redactions are off while the document is shared."), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onLeave) { Text("Leave", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = onLeave) { Text(tr("Leave"), color = MaterialTheme.colorScheme.error) }
             }
         }
     }

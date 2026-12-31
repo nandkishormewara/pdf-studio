@@ -90,13 +90,13 @@ public enum EditTextError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .tooLong: "This text is too long for the line. Shorten it, or put part of it on another line."
-        case .noRoom: "There is no room for this much text here. Shorten it, or choose a smaller size."
-        case .noFont(let c): "These characters can't be written into this PDF: \(c)"
-        case .lineBreak: "A line can't contain a line break."
-        case .notEditable: "This text can't be edited."
-        case .changed: "The document has changed. Try again."
-        case .notAllowed: "The owner of this PDF doesn't allow changes. The owner password is needed."
+        case .tooLong: tr("This text is too long for the line. Shorten it, or put part of it on another line.")
+        case .noRoom: tr("There is no room for this much text here. Shorten it, or choose a smaller size.")
+        case .noFont(let c): tr("These characters can't be written into this PDF: {chars}", ["chars": c])
+        case .lineBreak: tr("A line can't contain a line break.")
+        case .notEditable: tr("This text can't be edited.")
+        case .changed: tr("The document has changed. Try again.")
+        case .notAllowed: tr("The owner of this PDF doesn't allow changes. The owner password is needed.")
         }
     }
 }

@@ -25,7 +25,7 @@ public struct Sharing: Equatable, Sendable {
 
 /// Pages, text, OCR and redaction change the file itself, which is the same one for everyone while it is shared.
 public struct SharedDocumentError: LocalizedError, Equatable {
-    public var errorDescription: String? { "This changes the file itself, which is off while the document is shared." }
+    public var errorDescription: String? { tr("This changes the file itself, which is off while the document is shared.") }
 }
 
 extension StudioDocument {
@@ -35,11 +35,11 @@ extension StudioDocument {
     /// document stays connected until `leaveSharing()`, or until nothing holds it any more.
     public static func openShared(_ link: SharedDocumentLink, name: String, server: PDFStudioServer? = nil) async throws -> StudioDocument {
         guard let server = link.server.map({ PDFStudioServer(baseURL: $0, session: server?.session ?? .shared) }) ?? server else {
-            throw PDFStudioServerError(message: "This link doesn't say which server the document is on.")
+            throw PDFStudioServerError(message: tr("This link doesn't say which server the document is on."))
         }
         let file = try await server.sharedFile(link)
         guard let doc = StudioDocument(data: file.pdf, name: file.name), !doc.isLocked else {
-            throw PDFStudioServerError(message: "The shared document can't be opened as a PDF.")
+            throw PDFStudioServerError(message: tr("The shared document can't be opened as a PDF."))
         }
         let url = server.liveURL(room: link.room), configuration = server.session.configuration
         doc.share(SharedSession(key: link.key, name: name, clock: SystemClock()) { WebSocketConnection(url: url, configuration: configuration) })

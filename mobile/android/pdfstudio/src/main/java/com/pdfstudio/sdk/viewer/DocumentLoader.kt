@@ -38,7 +38,13 @@ class LoadedDocument internal constructor(
     internal val signatures: Signatures.State = Signatures.State(signed = false, annotate = true, fillForms = true),
 )
 
-class DocumentLoadException(message: String) : IOException(message)
+class DocumentLoadException(message: String) : IOException(message) {
+    /** The message with its values apart, to show it translated. */
+    @Transient internal var text: UserText? = null
+        private set
+
+    internal constructor(text: UserText) : this(text.toString()) { this.text = text }
+}
 
 internal object DocumentLoader {
     private val OFFICE = setOf("doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf")
@@ -57,14 +63,14 @@ internal object DocumentLoader {
             kind in IMAGES -> PdfStudio.imagesToPdf(listOf(raw), File(dir, "img-${raw.name}.pdf"),
                 PdfStudio.PageSpec(margin = 0f).let { imageSizedPage(raw) ?: it })
             kind in OFFICE || kind == "office" -> convertOffice(raw, kind ?: "docx", config, dir)
-            else -> throw DocumentLoadException("This file isn't a PDF or a supported image.")
+            else -> throw DocumentLoadException(trKey("This file isn't a PDF or a supported image."))
         }
     }
 
     /** @throws PdfPasswordException when the file needs a password, or [password] is wrong. */
     fun open(pdf: File, config: ViewerConfig, dir: File, password: String = ""): LoadedDocument {
         val doc = try { Documents.load(pdf, password) } catch (e: PdfPasswordException) { throw e } catch (e: Exception) { null }
-        if (doc == null || doc.numberOfPages == 0) { doc?.close(); throw DocumentLoadException("This document is damaged.") }
+        if (doc == null || doc.numberOfPages == 0) { doc?.close(); throw DocumentLoadException(trKey("This document is damaged.")) }
         doc.use {
             val permissions = Documents.permissions(doc)
             val geometries = (0 until doc.numberOfPages).map { AnnotationWriter.geometry(doc.getPage(it)) }
@@ -112,11 +118,11 @@ internal object DocumentLoader {
                     config.headers.forEach { (k, v) -> setRequestProperty(k, v) }
                 }
                 try {
-                    if (conn.responseCode !in 200..299) throw DocumentLoadException("The document could not be downloaded (HTTP ${conn.responseCode}).")
+                    if (conn.responseCode !in 200..299) throw DocumentLoadException(UserText(trKey("The document could not be downloaded (HTTP {code})."), "code" to conn.responseCode))
                     conn.inputStream.use { input -> FileOutputStream(target).use { out -> copyLimited(input, out, config.maxDownloadBytes) } }
                 } finally { conn.disconnect() }
             }
-            else -> (context.contentResolver.openInputStream(uri) ?: throw DocumentLoadException("Can't open $uri"))
+            else -> (context.contentResolver.openInputStream(uri) ?: throw DocumentLoadException(UserText(trKey("Can't open {uri}"), "uri" to uri)))
                 .use { input -> FileOutputStream(target).use { out -> copyLimited(input, out, config.maxDownloadBytes) } }
         }
     }
@@ -126,7 +132,7 @@ internal object DocumentLoader {
         while (true) {
             val n = input.read(buf); if (n < 0) break
             total += n
-            if (total > limit) throw DocumentLoadException("The document is larger than ${limit / 1024 / 1024} MB.")
+            if (total > limit) throw DocumentLoadException(UserText(trKey("The document is larger than {n} MB."), "n" to limit / 1024 / 1024))
             out.write(buf, 0, n)
         }
     }
@@ -143,7 +149,7 @@ internal object DocumentLoader {
             starts(0x52, 0x49, 0x46, 0x46) -> "webp"
             starts(0x50, 0x4B, 0x03, 0x04) -> null // OOXML zip: keep the hint (docx/pptx/xlsx)
             starts(0xD0, 0xCF, 0x11, 0xE0) -> null // OLE2: doc/xls/ppt
-            starts(0x3C) -> throw DocumentLoadException("The server returned a web page instead of the document (the link may have expired).")
+            starts(0x3C) -> throw DocumentLoadException(trKey("The server returned a web page instead of the document (the link may have expired)."))
             else -> null
         }
     }
@@ -158,10 +164,10 @@ internal object DocumentLoader {
 
     private fun convertOffice(file: File, ext: String, config: ViewerConfig, dir: File): File {
         val server = config.conversionServer
-            ?: throw DocumentLoadException("Office documents need conversion. Configure ViewerConfig.conversionServer (PDF Studio server).")
+            ?: throw DocumentLoadException(trKey("Office documents need conversion. Configure ViewerConfig.conversionServer (PDF Studio server)."))
         val pdf = File(dir, "conv-${file.name}.pdf")
         try { PdfStudioServer(server).convert(file, ext, pdf) } catch (e: PdfStudioServerException) {
-            throw DocumentLoadException("The document could not be converted: ${e.message}")
+            throw DocumentLoadException(UserText(trKey("The document could not be converted: {msg}"), "msg" to (e.text ?: UserText(e.message.orEmpty()))))
         }
         return pdf
     }

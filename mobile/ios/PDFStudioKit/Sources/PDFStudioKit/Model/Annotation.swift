@@ -53,8 +53,10 @@ public enum AnnotationKind: String, Codable, CaseIterable, Sendable {
     /// The name shown in the viewer and read by VoiceOver.
     var title: String {
         switch self {
-        case .rect: "Rectangle"; case .freetext: "Text"; case .redact: "Redaction mark"; case .ink: "Drawing"
-        default: rawValue.prefix(1).uppercased() + rawValue.dropFirst()
+        case .highlight: tr("Highlight"); case .underline: tr("Underline"); case .strikeout: tr("Strikeout")
+        case .rect: tr("Rectangle"); case .ellipse: tr("Ellipse"); case .line: tr("Line"); case .arrow: tr("Arrow")
+        case .ink: tr("Drawing"); case .freetext: tr("Text"); case .note: tr("Note"); case .stamp: tr("Stamp"); case .signature: tr("Signature")
+        case .distance: tr("Distance"); case .perimeter: tr("Perimeter"); case .area: tr("Area"); case .redact: tr("Redaction mark")
         }
     }
 }
@@ -64,12 +66,19 @@ extension Annotation {
     var spokenDescription: String {
         let measured = kind.isMeasurement ? Measure.label(self) : nil
         let more = [measured, text, comment].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-        return (["\(kind.title)\(author.isEmpty ? "" : " by \(author)")"] + more).joined(separator: ". ")
+        return ([author.isEmpty ? kind.title : tr("{mark} by {author}", ["mark": kind.title, "author": author])] + more).joined(separator: ". ")
     }
 }
 
 public enum ReviewStatus: String, Codable, Sendable, CaseIterable {
     case none, accepted, rejected, completed
+
+    /// The name shown in the viewer.
+    var title: String {
+        switch self {
+        case .none: tr("No status"); case .accepted: tr("Accepted"); case .rejected: tr("Rejected"); case .completed: tr("Completed")
+        }
+    }
 }
 
 public struct MeasureScale: Codable, Hashable, Sendable {

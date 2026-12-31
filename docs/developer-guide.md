@@ -289,6 +289,7 @@ When you change the web app, keep the embedded editor in mind (`embed` in `App.t
 | What | Command | Count |
 |---|---|---|
 | Web type-check, lint, translations | `cd web && npx tsc -b && npm run lint && npm run i18n:check -- --strict` | — |
+| Mobile viewer translations | `node mobile/i18n/build.mjs --check` | — |
 | Server | `cd server && .venv/bin/python -m pytest -q` | 36 |
 | iOS SDK | `cd mobile/ios/PDFStudioKit && swift test` | 35 |
 | Android SDK | `cd mobile/android && ./gradlew :pdfstudio:testDebugUnitTest` (+ `connectedDebugAndroidTest` on a device) | 31 unit + 12 device |

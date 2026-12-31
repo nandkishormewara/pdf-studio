@@ -70,6 +70,7 @@ server/.venv/bin/python server/tests/make_tables_fixture.py
 - Update the docs in `docs/` when you change a public API or a user-visible feature.
 - New text in the web app needs translations in `web/src/i18n/`, one JSON file per language (`npm run i18n:check -- --missing` lists what's missing).
 - You can correct a translation right in its file. You don't need to run anything. A new language needs a file and a line in `web/src/i18n/index.tsx`.
+- Text in the iOS and Android viewers goes through `tr("…")`. Texts the web app also has use its translation; the others are in `mobile/i18n/`, one JSON file per language. After a change, run `node mobile/i18n/build.mjs`, which writes the files both apps read (`--missing` lists what's missing). Don't edit those files by hand.
 - Use made-up data in tests and samples (for example John Doe, User 1). Never use real people's names or
   documents.
 - New dependencies must have a permissive licence (MIT, BSD, Apache-2.0 or similar), and their licence

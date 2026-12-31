@@ -19,10 +19,10 @@ public enum StudioTool: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .select: "Select"; case .highlight: "Highlight"; case .underline: "Underline"; case .strikeout: "Strikeout"
-        case .freetext: "Text"; case .note: "Note"; case .ink: "Pen"; case .rect: "Rectangle"; case .ellipse: "Ellipse"
-        case .line: "Line"; case .arrow: "Arrow"; case .stamp: "Stamp"; case .signature: "Signature"; case .redact: "Redact"
-        case .distance: "Distance"; case .perimeter: "Perimeter"; case .area: "Area"; case .editText: "Edit text"
+        case .select: tr("Select"); case .highlight: tr("Highlight"); case .underline: tr("Underline"); case .strikeout: tr("Strikeout")
+        case .freetext: tr("Text"); case .note: tr("Note"); case .ink: tr("Pen"); case .rect: tr("Rectangle"); case .ellipse: tr("Ellipse")
+        case .line: tr("Line"); case .arrow: tr("Arrow"); case .stamp: tr("Stamp"); case .signature: tr("Signature"); case .redact: tr("Redact")
+        case .distance: tr("Distance"); case .perimeter: tr("Perimeter"); case .area: tr("Area"); case .editText: tr("Edit text")
         }
     }
 
@@ -60,7 +60,7 @@ public final class StudioPDFKitView: PDFView {
             builder.remove(menu: .lookup)
         }
         guard markupEnabled, currentSelection?.string?.isEmpty == false else { return }
-        let items: [(String, String, AnnotationKind)] = [("Highlight", "highlighter", .highlight), ("Underline", "underline", .underline), ("Strikeout", "strikethrough", .strikeout)]
+        let items: [(String, String, AnnotationKind)] = [(tr("Highlight"), "highlighter", .highlight), (tr("Underline"), "underline", .underline), (tr("Strikeout"), "strikethrough", .strikeout)]
         let actions = items.map { title, symbol, kind in
             UIAction(title: title, image: UIImage(systemName: symbol)) { [weak self] _ in self?.onMarkup?(kind) }
         }
@@ -118,7 +118,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         let block: EditableBlock?, lines: [EditableLine]
         var quad: [CGPoint] { block?.quad ?? lines[0].quad }
         var locked: EditableLine.Lock? { block?.locked ?? lines[0].locked }
-        var label: String { lines.count > 1 ? "Edit paragraph: \(block?.text ?? "")" : "Edit line: \(lines[0].text)" }
+        var label: String { lines.count > 1 ? tr("Edit paragraph: {text}", ["text": block?.text ?? ""]) : tr("Edit line: {text}", ["text": lines[0].text]) }
     }
     private var editableText: [Int: [EditableText]] = [:]
     private var readingPages = Set<Int>()
@@ -134,6 +134,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
+        traitOverrides.layoutDirection = .leftToRight // pages and what is drawn on them don't mirror
         pdfView.autoScales = true
         pdfView.displayMode = .singlePageContinuous
         pdfView.displayDirection = .vertical
@@ -419,12 +420,12 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
               let a = doc.annotation(id: id) else { return }
         switch a.kind {
         case .freetext:
-            requestText?("Edit text", a.text ?? "") { text in
+            requestText?(tr("Edit text"), a.text ?? "") { text in
                 guard let text else { return }
                 if text.isEmpty { doc.remove(id) } else { doc.update(id) { $0.text = text } }
             }
         default:
-            requestText?("Comment", a.comment ?? "") { text in
+            requestText?(tr("Comment"), a.comment ?? "") { text in
                 guard let text else { return }
                 doc.update(id) { $0.comment = text.isEmpty ? nil : text }
             }
@@ -727,7 +728,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         guard let doc = document else { return }
         switch a.kind {
         case .freetext:
-            requestText?("Text", "") { text in
+            requestText?(tr("Text"), "") { text in
                 guard let text, !text.isEmpty else { return }
                 var c = a
                 c.text = text
@@ -739,7 +740,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
                 doc.add(c)
             }
         case .note:
-            requestText?("Note", "") { [weak self] text in
+            requestText?(tr("Note"), "") { [weak self] text in
                 guard let text else { return }
                 var c = a
                 c.comment = text

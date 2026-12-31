@@ -1,5 +1,6 @@
 package com.pdfstudio.sdk
 
+import com.pdfstudio.sdk.viewer.trKey
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -36,21 +37,21 @@ data class SignatureCheck(
 
     /** The same words as in the web app. */
     val headline get() = when {
-        !intact -> "The document was altered after signing. The signature is broken."
-        !valid -> "Signature is not valid"
-        altered -> "The document was changed after signing in a way the signature doesn't allow"
-        !trusted -> "Valid, but the signer's certificate is not trusted"
-        coversAll -> "Valid and trusted"
-        else -> "Valid; the document was changed after this signature"
+        !intact -> trKey("The document was altered after signing. The signature is broken.")
+        !valid -> trKey("Signature is not valid")
+        altered -> trKey("The document was changed after signing in a way the signature doesn't allow")
+        !trusted -> trKey("Valid, but the signer's certificate is not trusted")
+        coversAll -> trKey("Valid and trusted")
+        else -> trKey("Valid; the document was changed after this signature")
     }
 
     /** What was changed after signing; null when nothing was. */
     val laterChanges get() = if (coversAll) null else when (modificationLevel) {
         null -> null
-        "ANNOTATIONS" -> "Comments or markup"
-        "FORM_FILLING" -> "Form entries or another signature"
-        "OTHER" -> "Other content"
-        else -> "Signature information"
+        "ANNOTATIONS" -> trKey("Comments or markup")
+        "FORM_FILLING" -> trKey("Form entries or another signature")
+        "OTHER" -> trKey("Other content")
+        else -> trKey("Signature information")
     }
 
     internal companion object {

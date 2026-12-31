@@ -82,7 +82,7 @@ struct TextEditSheet: View {
                 actions
             }
             .disabled(saving)
-            .navigationTitle("Edit text")
+            .navigationTitle(tr("Edit text"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { buttons }
             .onAppear { focused = true }
@@ -91,6 +91,7 @@ struct TextEditSheet: View {
         }
         .presentationDetents([.medium, .large])
         .interactiveDismissDisabled(saving)
+        .viewerLanguage()
     }
 
     @ViewBuilder private var field: some View {
@@ -99,32 +100,32 @@ struct TextEditSheet: View {
                 .frame(minHeight: 120, maxHeight: 260)
                 .scrollContentBackground(.hidden)
                 .modifier(TextPreview(draft: draft))
-                .focused($focused).accessibilityLabel("Text of the paragraph")
+                .focused($focused).accessibilityLabel(tr("Text of the paragraph"))
         } else {
-            TextField("Text of the line", text: $draft.text)
+            TextField(tr("Text of the line"), text: $draft.text)
                 .submitLabel(.done).onSubmit { save() }
                 .modifier(TextPreview(draft: draft))
-                .focused($focused).accessibilityLabel("Text of the line")
+                .focused($focused).accessibilityLabel(tr("Text of the line"))
         }
     }
 
     @ViewBuilder private var status: some View {
-        if let problem { Text(problem).foregroundStyle(.red) } else if saving { Text("Saving…") }
+        if let problem { Text(problem).foregroundStyle(.red) } else if saving { Text(tr("Saving…")) }
     }
 
     private var actions: some View {
         Section {
             if draft.isParagraph {
-                Button("Only this line") { draft.editOnly(edit.line); focused = true }
-                    .accessibilityHint("Change this line without wrapping the paragraph again")
+                Button(tr("Only this line")) { draft.editOnly(edit.line); focused = true }
+                    .accessibilityHint(tr("Change this line without wrapping the paragraph again"))
             }
-            Button(draft.isParagraph ? "Delete paragraph" : "Delete line", role: .destructive) { draft.text = ""; save() }
+            Button(draft.isParagraph ? tr("Delete paragraph") : tr("Delete line"), role: .destructive) { draft.text = ""; save() }
         }
     }
 
     @ToolbarContentBuilder private var buttons: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
-        ToolbarItem(placement: .confirmationAction) { Button("Save text") { save() }.disabled(saving || !draft.isChanged) }
+        ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() }.disabled(saving) }
+        ToolbarItem(placement: .confirmationAction) { Button(tr("Save text")) { save() }.disabled(saving || !draft.isChanged) }
     }
 
     private func save() {
@@ -187,26 +188,26 @@ private struct TextLookSection: View {
     var body: some View {
         Section {
             size
-            ColorPicker("Colour", selection: color, supportsOpacity: false)
-            Picker("Font", selection: $draft.family) {
-                Text("Keep").tag(FontFamilyKind?.none)
+            ColorPicker(tr("Colour"), selection: color, supportsOpacity: false)
+            Picker(tr("Font"), selection: $draft.family) {
+                Text(tr("Keep")).tag(FontFamilyKind?.none)
                 Text("Helvetica").tag(FontFamilyKind?.some(.sans))
                 Text("Times").tag(FontFamilyKind?.some(.serif))
                 Text("Courier").tag(FontFamilyKind?.some(.mono))
             }
-            Toggle("Bold", isOn: $draft.bold)
-            Toggle("Italic", isOn: $draft.italic)
+            Toggle(tr("Bold"), isOn: $draft.bold)
+            Toggle(tr("Italic"), isOn: $draft.italic)
         }
     }
 
     private var size: some View {
         HStack {
-            Text("Size").accessibilityHidden(true)
-            TextField("Size", text: Binding(get: { typed ?? shown }, set: type))
+            Text(tr("Size")).accessibilityHidden(true)
+            TextField(tr("Size"), text: Binding(get: { typed ?? shown }, set: type))
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                 .focused($typing).onChange(of: typing) { typed = nil }
-                .accessibilityLabel("Size")
-            Stepper("Size", value: Binding(get: { draft.size }, set: { typed = nil; draft.size = $0 }), in: TextEditDraft.sizes, step: 0.5)
+                .accessibilityLabel(tr("Size"))
+            Stepper(tr("Size"), value: Binding(get: { draft.size }, set: { typed = nil; draft.size = $0 }), in: TextEditDraft.sizes, step: 0.5)
                 .labelsHidden().accessibilityValue(shown)
         }
     }

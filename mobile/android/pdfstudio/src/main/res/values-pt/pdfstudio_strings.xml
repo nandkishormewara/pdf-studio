@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/i18n/build.mjs -->
+<resources>
+    <string name="pdfstudio_name_has_no_text_on_page_s_pages_so_they_b886" formatted="false">“{name}” não tem texto nestas páginas: {pages}. Por isso, elas não foram comparadas. Use Sobreposição ou reconheça o texto primeiro.</string>
+    <string name="pdfstudio_0_results_ff70" formatted="false">0 resultados</string>
+    <string name="pdfstudio_1_change_27b0" formatted="false">1 alteração</string>
+    <string name="pdfstudio_1_overlapping_mark_or_form_field_removed_1b83" formatted="false">1 anotação ou campo de formulário sobreposto removido.</string>
+    <string name="pdfstudio_1_page_saved_as_a_new_pdf_8efd" formatted="false">1 página salva como um novo PDF.</string>
+    <string name="pdfstudio_1_point_863f" formatted="false">1 ponto</string>
+    <string name="pdfstudio_2_to_200_7847" formatted="false">2 a 200</string>
+    <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">Não foi possível compartilhar uma alteração, e ela foi desfeita: {msg}</string>
+    <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">Uma linha não pode conter uma quebra de linha.</string>
+    <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">Um PDF protegido por senha não pode ser assinado.</string>
+    <string name="pdfstudio_accepted_a00f" formatted="false">Aceito</string>
+    <string name="pdfstudio_add_9fd7" formatted="false">Adicionar</string>
+    <string name="pdfstudio_added_6b02" formatted="false">Adicionado</string>
+    <string name="pdfstudio_after_7b68" formatted="false">Depois</string>
+    <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">Depois que você sair, o documento continua aberto aqui como sua própria cópia.</string>
+    <string name="pdfstudio_after_text_4fde" formatted="false">Depois: {text}</string>
+    <string name="pdfstudio_apply_31e3" formatted="false">Aplicar</string>
+    <string name="pdfstudio_apply_1_redaction_8177" formatted="false">Aplicar 1 tarja?</string>
+    <string name="pdfstudio_apply_1_redaction_c131" formatted="false">Aplicar 1 tarja…</string>
+    <string name="pdfstudio_apply_redactions_236f" formatted="false">Aplicar tarjas</string>
+    <string name="pdfstudio_apply_n_redactions_9837" formatted="false">Aplicar tarjas ({n})?</string>
+    <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">Aplicar tarjas ({n})…</string>
+    <string name="pdfstudio_area_024d" formatted="false">Área</string>
+    <string name="pdfstudio_arrow_0580" formatted="false">Seta</string>
+    <string name="pdfstudio_back_7690" formatted="false">Voltar</string>
+    <string name="pdfstudio_before_9bb7" formatted="false">Antes</string>
+    <string name="pdfstudio_before_text_e307" formatted="false">Antes: {text}</string>
+    <string name="pdfstudio_black_c6cf" formatted="false">Preto</string>
+    <string name="pdfstudio_blank_page_after_0a57" formatted="false">Página em branco depois</string>
+    <string name="pdfstudio_blue_ec7d" formatted="false">Azul</string>
+    <string name="pdfstudio_bold_94fe" formatted="false">Negrito</string>
+    <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">As duas páginas uma sobre a outra</string>
+    <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">Canto inferior direito da página {n}</string>
+    <string name="pdfstudio_box_512f" formatted="false">Retângulo</string>
+    <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">Não foi possível abrir {uri}</string>
+    <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">Não foi possível acessar o servidor do PDF Studio em {server}. Ele está em execução?</string>
+    <string name="pdfstudio_cancel_1976" formatted="false">Cancelar</string>
+    <string name="pdfstudio_change_signed_document_a650" formatted="false">Alterar o documento assinado?</string>
+    <string name="pdfstudio_changed_2a61" formatted="false">Alterado</string>
+    <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">Enquanto o documento está compartilhado, não é possível alterar páginas, editar texto, reconhecer texto nem aplicar tarjas.</string>
+    <string name="pdfstudio_check_signatures_262a" formatted="false">Verificar assinaturas…</string>
+    <string name="pdfstudio_checking_signatures_8a8b" formatted="false">Verificando as assinaturas…</string>
+    <string name="pdfstudio_close_7d9e" formatted="false">Fechar</string>
+    <string name="pdfstudio_colour_3a9d" formatted="false">Cor</string>
+    <string name="pdfstudio_colour_name_a5ba" formatted="false">Cor: {name}</string>
+    <string name="pdfstudio_comment_44f5" formatted="false">Comentário</string>
+    <string name="pdfstudio_comments_or_markup_d355" formatted="false">Comentários ou anotações</string>
+    <string name="pdfstudio_compare_pdfs_f369" formatted="false">Comparar PDFs</string>
+    <string name="pdfstudio_compare_capital_letters_38ee" formatted="false">Diferenciar maiúsculas</string>
+    <string name="pdfstudio_compare_with_another_pdf_0a8c" formatted="false">Comparar com outro PDF…</string>
+    <string name="pdfstudio_compares_the_text_of_the_pages_annotatio_d372" formatted="false">Compara o texto das páginas. As anotações, os dados do formulário e as imagens não são comparados.</string>
+    <string name="pdfstudio_comparing_d753" formatted="false">Comparando…</string>
+    <string name="pdfstudio_completed_22a9" formatted="false">Concluído</string>
+    <string name="pdfstudio_connecting_7202" formatted="false">Conectando…</string>
+    <string name="pdfstudio_continue_31fb" formatted="false">Continuar</string>
+    <string name="pdfstudio_copy_e21f" formatted="false">Copiar</string>
+    <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">Não foi possível carregar este documento</string>
+    <string name="pdfstudio_decimals_7467" formatted="false">Casas decimais</string>
+    <string name="pdfstudio_delete_e2d0" formatted="false">Excluir</string>
+    <string name="pdfstudio_delete_line_5f19" formatted="false">Excluir linha</string>
+    <string name="pdfstudio_delete_paragraph_14d3" formatted="false">Excluir parágrafo</string>
+    <string name="pdfstudio_distance_b7bd" formatted="false">Distância</string>
+    <string name="pdfstudio_document_d6bd" formatted="false">Documento</string>
+    <string name="pdfstudio_document_languages_e941" formatted="false">Idiomas do documento</string>
+    <string name="pdfstudio_done_11a6" formatted="false">Concluir</string>
+    <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">Arraste sobre o conteúdo a ser removido.</string>
+    <string name="pdfstudio_drag_to_measure_001c" formatted="false">Arraste para medir</string>
+    <string name="pdfstudio_drawing_39de" formatted="false">Desenho</string>
+    <string name="pdfstudio_edit_464c" formatted="false">Editar</string>
+    <string name="pdfstudio_edit_line_text_3234" formatted="false">Editar linha: {text}</string>
+    <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">Editar parágrafo: {text}</string>
+    <string name="pdfstudio_edit_text_7967" formatted="false">Editar texto</string>
+    <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">Fim da seleção</string>
+    <string name="pdfstudio_error_54a0" formatted="false">Erro</string>
+    <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">Todas as páginas já têm texto.</string>
+    <string name="pdfstudio_extract_pages_0247" formatted="false">Extrair páginas</string>
+    <string name="pdfstudio_extract_fc08" formatted="false">Extrair…</string>
+    <string name="pdfstudio_field_f45f" formatted="false">Campo</string>
+    <string name="pdfstudio_field_name_f05c" formatted="false">Campo “{name}”</string>
+    <string name="pdfstudio_font_64d0" formatted="false">Fonte</string>
+    <string name="pdfstudio_font_name_5e26" formatted="false">Fonte: {name}</string>
+    <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">Por exemplo, 1-3, 5. Páginas neste documento: {n}.</string>
+    <string name="pdfstudio_form_2e0e" formatted="false">Formulário</string>
+    <string name="pdfstudio_form_entries_or_another_signature_df31" formatted="false">Dados do formulário ou outra assinatura</string>
+    <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">Carregando as anotações…</string>
+    <string name="pdfstudio_go_to_a8aa" formatted="false">Ir para</string>
+    <string name="pdfstudio_green_d486" formatted="false">Verde</string>
+    <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">Informações ocultas removidas: {cleaned}.</string>
+    <string name="pdfstudio_highlight_07cc" formatted="false">Realce</string>
+    <string name="pdfstudio_highlighter_3144" formatted="false">Marca-texto</string>
+    <string name="pdfstudio_ignore_capital_letters_1041" formatted="false">Ignorar maiúsculas</string>
+    <string name="pdfstudio_in_the_real_world_f088" formatted="false">No mundo real</string>
+    <string name="pdfstudio_in_this_document_now_47e8" formatted="false">Neste documento agora</string>
+    <string name="pdfstudio_indexing_740c" formatted="false">Indexando…</string>
+    <string name="pdfstudio_insert_file_after_a1e9" formatted="false">Inserir arquivo depois…</string>
+    <string name="pdfstudio_invisible_4ee4" formatted="false">Invisível</string>
+    <string name="pdfstudio_italic_9bf3" formatted="false">Itálico</string>
+    <string name="pdfstudio_keep_183f" formatted="false">Manter</string>
+    <string name="pdfstudio_later_changes_2355" formatted="false">Alterações posteriores</string>
+    <string name="pdfstudio_leave_fc6e" formatted="false">Sair</string>
+    <string name="pdfstudio_line_d785" formatted="false">Linha</string>
+    <string name="pdfstudio_loading_document_d71a" formatted="false">Carregando o documento…</string>
+    <string name="pdfstudio_location_15b6" formatted="false">Local</string>
+    <string name="pdfstudio_location_optional_9dc1" formatted="false">Local (opcional)</string>
+    <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">Bloquear o documento: só o preenchimento do formulário continua permitido</string>
+    <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">As marcas poderão ser aplicadas quando o documento não estiver mais compartilhado.</string>
+    <string name="pdfstudio_move_down_40bb" formatted="false">Mover para baixo</string>
+    <string name="pdfstudio_move_up_c66f" formatted="false">Mover para cima</string>
+    <string name="pdfstudio_name_dcd1" formatted="false">Nome</string>
+    <string name="pdfstudio_next_change_d7b5" formatted="false">Próxima alteração</string>
+    <string name="pdfstudio_next_page_c08a" formatted="false">Próxima página</string>
+    <string name="pdfstudio_next_result_bf56" formatted="false">Próximo resultado</string>
+    <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">Nenhum servidor do PDF Studio está definido.</string>
+    <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">Nenhuma alteração no texto</string>
+    <string name="pdfstudio_no_comment_f23d" formatted="false">Sem comentário</string>
+    <string name="pdfstudio_none_dc93" formatted="false">Nenhum</string>
+    <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">Não é um servidor do PDF Studio: {server}</string>
+    <string name="pdfstudio_note_d8da" formatted="false">Nota</string>
+    <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">Nada é removido até as marcas serem aplicadas.</string>
+    <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Documentos do Office precisam ser convertidos. Configure ViewerConfig.conversionServer (servidor do PDF Studio).</string>
+    <string name="pdfstudio_on_the_page_af10" formatted="false">Na página</string>
+    <string name="pdfstudio_only_this_line_29cf" formatted="false">Somente esta linha</string>
+    <string name="pdfstudio_open_ed07" formatted="false">Abrir</string>
+    <string name="pdfstudio_open_a_shared_document_0626" formatted="false">Abrir um documento compartilhado</string>
+    <string name="pdfstudio_options_d0db" formatted="false">Opções</string>
+    <string name="pdfstudio_other_content_0f8d" formatted="false">Outro conteúdo</string>
+    <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">As outras pessoas com este documento aberto veem seu nome e a página em que você está.</string>
+    <string name="pdfstudio_outline_eabb" formatted="false">Sumário</string>
+    <string name="pdfstudio_oval_9d56" formatted="false">Elipse</string>
+    <string name="pdfstudio_overlay_2af9" formatted="false">Sobreposição</string>
+    <string name="pdfstudio_page_n_a456" formatted="false">Página {n}</string>
+    <string name="pdfstudio_page_n_of_total_3734" formatted="false">Página {n} de {total}</string>
+    <string name="pdfstudio_pages_9046" formatted="false">Páginas</string>
+    <string name="pdfstudio_password_e7cf" formatted="false">Senha</string>
+    <string name="pdfstudio_pen_a04b" formatted="false">Caneta</string>
+    <string name="pdfstudio_people_7db2" formatted="false">Pessoas</string>
+    <string name="pdfstudio_perimeter_e015" formatted="false">Perímetro</string>
+    <string name="pdfstudio_placement_4df9" formatted="false">Posicionamento</string>
+    <string name="pdfstudio_previous_change_55b2" formatted="false">Alteração anterior</string>
+    <string name="pdfstudio_previous_page_1208" formatted="false">Página anterior</string>
+    <string name="pdfstudio_previous_result_965b" formatted="false">Resultado anterior</string>
+    <string name="pdfstudio_purple_7d46" formatted="false">Roxo</string>
+    <string name="pdfstudio_read_scanned_pages_b209" formatted="false">Ler páginas digitalizadas</string>
+    <string name="pdfstudio_read_scans_9efc" formatted="false">Ler digitalizações…</string>
+    <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">Lendo as páginas digitalizadas…</string>
+    <string name="pdfstudio_reason_f81a" formatted="false">Motivo</string>
+    <string name="pdfstudio_reason_optional_0f7d" formatted="false">Motivo (opcional)</string>
+    <string name="pdfstudio_red_ba19" formatted="false">Vermelho</string>
+    <string name="pdfstudio_red_was_removed_blue_was_added_1f2a" formatted="false">Em vermelho, o que foi removido. Em azul, o que foi adicionado.</string>
+    <string name="pdfstudio_redact_cbea" formatted="false">Tarjar</string>
+    <string name="pdfstudio_redacted_1_area_on_1_page_e9f1" formatted="false">1 área tarjada em 1 página.</string>
+    <string name="pdfstudio_redacted_n_areas_on_1_page_1e2e" formatted="false">Áreas tarjadas em 1 página: {n}.</string>
+    <string name="pdfstudio_redacted_n_areas_on_pages_pages_ae79" formatted="false">Áreas tarjadas: {n}, páginas: {pages}.</string>
+    <string name="pdfstudio_redacting_dc0c" formatted="false">Tarjando…</string>
+    <string name="pdfstudio_redaction_mark_448f" formatted="false">Marca de tarja</string>
+    <string name="pdfstudio_rejected_aea4" formatted="false">Rejeitado</string>
+    <string name="pdfstudio_removed_4118" formatted="false">Removido</string>
+    <string name="pdfstudio_retry_9420" formatted="false">Tentar novamente</string>
+    <string name="pdfstudio_rotate_c361" formatted="false">Girar</string>
+    <string name="pdfstudio_save_1509" formatted="false">Salvar</string>
+    <string name="pdfstudio_save_as_0635" formatted="false">Salvar como…</string>
+    <string name="pdfstudio_save_text_7930" formatted="false">Salvar texto</string>
+    <string name="pdfstudio_saved_b5c1" formatted="false">Salvo</string>
+    <string name="pdfstudio_saved_the_signature_is_still_valid_119d" formatted="false">Salvo. A assinatura continua válida.</string>
+    <string name="pdfstudio_saved_this_copy_no_longer_has_a_valid_si_fc13" formatted="false">Salvo. Esta cópia não tem mais uma assinatura válida.</string>
+    <string name="pdfstudio_saving_23e3" formatted="false">Salvando…</string>
+    <string name="pdfstudio_scale_f102" formatted="false">Escala</string>
+    <string name="pdfstudio_search_49c2" formatted="false">Pesquisar</string>
+    <string name="pdfstudio_search_document_bd42" formatted="false">Pesquisar no documento</string>
+    <string name="pdfstudio_second_document_51b3" formatted="false">Segundo documento</string>
+    <string name="pdfstudio_select_2a78" formatted="false">Selecionar</string>
+    <string name="pdfstudio_server_error_status_d871" formatted="false">Erro do servidor {status}</string>
+    <string name="pdfstudio_set_b6f6" formatted="false">Definir</string>
+    <string name="pdfstudio_shared_document_7a4a" formatted="false">Documento compartilhado</string>
+    <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">Compartilhado, ninguém mais está aqui</string>
+    <string name="pdfstudio_show_all_n_languages_452e" formatted="false">Mostrar todos os idiomas ({n})</string>
+    <string name="pdfstudio_sign_0c96" formatted="false">Assinar</string>
+    <string name="pdfstudio_sign_digitally_5a4c" formatted="false">Assinar digitalmente</string>
+    <string name="pdfstudio_sign_digitally_3210" formatted="false">Assinar digitalmente…</string>
+    <string name="pdfstudio_signature_f1a7" formatted="false">Assinatura</string>
+    <string name="pdfstudio_signature_information_f326" formatted="false">Informações da assinatura</string>
+    <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">A assinatura não é válida</string>
+    <string name="pdfstudio_signatures_d348" formatted="false">Assinaturas</string>
+    <string name="pdfstudio_signed_by_3bb4" formatted="false">Assinado por</string>
+    <string name="pdfstudio_signed_by_signer_development_certificate_bf02" formatted="false">Assinado por {signer} (certificado de desenvolvimento). Toque em Salvar para guardar a cópia assinada.</string>
+    <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">Assinado por {signer}. Toque em Salvar para guardar a cópia assinada.</string>
+    <string name="pdfstudio_signing_bdab" formatted="false">Assinando…</string>
+    <string name="pdfstudio_size_1af8" formatted="false">Tamanho</string>
+    <string name="pdfstudio_squiggly_9c52" formatted="false">Sublinhado ondulado</string>
+    <string name="pdfstudio_stamp_2910" formatted="false">Carimbo</string>
+    <string name="pdfstudio_start_e4bb" formatted="false">Iniciar</string>
+    <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">Início da seleção</string>
+    <string name="pdfstudio_status_920e" formatted="false">Status</string>
+    <string name="pdfstudio_strike_92c8" formatted="false">Tachado</string>
+    <string name="pdfstudio_strikeout_92e4" formatted="false">Tachado</string>
+    <string name="pdfstudio_swap_before_and_after_a813" formatted="false">Trocar antes e depois</string>
+    <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">Toque em Salvar para guardar a cópia tarjada.</string>
+    <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">Toque em um parágrafo para alterar o texto.</string>
+    <string name="pdfstudio_tap_points_e87f" formatted="false">Toque nos pontos</string>
+    <string name="pdfstudio_text_7198" formatted="false">Texto</string>
+    <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">Ainda não é possível editar texto neste sistema de escrita.</string>
+    <string name="pdfstudio_text_of_the_line_d838" formatted="false">Texto da linha</string>
+    <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">Texto do parágrafo</string>
+    <string name="pdfstudio_text_on_the_page_4da6" formatted="false">Texto na página</string>
+    <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">Texto reconhecido em 1 página. Agora você pode pesquisá-lo.</string>
+    <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">Páginas com texto reconhecido: {n}. Agora você pode pesquisar o texto.</string>
+    <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">Não foi possível ler esse arquivo.</string>
+    <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">Essa senha não está correta.</string>
+    <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">O PDF usado na comparação está protegido por senha.</string>
+    <string name="pdfstudio_the_pdf_you_are_inserting_is_password_pr_1074" formatted="false">O PDF que você está inserindo está protegido por senha.</string>
+    <string name="pdfstudio_the_pdf_s_own_font_lacks_some_of_these_c_317a" formatted="false">A fonte do próprio PDF não tem alguns destes caracteres, por isso parte do texto está em {font}.</string>
+    <string name="pdfstudio_the_annotations_of_this_file_could_not_b_013a" formatted="false">Não foi possível associar as anotações deste arquivo.</string>
+    <string name="pdfstudio_the_document_could_not_be_converted_msg_312b" formatted="false">Não foi possível converter o documento: {msg}</string>
+    <string name="pdfstudio_the_document_could_not_be_downloaded_htt_a8a2" formatted="false">Não foi possível baixar o documento (HTTP {code}).</string>
+    <string name="pdfstudio_the_document_could_not_be_signed_02c0" formatted="false">Não foi possível assinar o documento.</string>
+    <string name="pdfstudio_the_document_has_changed_try_again_1efe" formatted="false">O documento mudou. Tente novamente.</string>
+    <string name="pdfstudio_the_document_is_larger_than_n_mb_6783" formatted="false">O documento tem mais de {n} MB.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_88e2" formatted="false">O documento é enviado ao servidor do PDF Studio e assinado com o certificado do servidor. Qualquer alteração posterior no arquivo é detectada. Depois, você recebe uma cópia assinada. O arquivo original não é alterado.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_c0f1" formatted="false">O documento é enviado ao servidor do PDF Studio, que remove permanentemente o texto, as imagens e os desenhos sob as marcas e limpa as informações ocultas. O restante de uma página marcada fica como está. Quando isso não é possível, a página vira uma imagem. Depois, você recebe uma cópia tarjada. O arquivo original não é alterado.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_3594" formatted="false">O documento é enviado ao servidor do PDF Studio. As páginas digitalizadas recebem texto que você pode pesquisar. As páginas que já têm texto ficam como estão.</string>
+    <string name="pdfstudio_the_document_was_altered_after_signing_t_5df2" formatted="false">O documento foi alterado após a assinatura. A assinatura não é mais válida.</string>
+    <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">O documento foi alterado após a assinatura de uma forma que ela não permite</string>
+    <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">Não foi possível aplicar as marcas.</string>
+    <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">As marcas foram aplicadas.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">O proprietário deste PDF não permite alterações. Digite a senha do proprietário para editá-lo.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">O proprietário deste PDF não permite alterações. É necessária a senha do proprietário.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">O proprietário deste PDF não permite esta alteração. Use a senha do proprietário.</string>
+    <string name="pdfstudio_the_pages_are_saved_as_a_new_pdf_with_th_2e42" formatted="false">As páginas são salvas como um novo PDF com as anotações delas. Este documento fica como está.</string>
+    <string name="pdfstudio_the_pages_could_not_be_added_7f93" formatted="false">Não foi possível adicionar as páginas.</string>
+    <string name="pdfstudio_the_pages_could_not_be_saved_6d3b" formatted="false">Não foi possível salvar as páginas.</string>
+    <string name="pdfstudio_the_password_is_not_correct_0708" formatted="false">A senha não está correta.</string>
+    <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">O servidor não retornou um PDF.</string>
+    <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">O servidor retornou uma página da Web em vez do documento (o link pode ter expirado).</string>
+    <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">Não foi possível verificar as assinaturas.</string>
+    <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">Não foi possível reconhecer o texto.</string>
+    <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">Não foi possível ler o texto destes PDFs. Use Sobreposição.</string>
+    <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">O texto foi estreitado para caber.</string>
+    <string name="pdfstudio_there_are_no_redaction_marks_to_apply_d4b8" formatted="false">Não há marcas de tarja para aplicar.</string>
+    <string name="pdfstudio_there_is_no_room_for_this_much_text_here_8a0d" formatted="false">Não há espaço aqui para tanto texto. Encurte-o ou escolha um tamanho menor.</string>
+    <string name="pdfstudio_there_is_no_text_to_edit_on_this_page_th_a6ce" formatted="false">Não há texto para editar nesta página. O texto de uma digitalização faz parte da imagem.</string>
+    <string name="pdfstudio_these_characters_can_t_be_written_into_t_1d44" formatted="false">Estes caracteres não podem ser gravados neste PDF: {chars}</string>
+    <string name="pdfstudio_these_two_pages_look_the_same_9964" formatted="false">Estas duas páginas parecem iguais.</string>
+    <string name="pdfstudio_this_pdf_is_only_partly_encrypted_which_a04d" formatted="false">Este PDF está criptografado apenas em parte e não pode ser salvo.</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_ced9" formatted="false">Este PDF está protegido por senha</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_a288" formatted="false">Este PDF está protegido por senha.</string>
+    <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">Este documento já tem uma assinatura digital e foi alterado de uma forma que a invalida.</string>
+    <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">Este documento não tem assinaturas digitais.</string>
+    <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">Este documento está danificado.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">Este documento está assinado digitalmente. Alterar o texto invalida a assinatura.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">Este documento está assinado digitalmente. A cópia tarjada não tem uma assinatura válida.</string>
+    <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">Este documento não está mais compartilhado. O que está na tela permanece até você fechá-lo.</string>
+    <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">Este arquivo não é um PDF nem uma imagem compatível.</string>
+    <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">Este link não informa em qual servidor o documento está.</string>
+    <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">Este link abre um documento de {origin}.</string>
+    <string name="pdfstudio_this_server_can_t_sign_documents_0af7" formatted="false">Este servidor não pode assinar documentos.</string>
+    <string name="pdfstudio_this_server_has_no_text_recognition_inst_b3b4" formatted="false">Este servidor não tem reconhecimento de texto instalado.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_because_the_pd_276d" formatted="false">Este texto não pode ser editado porque o PDF não informa quais letras ele mostra.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_4b60" formatted="false">Este texto não pode ser editado.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_text_85af" formatted="false">Este texto não pode ser editado: {text}</string>
+    <string name="pdfstudio_this_text_is_too_long_for_the_line_short_8228" formatted="false">Este texto é longo demais para a linha. Encurte-o ou coloque parte dele em outra linha.</string>
+    <string name="pdfstudio_time_33b9" formatted="false">Data e hora</string>
+    <string name="pdfstudio_too_many_people_have_this_document_open_26e6" formatted="false">Há pessoas demais com este documento aberto. Tente novamente mais tarde.</string>
+    <string name="pdfstudio_underline_02f8" formatted="false">Sublinhado</string>
+    <string name="pdfstudio_undo_a828" formatted="false">Desfazer</string>
+    <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">Resposta inesperada do servidor.</string>
+    <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">Válida e confiável</string>
+    <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">Válida, mas o certificado do signatário não é confiável</string>
+    <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">Válida; o documento foi alterado após esta assinatura</string>
+    <string name="pdfstudio_white_3495" formatted="false">Branco</string>
+    <string name="pdfstudio_xmp_metadata_bba4" formatted="false">metadados XMP</string>
+    <string name="pdfstudio_yellow_19dd" formatted="false">Amarelo</string>
+    <string name="pdfstudio_you_can_look_at_this_shared_document_cha_b25a" formatted="false">Você pode visualizar este documento compartilhado. Para alterá-lo, é preciso um link de edição.</string>
+    <string name="pdfstudio_your_name_2c6b" formatted="false">Seu nome</string>
+    <string name="pdfstudio_document_actions_1cc1" formatted="false">ações do documento</string>
+    <string name="pdfstudio_document_info_63f9" formatted="false">informações do documento</string>
+    <string name="pdfstudio_embedded_files_dada" formatted="false">arquivos incorporados</string>
+    <string name="pdfstudio_go_to_this_page_0f92" formatted="false">ir para esta página</string>
+    <string name="pdfstudio_open_action_bd13" formatted="false">ação de abertura</string>
+    <string name="pdfstudio_page_n_7292" formatted="false">página {n}</string>
+    <string name="pdfstudio_show_who_has_it_open_7b2f" formatted="false">mostrar quem está com o documento aberto</string>
+    <string name="pdfstudio_the_system_font_92c1" formatted="false">fonte do sistema</string>
+    <string name="pdfstudio_view_only_6b11" formatted="false">somente visualização</string>
+    <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">Palavras adicionadas: {added}, removidas: {removed}</string>
+    <string name="pdfstudio_name_you_f6bb" formatted="false">{name} (você)</string>
+    <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} e mais {n}</string>
+    <string name="pdfstudio_name_and_other_5271" formatted="false">{name} e {other}</string>
+    <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name} por {author}</string>
+    <string name="pdfstudio_n_changes_4967" formatted="false">Alterações: {n}</string>
+    <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">Anotações e campos de formulário sobrepostos removidos: {n}.</string>
+    <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">Páginas salvas como um novo PDF: {n}.</string>
+    <string name="pdfstudio_n_points_566f" formatted="false">Pontos: {n}</string>
+    <string name="pdfstudio_time_timestamped_81d0" formatted="false">{time} (com carimbo de tempo)</string>
+    <string name="pdfstudio__b493" formatted="false">…</string>
+</resources>

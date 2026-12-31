@@ -1,6 +1,7 @@
 package com.pdfstudio.sdk.pdf
 
 import com.pdfstudio.sdk.Annotation
+import com.pdfstudio.sdk.viewer.trKey
 import com.tom_roush.pdfbox.cos.COSArray
 import com.tom_roush.pdfbox.cos.COSDictionary
 import com.tom_roush.pdfbox.cos.COSName
@@ -63,7 +64,7 @@ internal object Signatures {
      */
     fun revise(doc: PDDocument, inFile: List<Annotation>, wanted: List<Annotation>): Set<COSDictionary> {
         val entries = AnnotationReader.entries(doc)
-        check(entries.size == inFile.size) { "The annotations of this file could not be matched." }
+        check(entries.size == inFile.size) { trKey("The annotations of this file could not be matched.") }
         val byId = wanted.associateBy { it.id }
         val kept = mutableSetOf<String>()
         val changed = linkedSetOf<COSDictionary>()

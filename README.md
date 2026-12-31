@@ -39,8 +39,8 @@ files, OCR, redaction, digital signatures and live sharing need the server, so t
 - **Protected and signed PDFs:** copies keep their passwords. Comments and form entries keep a signature valid.
 - **Work together:** several people can mark up one document at the same time.
 - **Accessibility and languages:** the web app passes an automated accessibility audit, and the mobile viewers
-  give page text and marks to VoiceOver and TalkBack. The web app is available in 23 languages. The translations
-  still need a check by [native speakers](https://github.com/nandkishormewara/pdf-studio/issues/14).
+  give page text and marks to VoiceOver and TalkBack. The web app and the mobile viewers are available in
+  23 languages. The translations still need a check by [native speakers](https://github.com/nandkishormewara/pdf-studio/issues/14).
 - **AI assistants:** apps such as Claude can fill in, edit and comment on PDFs through a local [MCP server](packages/mcp/README.md).
 - **Server (optional):** open Word / Excel / PowerPoint, OCR in 160+ languages, true redaction, PAdES sign and verify.
 

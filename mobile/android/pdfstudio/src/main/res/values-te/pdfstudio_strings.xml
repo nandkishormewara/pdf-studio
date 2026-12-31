@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/i18n/build.mjs -->
+<resources>
+    <string name="pdfstudio_name_has_no_text_on_page_s_pages_so_they_b886" formatted="false">“{name}” ఫైల్‌లోని ఈ పేజీలలో టెక్స్ట్ లేదు: {pages}. కాబట్టి వాటిని పోల్చలేదు. ఓవర్‌లే ఉపయోగించండి, లేదా ముందుగా వాటి టెక్స్ట్‌ను గుర్తించండి.</string>
+    <string name="pdfstudio_0_results_ff70" formatted="false">ఫలితాలు: 0</string>
+    <string name="pdfstudio_1_change_27b0" formatted="false">1 మార్పు</string>
+    <string name="pdfstudio_1_overlapping_mark_or_form_field_removed_1b83" formatted="false">అతివ్యాప్తమైన 1 ఉల్లేఖన లేదా ఫారమ్ ఫీల్డ్ తీసివేయబడింది.</string>
+    <string name="pdfstudio_1_page_saved_as_a_new_pdf_8efd" formatted="false">1 పేజీ కొత్త PDFగా సేవ్ చేయబడింది.</string>
+    <string name="pdfstudio_1_point_863f" formatted="false">1 పాయింట్</string>
+    <string name="pdfstudio_2_to_200_7847" formatted="false">2 నుండి 200 వరకు</string>
+    <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">ఒక మార్పును షేర్ చేయడం సాధ్యపడలేదు, అది రద్దు చేయబడింది: {msg}</string>
+    <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">ఒక పంక్తిలో లైన్ బ్రేక్ ఉండకూడదు.</string>
+    <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">పాస్‌వర్డ్‌తో రక్షించబడిన PDFపై సంతకం చేయడం సాధ్యం కాదు.</string>
+    <string name="pdfstudio_accepted_a00f" formatted="false">ఆమోదించబడింది</string>
+    <string name="pdfstudio_add_9fd7" formatted="false">జోడించు</string>
+    <string name="pdfstudio_added_6b02" formatted="false">జోడించబడింది</string>
+    <string name="pdfstudio_after_7b68" formatted="false">తర్వాత</string>
+    <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">నిష్క్రమించిన తర్వాత కూడా డాక్యుమెంట్ మీ సొంత కాపీగా ఇక్కడ తెరిచే ఉంటుంది.</string>
+    <string name="pdfstudio_after_text_4fde" formatted="false">తర్వాత: {text}</string>
+    <string name="pdfstudio_apply_31e3" formatted="false">వర్తింపజేయి</string>
+    <string name="pdfstudio_apply_1_redaction_8177" formatted="false">1 శాశ్వత తొలగింపును వర్తింపజేయాలా?</string>
+    <string name="pdfstudio_apply_1_redaction_c131" formatted="false">1 శాశ్వత తొలగింపును వర్తింపజేయి…</string>
+    <string name="pdfstudio_apply_redactions_236f" formatted="false">శాశ్వత తొలగింపును వర్తింపజేయి</string>
+    <string name="pdfstudio_apply_n_redactions_9837" formatted="false">శాశ్వత తొలగింపును వర్తింపజేయాలా ({n})?</string>
+    <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">శాశ్వత తొలగింపును వర్తింపజేయి ({n})…</string>
+    <string name="pdfstudio_area_024d" formatted="false">వైశాల్యం</string>
+    <string name="pdfstudio_arrow_0580" formatted="false">బాణం</string>
+    <string name="pdfstudio_back_7690" formatted="false">వెనుకకు</string>
+    <string name="pdfstudio_before_9bb7" formatted="false">ముందు</string>
+    <string name="pdfstudio_before_text_e307" formatted="false">ముందు: {text}</string>
+    <string name="pdfstudio_black_c6cf" formatted="false">నలుపు</string>
+    <string name="pdfstudio_blank_page_after_0a57" formatted="false">దీని తర్వాత ఖాళీ పేజీ</string>
+    <string name="pdfstudio_blue_ec7d" formatted="false">నీలం</string>
+    <string name="pdfstudio_bold_94fe" formatted="false">బోల్డ్</string>
+    <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">రెండు పేజీలు ఒకదానిపై ఒకటి</string>
+    <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">పేజీ {n} దిగువ కుడి మూల</string>
+    <string name="pdfstudio_box_512f" formatted="false">దీర్ఘచతురస్రం</string>
+    <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">{uri}ను తెరవడం సాధ్యపడలేదు</string>
+    <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">{server} వద్ద PDF Studio సర్వర్‌ను చేరుకోవడం సాధ్యపడలేదు. అది రన్ అవుతోందా?</string>
+    <string name="pdfstudio_cancel_1976" formatted="false">రద్దు చేయి</string>
+    <string name="pdfstudio_change_signed_document_a650" formatted="false">సంతకం చేసిన డాక్యుమెంట్‌ను మార్చాలా?</string>
+    <string name="pdfstudio_changed_2a61" formatted="false">మార్చబడింది</string>
+    <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">డాక్యుమెంట్ షేర్ చేయబడి ఉన్నంత వరకు పేజీలను మార్చడం, టెక్స్ట్ ఎడిటింగ్, టెక్స్ట్ గుర్తింపు, శాశ్వత తొలగింపును వర్తింపజేయడం ఆఫ్‌లో ఉంటాయి.</string>
+    <string name="pdfstudio_check_signatures_262a" formatted="false">సంతకాలను చెక్ చేయి…</string>
+    <string name="pdfstudio_checking_signatures_8a8b" formatted="false">సంతకాలను చెక్ చేస్తోంది…</string>
+    <string name="pdfstudio_close_7d9e" formatted="false">మూసివేయి</string>
+    <string name="pdfstudio_colour_3a9d" formatted="false">రంగు</string>
+    <string name="pdfstudio_colour_name_a5ba" formatted="false">రంగు: {name}</string>
+    <string name="pdfstudio_comment_44f5" formatted="false">కామెంట్</string>
+    <string name="pdfstudio_comments_or_markup_d355" formatted="false">కామెంట్‌లు లేదా ఉల్లేఖనలు</string>
+    <string name="pdfstudio_compare_pdfs_f369" formatted="false">PDFలను పోల్చు</string>
+    <string name="pdfstudio_compare_capital_letters_38ee" formatted="false">పెద్ద, చిన్న అక్షరాల తేడాను కూడా పోల్చు</string>
+    <string name="pdfstudio_compare_with_another_pdf_0a8c" formatted="false">మరో PDFతో పోల్చు…</string>
+    <string name="pdfstudio_compares_the_text_of_the_pages_annotatio_d372" formatted="false">పేజీల టెక్స్ట్‌ను పోలుస్తుంది. ఉల్లేఖనలు, ఫారమ్ ఎంట్రీలు, చిత్రాలు పోల్చబడవు.</string>
+    <string name="pdfstudio_comparing_d753" formatted="false">పోలుస్తోంది…</string>
+    <string name="pdfstudio_completed_22a9" formatted="false">పూర్తయింది</string>
+    <string name="pdfstudio_connecting_7202" formatted="false">కనెక్ట్ చేస్తోంది…</string>
+    <string name="pdfstudio_continue_31fb" formatted="false">కొనసాగించు</string>
+    <string name="pdfstudio_copy_e21f" formatted="false">కాపీ చేయి</string>
+    <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">ఈ డాక్యుమెంట్‌ను లోడ్ చేయడం సాధ్యపడలేదు</string>
+    <string name="pdfstudio_decimals_7467" formatted="false">దశాంశ స్థానాలు</string>
+    <string name="pdfstudio_delete_e2d0" formatted="false">తొలగించు</string>
+    <string name="pdfstudio_delete_line_5f19" formatted="false">పంక్తిని తొలగించు</string>
+    <string name="pdfstudio_delete_paragraph_14d3" formatted="false">పేరాను తొలగించు</string>
+    <string name="pdfstudio_distance_b7bd" formatted="false">దూరం</string>
+    <string name="pdfstudio_document_d6bd" formatted="false">డాక్యుమెంట్</string>
+    <string name="pdfstudio_document_languages_e941" formatted="false">డాక్యుమెంట్ భాషలు</string>
+    <string name="pdfstudio_done_11a6" formatted="false">పూర్తయింది</string>
+    <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">తీసివేయాల్సిన కంటెంట్‌పై లాగండి.</string>
+    <string name="pdfstudio_drag_to_measure_001c" formatted="false">కొలవడానికి లాగండి</string>
+    <string name="pdfstudio_drawing_39de" formatted="false">డ్రాయింగ్</string>
+    <string name="pdfstudio_edit_464c" formatted="false">ఎడిట్ చేయి</string>
+    <string name="pdfstudio_edit_line_text_3234" formatted="false">పంక్తిని ఎడిట్ చేయి: {text}</string>
+    <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">పేరాను ఎడిట్ చేయి: {text}</string>
+    <string name="pdfstudio_edit_text_7967" formatted="false">టెక్స్ట్‌ను ఎడిట్ చేయి</string>
+    <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">ఎంపిక ముగింపు</string>
+    <string name="pdfstudio_error_54a0" formatted="false">ఎర్రర్</string>
+    <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">ప్రతి పేజీలో ఇప్పటికే టెక్స్ట్ ఉంది.</string>
+    <string name="pdfstudio_extract_pages_0247" formatted="false">పేజీలను సంగ్రహించు</string>
+    <string name="pdfstudio_extract_fc08" formatted="false">సంగ్రహించు…</string>
+    <string name="pdfstudio_field_f45f" formatted="false">ఫీల్డ్</string>
+    <string name="pdfstudio_field_name_f05c" formatted="false">ఫీల్డ్ “{name}”</string>
+    <string name="pdfstudio_font_64d0" formatted="false">ఫాంట్</string>
+    <string name="pdfstudio_font_name_5e26" formatted="false">ఫాంట్: {name}</string>
+    <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">ఉదాహరణకు 1-3, 5. ఈ డాక్యుమెంట్‌లో ఉన్న పేజీలు: {n}.</string>
+    <string name="pdfstudio_form_2e0e" formatted="false">ఫారమ్</string>
+    <string name="pdfstudio_form_entries_or_another_signature_df31" formatted="false">ఫారమ్ ఎంట్రీలు లేదా మరో సంతకం</string>
+    <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">ఉల్లేఖనలను పొందుతోంది…</string>
+    <string name="pdfstudio_go_to_a8aa" formatted="false">వెళ్లు</string>
+    <string name="pdfstudio_green_d486" formatted="false">ఆకుపచ్చ</string>
+    <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">తీసివేసిన దాగి ఉన్న సమాచారం: {cleaned}.</string>
+    <string name="pdfstudio_highlight_07cc" formatted="false">హైలైట్</string>
+    <string name="pdfstudio_highlighter_3144" formatted="false">హైలైటర్</string>
+    <string name="pdfstudio_ignore_capital_letters_1041" formatted="false">పెద్ద, చిన్న అక్షరాల తేడాను విస్మరించు</string>
+    <string name="pdfstudio_in_the_real_world_f088" formatted="false">వాస్తవ ప్రపంచంలో</string>
+    <string name="pdfstudio_in_this_document_now_47e8" formatted="false">ఇప్పుడు ఈ డాక్యుమెంట్‌లో ఉన్నవారు</string>
+    <string name="pdfstudio_indexing_740c" formatted="false">ఇండెక్స్ చేస్తోంది…</string>
+    <string name="pdfstudio_insert_file_after_a1e9" formatted="false">దీని తర్వాత ఫైల్‌ను చొప్పించు…</string>
+    <string name="pdfstudio_invisible_4ee4" formatted="false">కనిపించనిది</string>
+    <string name="pdfstudio_italic_9bf3" formatted="false">ఇటాలిక్</string>
+    <string name="pdfstudio_keep_183f" formatted="false">అలాగే ఉంచు</string>
+    <string name="pdfstudio_later_changes_2355" formatted="false">తర్వాతి మార్పులు</string>
+    <string name="pdfstudio_leave_fc6e" formatted="false">నిష్క్రమించు</string>
+    <string name="pdfstudio_line_d785" formatted="false">గీత</string>
+    <string name="pdfstudio_loading_document_d71a" formatted="false">డాక్యుమెంట్‌ను లోడ్ చేస్తోంది…</string>
+    <string name="pdfstudio_location_15b6" formatted="false">లొకేషన్</string>
+    <string name="pdfstudio_location_optional_9dc1" formatted="false">లొకేషన్ (ఐచ్ఛికం)</string>
+    <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">డాక్యుమెంట్‌ను లాక్ చేయి: ఫారమ్ పూరించడానికి మాత్రమే అనుమతి</string>
+    <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">డాక్యుమెంట్ షేరింగ్ ఆగిన తర్వాత గుర్తులను వర్తింపజేయవచ్చు.</string>
+    <string name="pdfstudio_move_down_40bb" formatted="false">కిందికి తరలించు</string>
+    <string name="pdfstudio_move_up_c66f" formatted="false">పైకి తరలించు</string>
+    <string name="pdfstudio_name_dcd1" formatted="false">పేరు</string>
+    <string name="pdfstudio_next_change_d7b5" formatted="false">తర్వాతి మార్పు</string>
+    <string name="pdfstudio_next_page_c08a" formatted="false">తర్వాతి పేజీ</string>
+    <string name="pdfstudio_next_result_bf56" formatted="false">తర్వాతి ఫలితం</string>
+    <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">PDF Studio సర్వర్ ఏదీ సెట్ చేయలేదు.</string>
+    <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">టెక్స్ట్‌లో మార్పులు లేవు</string>
+    <string name="pdfstudio_no_comment_f23d" formatted="false">కామెంట్ లేదు</string>
+    <string name="pdfstudio_none_dc93" formatted="false">స్టేటస్ లేదు</string>
+    <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">ఇది PDF Studio సర్వర్ కాదు: {server}</string>
+    <string name="pdfstudio_note_d8da" formatted="false">గమనిక</string>
+    <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">గుర్తులను వర్తింపజేసే వరకు ఏదీ తీసివేయబడదు.</string>
+    <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Office డాక్యుమెంట్‌లను మార్చాల్సి ఉంటుంది. ViewerConfig.conversionServer (PDF Studio సర్వర్)ను కాన్ఫిగర్ చేయండి.</string>
+    <string name="pdfstudio_on_the_page_af10" formatted="false">పేజీపై</string>
+    <string name="pdfstudio_only_this_line_29cf" formatted="false">ఈ పంక్తి మాత్రమే</string>
+    <string name="pdfstudio_open_ed07" formatted="false">తెరువు</string>
+    <string name="pdfstudio_open_a_shared_document_0626" formatted="false">షేర్ చేసిన డాక్యుమెంట్‌ను తెరువు</string>
+    <string name="pdfstudio_options_d0db" formatted="false">ఆప్షన్‌లు</string>
+    <string name="pdfstudio_other_content_0f8d" formatted="false">ఇతర కంటెంట్</string>
+    <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">ఈ డాక్యుమెంట్‌ను తెరిచి ఉంచిన ఇతరులకు మీ పేరు, మీరు ఉన్న పేజీ కనిపిస్తాయి.</string>
+    <string name="pdfstudio_outline_eabb" formatted="false">విషయ సూచిక</string>
+    <string name="pdfstudio_oval_9d56" formatted="false">దీర్ఘవృత్తం</string>
+    <string name="pdfstudio_overlay_2af9" formatted="false">ఓవర్‌లే</string>
+    <string name="pdfstudio_page_n_a456" formatted="false">పేజీ {n}</string>
+    <string name="pdfstudio_page_n_of_total_3734" formatted="false">{total}లో {n}వ పేజీ</string>
+    <string name="pdfstudio_pages_9046" formatted="false">పేజీలు</string>
+    <string name="pdfstudio_password_e7cf" formatted="false">పాస్‌వర్డ్</string>
+    <string name="pdfstudio_pen_a04b" formatted="false">పెన్</string>
+    <string name="pdfstudio_people_7db2" formatted="false">ఉన్నవారు</string>
+    <string name="pdfstudio_perimeter_e015" formatted="false">చుట్టుకొలత</string>
+    <string name="pdfstudio_placement_4df9" formatted="false">ఉంచే చోటు</string>
+    <string name="pdfstudio_previous_change_55b2" formatted="false">మునుపటి మార్పు</string>
+    <string name="pdfstudio_previous_page_1208" formatted="false">మునుపటి పేజీ</string>
+    <string name="pdfstudio_previous_result_965b" formatted="false">మునుపటి ఫలితం</string>
+    <string name="pdfstudio_purple_7d46" formatted="false">ఊదా</string>
+    <string name="pdfstudio_read_scanned_pages_b209" formatted="false">స్కాన్ చేసిన పేజీలను చదువు</string>
+    <string name="pdfstudio_read_scans_9efc" formatted="false">స్కాన్‌లను చదువు…</string>
+    <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">స్కాన్ చేసిన పేజీలను చదువుతోంది…</string>
+    <string name="pdfstudio_reason_f81a" formatted="false">కారణం</string>
+    <string name="pdfstudio_reason_optional_0f7d" formatted="false">కారణం (ఐచ్ఛికం)</string>
+    <string name="pdfstudio_red_ba19" formatted="false">ఎరుపు</string>
+    <string name="pdfstudio_red_was_removed_blue_was_added_1f2a" formatted="false">ఎరుపు రంగులో ఉన్నది తీసివేయబడింది, నీలం రంగులో ఉన్నది జోడించబడింది.</string>
+    <string name="pdfstudio_redact_cbea" formatted="false">శాశ్వత తొలగింపు</string>
+    <string name="pdfstudio_redacted_1_area_on_1_page_e9f1" formatted="false">1 పేజీలో 1 ప్రాంతం శాశ్వతంగా తొలగించబడింది.</string>
+    <string name="pdfstudio_redacted_n_areas_on_1_page_1e2e" formatted="false">1 పేజీలో శాశ్వతంగా తొలగించిన ప్రాంతాలు: {n}.</string>
+    <string name="pdfstudio_redacted_n_areas_on_pages_pages_ae79" formatted="false">శాశ్వత తొలగింపు పూర్తయింది. ప్రాంతాలు: {n}, పేజీలు: {pages}.</string>
+    <string name="pdfstudio_redacting_dc0c" formatted="false">శాశ్వతంగా తొలగిస్తోంది…</string>
+    <string name="pdfstudio_redaction_mark_448f" formatted="false">శాశ్వత తొలగింపు గుర్తు</string>
+    <string name="pdfstudio_rejected_aea4" formatted="false">తిరస్కరించబడింది</string>
+    <string name="pdfstudio_removed_4118" formatted="false">తీసివేయబడింది</string>
+    <string name="pdfstudio_retry_9420" formatted="false">మళ్లీ ట్రై చేయి</string>
+    <string name="pdfstudio_rotate_c361" formatted="false">తిప్పు</string>
+    <string name="pdfstudio_save_1509" formatted="false">సేవ్ చేయి</string>
+    <string name="pdfstudio_save_as_0635" formatted="false">ఇలా సేవ్ చేయి…</string>
+    <string name="pdfstudio_save_text_7930" formatted="false">టెక్స్ట్‌ను సేవ్ చేయి</string>
+    <string name="pdfstudio_saved_b5c1" formatted="false">సేవ్ చేయబడింది</string>
+    <string name="pdfstudio_saved_the_signature_is_still_valid_119d" formatted="false">సేవ్ చేయబడింది. సంతకం ఇంకా చెల్లుబాటులోనే ఉంది.</string>
+    <string name="pdfstudio_saved_this_copy_no_longer_has_a_valid_si_fc13" formatted="false">సేవ్ చేయబడింది. ఈ కాపీలో ఇప్పుడు చెల్లుబాటు అయ్యే సంతకం లేదు.</string>
+    <string name="pdfstudio_saving_23e3" formatted="false">సేవ్ చేస్తోంది…</string>
+    <string name="pdfstudio_scale_f102" formatted="false">స్కేల్</string>
+    <string name="pdfstudio_search_49c2" formatted="false">వెతుకు</string>
+    <string name="pdfstudio_search_document_bd42" formatted="false">డాక్యుమెంట్‌లో వెతుకు</string>
+    <string name="pdfstudio_second_document_51b3" formatted="false">రెండో డాక్యుమెంట్</string>
+    <string name="pdfstudio_select_2a78" formatted="false">ఎంచుకో</string>
+    <string name="pdfstudio_server_error_status_d871" formatted="false">సర్వర్ ఎర్రర్ {status}</string>
+    <string name="pdfstudio_set_b6f6" formatted="false">సెట్ చేయి</string>
+    <string name="pdfstudio_shared_document_7a4a" formatted="false">షేర్ చేసిన డాక్యుమెంట్</string>
+    <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">షేర్ చేయబడింది, ఇక్కడ ఇంకెవరూ లేరు</string>
+    <string name="pdfstudio_show_all_n_languages_452e" formatted="false">అన్ని భాషలను చూపు ({n})</string>
+    <string name="pdfstudio_sign_0c96" formatted="false">సంతకం చేయి</string>
+    <string name="pdfstudio_sign_digitally_5a4c" formatted="false">డిజిటల్ సంతకం చేయి</string>
+    <string name="pdfstudio_sign_digitally_3210" formatted="false">డిజిటల్ సంతకం చేయి…</string>
+    <string name="pdfstudio_signature_f1a7" formatted="false">సంతకం</string>
+    <string name="pdfstudio_signature_information_f326" formatted="false">సంతకం సమాచారం</string>
+    <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">సంతకం చెల్లదు</string>
+    <string name="pdfstudio_signatures_d348" formatted="false">సంతకాలు</string>
+    <string name="pdfstudio_signed_by_3bb4" formatted="false">సంతకం చేసినవారు</string>
+    <string name="pdfstudio_signed_by_signer_development_certificate_bf02" formatted="false">సంతకం చేసినవారు: {signer} (డెవలప్‌మెంట్ సర్టిఫికెట్). సంతకం చేసిన కాపీని ఉంచుకోవడానికి “సేవ్ చేయి” ట్యాప్ చేయండి.</string>
+    <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">సంతకం చేసినవారు: {signer}. సంతకం చేసిన కాపీని ఉంచుకోవడానికి “సేవ్ చేయి” ట్యాప్ చేయండి.</string>
+    <string name="pdfstudio_signing_bdab" formatted="false">సంతకం చేస్తోంది…</string>
+    <string name="pdfstudio_size_1af8" formatted="false">సైజ్</string>
+    <string name="pdfstudio_squiggly_9c52" formatted="false">అలల గీత</string>
+    <string name="pdfstudio_stamp_2910" formatted="false">స్టాంప్</string>
+    <string name="pdfstudio_start_e4bb" formatted="false">ప్రారంభించు</string>
+    <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">ఎంపిక ప్రారంభం</string>
+    <string name="pdfstudio_status_920e" formatted="false">స్టేటస్</string>
+    <string name="pdfstudio_strike_92c8" formatted="false">కొట్టివేత</string>
+    <string name="pdfstudio_strikeout_92e4" formatted="false">కొట్టివేత</string>
+    <string name="pdfstudio_swap_before_and_after_a813" formatted="false">ముందు, తర్వాత స్థానాలను మార్చు</string>
+    <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">శాశ్వత తొలగింపు చేసిన కాపీని ఉంచుకోవడానికి “సేవ్ చేయి” ట్యాప్ చేయండి.</string>
+    <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">టెక్స్ట్‌ను మార్చడానికి పేరాపై ట్యాప్ చేయండి.</string>
+    <string name="pdfstudio_tap_points_e87f" formatted="false">ట్యాప్ చేసి పాయింట్‌లను ఉంచండి</string>
+    <string name="pdfstudio_text_7198" formatted="false">టెక్స్ట్</string>
+    <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">ఈ లిపిలోని టెక్స్ట్‌ను ఇంకా ఎడిట్ చేయడం సాధ్యం కాదు.</string>
+    <string name="pdfstudio_text_of_the_line_d838" formatted="false">పంక్తి టెక్స్ట్</string>
+    <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">పేరా టెక్స్ట్</string>
+    <string name="pdfstudio_text_on_the_page_4da6" formatted="false">పేజీపై టెక్స్ట్</string>
+    <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">1 పేజీలో టెక్స్ట్ గుర్తించబడింది. ఇప్పుడు అందులో వెతకవచ్చు.</string>
+    <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">టెక్స్ట్ గుర్తించిన పేజీలు: {n}. ఇప్పుడు వాటిలో వెతకవచ్చు.</string>
+    <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">ఆ ఫైల్‌ను చదవడం సాధ్యపడలేదు.</string>
+    <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">ఆ పాస్‌వర్డ్ తప్పు.</string>
+    <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">మీరు పోలుస్తున్న PDF పాస్‌వర్డ్‌తో రక్షించబడింది.</string>
+    <string name="pdfstudio_the_pdf_you_are_inserting_is_password_pr_1074" formatted="false">మీరు చొప్పిస్తున్న PDF పాస్‌వర్డ్‌తో రక్షించబడింది.</string>
+    <string name="pdfstudio_the_pdf_s_own_font_lacks_some_of_these_c_317a" formatted="false">PDF సొంత ఫాంట్‌లో వీటిలో కొన్ని అక్షరాలు లేవు, కాబట్టి టెక్స్ట్‌లో కొంత భాగం {font} ఫాంట్‌లో ఉంది.</string>
+    <string name="pdfstudio_the_annotations_of_this_file_could_not_b_013a" formatted="false">ఈ ఫైల్‌లోని ఉల్లేఖనలను సరిపోల్చడం సాధ్యపడలేదు.</string>
+    <string name="pdfstudio_the_document_could_not_be_converted_msg_312b" formatted="false">డాక్యుమెంట్‌ను మార్చడం సాధ్యపడలేదు: {msg}</string>
+    <string name="pdfstudio_the_document_could_not_be_downloaded_htt_a8a2" formatted="false">డాక్యుమెంట్‌ను డౌన్‌లోడ్ చేయడం సాధ్యపడలేదు (HTTP {code}).</string>
+    <string name="pdfstudio_the_document_could_not_be_signed_02c0" formatted="false">డాక్యుమెంట్‌పై సంతకం చేయడం సాధ్యపడలేదు.</string>
+    <string name="pdfstudio_the_document_has_changed_try_again_1efe" formatted="false">డాక్యుమెంట్ మారింది. మళ్లీ ట్రై చేయండి.</string>
+    <string name="pdfstudio_the_document_is_larger_than_n_mb_6783" formatted="false">డాక్యుమెంట్ {n} MB కంటే పెద్దది.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_88e2" formatted="false">డాక్యుమెంట్ PDF Studio సర్వర్‌కు పంపబడి, సర్వర్ సర్టిఫికెట్‌తో సంతకం చేయబడుతుంది. తర్వాత ఫైల్‌లో చేసే ఏ మార్పు అయినా గుర్తించబడుతుంది. ఆపై మీకు సంతకం చేసిన కాపీ లభిస్తుంది. అసలు ఫైల్ మారదు.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_c0f1" formatted="false">డాక్యుమెంట్ PDF Studio సర్వర్‌కు పంపబడుతుంది. గుర్తుల కింద ఉన్న టెక్స్ట్, చిత్రాలు, డ్రాయింగ్‌లను సర్వర్ శాశ్వతంగా తీసివేసి, దాగి ఉన్న సమాచారాన్ని కూడా తొలగిస్తుంది. మార్క్ చేసిన పేజీలో మిగతా భాగం అలాగే ఉంటుంది. అది సాధ్యం కానప్పుడు, పేజీ చిత్రంగా మారుతుంది. ఆపై మీకు శాశ్వత తొలగింపు చేసిన కాపీ లభిస్తుంది. అసలు ఫైల్ మారదు.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_3594" formatted="false">డాక్యుమెంట్ PDF Studio సర్వర్‌కు పంపబడుతుంది. స్కాన్ చేసిన పేజీలకు వెతకగల టెక్స్ట్ జోడించబడుతుంది. ఇప్పటికే టెక్స్ట్ ఉన్న పేజీలు అలాగే ఉంటాయి.</string>
+    <string name="pdfstudio_the_document_was_altered_after_signing_t_5df2" formatted="false">సంతకం చేసిన తర్వాత డాక్యుమెంట్ మార్చబడింది. సంతకం చెల్లకుండా పోయింది.</string>
+    <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">సంతకం చేసిన తర్వాత, సంతకం అనుమతించని విధంగా డాక్యుమెంట్ మార్చబడింది</string>
+    <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">గుర్తులను వర్తింపజేయడం సాధ్యపడలేదు.</string>
+    <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">గుర్తులు వర్తింపజేయబడ్డాయి.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">ఈ PDF ఓనర్ మార్పులను అనుమతించలేదు. ఎడిట్ చేయడానికి ఓనర్ పాస్‌వర్డ్‌ను ఎంటర్ చేయండి.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">ఈ PDF ఓనర్ మార్పులను అనుమతించలేదు. ఓనర్ పాస్‌వర్డ్ అవసరం.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">ఈ PDF ఓనర్ ఈ మార్పును అనుమతించలేదు. ఓనర్ పాస్‌వర్డ్‌ను ఉపయోగించండి.</string>
+    <string name="pdfstudio_the_pages_are_saved_as_a_new_pdf_with_th_2e42" formatted="false">పేజీలు వాటి ఉల్లేఖనలతో సహా కొత్త PDFగా సేవ్ చేయబడతాయి. ఈ డాక్యుమెంట్ అలాగే ఉంటుంది.</string>
+    <string name="pdfstudio_the_pages_could_not_be_added_7f93" formatted="false">పేజీలను జోడించడం సాధ్యపడలేదు.</string>
+    <string name="pdfstudio_the_pages_could_not_be_saved_6d3b" formatted="false">పేజీలను సేవ్ చేయడం సాధ్యపడలేదు.</string>
+    <string name="pdfstudio_the_password_is_not_correct_0708" formatted="false">పాస్‌వర్డ్ తప్పు.</string>
+    <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">సర్వర్ PDFను పంపలేదు.</string>
+    <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">సర్వర్ డాక్యుమెంట్‌కు బదులుగా ఒక వెబ్ పేజీని పంపింది (లింక్ గడువు ముగిసి ఉండవచ్చు).</string>
+    <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">సంతకాలను చెక్ చేయడం సాధ్యపడలేదు.</string>
+    <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">టెక్స్ట్‌ను గుర్తించడం సాధ్యపడలేదు.</string>
+    <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">ఈ PDFల టెక్స్ట్‌ను చదవడం సాధ్యపడలేదు. బదులుగా ఓవర్‌లే ఉపయోగించండి.</string>
+    <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">సరిపోయేలా టెక్స్ట్ ఇరుకుగా చేయబడింది.</string>
+    <string name="pdfstudio_there_are_no_redaction_marks_to_apply_d4b8" formatted="false">వర్తింపజేయడానికి శాశ్వత తొలగింపు గుర్తులు ఏవీ లేవు.</string>
+    <string name="pdfstudio_there_is_no_room_for_this_much_text_here_8a0d" formatted="false">ఇంత టెక్స్ట్‌కు ఇక్కడ చోటు లేదు. దాన్ని తగ్గించండి, లేదా చిన్న సైజ్‌ను ఎంచుకోండి.</string>
+    <string name="pdfstudio_there_is_no_text_to_edit_on_this_page_th_a6ce" formatted="false">ఈ పేజీలో ఎడిట్ చేయడానికి టెక్స్ట్ లేదు. స్కాన్‌లోని టెక్స్ట్ చిత్రంలో భాగం.</string>
+    <string name="pdfstudio_these_characters_can_t_be_written_into_t_1d44" formatted="false">ఈ అక్షరాలను ఈ PDFలో రాయడం సాధ్యం కాదు: {chars}</string>
+    <string name="pdfstudio_these_two_pages_look_the_same_9964" formatted="false">ఈ రెండు పేజీలు ఒకేలా ఉన్నాయి.</string>
+    <string name="pdfstudio_this_pdf_is_only_partly_encrypted_which_a04d" formatted="false">ఈ PDF పాక్షికంగా మాత్రమే ఎన్‌క్రిప్ట్ చేయబడింది, కాబట్టి దీన్ని సేవ్ చేయడం సాధ్యం కాదు.</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_ced9" formatted="false">ఈ PDF పాస్‌వర్డ్‌తో రక్షించబడింది</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_a288" formatted="false">ఈ PDF పాస్‌వర్డ్‌తో రక్షించబడింది.</string>
+    <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">ఈ డాక్యుమెంట్‌పై ఇప్పటికే డిజిటల్ సంతకం ఉంది. ఆ సంతకం చెల్లకుండా పోయే విధంగా డాక్యుమెంట్ మార్చబడింది.</string>
+    <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">ఈ డాక్యుమెంట్‌లో డిజిటల్ సంతకాలు లేవు.</string>
+    <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">ఈ డాక్యుమెంట్ దెబ్బతింది.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">ఈ డాక్యుమెంట్‌పై డిజిటల్ సంతకం ఉంది. దాని టెక్స్ట్‌ను మారిస్తే సంతకం చెల్లకుండా పోతుంది.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">ఈ డాక్యుమెంట్‌పై డిజిటల్ సంతకం ఉంది. శాశ్వత తొలగింపు చేసిన కాపీలో చెల్లుబాటు అయ్యే సంతకం ఉండదు.</string>
+    <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">ఈ డాక్యుమెంట్ ఇప్పుడు షేర్ చేయబడి లేదు. మీరు మూసివేసే వరకు మీ స్క్రీన్‌పై ఉన్నది అలాగే ఉంటుంది.</string>
+    <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">ఈ ఫైల్ PDF గానీ, సపోర్ట్ ఉన్న చిత్రం గానీ కాదు.</string>
+    <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">డాక్యుమెంట్ ఏ సర్వర్‌లో ఉందో ఈ లింక్‌లో పేర్కొనలేదు.</string>
+    <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">ఈ లింక్ {origin} నుండి ఒక డాక్యుమెంట్‌ను తెరుస్తుంది.</string>
+    <string name="pdfstudio_this_server_can_t_sign_documents_0af7" formatted="false">ఈ సర్వర్‌తో డాక్యుమెంట్‌లపై సంతకం చేయడం సాధ్యం కాదు.</string>
+    <string name="pdfstudio_this_server_has_no_text_recognition_inst_b3b4" formatted="false">ఈ సర్వర్‌లో టెక్స్ట్ గుర్తింపు ఇన్‌స్టాల్ చేయబడలేదు.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_because_the_pd_276d" formatted="false">ఈ టెక్స్ట్ ఏ అక్షరాలను చూపుతుందో PDFలో పేర్కొనలేదు, కాబట్టి దీన్ని ఎడిట్ చేయడం సాధ్యం కాదు.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_4b60" formatted="false">ఈ టెక్స్ట్‌ను ఎడిట్ చేయడం సాధ్యం కాదు.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_text_85af" formatted="false">ఈ టెక్స్ట్‌ను ఎడిట్ చేయడం సాధ్యం కాదు: {text}</string>
+    <string name="pdfstudio_this_text_is_too_long_for_the_line_short_8228" formatted="false">ఈ టెక్స్ట్ పంక్తికి చాలా పొడవుగా ఉంది. దాన్ని తగ్గించండి, లేదా కొంత భాగాన్ని మరో పంక్తిలో పెట్టండి.</string>
+    <string name="pdfstudio_time_33b9" formatted="false">సమయం</string>
+    <string name="pdfstudio_too_many_people_have_this_document_open_26e6" formatted="false">చాలా ఎక్కువ మంది ఈ డాక్యుమెంట్‌ను తెరిచి ఉంచారు. తర్వాత మళ్లీ ట్రై చేయండి.</string>
+    <string name="pdfstudio_underline_02f8" formatted="false">అండర్‌లైన్</string>
+    <string name="pdfstudio_undo_a828" formatted="false">చర్యను రద్దు చేయి</string>
+    <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">సర్వర్ నుండి ఊహించని సమాధానం వచ్చింది.</string>
+    <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">చెల్లుబాటు అవుతుంది, విశ్వసనీయం</string>
+    <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">చెల్లుబాటు అవుతుంది, కానీ సంతకం చేసినవారి సర్టిఫికెట్ విశ్వసనీయం కాదు</string>
+    <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">చెల్లుబాటు అవుతుంది. ఈ సంతకం తర్వాత డాక్యుమెంట్ మార్చబడింది</string>
+    <string name="pdfstudio_white_3495" formatted="false">తెలుపు</string>
+    <string name="pdfstudio_xmp_metadata_bba4" formatted="false">XMP మెటాడేటా</string>
+    <string name="pdfstudio_yellow_19dd" formatted="false">పసుపు</string>
+    <string name="pdfstudio_you_can_look_at_this_shared_document_cha_b25a" formatted="false">మీరు ఈ షేర్ చేసిన డాక్యుమెంట్‌ను చూడవచ్చు. దాన్ని మార్చడానికి ఎడిటింగ్ లింక్ అవసరం.</string>
+    <string name="pdfstudio_your_name_2c6b" formatted="false">మీ పేరు</string>
+    <string name="pdfstudio_document_actions_1cc1" formatted="false">డాక్యుమెంట్ చర్యలు</string>
+    <string name="pdfstudio_document_info_63f9" formatted="false">డాక్యుమెంట్ సమాచారం</string>
+    <string name="pdfstudio_embedded_files_dada" formatted="false">పొందుపరచిన ఫైల్స్</string>
+    <string name="pdfstudio_go_to_this_page_0f92" formatted="false">ఈ పేజీకి వెళ్లడానికి</string>
+    <string name="pdfstudio_open_action_bd13" formatted="false">తెరిచినప్పుడు జరిగే చర్య</string>
+    <string name="pdfstudio_page_n_7292" formatted="false">పేజీ {n}</string>
+    <string name="pdfstudio_show_who_has_it_open_7b2f" formatted="false">దీన్ని ఎవరు తెరిచి ఉంచారో చూడటానికి</string>
+    <string name="pdfstudio_the_system_font_92c1" formatted="false">సిస్టమ్</string>
+    <string name="pdfstudio_view_only_6b11" formatted="false">చూడటానికి మాత్రమే</string>
+    <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">జోడించిన పదాలు: {added}, తీసివేసినవి: {removed}</string>
+    <string name="pdfstudio_name_you_f6bb" formatted="false">{name} (మీరు)</string>
+    <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name}, మరో {n} మంది</string>
+    <string name="pdfstudio_name_and_other_5271" formatted="false">{name}, {other}</string>
+    <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name}, రచయిత: {author}</string>
+    <string name="pdfstudio_n_changes_4967" formatted="false">మార్పులు: {n}</string>
+    <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">తీసివేసిన అతివ్యాప్త ఉల్లేఖనలు, ఫారమ్ ఫీల్డ్‌లు: {n}.</string>
+    <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">కొత్త PDFగా సేవ్ చేసిన పేజీలు: {n}.</string>
+    <string name="pdfstudio_n_points_566f" formatted="false">పాయింట్‌లు: {n}</string>
+    <string name="pdfstudio_time_timestamped_81d0" formatted="false">{time} (టైమ్‌స్టాంప్‌తో)</string>
+    <string name="pdfstudio__b493" formatted="false">…</string>
+</resources>

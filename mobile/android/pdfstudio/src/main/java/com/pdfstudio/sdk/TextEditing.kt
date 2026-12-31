@@ -1,5 +1,8 @@
 package com.pdfstudio.sdk
 
+import com.pdfstudio.sdk.viewer.UserText
+import com.pdfstudio.sdk.viewer.trKey
+
 /** The kind of typeface, for choosing a similar font. */
 enum class FontFamilyKind { SANS, SERIF, MONO }
 
@@ -74,15 +77,20 @@ data class TextEditResult(
     val narrowed: Double,
 )
 
+private fun noFont(characters: String) = UserText(trKey("These characters can't be written into this PDF: {chars}"), "chars" to characters)
+
 class EditTextException(val reason: Reason, /** with [Reason.NO_FONT]: the characters no font can write */ val characters: String = "") : Exception(
     when (reason) {
-        Reason.TOO_LONG -> "This text is too long for the line. Shorten it, or put part of it on another line."
-        Reason.NO_ROOM -> "There is no room for this much text here. Shorten it, or choose a smaller size."
-        Reason.NO_FONT -> "These characters can't be written into this PDF: $characters"
-        Reason.LINE_BREAK -> "A line can't contain a line break."
-        Reason.NOT_EDITABLE -> "This text can't be edited."
-        Reason.CHANGED -> "The document has changed. Try again."
+        Reason.TOO_LONG -> trKey("This text is too long for the line. Shorten it, or put part of it on another line.")
+        Reason.NO_ROOM -> trKey("There is no room for this much text here. Shorten it, or choose a smaller size.")
+        Reason.NO_FONT -> noFont(characters).toString()
+        Reason.LINE_BREAK -> trKey("A line can't contain a line break.")
+        Reason.NOT_EDITABLE -> trKey("This text can't be edited.")
+        Reason.CHANGED -> trKey("The document has changed. Try again.")
     },
 ) {
+    /** The message with its values apart, to show it translated; null when it has none. */
+    internal val text get() = if (reason == Reason.NO_FONT) noFont(characters) else null
+
     enum class Reason { TOO_LONG, /** a paragraph would run into what is below it, or off the page */ NO_ROOM, NO_FONT, LINE_BREAK, NOT_EDITABLE, /** the document is not what the text was read from */ CHANGED }
 }
