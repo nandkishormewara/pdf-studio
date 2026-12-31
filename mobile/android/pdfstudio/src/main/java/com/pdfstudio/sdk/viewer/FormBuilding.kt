@@ -6,7 +6,9 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -188,8 +190,7 @@ internal fun Modifier.buildForm(
             // a second finger zooms, and whatever else takes the touch has it
             if (event.changes.size > 1 || event.changes.any { it.isConsumed }) { form.drag = null; return@awaitEachGesture }
             val c = event.changes.first()
-            if (!c.pressed) { c.consume(); break }
-            if (!moving && (c.position - down.position).getDistance() <= slop) continue
+            if (!moving && (c.position - down.position).getDistance() <= slop) { if (c.pressed) continue; c.consume(); break }
             // a field that wasn't selected yet stays where it is, and the page doesn't move under it either
             moving = true
             c.consume()
@@ -200,6 +201,8 @@ internal fun Modifier.buildForm(
                 onHandle != null -> FieldDrag.Place(on, form.resizedBy(on, dx, dy, g, unit))
                 else -> FieldDrag.Place(on, form.movedBy(on, dx, dy, g, unit))
             }
+            // the finger can still have moved when it is lifted
+            if (!c.pressed) break
         }
         val done = form.drag
         form.drag = null
@@ -265,24 +268,36 @@ internal fun FormKinds(form: FormBuilding, addInMiddle: (FormFieldType) -> Unit)
 internal fun FormFieldBar(form: FormBuilding, onSettings: (FormFieldBox) -> Unit, onDuplicate: (FormFieldBox) -> Unit, onDelete: (FormFieldBox) -> Unit) {
     val tr = translator()
     val f = form.selected
-    Box(Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
-        if (f == null) Text(when (form.kind) {
-            null -> tr("Tap a field to select it. Then drag it to move it, or drag its corner to change its size.")
-            FormFieldType.RADIO -> tr("The next button starts a new group.")
-            else -> tr("Drag on the page to add a field, or tap for the usual size.")
-        }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else Column {
-            Text(FormBuilding.name(f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (f.signed) tr("This field is signed, so it can't be changed.")
-                else if (form.kind == FormFieldType.RADIO && f.type == FormFieldType.RADIO) tr("The next button joins the group \"{name}\".", "name" to f.name)
-                else tr(FormBuilding.title(f.type)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(Modifier.horizontalScroll(rememberScrollState())) {
-                val tight = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)
-                if (!f.signed) TextButton(onClick = { onSettings(f) }, contentPadding = tight) { Text(tr("Field settings"), maxLines = 1) }
-                TextButton(onClick = { onDuplicate(f) }, contentPadding = tight) { Text(tr("Duplicate"), maxLines = 1) }
-                if (!f.signed) TextButton(onClick = { onDelete(f) }, contentPadding = tight) { Text(tr("Delete field"), color = MaterialTheme.colorScheme.error, maxLines = 1) }
-                if (form.kind == FormFieldType.RADIO && f.type == FormFieldType.RADIO) TextButton(onClick = { form.selectedId = null }, contentPadding = tight) { Text(tr("Start a new group"), maxLines = 1) }
-            }
+    val grouping = form.kind == FormFieldType.RADIO && f?.type == FormFieldType.RADIO
+
+    @Composable
+    fun names(f: FormFieldBox) {
+        Text(FormBuilding.name(f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(if (f.signed) tr("This field is signed, so it can't be changed.")
+            else if (grouping) tr("The next button joins the group \"{name}\".", "name" to f.name)
+            else tr(FormBuilding.title(f.type)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+
+    @Composable
+    fun actions(f: FormFieldBox) = Row(Modifier.horizontalScroll(rememberScrollState())) {
+        val tight = PaddingValues(horizontal = 10.dp)
+        if (!f.signed) TextButton(onClick = { onSettings(f) }, contentPadding = tight) { Text(tr("Field settings"), maxLines = 1) }
+        TextButton(onClick = { onDuplicate(f) }, contentPadding = tight) { Text(tr("Duplicate"), maxLines = 1) }
+        if (!f.signed) TextButton(onClick = { onDelete(f) }, contentPadding = tight) { Text(tr("Delete field"), color = MaterialTheme.colorScheme.error, maxLines = 1) }
+        if (grouping) TextButton(onClick = { form.selectedId = null }, contentPadding = tight) { Text(tr("Start a new group"), maxLines = 1) }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+        // a phone on its side has room beside, and little above
+        val wide = maxWidth >= 600.dp
+        Box(Modifier.fillMaxWidth().height(if (wide) 48.dp else 76.dp), contentAlignment = Alignment.CenterStart) {
+            if (f == null) Text(when (form.kind) {
+                null -> tr("Tap a field to select it. Then drag it to move it, or drag its corner to change its size.")
+                FormFieldType.RADIO -> tr("The next button starts a new group.")
+                else -> tr("Drag on the page to add a field, or tap for the usual size.")
+            }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else if (wide) Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { names(f) }; actions(f) }
+            else Column { names(f); actions(f) }
         }
     }
 }

@@ -647,8 +647,6 @@ private fun DocumentPages(
     /** the same, waiting for "continue" because the document is signed */
     var signedEdit by remember { mutableStateOf<TextEdit?>(null) }
     var textProblem by remember { mutableStateOf<String?>(null) }
-    /** for touch handlers, which stay while the file changes */
-    val currentFile by androidx.compose.runtime.rememberUpdatedState(file)
     val textReader = remember(file) { TextReader(file) }
     DisposableEffect(textReader) { onDispose { Thread { textReader.close() }.start() } }
     /** the pages read so far, and whether they have text */
@@ -914,7 +912,7 @@ private fun DocumentPages(
                             Editing.nearest(pageText.blocks, g, p, slop = 20.0 * g.width / size.width * density.density) { it.quad }?.let { openText(index, it, pageText.lines, p) }
                         })
                     }
-                    tool == Tool.BUILD_FORM -> Modifier.buildForm(form, index, g, { zoom }, { form.file == currentFile }, { addField(index, it) }, { f, to -> placeField(f, to) }, { openField(it) })
+                    tool == Tool.BUILD_FORM -> Modifier.buildForm(form, index, g, { zoom }, { form.file == (ui.filled ?: doc.file) }, { addField(index, it) }, { f, to -> placeField(f, to) }, { openField(it) })
                     else -> Modifier
                         // tap a mark to see its details (read-only viewers can read comments too)
                         .pointerInput(index) {
