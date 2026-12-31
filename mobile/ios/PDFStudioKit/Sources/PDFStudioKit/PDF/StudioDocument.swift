@@ -343,7 +343,7 @@ public final class StudioDocument: ObservableObject {
     var editableData: Data? {
         if let writtenData { return writtenData }
         if let rewritten, rewritten.key == textKey { return rewritten.data }
-        guard let data = pageData().map(correctingButtons) else { return nil }
+        guard let data = pageData().map(correctingForm) else { return nil }
         rewritten = (textKey, data)
         return data
     }
@@ -747,8 +747,11 @@ public final class StudioDocument: ObservableObject {
         }
     }
 
-    /// PDFKit's copy of the document with its checkboxes and radio buttons as other readers expect them.
-    private func correctingButtons(in saved: Data) -> Data {
+    /// PDFKit's copy of the document with its whole form, and checkboxes and radio buttons as other readers expect them.
+    private func correctingForm(in saved: Data) -> Data {
+        guard !widgets.isEmpty else { return saved }
+        let original = buttonSource.object(forKey: pdf).map { $0 as Data } ?? openedData
+        let saved = FormEditor.repaired(saved, original: original)
         var hasButtons = false
         let ticked = (0..<pdf.pageCount).map { i in
             (pdf.page(at: i)?.annotations ?? []).filter { $0.type == "Widget" }.map { w in
@@ -757,7 +760,7 @@ public final class StudioDocument: ObservableObject {
                 return w.buttonWidgetState == .onState
             }
         }
-        return hasButtons ? PDFRevision.correctingButtons(in: saved, ticked: ticked, original: buttonSource.object(forKey: pdf).map { $0 as Data } ?? openedData) : saved
+        return hasButtons ? PDFRevision.correctingButtons(in: saved, ticked: ticked, original: original) : saved
     }
 
     /// `plain` protected like the file that was opened.
@@ -779,12 +782,7 @@ public final class StudioDocument: ObservableObject {
         defer { for (page, annot) in marks { pdf.page(at: page)?.addAnnotation(annot) } }
         switch mode {
         case .editable:
-            // PDFKit only takes boxes out of the form when the pages changed
-            let hasForm = writtenData == nil && !widgets.isEmpty
-            return pdf.dataRepresentation().map { d in
-                let d = AnnotationNames.restoringNames(in: d)
-                return correctingButtons(in: hasForm ? FormEditor.repaired(d) : d)
-            }
+            return pdf.dataRepresentation().map { correctingForm(in: AnnotationNames.restoringNames(in: $0)) }
         case .flattened:
             // PDFKit's burn-in never calls our `draw`: it drops stamp-type marks and redraws free text from its own
             // contents. So the marks we draw ourselves are taken out, the rest is burned in by PDFKit, and each page

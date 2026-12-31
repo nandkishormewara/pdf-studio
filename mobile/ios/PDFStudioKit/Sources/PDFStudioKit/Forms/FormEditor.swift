@@ -33,10 +33,40 @@ final class FormEditor {
     /// Something had to be put right to read the form.
     private(set) var isRepaired = false
 
-    /// `data` with every form box in the form again, when PDFKit took some out.
-    static func repaired(_ data: Data) -> Data {
-        guard let e = FormEditor(data), e.isRepaired else { return data }
+    /// `data`, written by PDFKit, with what it left out of the form: boxes, and what groups of buttons had in `original`.
+    static func repaired(_ data: Data, original: Data?) -> Data {
+        guard let e = FormEditor(data) else { return data }
+        let isRestored = e.restoreButtons(from: original)
+        guard e.isRepaired || isRestored else { return data }
         return e.data() ?? data
+    }
+
+    /// PDFKit of iOS 26 / macOS 26 saves a group of buttons without the list of their values (/Opt), and with the
+    /// flags that make them radio buttons only on the boxes.
+    private func restoreButtons(from original: Data?) -> Bool {
+        var changed = false
+        var first: (editor: FormEditor, fields: [Field])?
+        for f in fields() where inherited(f.n, "/FT")?.name == "Btn" {
+            if inherited(f.n, "/Ff") == nil, let ff = f.boxes.lazy.compactMap({ self.file.resolve(self.node($0)["/Ff"]) }).first {
+                edit(f.n) { $0.set("/Ff", ff) }
+                changed = true
+            }
+            guard inherited(f.n, "/Opt") == nil else { continue }
+            if first == nil {
+                guard let editor = original.flatMap({ FormEditor($0) }) else { continue }
+                first = (editor, editor.fields())
+            }
+            guard let (editor, was) = first, let old = was.first(where: { $0.name == f.name }), editor.inherited(old.n, "/Opt") != nil else { continue }
+            let values = editor.radioValues(old), states = old.boxes.map(editor.onState)
+            // a page with some of the buttons may be gone
+            let kept = f.boxes.enumerated().compactMap { i, b in
+                f.boxes.count == old.boxes.count ? values[i] : onState(b).flatMap { states.firstIndex(of: $0) }.map { values[$0] }
+            }
+            guard kept.count == f.boxes.count else { continue }
+            edit(f.n) { $0.set("/Opt", .array(kept.map(Self.string))) }
+            changed = true
+        }
+        return changed
     }
 
     /// When pages were moved or added, PDFKit lists copies of the fields in the form, not the boxes on the pages, leaves some

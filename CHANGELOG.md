@@ -12,6 +12,8 @@ All notable changes are listed here. The project follows [semantic versioning](h
   `PdfStudio.readFormBoxes`, `addFormField`, `changeFormField`, `copyFormField` and `removeFormField` on Android. See
   [the mobile SDK guide](docs/mobile-sdks.md).
 - iOS: after pages with form fields were removed, the saved file no longer lists those fields.
+- iOS 26: saved copies keep the texts of radio buttons that the form only numbers, and list the boxes on the pages
+  as the fields of the form.
 - iOS: a touch right after an undo of a text or form change is no longer taken for one on a page that is gone.
 
 ### Other changes

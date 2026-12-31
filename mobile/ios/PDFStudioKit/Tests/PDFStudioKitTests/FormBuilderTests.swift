@@ -245,6 +245,33 @@ final class FormBuilderTests: XCTestCase {
         XCTAssertEqual(try widgets(saved(doc), "address.country").count, 1)
     }
 
+    /// PDFKit 26 saves a group of buttons without the list of their values and with its flags only on the boxes.
+    func testWhatPDFKit26LeavesOutOfAGroupOfButtons() throws {
+        let page = PageGeometry(crop: CGRect(x: 0, y: 0, width: 300, height: 400), rotation: 0), first = try XCTUnwrap(FormEditor(Fixtures.pdf(pages: 1)))
+        let values = ["Online", "हाँ", "Later"]
+        for (i, v) in values.enumerated() {
+            _ = try first.add(.init(page: 0, rect: Box(x: 40, y: 100 + 30 * Double(i), w: 14, h: 14), type: .radio, name: "Mode", value: v, group: i == 0 ? nil : "Mode"), page)
+        }
+        let original = try XCTUnwrap(first.data())
+        XCTAssertEqual(FormEditor.repaired(original, original: original), original)
+        let file = try XCTUnwrap(PDFFile(original))
+        for box in try XCTUnwrap(FormEditor.widgets(original).first) {
+            var node = try XCTUnwrap(file.object(box)?.node)
+            let group = try XCTUnwrap(node["/Parent"]?.reference)
+            node.set("/Ff", .raw("32768"))
+            file.set(box, node)
+            node = try XCTUnwrap(file.object(group)?.node)
+            node.remove("/Ff")
+            node.remove("/Opt")
+            file.set(group, node)
+        }
+        let saved = try XCTUnwrap(file.data())
+        XCTAssertNotEqual(FormEditor(saved)?.boxes([page]).map(\.value), values)
+        let boxes = FormEditor(FormEditor.repaired(saved, original: original))?.boxes([page])
+        XCTAssertEqual(boxes?.map(\.value), values)
+        XCTAssertEqual(boxes?.map(\.type), [.radio, .radio, .radio])
+    }
+
     func testRules() async throws {
         let doc = try open()
         let a = try await field(doc, "Full name")
