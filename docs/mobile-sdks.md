@@ -105,7 +105,29 @@ cd mobile/android
 
 ### Add to an app
 
-Either include the module (`include(":pdfstudio")` with `project(":pdfstudio").projectDir = …`), or copy the AAR. With the AAR, also add its dependencies (PdfBox-Android, kotlinx-serialization-json, OkHttp, Compose: the list is in the [README](../README.md#android)), because an AAR doesn't carry them. If you are replacing PDFTron, remove `com.pdftron:pdftron` and `com.pdftron:tools`.
+```kotlin
+implementation("io.github.nandkishormewara:pdfstudio:1.9.0")   // from Maven Central
+```
+
+If you are replacing PDFTron, remove `com.pdftron:pdftron` and `com.pdftron:tools`.
+
+Without Maven Central, include the module from source (`include(":pdfstudio")` with `project(":pdfstudio").projectDir = …`), or
+download `pdfstudio-release.aar` from the [latest release](https://github.com/nandkishormewara/pdf-studio/releases/latest) into your
+app's `libs/` folder. An AAR doesn't carry its dependencies, so add them too:
+
+```kotlin
+dependencies {
+    implementation(files("libs/pdfstudio-release.aar"))
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")   // from 1.6.0: shared documents
+    implementation(platform("androidx.compose:compose-bom:2025.12.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.11.0")
+}
+```
 
 ```kotlin
 PdfStudio.init(context)                                              // once, e.g. Application.onCreate
@@ -152,12 +174,13 @@ Other `ViewerConfig` options: `secure = true` blocks screenshots and screen reco
 
 ### Release to Maven Central
 
-The library's Maven name is `io.github.nandkishormewara:pdfstudio`. It is not on Maven Central yet.
+The library's Maven name is `io.github.nandkishormewara:pdfstudio`. The first version there is 1.9.0.
 
 1. Set `pdfstudio.version` in `mobile/android/gradle.properties` to the version of the release.
 2. Try the package: `./gradlew :pdfstudio:publishToMavenLocal`, then use it from an app with `mavenLocal()`.
 3. After the release tag exists, run the *Maven Central* workflow for that tag. It tests, signs and uploads the library. The
    secrets it needs are listed in `.github/workflows/maven-central.yml`.
+   The public half of the signing key must be on `keyserver.ubuntu.com` or `keys.openpgp.org`, or the upload fails there.
 4. Check the upload on [central.sonatype.com](https://central.sonatype.com/publishing/deployments) and press *Publish*. A
    published version can't be changed or removed.
 
