@@ -4,6 +4,12 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+### iOS and Android SDKs
+- iOS: two fingers zoom and move the page while a drawing tool or **Build a form** is on. Before, a pinch left a small line or
+  field on the page and didn't zoom. A hand resting beside a pencil, or beside a line you are drawing, changes nothing.
+- Android 14 and older: the pages show form fields and what is filled in. Those versions of Android leave them out, so
+  filled-in values were saved but not shown.
+
 ## 1.10.0 (2026-12-31)
 
 The web app, the React package, the PDF tools for AI assistants and the server are the same as in 1.9.0.

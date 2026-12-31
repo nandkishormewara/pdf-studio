@@ -8,7 +8,6 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.ParcelFileDescriptor
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -197,7 +196,6 @@ import androidx.core.view.WindowCompat
 /** Full-screen document viewer — the PDF Studio counterpart of PDFTron's `DocumentActivity`. */
 class PdfStudioViewerActivity : ComponentActivity() {
     private var renderer: PdfRenderer? = null
-    private var descriptor: ParcelFileDescriptor? = null
     /** PdfRenderer is not thread-safe: all rendering goes through one thread. */
     private val renderThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
 
@@ -300,9 +298,8 @@ class PdfStudioViewerActivity : ComponentActivity() {
         else intent.getSerializableExtra(PdfStudioViewer.EXTRA_CONFIG) as? ViewerConfig) ?: ViewerConfig()
 
     private suspend fun openRenderer(file: File): Int = withContext(renderThread) {
-        renderer?.close(); descriptor?.close()
-        descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-        renderer = PdfRenderer(descriptor!!)
+        renderer?.close(); renderer = null
+        renderer = com.pdfstudio.sdk.pdf.PageRenderer.open(file)
         renderer!!.pageCount
     }
 
@@ -356,7 +353,7 @@ class PdfStudioViewerActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        renderer?.close(); descriptor?.close(); renderThread.close()
+        renderer?.close(); renderThread.close()
         workDir.deleteRecursively()
     }
 }
