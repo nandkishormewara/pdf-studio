@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### PDF tools for AI assistants 0.1.1
+- Listed in the official MCP Registry, so AI apps and directories that read it can find the package.
+
 ## 1.8.0 (2026-12-31)
 
 The iOS and Android SDKs and the server are the same as in 1.7.0.
