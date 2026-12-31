@@ -340,7 +340,7 @@ internal fun FieldDialog(f: FormFieldBox, saving: Boolean, problem: String?, onD
     @Composable
     fun field(label: String, value: String, help: String? = null, number: KeyboardType = KeyboardType.Text, lines: Int = 1, set: (String) -> Unit) =
         OutlinedTextField(value, set, Modifier.fillMaxWidth().padding(top = 8.dp), enabled = !saving, singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else 8, label = { Text(label) },
-            supportingText = help?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(keyboardType = number))
+            supportingText = help?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = number))
 
     @Composable
     fun switch(label: String, on: Boolean, set: (Boolean) -> Unit) =

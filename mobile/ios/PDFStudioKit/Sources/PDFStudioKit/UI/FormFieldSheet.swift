@@ -133,7 +133,7 @@ struct FormFieldSheet: View {
 
     private var options: some View {
         Section(tr("Options, one per line")) {
-            SwiftUI.TextEditor(text: $draft.options).frame(minHeight: 100, maxHeight: 220).accessibilityLabel(tr("Options, one per line"))
+            SwiftUI.TextEditor(text: $draft.options).autocorrectionDisabled().frame(minHeight: 100, maxHeight: 220).accessibilityLabel(tr("Options, one per line"))
         }
     }
 
@@ -153,8 +153,9 @@ struct FormFieldSheet: View {
         }
     }
 
+    // names and values are data: the keyboard must not correct them
     private func row(_ title: String, _ text: Binding<String>, empty: String = "") -> some View {
-        LabeledContent { TextField(empty, text: text).multilineTextAlignment(.trailing).accessibilityLabel(title) } label: { Text(title).accessibilityHidden(true) }
+        LabeledContent { TextField(empty, text: text).autocorrectionDisabled().multilineTextAlignment(.trailing).accessibilityLabel(title) } label: { Text(title).accessibilityHidden(true) }
     }
 
     private func save() {
