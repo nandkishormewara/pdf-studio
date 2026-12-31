@@ -65,6 +65,13 @@ let blocks = await doc.textBlocks(page: 0)     // [EditableBlock]: like a line, 
 try await doc.replaceText(page: 0, block: blocks[1], with: "The new paragraph", look: TextLook(size: 12, color: "#cc0000"))
 // r.substitute: the font used for letters the PDF's font lacks; r.narrowed < 1: the line was made narrower to fit
 
+// Build a form: rect is in page units, as displayed; each call is one undo step and throws FormBuilderError
+let name = try await doc.addField(NewFormField(page: 0, rect: Box(x: 180, y: 90, w: 200, h: 22), type: .text, name: "Full name"))
+try await doc.changeField(name, FormFieldChange(name: "applicant.name", isRequired: true, maxLength: 80))
+try await doc.addField(NewFormField(page: 0, rect: Box(x: 180, y: 130, w: 14, h: 14), type: .radio, name: "Mode", value: "Online"))
+try await doc.addField(NewFormField(page: 0, rect: Box(x: 260, y: 130, w: 14, h: 14), type: .radio, name: "Mode", value: "Classroom", group: "Mode"))
+let fields = await doc.formFields()            // [FormFieldBox], page by page; also copyField(_:to:page:) and removeField(_:)
+
 // A document shared from the web app: everyone's marks and form entries as they are made
 if let link = SharedDocumentLink(url: url) {   // https://…/#share=…; nil = not a sharing link
     PDFStudioSharedDocumentView(link: link, name: currentUser.name, server: PDFStudioServer(string: "https://pdf.example.com"))
@@ -146,6 +153,9 @@ val block = PdfStudio.readTextBlocks(pdf, page = 0)[1]               // a whole 
 PdfStudio.replaceTextBlock(pdf, outPdf, page = 0, block = block, text = "The new paragraph", look = TextLook(size = 12.0, color = "#cc0000"))
 PdfStudio.readFormFields(pdf)                                        // text, checkbox, radio, dropdown and list fields with values
 PdfStudio.fillForm(pdf, mapOf("name" to "Jane Doe", "agree" to "true"), outPdf)   // flatten = true to burn them in
+val box = PdfStudio.addFormField(pdf, outPdf, NewFormField(page = 0, rect = Box(180.0, 90.0, 200.0, 22.0), type = FormFieldType.TEXT, name = "Full name"))   // rect in page units, as displayed; throws FormBuilderException
+PdfStudio.changeFormField(outPdf, outPdf2, box, FormFieldChange(name = "applicant.name", required = true, maxLength = 80))
+PdfStudio.readFormBoxes(outPdf2)                                     // every box of the form; also copyFormField and removeFormField
 PdfStudio.insertPages(pdf, other, outPdf, index = 1)                 // also insertBlankPage, extractPages, mergePdfs
 PdfStudio.readOutline(pdf)                                           // bookmarks: title, page, level
 PdfStudio.keepsSignatures(pdf)                                       // true: marks can be added without breaking a signature
@@ -161,12 +171,13 @@ colour row, Undo and Save. Tapping a mark opens its details: author, date, comme
 viewers show the comment). A **Form** button appears when the file has fillable fields; filled values show on the pages
 at once and are kept in the saved copy. `ViewerConfig(formsEnabled = false)` hides it. The **Pages** sheet has
 **Compare with another PDF…**; `ViewerConfig(compareEnabled = false)` hides it. The **Edit text**
-tool changes the text already on the page; `ViewerConfig(textEditingEnabled = false)` hides it. The **Redact** tool marks
+tool changes the text already on the page; `ViewerConfig(textEditingEnabled = false)` hides it. The **Build a form**
+tool adds form fields and changes the ones there are; `ViewerConfig(formBuildingEnabled = false)` hides it. The **Redact** tool marks
 areas to remove. With `ViewerConfig.conversionServer`, **Apply** has the server remove them and the viewer goes on with the
 redacted copy, which **Save** returns like any other. Without a server the marks are saved in the file, for example
 to be applied on the web. With a server the **Pages** sheet also has **Sign digitally…** and **Check signatures…**.
 
-`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, compareEnabled = false, textEditingEnabled = false, readOnly = true)` turns features off. Office files, text recognition, digital signatures and applying redaction marks need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
+`ViewerConfig(searchEnabled = false, thumbnailsEnabled = false, textMarkupEnabled = false, formsEnabled = false, compareEnabled = false, textEditingEnabled = false, formBuildingEnabled = false, readOnly = true)` turns features off. Office files, text recognition, digital signatures and applying redaction marks need `ViewerConfig.conversionServer` (the PDF Studio server, see [server and deployment](server-and-deployment.md)).
 
 The library's consumer ProGuard rules (`consumer-rules.pro`) keep the PdfBox classes it loads by reflection. No extra rules are needed in the app.
 

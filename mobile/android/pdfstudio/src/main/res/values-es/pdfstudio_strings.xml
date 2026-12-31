@@ -9,14 +9,19 @@
     <string name="pdfstudio_1_point_863f" formatted="false">1 punto</string>
     <string name="pdfstudio_2_to_200_7847" formatted="false">De 2 a 200</string>
     <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">No se pudo compartir un cambio y se deshizo: {msg}</string>
+    <string name="pdfstudio_a_field_needs_a_name_dots_divide_a_name_5366" formatted="false">El campo necesita un nombre. Los puntos dividen el nombre en grupos, así que debe haber texto a ambos lados.</string>
     <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">Una línea no puede contener un salto de línea.</string>
     <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">Un PDF protegido con contraseña no se puede firmar.</string>
+    <string name="pdfstudio_a_radio_button_needs_a_value_d023" formatted="false">Un botón de opción necesita un valor.</string>
     <string name="pdfstudio_accepted_a00f" formatted="false">Aceptado</string>
     <string name="pdfstudio_add_9fd7" formatted="false">Añadir</string>
+    <string name="pdfstudio_add_to_the_middle_of_the_page_805b" formatted="false">Añadir en el centro de la página</string>
     <string name="pdfstudio_added_6b02" formatted="false">Añadido</string>
     <string name="pdfstudio_after_7b68" formatted="false">Después</string>
     <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">Al salir, el documento permanece abierto aquí como su propia copia.</string>
     <string name="pdfstudio_after_text_4fde" formatted="false">Después: {text}</string>
+    <string name="pdfstudio_another_button_of_this_group_already_has_4d2d" formatted="false">Otro botón de este grupo ya tiene este valor.</string>
+    <string name="pdfstudio_another_field_or_group_already_has_this_887d" formatted="false">Otro campo o grupo ya tiene este nombre.</string>
     <string name="pdfstudio_apply_31e3" formatted="false">Aplicar</string>
     <string name="pdfstudio_apply_1_redaction_8177" formatted="false">¿Aplicar 1 censura?</string>
     <string name="pdfstudio_apply_1_redaction_c131" formatted="false">Aplicar 1 censura…</string>
@@ -32,9 +37,11 @@
     <string name="pdfstudio_blank_page_after_0a57" formatted="false">Página en blanco después</string>
     <string name="pdfstudio_blue_ec7d" formatted="false">Azul</string>
     <string name="pdfstudio_bold_94fe" formatted="false">Negrita</string>
+    <string name="pdfstudio_border_3b4b" formatted="false">Borde</string>
     <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">Las dos páginas una encima de la otra</string>
     <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">Abajo a la derecha de la página {n}</string>
     <string name="pdfstudio_box_512f" formatted="false">Rectángulo</string>
+    <string name="pdfstudio_build_a_form_0cad" formatted="false">Crear un formulario</string>
     <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">No se puede abrir {uri}</string>
     <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">No se puede acceder al servidor de PDF Studio en {server}. ¿Está en marcha?</string>
     <string name="pdfstudio_cancel_1976" formatted="false">Cancelar</string>
@@ -42,6 +49,7 @@
     <string name="pdfstudio_changed_2a61" formatted="false">Cambiado</string>
     <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">Mientras el documento está compartido, no es posible cambiar páginas, editar texto, reconocer texto ni aplicar censuras.</string>
     <string name="pdfstudio_check_signatures_262a" formatted="false">Verificar firmas…</string>
+    <string name="pdfstudio_checkbox_d103" formatted="false">Casilla de verificación</string>
     <string name="pdfstudio_checking_signatures_8a8b" formatted="false">Comprobando las firmas…</string>
     <string name="pdfstudio_close_7d9e" formatted="false">Cerrar</string>
     <string name="pdfstudio_colour_3a9d" formatted="false">Color</string>
@@ -60,26 +68,34 @@
     <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">No se pudo cargar este documento</string>
     <string name="pdfstudio_decimals_7467" formatted="false">Decimales</string>
     <string name="pdfstudio_delete_e2d0" formatted="false">Eliminar</string>
+    <string name="pdfstudio_delete_field_0a73" formatted="false">Eliminar campo</string>
     <string name="pdfstudio_delete_line_5f19" formatted="false">Eliminar línea</string>
     <string name="pdfstudio_delete_paragraph_14d3" formatted="false">Eliminar párrafo</string>
+    <string name="pdfstudio_description_526e" formatted="false">Descripción</string>
     <string name="pdfstudio_distance_b7bd" formatted="false">Distancia</string>
     <string name="pdfstudio_document_d6bd" formatted="false">Documento</string>
     <string name="pdfstudio_document_languages_e941" formatted="false">Idiomas del documento</string>
     <string name="pdfstudio_done_11a6" formatted="false">Listo</string>
+    <string name="pdfstudio_drag_on_the_page_to_add_a_field_or_tap_f_d2d1" formatted="false">Arrastre sobre la página para añadir un campo o toque para usar el tamaño habitual.</string>
     <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">Arrastre sobre el contenido que quiera eliminar.</string>
     <string name="pdfstudio_drag_to_measure_001c" formatted="false">Arrastre para medir</string>
     <string name="pdfstudio_drawing_39de" formatted="false">Dibujo</string>
+    <string name="pdfstudio_dropdown_2c84" formatted="false">Lista desplegable</string>
+    <string name="pdfstudio_duplicate_02cd" formatted="false">Duplicar</string>
     <string name="pdfstudio_edit_464c" formatted="false">Editar</string>
     <string name="pdfstudio_edit_line_text_3234" formatted="false">Editar línea: {text}</string>
     <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">Editar párrafo: {text}</string>
     <string name="pdfstudio_edit_text_7967" formatted="false">Editar texto</string>
     <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">Fin de la selección</string>
+    <string name="pdfstudio_enter_at_least_one_option_047e" formatted="false">Introduzca al menos una opción.</string>
     <string name="pdfstudio_error_54a0" formatted="false">Error</string>
     <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">Todas las páginas ya contienen texto.</string>
     <string name="pdfstudio_extract_pages_0247" formatted="false">Extraer páginas</string>
     <string name="pdfstudio_extract_fc08" formatted="false">Extraer…</string>
     <string name="pdfstudio_field_f45f" formatted="false">Campo</string>
     <string name="pdfstudio_field_name_f05c" formatted="false">Campo “{name}”</string>
+    <string name="pdfstudio_field_settings_2490" formatted="false">Configuración del campo</string>
+    <string name="pdfstudio_fits_the_box_f456" formatted="false">Según el cuadro</string>
     <string name="pdfstudio_font_64d0" formatted="false">Fuente</string>
     <string name="pdfstudio_font_name_5e26" formatted="false">Fuente: {name}</string>
     <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">Por ejemplo, 1-3, 5. Páginas de este documento: {n}.</string>
@@ -88,6 +104,7 @@
     <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">Cargando las anotaciones…</string>
     <string name="pdfstudio_go_to_a8aa" formatted="false">Ir a</string>
     <string name="pdfstudio_green_d486" formatted="false">Verde</string>
+    <string name="pdfstudio_group_name_762e" formatted="false">Nombre del grupo</string>
     <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">Información oculta eliminada: {cleaned}.</string>
     <string name="pdfstudio_highlight_07cc" formatted="false">Resaltado</string>
     <string name="pdfstudio_highlighter_3144" formatted="false">Resaltador</string>
@@ -102,10 +119,12 @@
     <string name="pdfstudio_later_changes_2355" formatted="false">Cambios posteriores</string>
     <string name="pdfstudio_leave_fc6e" formatted="false">Salir</string>
     <string name="pdfstudio_line_d785" formatted="false">Línea</string>
+    <string name="pdfstudio_list_6f20" formatted="false">Lista</string>
     <string name="pdfstudio_loading_document_d71a" formatted="false">Cargando el documento…</string>
     <string name="pdfstudio_location_15b6" formatted="false">Lugar</string>
     <string name="pdfstudio_location_optional_9dc1" formatted="false">Lugar (opcional)</string>
     <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">Bloquear el documento: solo se permite rellenar el formulario</string>
+    <string name="pdfstudio_longest_text_characters_0b1c" formatted="false">Longitud máxima del texto (caracteres)</string>
     <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">Las censuras se podrán aplicar cuando el documento ya no esté compartido.</string>
     <string name="pdfstudio_move_down_40bb" formatted="false">Bajar</string>
     <string name="pdfstudio_move_up_c66f" formatted="false">Subir</string>
@@ -116,16 +135,20 @@
     <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">No hay ningún servidor de PDF Studio configurado.</string>
     <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">No hay cambios en el texto</string>
     <string name="pdfstudio_no_comment_f23d" formatted="false">Sin comentario</string>
+    <string name="pdfstudio_no_limit_f7fc" formatted="false">Sin límite</string>
     <string name="pdfstudio_none_dc93" formatted="false">Ninguno</string>
     <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">No es un servidor de PDF Studio: {server}</string>
     <string name="pdfstudio_note_d8da" formatted="false">Nota</string>
     <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">No se elimina nada hasta que se aplican las censuras.</string>
     <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Los documentos de Office deben convertirse. Configure ViewerConfig.conversionServer (servidor de PDF Studio).</string>
     <string name="pdfstudio_on_the_page_af10" formatted="false">En la página</string>
+    <string name="pdfstudio_only_one_button_of_a_group_can_be_chosen_34ac" formatted="false">Solo se puede elegir un botón de cada grupo.</string>
     <string name="pdfstudio_only_this_line_29cf" formatted="false">Solo esta línea</string>
     <string name="pdfstudio_open_ed07" formatted="false">Abrir</string>
     <string name="pdfstudio_open_a_shared_document_0626" formatted="false">Abrir un documento compartido</string>
+    <string name="pdfstudio_option_n_51dc" formatted="false">Opción {n}</string>
     <string name="pdfstudio_options_d0db" formatted="false">Opciones</string>
+    <string name="pdfstudio_options_one_per_line_2f28" formatted="false">Opciones, una por línea</string>
     <string name="pdfstudio_other_content_0f8d" formatted="false">Otro contenido</string>
     <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">Las demás personas que tienen abierto este documento ven su nombre y la página en la que está.</string>
     <string name="pdfstudio_outline_eabb" formatted="false">Índice</string>
@@ -143,6 +166,9 @@
     <string name="pdfstudio_previous_page_1208" formatted="false">Página anterior</string>
     <string name="pdfstudio_previous_result_965b" formatted="false">Resultado anterior</string>
     <string name="pdfstudio_purple_7d46" formatted="false">Morado</string>
+    <string name="pdfstudio_radio_button_26e2" formatted="false">Botón de opción</string>
+    <string name="pdfstudio_read_aloud_by_screen_readers_9f02" formatted="false">Los lectores de pantalla lo leen en voz alta.</string>
+    <string name="pdfstudio_read_only_8ac7" formatted="false">Solo lectura</string>
     <string name="pdfstudio_read_scanned_pages_b209" formatted="false">Leer páginas escaneadas</string>
     <string name="pdfstudio_read_scans_9efc" formatted="false">Leer escaneos…</string>
     <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">Leyendo las páginas escaneadas…</string>
@@ -158,6 +184,7 @@
     <string name="pdfstudio_redaction_mark_448f" formatted="false">Marca de censura</string>
     <string name="pdfstudio_rejected_aea4" formatted="false">Rechazado</string>
     <string name="pdfstudio_removed_4118" formatted="false">Eliminado</string>
+    <string name="pdfstudio_required_4850" formatted="false">Obligatorio</string>
     <string name="pdfstudio_retry_9420" formatted="false">Reintentar</string>
     <string name="pdfstudio_rotate_c361" formatted="false">Girar</string>
     <string name="pdfstudio_save_1509" formatted="false">Guardar</string>
@@ -174,6 +201,7 @@
     <string name="pdfstudio_select_2a78" formatted="false">Seleccionar</string>
     <string name="pdfstudio_server_error_status_d871" formatted="false">Error del servidor {status}</string>
     <string name="pdfstudio_set_b6f6" formatted="false">Establecer</string>
+    <string name="pdfstudio_several_lines_8ff9" formatted="false">Varias líneas</string>
     <string name="pdfstudio_shared_document_7a4a" formatted="false">Documento compartido</string>
     <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">Compartido, no hay nadie más aquí</string>
     <string name="pdfstudio_show_all_n_languages_452e" formatted="false">Mostrar todos los idiomas ({n})</string>
@@ -181,6 +209,7 @@
     <string name="pdfstudio_sign_digitally_5a4c" formatted="false">Firmar digitalmente</string>
     <string name="pdfstudio_sign_digitally_3210" formatted="false">Firmar digitalmente…</string>
     <string name="pdfstudio_signature_f1a7" formatted="false">Firma</string>
+    <string name="pdfstudio_signature_field_fea9" formatted="false">Campo de firma</string>
     <string name="pdfstudio_signature_information_f326" formatted="false">Información de la firma</string>
     <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">La firma no es válida</string>
     <string name="pdfstudio_signatures_d348" formatted="false">Firmas</string>
@@ -192,21 +221,25 @@
     <string name="pdfstudio_squiggly_9c52" formatted="false">Ondulado</string>
     <string name="pdfstudio_stamp_2910" formatted="false">Sello</string>
     <string name="pdfstudio_start_e4bb" formatted="false">Iniciar</string>
+    <string name="pdfstudio_start_a_new_group_d5fc" formatted="false">Empezar un grupo nuevo</string>
     <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">Inicio de la selección</string>
     <string name="pdfstudio_status_920e" formatted="false">Estado</string>
     <string name="pdfstudio_strike_92c8" formatted="false">Tachado</string>
     <string name="pdfstudio_strikeout_92e4" formatted="false">Tachado</string>
     <string name="pdfstudio_swap_before_and_after_a813" formatted="false">Intercambiar antes y después</string>
     <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">Toque Guardar para conservar la copia censurada.</string>
+    <string name="pdfstudio_tap_a_field_to_select_it_then_drag_it_to_88a2" formatted="false">Toque un campo para seleccionarlo. Después arrástrelo para moverlo o arrastre su esquina para cambiar el tamaño.</string>
     <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">Toque un párrafo para cambiar su texto.</string>
     <string name="pdfstudio_tap_points_e87f" formatted="false">Toque los puntos</string>
     <string name="pdfstudio_text_7198" formatted="false">Texto</string>
+    <string name="pdfstudio_text_field_4610" formatted="false">Campo de texto</string>
     <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">El texto en este sistema de escritura todavía no se puede editar.</string>
     <string name="pdfstudio_text_of_the_line_d838" formatted="false">Texto de la línea</string>
     <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">Texto del párrafo</string>
     <string name="pdfstudio_text_on_the_page_4da6" formatted="false">Texto en la página</string>
     <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">Texto reconocido en 1 página. Ya puede buscar en él.</string>
     <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">Páginas con texto reconocido: {n}. Ya puede buscar en su texto.</string>
+    <string name="pdfstudio_text_size_d687" formatted="false">Tamaño del texto</string>
     <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">No se pudo leer ese archivo.</string>
     <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">Esa contraseña no es correcta.</string>
     <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">El PDF con el que está comparando está protegido con contraseña.</string>
@@ -225,6 +258,8 @@
     <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">El documento se cambió después de la firma de una forma que la firma no permite</string>
     <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">No se pudieron aplicar las censuras.</string>
     <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">Se aplicaron las censuras.</string>
+    <string name="pdfstudio_the_next_button_joins_the_group_name_f550" formatted="false">El próximo botón que añada se unirá al grupo “{name}”.</string>
+    <string name="pdfstudio_the_next_button_starts_a_new_group_2e51" formatted="false">El próximo botón que añada iniciará un grupo nuevo.</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">El propietario de este PDF no permite cambios. Introduzca la contraseña de propietario para editarlo.</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">El propietario de este PDF no permite cambios. Se necesita la contraseña de propietario.</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">El propietario de este PDF no permite este cambio. Use la contraseña de propietario.</string>
@@ -249,9 +284,12 @@
     <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">Este documento ya tiene una firma digital y se ha modificado de una forma que la invalida.</string>
     <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">Este documento no tiene firmas digitales.</string>
     <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">Este documento está dañado.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_0967" formatted="false">Este documento está firmado digitalmente. Si cambia su formulario, la firma dejará de ser válida. ¿Continuar?</string>
     <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">Este documento está firmado digitalmente. Si cambia su texto, la firma dejará de ser válida.</string>
     <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">Este documento está firmado digitalmente. La copia censurada no tiene una firma válida.</string>
     <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">Este documento ya no se comparte. Lo que tiene en pantalla permanece hasta que lo cierre.</string>
+    <string name="pdfstudio_this_field_can_t_be_changed_4790" formatted="false">Este campo no se puede cambiar.</string>
+    <string name="pdfstudio_this_field_is_signed_so_it_can_t_be_chan_fb13" formatted="false">Este campo está firmado, por lo que no se puede cambiar.</string>
     <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">Este archivo no es un PDF ni una imagen compatible.</string>
     <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">Este enlace no indica en qué servidor está el documento.</string>
     <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">Este enlace abre un documento de {origin}.</string>
@@ -266,9 +304,11 @@
     <string name="pdfstudio_underline_02f8" formatted="false">Subrayado</string>
     <string name="pdfstudio_undo_a828" formatted="false">Deshacer</string>
     <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">Respuesta inesperada del servidor.</string>
+    <string name="pdfstudio_used_in_exported_form_data_each_field_ne_5542" formatted="false">Se usa en los datos exportados del formulario. Cada campo necesita su propio nombre.</string>
     <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">Válida y de confianza</string>
     <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">Válida, pero el certificado del firmante no es de confianza</string>
     <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">Válida; el documento se cambió después de esta firma</string>
+    <string name="pdfstudio_value_of_this_button_72e7" formatted="false">Valor de este botón</string>
     <string name="pdfstudio_white_3495" formatted="false">Blanco</string>
     <string name="pdfstudio_xmp_metadata_bba4" formatted="false">metadatos XMP</string>
     <string name="pdfstudio_yellow_19dd" formatted="false">Amarillo</string>

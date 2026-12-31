@@ -58,7 +58,7 @@ All parts use the same annotation data (JSON and XFDF) and the same coordinate s
 | Comments, review status, author | ✅ | ✅ | ✅ | |
 | Measurement: distance, perimeter, area, scale, calibration | ✅ | ✅ | ◐ | Same JSON on every platform. Android: no calibrate-from-a-line, and the scale isn't remembered between sessions |
 | Forms: fill, JSON in / out, reset, flatten | ✅ | ◐ | ◐ | iOS: PDFKit form filling. Android: fill text, checkbox, radio and choice fields (viewer Form sheet or `PdfStudio.fillForm`), flatten from the API |
-| Build a form: add, move, change and remove fields | ✅ | — | — | Text, checkbox, radio button, dropdown and signature fields. iOS and Android fill in the result |
+| Build a form: add, move, change and remove fields | ✅ | ✅ | ✅ | Text, checkbox, radio button, dropdown and signature fields |
 | Pages: rotate, delete, reorder, insert, merge, extract | ✅ | ✅ | ✅ | Undoable on every platform; marks follow and turn with their page |
 | Outline (bookmarks) | ✅ | ✅ | ✅ | Shown and followed; it can't be edited |
 | Save editable (Acrobat-compatible) / flattened | ✅ | ✅ | ✅ | |
@@ -161,12 +161,12 @@ the server.
 
 ## 5c.1 Building a form
 
-The web app can add form fields to any PDF, and change or remove the ones it has. It works on the device, without the server.
+The web app and the iOS and Android viewers can add form fields to any PDF, and change or remove the ones it has. It works on the device, without the server.
 
 - Fields: text (one or several lines), checkbox, radio button, dropdown and signature. Lists that are already in a PDF can be changed, but not added.
 - A new field is named after the words printed next to it, and lines up with the fields around it.
 - Each change makes a new version of the file, so it can be undone together with marks and page changes.
-- Fields are written the way Acrobat writes them. The same test form is filled in by the tests of the iOS and Android SDKs.
+- Fields are written the way Acrobat writes them. The same cases (`mobile/shared/form-builder.json`) are run on the web, iOS and Android, so a form begun on one can be changed on another.
 - Changing the form of a signed PDF makes its signature invalid. The app asks first. A field that is already signed can't be changed.
 - Protected PDFs whose owner forbids changes need the owner password.
 
@@ -188,7 +188,7 @@ The web app can add form fields to any PDF, and change or remove the ones it has
 |---|---|---|
 | Non-Latin text in saved annotations | Web: right-to-left lines are left-aligned in their box; bidi control characters are not handled; PDF.js may not find a search that crosses from Arabic into Latin on one line, and in vowelled Arabic it can show a stray space before a final mark (PDFium and Apple PDFKit read both correctly). Scripts other than Latin, Hindi, Arabic and Hebrew are a 4x picture with invisible text. Readers built on PDFium (Chrome) lose an emoji inside an Arabic or Hebrew line when the text is copied. Emoji drawn by the mobile SDKs are correct on the page but may be missing from copied text | Fonts for more scripts |
 | Non-Latin form values | Drawn with embedded fonts by the web app, so these forms can be flattened. Values filled in with the mobile SDKs are drawn by the system. Scripts other than Latin, Hindi, Arabic and Hebrew are a picture with invisible text | Fonts for more scripts |
-| Building a form | No calculations, checks on what is typed (dates, numbers), buttons or fields that show and hide others. *Required* is stored in the file, but PDF Studio itself doesn't insist on it. A field can't be moved to another page. Tab goes through the fields in the order they were added | Field formats and a tab order editor |
+| Building a form | No calculations, checks on what is typed (dates, numbers), buttons or fields that show and hide others. *Required* is stored in the file, but PDF Studio itself doesn't insist on it. A field can't be moved to another page. Tab goes through the fields in the order they were added. On iOS and Android a new field gets the usual size with a tap, but there are no arrow keys to move it by a small step | Field formats and a tab order editor |
 | Encrypted PDFs | Can't be signed or optimised for the web. Files where only some parts are encrypted, or that use another kind of protection than a password, can be viewed but not saved | Decrypt on the server with the owner's password |
 | Editing a signed PDF | Page changes, redaction and flattening break earlier signatures (the app warns). Certified documents allow only what the certificate allows | None: a signature covers the pages as signed |
 | Redacted pages | Stay text where possible. A page becomes a 200 dpi image when a curved drawing, a shading or a font that can't be measured lies under a mark. An embedded font can still contain the shapes of letters that only the removed text used | Cutting curved drawings |

@@ -9,14 +9,19 @@
     <string name="pdfstudio_1_point_863f" formatted="false">1 điểm</string>
     <string name="pdfstudio_2_to_200_7847" formatted="false">Từ 2 đến 200</string>
     <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">Không thể chia sẻ một thay đổi nên thay đổi đó đã được hoàn tác: {msg}</string>
+    <string name="pdfstudio_a_field_needs_a_name_dots_divide_a_name_5366" formatted="false">Trường cần có tên. Dấu chấm chia tên thành các nhóm, nên phải có chữ ở cả hai bên dấu chấm.</string>
     <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">Một dòng không thể chứa dấu ngắt dòng.</string>
     <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">Không thể ký PDF được bảo vệ bằng mật khẩu.</string>
+    <string name="pdfstudio_a_radio_button_needs_a_value_d023" formatted="false">Nút radio cần có giá trị.</string>
     <string name="pdfstudio_accepted_a00f" formatted="false">Đã chấp nhận</string>
     <string name="pdfstudio_add_9fd7" formatted="false">Thêm</string>
+    <string name="pdfstudio_add_to_the_middle_of_the_page_805b" formatted="false">Thêm vào giữa trang</string>
     <string name="pdfstudio_added_6b02" formatted="false">Đã thêm</string>
     <string name="pdfstudio_after_7b68" formatted="false">Sau</string>
     <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">Sau khi bạn rời khỏi, tài liệu vẫn mở ở đây dưới dạng bản sao của riêng bạn.</string>
     <string name="pdfstudio_after_text_4fde" formatted="false">Sau: {text}</string>
+    <string name="pdfstudio_another_button_of_this_group_already_has_4d2d" formatted="false">Một nút khác trong nhóm này đã có giá trị này.</string>
+    <string name="pdfstudio_another_field_or_group_already_has_this_887d" formatted="false">Một trường hoặc nhóm khác đã có tên này.</string>
     <string name="pdfstudio_apply_31e3" formatted="false">Áp dụng</string>
     <string name="pdfstudio_apply_1_redaction_8177" formatted="false">Áp dụng 1 vùng che đen?</string>
     <string name="pdfstudio_apply_1_redaction_c131" formatted="false">Áp dụng 1 vùng che đen…</string>
@@ -32,9 +37,11 @@
     <string name="pdfstudio_blank_page_after_0a57" formatted="false">Trang trống phía sau</string>
     <string name="pdfstudio_blue_ec7d" formatted="false">Xanh lam</string>
     <string name="pdfstudio_bold_94fe" formatted="false">Đậm</string>
+    <string name="pdfstudio_border_3b4b" formatted="false">Đường viền</string>
     <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">Hai trang chồng lên nhau</string>
     <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">Góc dưới bên phải của trang {n}</string>
     <string name="pdfstudio_box_512f" formatted="false">Hình chữ nhật</string>
+    <string name="pdfstudio_build_a_form_0cad" formatted="false">Tạo biểu mẫu</string>
     <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">Không thể mở {uri}</string>
     <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">Không thể kết nối với máy chủ PDF Studio tại {server}. Máy chủ có đang chạy không?</string>
     <string name="pdfstudio_cancel_1976" formatted="false">Hủy</string>
@@ -42,6 +49,7 @@
     <string name="pdfstudio_changed_2a61" formatted="false">Đã thay đổi</string>
     <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">Khi tài liệu đang được chia sẻ, không thể thay đổi trang, chỉnh sửa văn bản, nhận dạng văn bản và áp dụng che đen.</string>
     <string name="pdfstudio_check_signatures_262a" formatted="false">Kiểm tra chữ ký…</string>
+    <string name="pdfstudio_checkbox_d103" formatted="false">Hộp kiểm</string>
     <string name="pdfstudio_checking_signatures_8a8b" formatted="false">Đang kiểm tra chữ ký…</string>
     <string name="pdfstudio_close_7d9e" formatted="false">Đóng</string>
     <string name="pdfstudio_colour_3a9d" formatted="false">Màu</string>
@@ -60,26 +68,34 @@
     <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">Không thể tải tài liệu này</string>
     <string name="pdfstudio_decimals_7467" formatted="false">Số chữ số thập phân</string>
     <string name="pdfstudio_delete_e2d0" formatted="false">Xóa</string>
+    <string name="pdfstudio_delete_field_0a73" formatted="false">Xóa trường</string>
     <string name="pdfstudio_delete_line_5f19" formatted="false">Xóa dòng</string>
     <string name="pdfstudio_delete_paragraph_14d3" formatted="false">Xóa đoạn</string>
+    <string name="pdfstudio_description_526e" formatted="false">Mô tả</string>
     <string name="pdfstudio_distance_b7bd" formatted="false">Khoảng cách</string>
     <string name="pdfstudio_document_d6bd" formatted="false">Tài liệu</string>
     <string name="pdfstudio_document_languages_e941" formatted="false">Ngôn ngữ của tài liệu</string>
     <string name="pdfstudio_done_11a6" formatted="false">Xong</string>
+    <string name="pdfstudio_drag_on_the_page_to_add_a_field_or_tap_f_d2d1" formatted="false">Kéo trên trang để thêm trường, hoặc chạm để dùng kích thước thông thường.</string>
     <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">Kéo qua nội dung cần loại bỏ.</string>
     <string name="pdfstudio_drag_to_measure_001c" formatted="false">Kéo để đo</string>
     <string name="pdfstudio_drawing_39de" formatted="false">Nét vẽ</string>
+    <string name="pdfstudio_dropdown_2c84" formatted="false">Danh sách thả xuống</string>
+    <string name="pdfstudio_duplicate_02cd" formatted="false">Nhân bản</string>
     <string name="pdfstudio_edit_464c" formatted="false">Chỉnh sửa</string>
     <string name="pdfstudio_edit_line_text_3234" formatted="false">Sửa dòng: {text}</string>
     <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">Sửa đoạn: {text}</string>
     <string name="pdfstudio_edit_text_7967" formatted="false">Chỉnh sửa văn bản</string>
     <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">Cuối vùng chọn</string>
+    <string name="pdfstudio_enter_at_least_one_option_047e" formatted="false">Nhập ít nhất một tùy chọn.</string>
     <string name="pdfstudio_error_54a0" formatted="false">Lỗi</string>
     <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">Mọi trang đều đã có văn bản.</string>
     <string name="pdfstudio_extract_pages_0247" formatted="false">Trích xuất trang</string>
     <string name="pdfstudio_extract_fc08" formatted="false">Trích xuất…</string>
     <string name="pdfstudio_field_f45f" formatted="false">Trường</string>
     <string name="pdfstudio_field_name_f05c" formatted="false">Trường “{name}”</string>
+    <string name="pdfstudio_field_settings_2490" formatted="false">Cài đặt trường</string>
+    <string name="pdfstudio_fits_the_box_f456" formatted="false">Vừa với ô</string>
     <string name="pdfstudio_font_64d0" formatted="false">Phông chữ</string>
     <string name="pdfstudio_font_name_5e26" formatted="false">Phông chữ: {name}</string>
     <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">Ví dụ 1-3, 5. Tài liệu này có {n} trang.</string>
@@ -88,6 +104,7 @@
     <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">Đang tải các chú thích…</string>
     <string name="pdfstudio_go_to_a8aa" formatted="false">Đi tới</string>
     <string name="pdfstudio_green_d486" formatted="false">Xanh lục</string>
+    <string name="pdfstudio_group_name_762e" formatted="false">Tên nhóm</string>
     <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">Thông tin ẩn đã dọn: {cleaned}.</string>
     <string name="pdfstudio_highlight_07cc" formatted="false">Tô sáng</string>
     <string name="pdfstudio_highlighter_3144" formatted="false">Bút tô sáng</string>
@@ -102,10 +119,12 @@
     <string name="pdfstudio_later_changes_2355" formatted="false">Thay đổi về sau</string>
     <string name="pdfstudio_leave_fc6e" formatted="false">Rời khỏi</string>
     <string name="pdfstudio_line_d785" formatted="false">Đường thẳng</string>
+    <string name="pdfstudio_list_6f20" formatted="false">Danh sách</string>
     <string name="pdfstudio_loading_document_d71a" formatted="false">Đang tải tài liệu…</string>
     <string name="pdfstudio_location_15b6" formatted="false">Địa điểm</string>
     <string name="pdfstudio_location_optional_9dc1" formatted="false">Địa điểm (không bắt buộc)</string>
     <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">Khóa tài liệu: chỉ còn được phép điền biểu mẫu</string>
+    <string name="pdfstudio_longest_text_characters_0b1c" formatted="false">Độ dài tối đa (ký tự)</string>
     <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">Có thể áp dụng các dấu che đen khi tài liệu không còn được chia sẻ.</string>
     <string name="pdfstudio_move_down_40bb" formatted="false">Di chuyển xuống</string>
     <string name="pdfstudio_move_up_c66f" formatted="false">Di chuyển lên</string>
@@ -116,16 +135,20 @@
     <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">Chưa đặt máy chủ PDF Studio.</string>
     <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">Văn bản không có thay đổi</string>
     <string name="pdfstudio_no_comment_f23d" formatted="false">Không có nhận xét</string>
+    <string name="pdfstudio_no_limit_f7fc" formatted="false">Không giới hạn</string>
     <string name="pdfstudio_none_dc93" formatted="false">Không có</string>
     <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">Không phải máy chủ PDF Studio: {server}</string>
     <string name="pdfstudio_note_d8da" formatted="false">Ghi chú</string>
     <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">Chưa có gì bị xóa cho đến khi các dấu che đen được áp dụng.</string>
     <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Tài liệu Office cần được chuyển đổi. Hãy thiết lập ViewerConfig.conversionServer (máy chủ PDF Studio).</string>
     <string name="pdfstudio_on_the_page_af10" formatted="false">Trên trang</string>
+    <string name="pdfstudio_only_one_button_of_a_group_can_be_chosen_34ac" formatted="false">Chỉ có thể chọn một nút trong mỗi nhóm.</string>
     <string name="pdfstudio_only_this_line_29cf" formatted="false">Chỉ dòng này</string>
     <string name="pdfstudio_open_ed07" formatted="false">Mở</string>
     <string name="pdfstudio_open_a_shared_document_0626" formatted="false">Mở tài liệu được chia sẻ</string>
+    <string name="pdfstudio_option_n_51dc" formatted="false">Tùy chọn {n}</string>
     <string name="pdfstudio_options_d0db" formatted="false">Tùy chọn</string>
+    <string name="pdfstudio_options_one_per_line_2f28" formatted="false">Các tùy chọn, mỗi dòng một tùy chọn</string>
     <string name="pdfstudio_other_content_0f8d" formatted="false">Nội dung khác</string>
     <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">Những người khác đang mở tài liệu này thấy tên của bạn và trang bạn đang xem.</string>
     <string name="pdfstudio_outline_eabb" formatted="false">Mục lục</string>
@@ -143,6 +166,9 @@
     <string name="pdfstudio_previous_page_1208" formatted="false">Trang trước</string>
     <string name="pdfstudio_previous_result_965b" formatted="false">Kết quả trước</string>
     <string name="pdfstudio_purple_7d46" formatted="false">Tím</string>
+    <string name="pdfstudio_radio_button_26e2" formatted="false">Nút radio</string>
+    <string name="pdfstudio_read_aloud_by_screen_readers_9f02" formatted="false">Được trình đọc màn hình đọc thành tiếng.</string>
+    <string name="pdfstudio_read_only_8ac7" formatted="false">Chỉ đọc</string>
     <string name="pdfstudio_read_scanned_pages_b209" formatted="false">Đọc các trang quét</string>
     <string name="pdfstudio_read_scans_9efc" formatted="false">Đọc bản quét…</string>
     <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">Đang đọc các trang quét…</string>
@@ -158,6 +184,7 @@
     <string name="pdfstudio_redaction_mark_448f" formatted="false">Dấu che đen</string>
     <string name="pdfstudio_rejected_aea4" formatted="false">Đã từ chối</string>
     <string name="pdfstudio_removed_4118" formatted="false">Đã xóa</string>
+    <string name="pdfstudio_required_4850" formatted="false">Bắt buộc</string>
     <string name="pdfstudio_retry_9420" formatted="false">Thử lại</string>
     <string name="pdfstudio_rotate_c361" formatted="false">Xoay</string>
     <string name="pdfstudio_save_1509" formatted="false">Lưu</string>
@@ -174,6 +201,7 @@
     <string name="pdfstudio_select_2a78" formatted="false">Chọn</string>
     <string name="pdfstudio_server_error_status_d871" formatted="false">Lỗi máy chủ {status}</string>
     <string name="pdfstudio_set_b6f6" formatted="false">Đặt</string>
+    <string name="pdfstudio_several_lines_8ff9" formatted="false">Nhiều dòng</string>
     <string name="pdfstudio_shared_document_7a4a" formatted="false">Tài liệu được chia sẻ</string>
     <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">Đang chia sẻ, không có ai khác ở đây</string>
     <string name="pdfstudio_show_all_n_languages_452e" formatted="false">Hiện tất cả {n} ngôn ngữ</string>
@@ -181,6 +209,7 @@
     <string name="pdfstudio_sign_digitally_5a4c" formatted="false">Ký số</string>
     <string name="pdfstudio_sign_digitally_3210" formatted="false">Ký số…</string>
     <string name="pdfstudio_signature_f1a7" formatted="false">Chữ ký</string>
+    <string name="pdfstudio_signature_field_fea9" formatted="false">Trường chữ ký</string>
     <string name="pdfstudio_signature_information_f326" formatted="false">Thông tin chữ ký</string>
     <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">Chữ ký không hợp lệ</string>
     <string name="pdfstudio_signatures_d348" formatted="false">Chữ ký</string>
@@ -192,21 +221,25 @@
     <string name="pdfstudio_squiggly_9c52" formatted="false">Gạch lượn sóng</string>
     <string name="pdfstudio_stamp_2910" formatted="false">Con dấu</string>
     <string name="pdfstudio_start_e4bb" formatted="false">Bắt đầu</string>
+    <string name="pdfstudio_start_a_new_group_d5fc" formatted="false">Bắt đầu nhóm mới</string>
     <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">Đầu vùng chọn</string>
     <string name="pdfstudio_status_920e" formatted="false">Trạng thái</string>
     <string name="pdfstudio_strike_92c8" formatted="false">Gạch ngang</string>
     <string name="pdfstudio_strikeout_92e4" formatted="false">Gạch ngang</string>
     <string name="pdfstudio_swap_before_and_after_a813" formatted="false">Hoán đổi trước và sau</string>
     <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">Chạm vào Lưu để giữ bản đã che đen.</string>
+    <string name="pdfstudio_tap_a_field_to_select_it_then_drag_it_to_88a2" formatted="false">Chạm vào trường để chọn. Sau đó kéo trường để di chuyển, hoặc kéo góc để đổi kích thước.</string>
     <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">Chạm vào một đoạn để sửa văn bản.</string>
     <string name="pdfstudio_tap_points_e87f" formatted="false">Chạm vào các điểm</string>
     <string name="pdfstudio_text_7198" formatted="false">Văn bản</string>
+    <string name="pdfstudio_text_field_4610" formatted="false">Trường văn bản</string>
     <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">Hiện chưa thể chỉnh sửa văn bản thuộc hệ chữ viết này.</string>
     <string name="pdfstudio_text_of_the_line_d838" formatted="false">Văn bản của dòng</string>
     <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">Văn bản của đoạn</string>
     <string name="pdfstudio_text_on_the_page_4da6" formatted="false">Văn bản trên trang</string>
     <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">Đã nhận dạng văn bản trên 1 trang. Giờ đây bạn có thể tìm kiếm văn bản đó.</string>
     <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">Đã nhận dạng văn bản trên {n} trang. Giờ đây bạn có thể tìm kiếm văn bản đó.</string>
+    <string name="pdfstudio_text_size_d687" formatted="false">Cỡ chữ</string>
     <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">Không thể đọc tệp đó.</string>
     <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">Mật khẩu đó không đúng.</string>
     <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">PDF bạn đang so sánh được bảo vệ bằng mật khẩu.</string>
@@ -225,6 +258,8 @@
     <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">Tài liệu đã bị thay đổi sau khi ký theo cách mà chữ ký không cho phép</string>
     <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">Không thể áp dụng các dấu che đen.</string>
     <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">Đã áp dụng các dấu che đen.</string>
+    <string name="pdfstudio_the_next_button_joins_the_group_name_f550" formatted="false">Nút tiếp theo sẽ thuộc nhóm “{name}”.</string>
+    <string name="pdfstudio_the_next_button_starts_a_new_group_2e51" formatted="false">Nút tiếp theo sẽ bắt đầu một nhóm mới.</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">Chủ sở hữu PDF này không cho phép thay đổi. Nhập mật khẩu chủ sở hữu để chỉnh sửa.</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">Chủ sở hữu PDF này không cho phép thay đổi. Cần có mật khẩu chủ sở hữu.</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">Chủ sở hữu PDF này không cho phép thay đổi này. Hãy dùng mật khẩu chủ sở hữu.</string>
@@ -249,9 +284,12 @@
     <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">Tài liệu này đã có chữ ký số và đã bị thay đổi theo cách làm hỏng chữ ký đó.</string>
     <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">Tài liệu này không có chữ ký số.</string>
     <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">Tài liệu này bị hỏng.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_0967" formatted="false">Tài liệu này đã được ký số. Thay đổi biểu mẫu sẽ làm chữ ký mất hiệu lực. Bạn có muốn tiếp tục không?</string>
     <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">Tài liệu này đã được ký số. Thay đổi văn bản sẽ làm chữ ký mất hiệu lực.</string>
     <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">Tài liệu này đã được ký số. Bản đã che đen không có chữ ký hợp lệ.</string>
     <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">Tài liệu này không còn được chia sẻ. Nội dung trên màn hình của bạn vẫn còn cho đến khi bạn đóng.</string>
+    <string name="pdfstudio_this_field_can_t_be_changed_4790" formatted="false">Không thể thay đổi trường này.</string>
+    <string name="pdfstudio_this_field_is_signed_so_it_can_t_be_chan_fb13" formatted="false">Trường này đã được ký nên không thể thay đổi.</string>
     <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">Tệp này không phải là PDF hoặc hình ảnh được hỗ trợ.</string>
     <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">Liên kết này không cho biết tài liệu nằm trên máy chủ nào.</string>
     <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">Liên kết này mở một tài liệu từ {origin}.</string>
@@ -266,9 +304,11 @@
     <string name="pdfstudio_underline_02f8" formatted="false">Gạch chân</string>
     <string name="pdfstudio_undo_a828" formatted="false">Hoàn tác</string>
     <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">Phản hồi không mong đợi từ máy chủ.</string>
+    <string name="pdfstudio_used_in_exported_form_data_each_field_ne_5542" formatted="false">Được dùng trong dữ liệu biểu mẫu đã xuất. Mỗi trường cần có tên riêng.</string>
     <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">Hợp lệ và đáng tin cậy</string>
     <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">Hợp lệ, nhưng chứng chỉ của người ký không đáng tin cậy</string>
     <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">Hợp lệ; tài liệu đã được thay đổi sau chữ ký này</string>
+    <string name="pdfstudio_value_of_this_button_72e7" formatted="false">Giá trị của nút này</string>
     <string name="pdfstudio_white_3495" formatted="false">Trắng</string>
     <string name="pdfstudio_xmp_metadata_bba4" formatted="false">siêu dữ liệu XMP</string>
     <string name="pdfstudio_yellow_19dd" formatted="false">Vàng</string>

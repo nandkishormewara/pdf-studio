@@ -41,6 +41,8 @@ data class ViewerConfig(
     val compareEnabled: Boolean = true,
     /** With `readOnly = false`: an Edit text tool that changes the text already on the page. */
     val textEditingEnabled: Boolean = true,
+    /** With `readOnly = false`: a Build a form tool that adds form fields and changes the ones in the file. */
+    val formBuildingEnabled: Boolean = true,
     /** Password for a protected PDF. Without it (or if it is wrong) the viewer asks. */
     val password: String? = null,
     /** Language of the viewer's own texts as a BCP 47 tag, for example "de" or "pt-BR". null follows the app, which follows the device. */

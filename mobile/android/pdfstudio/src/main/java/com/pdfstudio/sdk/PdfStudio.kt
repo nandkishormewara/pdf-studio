@@ -283,6 +283,47 @@ object PdfStudio {
     fun fillForm(source: File, values: Map<String, String>, output: File, flatten: Boolean = false, password: String = ""): Int =
         com.pdfstudio.sdk.pdf.FormFields.fill(source, values, output, flatten, password)
 
+    /** Every box of the PDF's form fields, page by page, with its settings. The field functions below take one of these. */
+    fun readFormBoxes(file: File, password: String = ""): List<FormFieldBox> = Documents.load(file, password).use { com.pdfstudio.sdk.pdf.FormEditor(it).boxes() }
+
+    /**
+     * Writes a copy of `source` with a new form field and returns its box. Any change of the form's fields makes the
+     * document's signatures invalid.
+     *
+     * @throws FormBuilderException when the field can't be added like this, for example a dropdown without options.
+     */
+    fun addFormField(source: File, output: File, field: NewFormField, password: String = ""): FormFieldBox =
+        editForm(source, output, password) { it.add(field) }!!
+
+    /**
+     * Writes a copy of `source` with the field of [box], one of those [readFormBoxes] found in it, changed. A name, a
+     * label, options and switches belong to the whole field; the place, the border and a radio button's value to the box.
+     * What is filled in stays, except for a choice that is no longer among the options.
+     *
+     * @throws FormBuilderException when the change isn't possible, for example because the name is taken.
+     */
+    fun changeFormField(source: File, output: File, box: FormFieldBox, change: FormFieldChange, password: String = ""): FormFieldBox =
+        editForm(source, output, password, box) { it.change(box.id, change); box.id }!!
+
+    /** Writes a copy of `source` with an empty copy of the field of [box] at [rect]. A radio button's copy joins its group. */
+    fun copyFormField(source: File, output: File, box: FormFieldBox, rect: Box, page: Int = box.page, password: String = ""): FormFieldBox =
+        editForm(source, output, password, box) { it.copy(box.id, page, rect) }!!
+
+    /** Writes a copy of `source` without [box]. A field whose last box is removed is gone from the form. */
+    fun removeFormField(source: File, output: File, box: FormFieldBox, password: String = "") {
+        editForm(source, output, password, box) { it.remove(box.id); null }
+    }
+
+    private fun editForm(source: File, output: File, password: String, box: FormFieldBox? = null, edit: (com.pdfstudio.sdk.pdf.FormEditor) -> String?): FormFieldBox? =
+        Documents.load(source, password).use { doc ->
+            Documents.require(doc, PdfPermission.MODIFY)
+            val editor = com.pdfstudio.sdk.pdf.FormEditor(doc)
+            if (box != null && editor.boxes().none { it.id == box.id && it.name == box.name && it.type == box.type }) throw FormBuilderException(FormBuilderException.Reason.CHANGED)
+            val id = edit(editor)
+            Documents.save(doc, output)
+            id?.let { made -> editor.boxes().first { it.id == made } }
+        }
+
     /**
      * The lines of text on [page] (0-based) that [replaceText] can change, in the order the file draws them. Empty for a scan:
      * its text is part of the picture.

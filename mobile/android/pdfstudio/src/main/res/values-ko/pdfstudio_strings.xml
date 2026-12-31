@@ -9,14 +9,19 @@
     <string name="pdfstudio_1_point_863f" formatted="false">점 1개</string>
     <string name="pdfstudio_2_to_200_7847" formatted="false">2~200</string>
     <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">변경 내용을 공유할 수 없어 실행 취소했습니다: {msg}</string>
+    <string name="pdfstudio_a_field_needs_a_name_dots_divide_a_name_5366" formatted="false">필드에는 이름이 필요합니다. 마침표는 이름을 그룹으로 나누므로 양쪽에 텍스트가 있어야 합니다.</string>
     <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">한 줄에는 줄 바꿈을 넣을 수 없습니다.</string>
     <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">암호로 보호된 PDF는 서명할 수 없습니다.</string>
+    <string name="pdfstudio_a_radio_button_needs_a_value_d023" formatted="false">라디오 단추에는 값이 필요합니다.</string>
     <string name="pdfstudio_accepted_a00f" formatted="false">수락됨</string>
     <string name="pdfstudio_add_9fd7" formatted="false">추가</string>
+    <string name="pdfstudio_add_to_the_middle_of_the_page_805b" formatted="false">페이지 가운데에 추가</string>
     <string name="pdfstudio_added_6b02" formatted="false">추가됨</string>
     <string name="pdfstudio_after_7b68" formatted="false">변경 후</string>
     <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">나간 후에도 문서는 내 사본으로 여기에 열려 있습니다.</string>
     <string name="pdfstudio_after_text_4fde" formatted="false">변경 후: {text}</string>
+    <string name="pdfstudio_another_button_of_this_group_already_has_4d2d" formatted="false">이 그룹의 다른 단추가 이미 이 값을 사용하고 있습니다.</string>
+    <string name="pdfstudio_another_field_or_group_already_has_this_887d" formatted="false">다른 필드 또는 그룹이 이미 이 이름을 사용하고 있습니다.</string>
     <string name="pdfstudio_apply_31e3" formatted="false">적용</string>
     <string name="pdfstudio_apply_1_redaction_8177" formatted="false">가리기 1개를 적용하시겠습니까?</string>
     <string name="pdfstudio_apply_1_redaction_c131" formatted="false">가리기 1개 적용…</string>
@@ -32,9 +37,11 @@
     <string name="pdfstudio_blank_page_after_0a57" formatted="false">뒤에 빈 페이지</string>
     <string name="pdfstudio_blue_ec7d" formatted="false">파랑</string>
     <string name="pdfstudio_bold_94fe" formatted="false">굵게</string>
+    <string name="pdfstudio_border_3b4b" formatted="false">테두리</string>
     <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">두 페이지를 겹쳐서 표시</string>
     <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">{n}페이지 오른쪽 아래</string>
     <string name="pdfstudio_box_512f" formatted="false">사각형</string>
+    <string name="pdfstudio_build_a_form_0cad" formatted="false">양식 만들기</string>
     <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">{uri}을(를) 열 수 없습니다</string>
     <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">PDF Studio 서버({server})에 연결할 수 없습니다. 서버가 실행 중인지 확인하세요.</string>
     <string name="pdfstudio_cancel_1976" formatted="false">취소</string>
@@ -42,6 +49,7 @@
     <string name="pdfstudio_changed_2a61" formatted="false">변경됨</string>
     <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">문서를 공유하는 동안에는 페이지 변경, 텍스트 편집, 텍스트 인식, 가리기 적용을 사용할 수 없습니다.</string>
     <string name="pdfstudio_check_signatures_262a" formatted="false">서명 확인…</string>
+    <string name="pdfstudio_checkbox_d103" formatted="false">확인란</string>
     <string name="pdfstudio_checking_signatures_8a8b" formatted="false">서명 확인 중…</string>
     <string name="pdfstudio_close_7d9e" formatted="false">닫기</string>
     <string name="pdfstudio_colour_3a9d" formatted="false">색</string>
@@ -60,26 +68,34 @@
     <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">이 문서를 불러올 수 없습니다</string>
     <string name="pdfstudio_decimals_7467" formatted="false">소수 자릿수</string>
     <string name="pdfstudio_delete_e2d0" formatted="false">삭제</string>
+    <string name="pdfstudio_delete_field_0a73" formatted="false">필드 삭제</string>
     <string name="pdfstudio_delete_line_5f19" formatted="false">줄 삭제</string>
     <string name="pdfstudio_delete_paragraph_14d3" formatted="false">단락 삭제</string>
+    <string name="pdfstudio_description_526e" formatted="false">설명</string>
     <string name="pdfstudio_distance_b7bd" formatted="false">거리</string>
     <string name="pdfstudio_document_d6bd" formatted="false">문서</string>
     <string name="pdfstudio_document_languages_e941" formatted="false">문서 언어</string>
     <string name="pdfstudio_done_11a6" formatted="false">완료</string>
+    <string name="pdfstudio_drag_on_the_page_to_add_a_field_or_tap_f_d2d1" formatted="false">페이지에서 드래그하여 필드를 추가하거나, 탭하여 기본 크기로 추가하세요.</string>
     <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">제거할 내용 위로 드래그하세요.</string>
     <string name="pdfstudio_drag_to_measure_001c" formatted="false">드래그하여 측정</string>
     <string name="pdfstudio_drawing_39de" formatted="false">자유 그리기</string>
+    <string name="pdfstudio_dropdown_2c84" formatted="false">드롭다운</string>
+    <string name="pdfstudio_duplicate_02cd" formatted="false">복제</string>
     <string name="pdfstudio_edit_464c" formatted="false">편집</string>
     <string name="pdfstudio_edit_line_text_3234" formatted="false">줄 편집: {text}</string>
     <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">단락 편집: {text}</string>
     <string name="pdfstudio_edit_text_7967" formatted="false">텍스트 편집</string>
     <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">선택 영역의 끝</string>
+    <string name="pdfstudio_enter_at_least_one_option_047e" formatted="false">옵션을 하나 이상 입력하세요.</string>
     <string name="pdfstudio_error_54a0" formatted="false">오류</string>
     <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">모든 페이지에 이미 텍스트가 있습니다.</string>
     <string name="pdfstudio_extract_pages_0247" formatted="false">페이지 추출</string>
     <string name="pdfstudio_extract_fc08" formatted="false">추출…</string>
     <string name="pdfstudio_field_f45f" formatted="false">필드</string>
     <string name="pdfstudio_field_name_f05c" formatted="false">필드 \"{name}\"</string>
+    <string name="pdfstudio_field_settings_2490" formatted="false">필드 설정</string>
+    <string name="pdfstudio_fits_the_box_f456" formatted="false">상자에 맞춤</string>
     <string name="pdfstudio_font_64d0" formatted="false">글꼴</string>
     <string name="pdfstudio_font_name_5e26" formatted="false">글꼴: {name}</string>
     <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">예: 1-3, 5. 이 문서는 {n}페이지입니다.</string>
@@ -88,6 +104,7 @@
     <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">주석 가져오는 중…</string>
     <string name="pdfstudio_go_to_a8aa" formatted="false">이동</string>
     <string name="pdfstudio_green_d486" formatted="false">초록</string>
+    <string name="pdfstudio_group_name_762e" formatted="false">그룹 이름</string>
     <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">정리한 숨겨진 정보: {cleaned}.</string>
     <string name="pdfstudio_highlight_07cc" formatted="false">강조 표시</string>
     <string name="pdfstudio_highlighter_3144" formatted="false">형광펜</string>
@@ -102,10 +119,12 @@
     <string name="pdfstudio_later_changes_2355" formatted="false">이후 변경 내용</string>
     <string name="pdfstudio_leave_fc6e" formatted="false">나가기</string>
     <string name="pdfstudio_line_d785" formatted="false">선</string>
+    <string name="pdfstudio_list_6f20" formatted="false">목록</string>
     <string name="pdfstudio_loading_document_d71a" formatted="false">문서 불러오는 중…</string>
     <string name="pdfstudio_location_15b6" formatted="false">위치</string>
     <string name="pdfstudio_location_optional_9dc1" formatted="false">위치(선택 사항)</string>
     <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">문서 잠그기: 양식 작성만 허용</string>
+    <string name="pdfstudio_longest_text_characters_0b1c" formatted="false">최대 텍스트 길이(문자)</string>
     <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">가리기 표시는 문서 공유가 끝난 후 적용할 수 있습니다.</string>
     <string name="pdfstudio_move_down_40bb" formatted="false">아래로 이동</string>
     <string name="pdfstudio_move_up_c66f" formatted="false">위로 이동</string>
@@ -116,16 +135,20 @@
     <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">PDF Studio 서버가 설정되지 않았습니다.</string>
     <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">텍스트에 변경 내용 없음</string>
     <string name="pdfstudio_no_comment_f23d" formatted="false">댓글 없음</string>
+    <string name="pdfstudio_no_limit_f7fc" formatted="false">제한 없음</string>
     <string name="pdfstudio_none_dc93" formatted="false">없음</string>
     <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">PDF Studio 서버가 아닙니다: {server}</string>
     <string name="pdfstudio_note_d8da" formatted="false">스티커 메모</string>
     <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">가리기 표시를 적용하기 전에는 아무것도 제거되지 않습니다.</string>
     <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Office 문서는 변환이 필요합니다. ViewerConfig.conversionServer(PDF Studio 서버)를 구성하세요.</string>
     <string name="pdfstudio_on_the_page_af10" formatted="false">페이지상 길이</string>
+    <string name="pdfstudio_only_one_button_of_a_group_can_be_chosen_34ac" formatted="false">그룹에서 단추를 하나만 선택할 수 있습니다.</string>
     <string name="pdfstudio_only_this_line_29cf" formatted="false">이 줄만</string>
     <string name="pdfstudio_open_ed07" formatted="false">열기</string>
     <string name="pdfstudio_open_a_shared_document_0626" formatted="false">공유 문서 열기</string>
+    <string name="pdfstudio_option_n_51dc" formatted="false">옵션 {n}</string>
     <string name="pdfstudio_options_d0db" formatted="false">옵션</string>
+    <string name="pdfstudio_options_one_per_line_2f28" formatted="false">옵션, 한 줄에 하나씩</string>
     <string name="pdfstudio_other_content_0f8d" formatted="false">기타 내용</string>
     <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">이 문서를 연 다른 사람에게 내 이름과 현재 보고 있는 페이지가 표시됩니다.</string>
     <string name="pdfstudio_outline_eabb" formatted="false">개요</string>
@@ -143,6 +166,9 @@
     <string name="pdfstudio_previous_page_1208" formatted="false">이전 페이지</string>
     <string name="pdfstudio_previous_result_965b" formatted="false">이전 결과</string>
     <string name="pdfstudio_purple_7d46" formatted="false">보라</string>
+    <string name="pdfstudio_radio_button_26e2" formatted="false">라디오 단추</string>
+    <string name="pdfstudio_read_aloud_by_screen_readers_9f02" formatted="false">화면 읽기 프로그램이 소리 내어 읽습니다.</string>
+    <string name="pdfstudio_read_only_8ac7" formatted="false">읽기 전용</string>
     <string name="pdfstudio_read_scanned_pages_b209" formatted="false">스캔한 페이지 읽기</string>
     <string name="pdfstudio_read_scans_9efc" formatted="false">스캔 읽기…</string>
     <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">스캔한 페이지 읽는 중…</string>
@@ -158,6 +184,7 @@
     <string name="pdfstudio_redaction_mark_448f" formatted="false">가리기 표시</string>
     <string name="pdfstudio_rejected_aea4" formatted="false">거부됨</string>
     <string name="pdfstudio_removed_4118" formatted="false">제거됨</string>
+    <string name="pdfstudio_required_4850" formatted="false">필수</string>
     <string name="pdfstudio_retry_9420" formatted="false">다시 시도</string>
     <string name="pdfstudio_rotate_c361" formatted="false">회전</string>
     <string name="pdfstudio_save_1509" formatted="false">저장</string>
@@ -174,6 +201,7 @@
     <string name="pdfstudio_select_2a78" formatted="false">선택</string>
     <string name="pdfstudio_server_error_status_d871" formatted="false">서버 오류 {status}</string>
     <string name="pdfstudio_set_b6f6" formatted="false">설정</string>
+    <string name="pdfstudio_several_lines_8ff9" formatted="false">여러 줄</string>
     <string name="pdfstudio_shared_document_7a4a" formatted="false">공유 문서</string>
     <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">공유됨, 다른 사람 없음</string>
     <string name="pdfstudio_show_all_n_languages_452e" formatted="false">언어 {n}개 모두 표시</string>
@@ -181,6 +209,7 @@
     <string name="pdfstudio_sign_digitally_5a4c" formatted="false">디지털 서명</string>
     <string name="pdfstudio_sign_digitally_3210" formatted="false">디지털 서명…</string>
     <string name="pdfstudio_signature_f1a7" formatted="false">서명</string>
+    <string name="pdfstudio_signature_field_fea9" formatted="false">서명 필드</string>
     <string name="pdfstudio_signature_information_f326" formatted="false">서명 정보</string>
     <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">서명이 유효하지 않음</string>
     <string name="pdfstudio_signatures_d348" formatted="false">서명</string>
@@ -192,21 +221,25 @@
     <string name="pdfstudio_squiggly_9c52" formatted="false">물결 밑줄</string>
     <string name="pdfstudio_stamp_2910" formatted="false">스탬프</string>
     <string name="pdfstudio_start_e4bb" formatted="false">시작</string>
+    <string name="pdfstudio_start_a_new_group_d5fc" formatted="false">새 그룹 시작</string>
     <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">선택 영역의 시작</string>
     <string name="pdfstudio_status_920e" formatted="false">상태</string>
     <string name="pdfstudio_strike_92c8" formatted="false">취소선</string>
     <string name="pdfstudio_strikeout_92e4" formatted="false">취소선</string>
     <string name="pdfstudio_swap_before_and_after_a813" formatted="false">변경 전과 변경 후 바꾸기</string>
     <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">가리기가 적용된 사본을 보관하려면 저장을 탭하세요.</string>
+    <string name="pdfstudio_tap_a_field_to_select_it_then_drag_it_to_88a2" formatted="false">필드를 탭하여 선택하세요. 그런 다음 드래그하여 이동하거나 모서리를 드래그하여 크기를 변경할 수 있습니다.</string>
     <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">단락을 탭하여 텍스트를 변경하세요.</string>
     <string name="pdfstudio_tap_points_e87f" formatted="false">점을 탭하세요</string>
     <string name="pdfstudio_text_7198" formatted="false">텍스트</string>
+    <string name="pdfstudio_text_field_4610" formatted="false">텍스트 필드</string>
     <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">이 문자 체계의 텍스트는 아직 편집할 수 없습니다.</string>
     <string name="pdfstudio_text_of_the_line_d838" formatted="false">줄의 텍스트</string>
     <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">단락의 텍스트</string>
     <string name="pdfstudio_text_on_the_page_4da6" formatted="false">페이지에 표시할 텍스트</string>
     <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">1개 페이지에서 텍스트를 인식했습니다. 이제 검색할 수 있습니다.</string>
     <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">{n}개 페이지에서 텍스트를 인식했습니다. 이제 검색할 수 있습니다.</string>
+    <string name="pdfstudio_text_size_d687" formatted="false">텍스트 크기</string>
     <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">파일을 읽을 수 없습니다.</string>
     <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">암호가 올바르지 않습니다.</string>
     <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">비교할 PDF가 암호로 보호되어 있습니다.</string>
@@ -225,6 +258,8 @@
     <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">서명 후 서명이 허용하지 않는 방식으로 문서가 변경되었습니다</string>
     <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">가리기 표시를 적용할 수 없습니다.</string>
     <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">가리기 표시를 적용했습니다.</string>
+    <string name="pdfstudio_the_next_button_joins_the_group_name_f550" formatted="false">다음 단추는 \"{name}\" 그룹에 추가됩니다.</string>
+    <string name="pdfstudio_the_next_button_starts_a_new_group_2e51" formatted="false">다음 단추부터 새 그룹이 시작됩니다.</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">이 PDF의 소유자가 변경을 허용하지 않습니다. 편집하려면 소유자 암호를 입력하세요.</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">이 PDF의 소유자가 변경을 허용하지 않습니다. 소유자 암호가 필요합니다.</string>
     <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">이 PDF의 소유자가 이 변경을 허용하지 않습니다. 소유자 암호를 사용하세요.</string>
@@ -249,9 +284,12 @@
     <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">이 문서에는 이미 디지털 서명이 있으며 서명을 손상시키는 방식으로 변경되었습니다.</string>
     <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">이 문서에는 디지털 서명이 없습니다.</string>
     <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">이 문서는 손상되었습니다.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_0967" formatted="false">이 문서는 디지털 서명되었습니다. 양식을 변경하면 서명이 무효화됩니다. 계속하시겠습니까?</string>
     <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">이 문서는 디지털 서명되었습니다. 텍스트를 변경하면 서명이 무효화됩니다.</string>
     <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">이 문서는 디지털 서명되었습니다. 가리기가 적용된 사본에는 유효한 서명이 없습니다.</string>
     <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">이 문서는 더 이상 공유되지 않습니다. 화면에 있는 내용은 닫을 때까지 유지됩니다.</string>
+    <string name="pdfstudio_this_field_can_t_be_changed_4790" formatted="false">이 필드는 변경할 수 없습니다.</string>
+    <string name="pdfstudio_this_field_is_signed_so_it_can_t_be_chan_fb13" formatted="false">이 필드는 서명되어 변경할 수 없습니다.</string>
     <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">이 파일은 PDF나 지원되는 이미지가 아닙니다.</string>
     <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">이 링크에는 문서가 있는 서버 정보가 없습니다.</string>
     <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">이 링크는 {origin}의 문서를 엽니다.</string>
@@ -266,9 +304,11 @@
     <string name="pdfstudio_underline_02f8" formatted="false">밑줄</string>
     <string name="pdfstudio_undo_a828" formatted="false">실행 취소</string>
     <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">서버에서 예기치 않은 응답을 보냈습니다.</string>
+    <string name="pdfstudio_used_in_exported_form_data_each_field_ne_5542" formatted="false">내보낸 양식 데이터에 사용됩니다. 필드마다 고유한 이름이 필요합니다.</string>
     <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">유효하며 신뢰할 수 있음</string>
     <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">유효하지만 서명자의 인증서를 신뢰할 수 없음</string>
     <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">유효함. 이 서명 후 문서가 변경됨</string>
+    <string name="pdfstudio_value_of_this_button_72e7" formatted="false">이 단추의 값</string>
     <string name="pdfstudio_white_3495" formatted="false">흰색</string>
     <string name="pdfstudio_xmp_metadata_bba4" formatted="false">XMP 메타데이터</string>
     <string name="pdfstudio_yellow_19dd" formatted="false">노랑</string>

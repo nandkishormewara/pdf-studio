@@ -389,10 +389,14 @@ It has the same 23 languages as the web app and uses the app's language, as far 
 - In apps that allow editing, the tool bar offers highlight, underline, strikeout (select text first), text, note, pen,
   rectangle, ellipse, line, arrow, stamp, signature and redaction marks, with colour, undo and redo. Tap an annotation
   with *Select* to move it, comment on it, set its review status or delete it.
-- **Edit text** (the last tool): every paragraph, and every line that stands alone, gets a blue outline. Tap one, correct it and tap
+- **Edit text**: every paragraph, and every line that stands alone, gets a blue outline. Tap one, correct it and tap
   **Save text**. You can also set its size, colour and font, delete it, or change **Only this line**. The words wrap as in
   [the web app](#correcting-the-text-of-a-pdf). Arabic, Urdu and Hebrew text
   is edited the same way.
+- **Build a form** (after *Edit text*): pick a kind of field, then drag on the page to draw it, or tap for the usual size. Tap a field to select
+  it. Drag it to move it, or drag the dot at its corner to change its size. The bar above the tools has **Field settings**,
+  **Duplicate** and **Delete field**, and for radio buttons **Start a new group**. Tap the chosen kind again to scroll the
+  page and select fields without drawing. The rest works as in [the web app](#building-a-form).
 - Distance, perimeter and area can be measured, with a scale setting and calibration.
 - **Outline…** (share menu, when the document has one): tap an entry to jump to it.
 - **Compare with another PDF…** (share menu): lists the changed text and marks it in both, or lays the pages on top of each other.
@@ -425,6 +429,10 @@ language, unless the app sets another.
   **Save text**. You can also set its size, colour and font, delete it, or change **Only this line**. The words wrap as in
   [the web app](#correcting-the-text-of-a-pdf). Arabic, Urdu and Hebrew text
   is edited the same way.
+- **Build a form**: pick a kind of field, then drag on the page to draw it, or tap for the usual size. Tap a field to select
+  it. Drag it to move it, or drag the dot at its corner to change its size. The bar above the tools has **Field settings**,
+  **Duplicate** and **Delete field**, and for radio buttons **Start a new group**. Tap the chosen kind again to scroll the
+  page and select fields without drawing. The rest works as in [the web app](#building-a-form).
 - **Redact**: drag over what has to go. Nothing is removed yet, and **Undo** takes a mark back. When the app uses a PDF Studio
   server, tap **Apply … redactions**, read the summary and confirm. The document is sent to the server and comes back
   without the marked content, as [described for the web](#redaction-permanently-removing-content). You then work on the

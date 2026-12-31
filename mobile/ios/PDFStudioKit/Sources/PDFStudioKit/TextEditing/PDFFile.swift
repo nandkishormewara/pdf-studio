@@ -77,6 +77,12 @@ final class PDFFile {
         return .raw("\(next - 1) 0 R")
     }
 
+    /// The document catalog.
+    var root: Int? { source.trailer["/Root"]?.reference }
+
+    /// A reference to an object of this file.
+    func reference(_ n: Int) -> PDFNode { .raw("\(n) \(source.generation(n)) R") }
+
     func set(_ n: Int, _ node: PDFNode) { changed[n] = Object(node: node, stream: object(n)?.stream) }
 
     /// The decoded data of a stream.
