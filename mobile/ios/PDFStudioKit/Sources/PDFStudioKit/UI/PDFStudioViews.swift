@@ -88,6 +88,7 @@ final class EditorController: ObservableObject {
     @Published var hasTextSelection = false
     @Published var measureDraft: MeasureDraft?
     @Published var hasEditableText = true
+    let formBuilder = FormBuilder()
 }
 
 struct StudioCanvas: UIViewRepresentable {
@@ -101,10 +102,12 @@ struct StudioCanvas: UIViewRepresentable {
     var requestText: (String, String, @escaping (String?) -> Void) -> Void
     var onToolFinished: () -> Void
     var onEditText: (Int, EditableBlock, EditableLine) -> Void
+    var onFieldSettings: (FormFieldBox) -> Void
 
     func makeUIView(context: Context) -> StudioPDFView {
         let v = StudioPDFView()
         controller.view = v
+        v.formBuilder = controller.formBuilder
         v.setDocument(document)
         v.onSelectionChanged = { [weak controller] has in controller?.hasTextSelection = has }
         v.onMeasureDraftChanged = { [weak controller] d in controller?.measureDraft = d }
@@ -130,6 +133,7 @@ struct StudioCanvas: UIViewRepresentable {
         v.requestText = requestText
         v.onToolFinished = onToolFinished
         v.onEditText = onEditText
+        v.onFieldSettings = onFieldSettings
     }
 }
 
@@ -194,6 +198,8 @@ struct EditorContent: View {
     @State private var askOwner = false
     @State private var textEdit: TextEdit?
     @State private var signedEdit: TextEdit?
+    @State private var fieldSettings: FormFieldBox?
+    @State private var signedForm: SignedFormChange?
     @State private var showPeople = false
 
     /// Everyone has the same file open, so the file itself can't change while it is shared.
@@ -209,7 +215,7 @@ struct EditorContent: View {
 
     // The view is in parts because Swift compilers up to Xcode 26 give up on one long body.
     var body: some View {
-        withDialogs(withSheets(withSharing(content.pdfPasswordPrompt(document, askOwner: $askOwner).toolbar { toolbar }))).viewerLanguage()
+        withForms(withDialogs(withSheets(withSharing(content.pdfPasswordPrompt(document, askOwner: $askOwner).toolbar { toolbar })))).viewerLanguage()
     }
 
     private var content: some View {
@@ -228,7 +234,7 @@ struct EditorContent: View {
             StudioCanvas(document: document, tool: tool, style: style, author: author, signature: signature,
                          measureScale: measureScale, controller: controller, requestText: { title, initial, done in
                              textPrompt = TextPrompt(title: title, text: initial, done: done)
-                         }, onToolFinished: { tool = .select }, onEditText: editText)
+                         }, onToolFinished: { tool = .select }, onEditText: editText, onFieldSettings: showFieldSettings)
                 .ignoresSafeArea(edges: .bottom)
             if tool.isTextMarkup {
                 hintPill(controller.hasTextSelection ? nil : tr("Select text, then tap {tool}", ["tool": tool.title])) {
@@ -240,6 +246,7 @@ struct EditorContent: View {
             if tool == .editText, busy == nil, notice == nil {
                 notePill(controller.hasEditableText ? tr("Tap a paragraph or line to change its text.") : tr("There is no text to edit on this page. The text of a scan is part of the picture."))
             }
+            if tool == .buildForm, busy == nil, notice == nil { FormGroupHint(builder: controller.formBuilder) }
             if redacting { redactionHint }
             if let busy {
                 ProgressView(busy).padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.top, 80)
@@ -284,6 +291,7 @@ struct EditorContent: View {
     @ViewBuilder private var bottomBar: some View {
         if document.canAnnotate {
             if let id = document.selectedID, let a = document.annotation(id: id) { selectionBar(a) }
+            if tool == .buildForm { FormFieldBar(builder: controller.formBuilder, showSettings: showFieldSettings) }
             toolPalette
         } else if document.permissions.annotate {
             Text(document.sharing?.role == nil ? tr("Getting the marks…") : tr("You can look at this shared document. Changing it needs an editing link."))
@@ -305,7 +313,7 @@ struct EditorContent: View {
                 document.sharing?.refused = nil
             }
             if now.isActive {
-                if tool == .editText || now.isViewOnly, tool != .select { tool = .select }
+                if tool == .editText || tool == .buildForm || now.isViewOnly, tool != .select { tool = .select }
             } else {
                 showPeople = false
                 if now.status == .full { failure = tr("Too many people have this document open. Try again later.") } else {
@@ -343,6 +351,21 @@ struct EditorContent: View {
             if let server { SignSheet(server: server, document: document, page: at.id, author: author, handwritten: signature.flatMap(PDFStudioServer.png)) { sign($0) } }
         }
         .sheet(isPresented: $showSignatures) { if let server { SignaturesSheet(server: server, document: document) } }
+    }
+
+    private func withForms(_ view: some View) -> some View {
+        view
+        .sheet(item: $fieldSettings) { FormFieldSheet(builder: controller.formBuilder, field: $0) }
+        .alert(tr("Change signed document?"), isPresented: Binding(get: { signedForm != nil }, set: { if !$0 { signedForm = nil } }), presenting: signedForm) { change in
+            Button(tr("Continue")) { change.goOn() }
+            Button(tr("Cancel"), role: .cancel) {}
+        } message: { _ in Text(tr("This document is digitally signed. Changing its form makes the signature invalid. Continue?")) }
+        .onReceive(controller.formBuilder.$problem.compactMap { $0 }) { failure = $0; controller.formBuilder.problem = nil }
+        .onAppear { controller.formBuilder.confirmSigned = { signedForm = SignedFormChange(goOn: $0) } }
+    }
+
+    private func showFieldSettings(_ f: FormFieldBox) {
+        controller.formBuilder.whenAgreed { fieldSettings = f }
     }
 
     private func withDialogs(_ view: some View) -> some View {
@@ -420,7 +443,7 @@ struct EditorContent: View {
                     Button(tr("Recognise text…"), systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify || isShared)
                     Button(tr("Sign digitally…"), systemImage: "signature") {
                         let view = controller.view?.pdfView
-                        signing = SigningPage(id: view?.currentPage.map(document.pdf.index(for:)) ?? 0)
+                        signing = SigningPage(id: view?.currentPage.flatMap(document.pdf.position) ?? 0)
                     }.disabled(busy != nil || document.isPasswordProtected || isShared)
                     Button(tr("Check signatures…"), systemImage: "checkmark.seal") { showSignatures = true }
                 }
@@ -452,7 +475,7 @@ struct EditorContent: View {
         VStack(spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
-                    ForEach(StudioTool.allCases.filter { $0 != .editText || !isShared }) { t in
+                    ForEach(StudioTool.allCases.filter { $0 != .editText && $0 != .buildForm || !isShared }) { t in
                         Button {
                             choose(t)
                         } label: {
@@ -467,37 +490,41 @@ struct EditorContent: View {
                 }
                 .padding(.horizontal, 12)
             }
-            ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 10) {
-                ForEach(Self.colors, id: \.self) { c in
-                    Circle().fill(Color(uiColor: UIColor(hex: c)))
-                        .frame(width: 24, height: 24)
-                        .overlay(Circle().strokeBorder(Color.primary.opacity(0.3))) // black on a dark screen
-                        .overlay(Circle().stroke(Color.primary, lineWidth: style.color == c ? 2 : 0).padding(-3))
-                        .onTapGesture { setColor(c) }
-                        .accessibilityLabel(Self.colorNames[c].map { tr($0) } ?? tr("Colour {name}", ["name": c]))
-                        .accessibilityAddTraits(style.color == c ? [.isButton, .isSelected] : .isButton)
-                }
-                Spacer(minLength: 12)
-                if tool == .stamp {
-                    Menu(style.stampText) { ForEach(Self.stamps, id: \.self) { s in Button(s) { style.stampText = s } } }
-                        .font(.footnote.bold())
-                }
-                if tool == .signature {
-                    Button(signature == nil ? tr("Create") : tr("Change")) { showSignaturePad = true }.font(.footnote)
-                }
-                if tool.isMeasurement || document.selectedID.flatMap(document.annotation(id:))?.measure != nil {
-                    Button { showScale = true } label: { Label { Text(measureScale.summary).leftToRight() } icon: { Image(systemName: "ruler") } }
-                        .font(.footnote).accessibilityLabel(tr("Measurement scale: {scale}", ["scale": measureScale.summary]))
-                }
-                if [.ink, .rect, .ellipse, .line, .arrow, .distance, .perimeter, .area].contains(tool) {
-                    Stepper(value: $style.strokeWidth, in: 0.5...12, step: 0.5) { Text("\(style.strokeWidth, specifier: "%.1f")").font(.footnote.monospacedDigit()).accessibilityLabel(tr("Line width")) }
-                        .fixedSize()
-                }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 4) } // room for the ring round the chosen colour
+            if tool == .buildForm { FormKindsBar(builder: controller.formBuilder) { controller.view?.addFieldInMiddle() } } else { styleBar }
         }
         .padding(.vertical, 8)
         .background(.bar)
+    }
+
+    private var styleBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 10) {
+            ForEach(Self.colors, id: \.self) { c in
+                Circle().fill(Color(uiColor: UIColor(hex: c)))
+                    .frame(width: 24, height: 24)
+                    .overlay(Circle().strokeBorder(Color.primary.opacity(0.3))) // black on a dark screen
+                    .overlay(Circle().stroke(Color.primary, lineWidth: style.color == c ? 2 : 0).padding(-3))
+                    .onTapGesture { setColor(c) }
+                    .accessibilityLabel(Self.colorNames[c].map { tr($0) } ?? tr("Colour {name}", ["name": c]))
+                    .accessibilityAddTraits(style.color == c ? [.isButton, .isSelected] : .isButton)
+            }
+            Spacer(minLength: 12)
+            if tool == .stamp {
+                Menu(style.stampText) { ForEach(Self.stamps, id: \.self) { s in Button(s) { style.stampText = s } } }
+                    .font(.footnote.bold())
+            }
+            if tool == .signature {
+                Button(signature == nil ? tr("Create") : tr("Change")) { showSignaturePad = true }.font(.footnote)
+            }
+            if tool.isMeasurement || document.selectedID.flatMap(document.annotation(id:))?.measure != nil {
+                Button { showScale = true } label: { Label { Text(measureScale.summary).leftToRight() } icon: { Image(systemName: "ruler") } }
+                    .font(.footnote).accessibilityLabel(tr("Measurement scale: {scale}", ["scale": measureScale.summary]))
+            }
+            if [.ink, .rect, .ellipse, .line, .arrow, .distance, .perimeter, .area].contains(tool) {
+                Stepper(value: $style.strokeWidth, in: 0.5...12, step: 0.5) { Text("\(style.strokeWidth, specifier: "%.1f")").font(.footnote.monospacedDigit()).accessibilityLabel(tr("Line width")) }
+                    .fixedSize()
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 4) } // room for the ring round the chosen colour
     }
 
     private func selectionBar(_ a: Annotation) -> some View {
@@ -616,7 +643,7 @@ struct EditorContent: View {
     }
 
     private func choose(_ t: StudioTool) {
-        if t == .editText, !document.permissions.modify { askOwner = true; return }
+        if t == .editText || t == .buildForm, !document.permissions.modify { askOwner = true; return }
         notice = nil
         tool = t
         document.selectedID = nil
@@ -731,6 +758,11 @@ struct TextPrompt {
     var done: (String?) -> Void
 }
 
+/// A change of the form that waits until it is agreed that the signature becomes invalid.
+struct SignedFormChange {
+    let goOn: () -> Void
+}
+
 struct Comparison: Identifiable {
     let id = UUID()
     let other: StudioDocument
@@ -779,7 +811,7 @@ struct SearchSheet: View {
                     dismiss()
                 } label: {
                     VStack(alignment: .leading) {
-                        Text(tr("Page {n}", ["n": (sel.pages.first.map { document.pdf.index(for: $0) } ?? 0) + 1])).font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Page {n}", ["n": (sel.pages.first.flatMap(document.pdf.position) ?? 0) + 1])).font(.caption).foregroundStyle(.secondary)
                         Text(context(sel)).lineLimit(2)
                     }
                 }

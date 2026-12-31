@@ -1,0 +1,7989 @@
+{
+ "about": "Changes to the form of a PDF and the fields they leave. Written by packages/react-viewer/test/form-builder-fixtures.test.ts, read by the iOS and Android tests. Only what is not as usual is listed for a field.",
+ "sources": {
+  "plain": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMCAwIDQwMCAzMDAgXQovUm90YXRlIDAKPj4KZW5kb2JqCgp4cmVmCjAgNAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTYgMDAwMDAgbiAKMDAwMDAwMDA3NiAwMDAwMCBuIAowMDAwMDAwMTI2IDAwMDAwIG4gCgp0cmFpbGVyCjw8Ci9TaXplIDQKL1Jvb3QgMiAwIFIKPj4KCnN0YXJ0eHJlZgoyMjcKJSVFT0Y=",
+  "turned 90": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMCAwIDQwMCAzMDAgXQovUm90YXRlIDkwCj4+CmVuZG9iagoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA0Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKMjI4CiUlRU9G",
+  "turned 180": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMCAwIDQwMCAzMDAgXQovUm90YXRlIDE4MAo+PgplbmRvYmoKCnhyZWYKMCA0CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKCnRyYWlsZXIKPDwKL1NpemUgNAovUm9vdCAyIDAgUgo+PgoKc3RhcnR4cmVmCjIyOQolJUVPRg==",
+  "turned 270": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMCAwIDQwMCAzMDAgXQovUm90YXRlIDI3MAo+PgplbmRvYmoKCnhyZWYKMCA0CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDc2IDAwMDAwIG4gCjAwMDAwMDAxMjYgMDAwMDAgbiAKCnRyYWlsZXIKPDwKL1NpemUgNAovUm9vdCAyIDAgUgo+PgoKc3RhcnR4cmVmCjIyOQolJUVPRg==",
+  "cropped": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMCAwIDQwMCAzMDAgXQovUm90YXRlIDAKL0Nyb3BCb3ggWyA1MCA0MCAzNTAgMjQwIF0KPj4KZW5kb2JqCgp4cmVmCjAgNAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTYgMDAwMDAgbiAKMDAwMDAwMDA3NiAwMDAwMCBuIAowMDAwMDAwMTI2IDAwMDAwIG4gCgp0cmFpbGVyCjw8Ci9TaXplIDQKL1Jvb3QgMiAwIFIKPj4KCnN0YXJ0eHJlZgoyNTQKJSVFT0Y=",
+  "turned 90 and cropped": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMCAwIDQwMCAzMDAgXQovUm90YXRlIDkwCi9Dcm9wQm94IFsgNTAgNDAgMzUwIDI0MCBdCj4+CmVuZG9iagoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAoKdHJhaWxlcgo8PAovU2l6ZSA0Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKMjU1CiUlRU9G",
+  "form": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgNCAwIFIgXQovQ291bnQgMgo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCi9BY3JvRm9ybSA1IDAgUgo+PgplbmRvYmoKCjMgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovUmVzb3VyY2VzIDw8Ci9Gb250IDw8Cj4+Ci9YT2JqZWN0IDw8Cj4+Ci9FeHRHU3RhdGUgPDwKPj4KPj4KL01lZGlhQm94IFsgMCAwIDQwMCA1MDAgXQovQW5ub3RzIFsgMTAgMCBSIDEzIDAgUiAxNiAwIFIgMTkgMCBSIDIyIDAgUiAyNyAwIFIgMzIgMCBSIDM4IDAgUiA0NCAwIFIgNDcgMCBSIDU3IDAgUiA1OCAwIFIgXQo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovUmVzb3VyY2VzIDw8Ci9Gb250IDw8Cj4+Ci9YT2JqZWN0IDw8Cj4+Ci9FeHRHU3RhdGUgPDwKPj4KPj4KL01lZGlhQm94IFsgMCAwIDQwMCA1MDAgXQovQW5ub3RzIFsgNDkgMCBSIF0KPj4KZW5kb2JqCgo1IDAgb2JqCjw8Ci9GaWVsZHMgWyA4IDAgUiAzNyAwIFIgNDMgMCBSIDQ2IDAgUiA1NyAwIFIgNTggMCBSIF0KPj4KZW5kb2JqCgo2IDAgb2JqCjw8Ci9UeXBlIC9Gb250Ci9TdWJ0eXBlIC9UeXBlMQovQmFzZUZvbnQgL0hlbHZldGljYQovRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZwo+PgplbmRvYmoKCjcgMCBvYmoKPDwKL1QgPEZFRkYwMDYxMDA3MDAwNzAwMDZDMDA2OTAwNjMwMDYxMDA2RTAwNzQ+Ci9LaWRzIFsgOSAwIFIgMTIgMCBSIDE1IDAgUiAxOCAwIFIgMjEgMCBSIF0KL0RBICgvSGVsdiA5IFRmIDAgMCAxIHJnKQovRmYgMgo+PgplbmRvYmoKCjggMCBvYmoKPDwKL1QgPEZFRkYwMDYxMDA3MDAwNzAwMDZDMDA2OTAwNjMwMDYxMDA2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bmRvYmoKCjU3IDAgb2JqCjw8Ci9UeXBlIC9Bbm5vdAovU3VidHlwZSAvV2lkZ2V0Ci9GVCAvU2lnCi9GIDQKL1QgPEZFRkYwMDczMDA2OTAwNjcwMDZFMDA2NTAwNjQ+Ci9SZWN0IFsgNDAgMTQwIDIwMCAxODAgXQovUCAzIDAgUgovViA8PAovVHlwZSAvU2lnCi9GaWx0ZXIgL0Fkb2JlLlBQS0xpdGUKPj4KPj4KZW5kb2JqCgo1OCAwIG9iago8PAovVHlwZSAvQW5ub3QKL1N1YnR5cGUgL1dpZGdldAovRlQgL1NpZwovRiA0Ci9UIDxGRUZGMDA3MzAwNjkwMDY3MDA2RT4KL1JlY3QgWyA0MCA4MCAyMDAgMTIwIF0KL1AgMyAwIFIKPj4KZW5kb2JqCgp4cmVmCjAgNTkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwODIgMDAwMDAgbiAKMDAwMDAwMDE0OCAwMDAwMCBuIAowMDAwMDAwMzc5IDAwMDAwIG4gCjAwMDAwMDA1MzMgMDAwMDAgbiAKMDAwMDAwMDYwOCAwMDAwMCBuIAowMDAwMDAwNzA2IDAwMDAwIG4gCjAwMDAwMDA4NTAgMDAwMDAgbiAKMDAwMDAwMDk5NCAwMDAwMCBuIAowMDAwMDAxMTYxIDAwMDAwIG4gCjAwMDAwMDEzNTMgMDAwMDAgbiAKMDAwMDAwMTcwMCAwMDAwMCBuIAowMDAwMDAxNzkyIDAwMDAwIG4gCjAwMDAwMDE5ODUgMDAwMDAgbiAKMDAwMDAwMjMzMiAwMDAwMCBuIAowMDAwMDAyNDk3IDAwMDAwIG4gCjAwMDAwMDI2OTAgMDAwMDAgbiAKMDAwMDAwMzA4MCAwMDAwMCBuIAowMDAwMDAzMjgzIDAwMDAwIG4gCjAwMDAwMDM0NzYgMDAwMDAgbiAKMDAwMDAwMzgyMyAwMDAwMCBuIAowMDAwMDA0MDgxIDAwMDAwIG4gCjAwMDAwMDQzMzQgMDAwMDAgbiAKMDAwMDAwNDY4MiAwMDAwMCBuIAowMDAwMDA0OTU4IDAwMDAwIG4gCjAwMDAwMDUzMDcgMDAwMDAgbiAKMDAwMDAwNTU4MyAwMDAwMCBuIAowMDAwMDA1ODM1IDAwMDAwIG4gCjAwMDAwMDYxODMgMDAwMDAgbiAKMDAwMDAwNjQ1OSAwMDAwMCBuIAowMDAwMDA2ODA4IDAwMDAwIG4gCjAwMDAwMDcwODQgMDAwMDAgbiAKMDAwMDAwNzMzOSAwMDAwMCBuIAowMDAwMDA3Njg3IDAwMDAwIG4gCjAwMDAwMDc5NjMgMDAwMDAgbiAKMDAwMDAwODMxMiAwMDAwMCBuIAowMDAwMDA4NTg4IDAwMDAwIG4gCjAwMDAwMDg3MDggMDAwMDAgbiAKMDAwMDAwODk2NSAwMDAwMCBuIAowMDAwMDA5MjU0IDAwMDAwIG4gCjAwMDAwMDk0NzIgMDAwMDAgbiAKMDAwMDAwOTc2MyAwMDAwMCBuIAowMDAwMDA5OTg1IDAwMDAwIG4gCjAwMDAwMTAzMjggMDAwMDAgbiAKMDAwMDAxMDUyMSAwMDAwMCBuIAowMDAwMDEwOTA5IDAwMDAwIG4gCjAwMDAwMTEwNTggMDAwMDAgbiAKMDAwMDAxMTI1MSAwMDAwMCBuIAowMDAwMDExNTk4IDAwMDAwIG4gCjAwMDAwMTE3OTEgMDAwMDAgbiAKMDAwMDAxMjEzOCAwMDAwMCBuIAowMDAwMDEyNDk4IDAwMDAwIG4gCjAwMDAwMTI4OTggMDAwMDAgbiAKMDAwMDAxMzI0OSAwMDAwMCBuIAowMDAwMDEzNjk3IDAwMDAwIG4gCjAwMDAwMTQwNTIgMDAwMDAgbiAKMDAwMDAxNDQwNyAwMDAwMCBuIAowMDAwMDE0NTg1IDAwMDAwIG4gCgp0cmFpbGVyCjw8Ci9TaXplIDU5Ci9Sb290IDIgMCBSCj4+CgpzdGFydHhyZWYKMTQ3MTEKJSVFT0Y="
+ },
+ "cases": [
+  {
+   "name": "one of each",
+   "source": "plain",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "text",
+      "name": "Full name",
+      "rect": {
+       "x": 40,
+       "y": 20,
+       "w": 120,
+       "h": 22
+      },
+      "label": "पूरा नाम"
+     },
+     "name": "Full name",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Full name",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "पूरा नाम",
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "checkbox",
+      "name": "I agree",
+      "label": " I agree ",
+      "rect": {
+       "x": 40,
+       "y": 50,
+       "w": 14,
+       "h": 14
+      }
+     },
+     "name": "I agree",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Full name",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "पूरा नाम",
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "I agree",
+       "rect": [ 40, 50, 14, 14 ],
+       "label": "I agree",
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "radio",
+      "name": "Mode",
+      "rect": {
+       "x": 40,
+       "y": 80,
+       "w": 14,
+       "h": 14
+      },
+      "value": "Online"
+     },
+     "name": "Mode",
+     "at": 2,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Full name",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "पूरा नाम",
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "I agree",
+       "rect": [ 40, 50, 14, 14 ],
+       "label": "I agree",
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 80, 14, 14 ],
+       "border": true,
+       "value": "Online",
+       "states": [
+        "Online" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "add": {
+      "type": "radio",
+      "name": "Mode",
+      "rect": {
+       "x": 40,
+       "y": 100,
+       "w": 14,
+       "h": 14
+      },
+      "value": "Class room",
+      "group": "Mode"
+     },
+     "name": "Mode",
+     "at": 3,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Full name",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "पूरा नाम",
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "I agree",
+       "rect": [ 40, 50, 14, 14 ],
+       "label": "I agree",
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 80, 14, 14 ],
+       "border": true,
+       "value": "Online",
+       "states": [
+        "Online" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 100, 14, 14 ],
+       "border": true,
+       "value": "Class room",
+       "states": [
+        "Class room" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "add": {
+      "type": "select",
+      "name": "Country",
+      "rect": {
+       "x": 40,
+       "y": 130,
+       "w": 120,
+       "h": 22
+      },
+      "options": [
+       "India",
+       "Oman",
+       "India",
+       " ",
+       "भारत" ]
+     },
+     "name": "Country",
+     "at": 4,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Full name",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "पूरा नाम",
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "I agree",
+       "rect": [ 40, 50, 14, 14 ],
+       "label": "I agree",
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 80, 14, 14 ],
+       "border": true,
+       "value": "Online",
+       "states": [
+        "Online" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 100, 14, 14 ],
+       "border": true,
+       "value": "Class room",
+       "states": [
+        "Class room" ],
+       "shown": "Off"
+      },
+      {
+       "type": "select",
+       "name": "Country",
+       "rect": [ 40, 130, 120, 22 ],
+       "border": true,
+       "options": [
+        "India",
+        "Oman",
+        "भारत" ],
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "signature",
+      "name": "Sign here",
+      "rect": {
+       "x": 200,
+       "y": 200,
+       "w": 150,
+       "h": 48
+      }
+     },
+     "name": "Sign here",
+     "at": 5,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Full name",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "पूरा नाम",
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "I agree",
+       "rect": [ 40, 50, 14, 14 ],
+       "label": "I agree",
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 80, 14, 14 ],
+       "border": true,
+       "value": "Online",
+       "states": [
+        "Online" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 100, 14, 14 ],
+       "border": true,
+       "value": "Class room",
+       "states": [
+        "Class room" ],
+       "shown": "Off"
+      },
+      {
+       "type": "select",
+       "name": "Country",
+       "rect": [ 40, 130, 120, 22 ],
+       "border": true,
+       "options": [
+        "India",
+        "Oman",
+        "भारत" ],
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "Sign here",
+       "rect": [ 200, 200, 150, 48 ],
+       "border": true,
+       "one": true
+      } ]
+    } ]
+  },
+  {
+   "name": "a page turned 90",
+   "source": "turned 90",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "text",
+      "name": "a",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      } ]
+    },
+    {
+     "add": {
+      "type": "signature",
+      "name": "s",
+      "rect": {
+       "x": 20,
+       "y": 100,
+       "w": 60,
+       "h": 30
+      }
+     },
+     "name": "s",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "rect": {
+       "x": 10,
+       "y": 12,
+       "w": 70,
+       "h": 30
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 10, 12, 70, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      } ]
+    } ]
+  },
+  {
+   "name": "a page turned 180",
+   "source": "turned 180",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "text",
+      "name": "a",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true,
+       "turned": 180
+      } ]
+    },
+    {
+     "add": {
+      "type": "signature",
+      "name": "s",
+      "rect": {
+       "x": 20,
+       "y": 100,
+       "w": 60,
+       "h": 30
+      }
+     },
+     "name": "s",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true,
+       "turned": 180
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 180
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "rect": {
+       "x": 10,
+       "y": 12,
+       "w": 70,
+       "h": 30
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 10, 12, 70, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 180
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 180
+      } ]
+    } ]
+  },
+  {
+   "name": "a page turned 270",
+   "source": "turned 270",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "text",
+      "name": "a",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true,
+       "turned": 270
+      } ]
+    },
+    {
+     "add": {
+      "type": "signature",
+      "name": "s",
+      "rect": {
+       "x": 20,
+       "y": 100,
+       "w": 60,
+       "h": 30
+      }
+     },
+     "name": "s",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true,
+       "turned": 270
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 270
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "rect": {
+       "x": 10,
+       "y": 12,
+       "w": 70,
+       "h": 30
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 10, 12, 70, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 270
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 270
+      } ]
+    } ]
+  },
+  {
+   "name": "a page cropped",
+   "source": "cropped",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "text",
+      "name": "a",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "signature",
+      "name": "s",
+      "rect": {
+       "x": 20,
+       "y": 100,
+       "w": 60,
+       "h": 30
+      }
+     },
+     "name": "s",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "rect": {
+       "x": 10,
+       "y": 12,
+       "w": 70,
+       "h": 30
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 10, 12, 70, 30 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true
+      } ]
+    } ]
+  },
+  {
+   "name": "a page turned 90 and cropped",
+   "source": "turned 90 and cropped",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "text",
+      "name": "a",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      } ]
+    },
+    {
+     "add": {
+      "type": "signature",
+      "name": "s",
+      "rect": {
+       "x": 20,
+       "y": 100,
+       "w": 60,
+       "h": 30
+      }
+     },
+     "name": "s",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "rect": {
+       "x": 10,
+       "y": 12,
+       "w": 70,
+       "h": 30
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 10, 12, 70, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 20, 100, 60, 30 ],
+       "border": true,
+       "one": true,
+       "turned": 90
+      } ]
+    } ]
+  },
+  {
+   "name": "used and unusual names",
+   "source": "plain",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "text",
+      "name": "Name",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "Name",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "text",
+      "name": "Name",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "Name 2",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "checkbox",
+      "name": "Name",
+      "rect": {
+       "x": 40,
+       "y": 90,
+       "w": 14,
+       "h": 14
+      }
+     },
+     "name": "Name 3",
+     "at": 2,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "Name 3",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "text",
+      "name": "a.b",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "a b",
+     "at": 3,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "Name 3",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "a b",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "text",
+      "name": "  ",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "field",
+     "at": 4,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "Name 3",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "a b",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "field",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "text",
+      "name": "  two   spaces ",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "two spaces",
+     "at": 5,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "Name 3",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "a b",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "field",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "two spaces",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "text",
+      "name": "field",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "field 2",
+     "at": 6,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "Name 3",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "a b",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "field",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "two spaces",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "field 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "radio",
+      "name": "x",
+      "group": "Name",
+      "rect": {
+       "x": 40,
+       "y": 90,
+       "w": 14,
+       "h": 14
+      }
+     },
+     "error": "name-taken"
+    },
+    {
+     "add": {
+      "type": "select",
+      "name": "x",
+      "options": [
+       " " ],
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "error": "no-options"
+    } ]
+  },
+  {
+   "name": "radio values",
+   "source": "plain",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "radio",
+      "name": "Mode",
+      "rect": {
+       "x": 40,
+       "y": 20,
+       "w": 14,
+       "h": 14
+      }
+     },
+     "name": "Mode",
+     "at": 0,
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 20, 14, 14 ],
+       "border": true,
+       "value": "Option 1",
+       "states": [
+        "Option 1" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "add": {
+      "type": "radio",
+      "name": "Mode",
+      "rect": {
+       "x": 40,
+       "y": 40,
+       "w": 14,
+       "h": 14
+      },
+      "group": "Mode"
+     },
+     "name": "Mode",
+     "at": 1,
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 20, 14, 14 ],
+       "border": true,
+       "value": "Option 1",
+       "states": [
+        "Option 1" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 40, 14, 14 ],
+       "border": true,
+       "value": "Option 2",
+       "states": [
+        "Option 2" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "add": {
+      "type": "radio",
+      "name": "Mode",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 14,
+       "h": 14
+      },
+      "value": "Option 1",
+      "group": "Mode"
+     },
+     "name": "Mode",
+     "at": 2,
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 20, 14, 14 ],
+       "border": true,
+       "value": "Option 1",
+       "states": [
+        "Option 1" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 40, 14, 14 ],
+       "border": true,
+       "value": "Option 2",
+       "states": [
+        "Option 2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 60, 14, 14 ],
+       "border": true,
+       "value": "Option 1 2",
+       "states": [
+        "Option 1 2" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "change": 1,
+     "set": {
+      "value": "हाँ"
+     },
+     "name": "Mode",
+     "at": 1,
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 20, 14, 14 ],
+       "border": true,
+       "value": "Option 1",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 40, 14, 14 ],
+       "border": true,
+       "value": "हाँ",
+       "states": [
+        "1" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 60, 14, 14 ],
+       "border": true,
+       "value": "Option 1 2",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "value": "Off"
+     },
+     "name": "Mode",
+     "at": 0,
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 20, 14, 14 ],
+       "border": true,
+       "value": "Off",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 40, 14, 14 ],
+       "border": true,
+       "value": "हाँ",
+       "states": [
+        "1" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 60, 14, 14 ],
+       "border": true,
+       "value": "Option 1 2",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "change": 2,
+     "set": {
+      "value": "हाँ"
+     },
+     "error": "value-taken"
+    },
+    {
+     "change": 2,
+     "set": {
+      "value": " "
+     },
+     "error": "value-empty"
+    },
+    {
+     "remove": 1,
+     "name": "Mode",
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 20, 14, 14 ],
+       "border": true,
+       "value": "Off",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 60, 14, 14 ],
+       "border": true,
+       "value": "Option 1 2",
+       "states": [
+        "1" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "value": "On"
+     },
+     "name": "Mode",
+     "at": 0,
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 20, 14, 14 ],
+       "border": true,
+       "value": "On",
+       "states": [
+        "On" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 60, 14, 14 ],
+       "border": true,
+       "value": "Option 1 2",
+       "states": [
+        "Option 1 2" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "remove": 0,
+     "name": "Mode",
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 60, 14, 14 ],
+       "border": true,
+       "value": "Option 1 2",
+       "states": [
+        "Option 1 2" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "remove": 0,
+     "name": "Mode",
+     "fields": []
+    },
+    {
+     "add": {
+      "type": "radio",
+      "name": "Mode",
+      "rect": {
+       "x": 40,
+       "y": 20,
+       "w": 14,
+       "h": 14
+      },
+      "value": "A"
+     },
+     "name": "Mode",
+     "at": 0,
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 20, 14, 14 ],
+       "border": true,
+       "value": "A",
+       "states": [
+        "A" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "value": "x#y/(z)"
+     },
+     "name": "Mode",
+     "at": 0,
+     "fields": [
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 20, 14, 14 ],
+       "border": true,
+       "value": "x#y/(z)",
+       "states": [
+        "x#y/(z)" ],
+       "shown": "Off"
+      } ]
+    } ]
+  },
+  {
+   "name": "settings",
+   "source": "plain",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "text",
+      "name": "a",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "required": true,
+      "readOnly": true,
+      "multiline": true,
+      "maxLen": 20,
+      "fontSize": 9,
+      "label": "Your name",
+      "border": false
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "label": "Your name",
+       "required": true,
+       "readOnly": true,
+       "multiline": true,
+       "maxLen": 20,
+       "fontSize": 9,
+       "one": true
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "fontSize": 10.5
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "label": "Your name",
+       "required": true,
+       "readOnly": true,
+       "multiline": true,
+       "maxLen": 20,
+       "fontSize": 10.5,
+       "one": true
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "required": false,
+      "readOnly": false,
+      "multiline": false,
+      "maxLen": null,
+      "fontSize": 0,
+      "label": "",
+      "border": true
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "rect": {
+       "x": 100,
+       "y": 200,
+       "w": 2,
+       "h": 3
+      }
+     },
+     "name": "a",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 100, 200, 6, 6 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "checkbox",
+      "name": "c",
+      "rect": {
+       "x": 40,
+       "y": 90,
+       "w": 14,
+       "h": 14
+      }
+     },
+     "name": "c",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 100, 200, 6, 6 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "c",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      } ]
+    },
+    {
+     "change": 1,
+     "set": {
+      "rect": {
+       "x": 40,
+       "y": 80,
+       "w": 20,
+       "h": 20
+      },
+      "border": false,
+      "required": true,
+      "multiline": true,
+      "options": [
+       "x" ],
+      "value": "y"
+     },
+     "name": "c",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "a",
+       "rect": [ 100, 200, 6, 6 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "checkbox",
+       "name": "c",
+       "rect": [ 40, 80, 20, 20 ],
+       "required": true,
+       "states": [
+        "Yes" ],
+       "shown": "Off",
+       "one": true
+      } ]
+    },
+    {
+     "change": 9,
+     "set": {
+      "required": true
+     },
+     "error": "not-found"
+    } ]
+  },
+  {
+   "name": "options of a dropdown",
+   "source": "plain",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "select",
+      "name": "c",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      },
+      "options": [
+       "One",
+       "Two" ]
+     },
+     "name": "c",
+     "at": 0,
+     "fields": [
+      {
+       "type": "select",
+       "name": "c",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "options": [
+        "One",
+        "Two" ],
+       "one": true
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "options": [
+       "Two",
+       "तीन",
+       "Two" ]
+     },
+     "name": "c",
+     "at": 0,
+     "fields": [
+      {
+       "type": "select",
+       "name": "c",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "options": [
+        "Two",
+        "तीन" ],
+       "one": true
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "options": [
+       " ",
+       "" ]
+     },
+     "error": "no-options"
+    },
+    {
+     "change": 0,
+     "set": {
+      "fontSize": 8
+     },
+     "name": "c",
+     "at": 0,
+     "fields": [
+      {
+       "type": "select",
+       "name": "c",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 8,
+       "options": [
+        "Two",
+        "तीन" ],
+       "one": true
+      } ]
+    } ]
+  },
+  {
+   "name": "copies",
+   "source": "plain",
+   "start": [],
+   "steps": [
+    {
+     "add": {
+      "type": "text",
+      "name": "Name 2",
+      "rect": {
+       "x": 40,
+       "y": 20,
+       "w": 120,
+       "h": 22
+      },
+      "label": "L"
+     },
+     "name": "Name 2",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "required": true,
+      "multiline": true,
+      "maxLen": 5,
+      "fontSize": 8,
+      "border": false
+     },
+     "name": "Name 2",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      } ]
+    },
+    {
+     "copy": 0,
+     "rect": {
+      "x": 40,
+      "y": 200,
+      "w": 120,
+      "h": 22
+     },
+     "name": "Name",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 200, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      } ]
+    },
+    {
+     "copy": 0,
+     "rect": {
+      "x": 40,
+      "y": 220,
+      "w": 120,
+      "h": 22
+     },
+     "name": "Name 3",
+     "at": 2,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 200, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 3",
+       "rect": [ 40, 220, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "radio",
+      "name": "Mode",
+      "rect": {
+       "x": 40,
+       "y": 50,
+       "w": 14,
+       "h": 14
+      },
+      "value": "A"
+     },
+     "name": "Mode",
+     "at": 3,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 200, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 3",
+       "rect": [ 40, 220, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 50, 14, 14 ],
+       "border": true,
+       "value": "A",
+       "states": [
+        "A" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "copy": 3,
+     "rect": {
+      "x": 40,
+      "y": 70,
+      "w": 14,
+      "h": 14
+     },
+     "name": "Mode",
+     "at": 4,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 200, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 3",
+       "rect": [ 40, 220, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 50, 14, 14 ],
+       "border": true,
+       "value": "A",
+       "states": [
+        "A" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 70, 14, 14 ],
+       "border": true,
+       "value": "A 2",
+       "states": [
+        "A 2" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "copy": 4,
+     "rect": {
+      "x": 40,
+      "y": 90,
+      "w": 14,
+      "h": 14
+     },
+     "name": "Mode",
+     "at": 5,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 200, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 3",
+       "rect": [ 40, 220, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 50, 14, 14 ],
+       "border": true,
+       "value": "A",
+       "states": [
+        "A" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 70, 14, 14 ],
+       "border": true,
+       "value": "A 2",
+       "states": [
+        "A 2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "value": "A 3",
+       "states": [
+        "A 3" ],
+       "shown": "Off"
+      } ]
+    },
+    {
+     "add": {
+      "type": "select",
+      "name": "c",
+      "rect": {
+       "x": 40,
+       "y": 110,
+       "w": 120,
+       "h": 22
+      },
+      "options": [
+       "x",
+       "y" ]
+     },
+     "name": "c",
+     "at": 6,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 200, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 3",
+       "rect": [ 40, 220, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 50, 14, 14 ],
+       "border": true,
+       "value": "A",
+       "states": [
+        "A" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 70, 14, 14 ],
+       "border": true,
+       "value": "A 2",
+       "states": [
+        "A 2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "value": "A 3",
+       "states": [
+        "A 3" ],
+       "shown": "Off"
+      },
+      {
+       "type": "select",
+       "name": "c",
+       "rect": [ 40, 110, 120, 22 ],
+       "border": true,
+       "options": [
+        "x",
+        "y" ],
+       "one": true
+      } ]
+    },
+    {
+     "copy": 6,
+     "rect": {
+      "x": 40,
+      "y": 140,
+      "w": 120,
+      "h": 22
+     },
+     "name": "c 2",
+     "at": 7,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 200, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 3",
+       "rect": [ 40, 220, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 50, 14, 14 ],
+       "border": true,
+       "value": "A",
+       "states": [
+        "A" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 70, 14, 14 ],
+       "border": true,
+       "value": "A 2",
+       "states": [
+        "A 2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "value": "A 3",
+       "states": [
+        "A 3" ],
+       "shown": "Off"
+      },
+      {
+       "type": "select",
+       "name": "c",
+       "rect": [ 40, 110, 120, 22 ],
+       "border": true,
+       "options": [
+        "x",
+        "y" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "c 2",
+       "rect": [ 40, 140, 120, 22 ],
+       "border": true,
+       "options": [
+        "x",
+        "y" ],
+       "one": true
+      } ]
+    },
+    {
+     "add": {
+      "type": "signature",
+      "name": "s",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "s",
+     "at": 8,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 200, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 3",
+       "rect": [ 40, 220, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 50, 14, 14 ],
+       "border": true,
+       "value": "A",
+       "states": [
+        "A" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 70, 14, 14 ],
+       "border": true,
+       "value": "A 2",
+       "states": [
+        "A 2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "value": "A 3",
+       "states": [
+        "A 3" ],
+       "shown": "Off"
+      },
+      {
+       "type": "select",
+       "name": "c",
+       "rect": [ 40, 110, 120, 22 ],
+       "border": true,
+       "options": [
+        "x",
+        "y" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "c 2",
+       "rect": [ 40, 140, 120, 22 ],
+       "border": true,
+       "options": [
+        "x",
+        "y" ],
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    },
+    {
+     "copy": 8,
+     "rect": {
+      "x": 40,
+      "y": 60,
+      "w": 120,
+      "h": 22
+     },
+     "name": "s 2",
+     "at": 9,
+     "fields": [
+      {
+       "type": "text",
+       "name": "Name 2",
+       "rect": [ 40, 20, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "rect": [ 40, 200, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "Name 3",
+       "rect": [ 40, 220, 120, 22 ],
+       "label": "L",
+       "required": true,
+       "multiline": true,
+       "maxLen": 5,
+       "fontSize": 8,
+       "one": true
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 50, 14, 14 ],
+       "border": true,
+       "value": "A",
+       "states": [
+        "A" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 70, 14, 14 ],
+       "border": true,
+       "value": "A 2",
+       "states": [
+        "A 2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "Mode",
+       "rect": [ 40, 90, 14, 14 ],
+       "border": true,
+       "value": "A 3",
+       "states": [
+        "A 3" ],
+       "shown": "Off"
+      },
+      {
+       "type": "select",
+       "name": "c",
+       "rect": [ 40, 110, 120, 22 ],
+       "border": true,
+       "options": [
+        "x",
+        "y" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "c 2",
+       "rect": [ 40, 140, 120, 22 ],
+       "border": true,
+       "options": [
+        "x",
+        "y" ],
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "s",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "s 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      } ]
+    } ]
+  },
+  {
+   "name": "a filled form: options and values",
+   "source": "form",
+   "start": [
+    {
+     "type": "text",
+     "name": "applicant.name",
+     "rect": [ 39.5, 29.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Asha Rao"
+    },
+    {
+     "type": "text",
+     "name": "applicant.email",
+     "rect": [ 39.5, 59.5, 151, 21 ],
+     "required": true,
+     "border": true,
+     "fontSize": 9
+    },
+    {
+     "type": "text",
+     "name": "applicant.pin",
+     "rect": [ 39.5, 89.5, 151, 21 ],
+     "border": true,
+     "maxLen": 6,
+     "comb": true,
+     "fontSize": 26,
+     "filled": "1234"
+    },
+    {
+     "type": "select",
+     "name": "applicant.country",
+     "rect": [ 39.5, 119.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "options": [
+      [
+       "IN",
+       "India" ],
+      [
+       "OM",
+       "Oman" ] ],
+     "filled": "OM"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 39.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Online",
+     "filled": "Classroom",
+     "states": [
+      "0" ],
+     "shown": "Off"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 99.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Classroom",
+     "filled": "Classroom",
+     "states": [
+      "1" ],
+     "shown": "1"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 159.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Both",
+     "filled": "Classroom",
+     "states": [
+      "2" ],
+     "shown": "Off"
+    },
+    {
+     "type": "checkbox",
+     "name": "agree",
+     "rect": [ 39.5, 185.5, 15, 15 ],
+     "border": true,
+     "filled": true,
+     "states": [
+      "Yes" ],
+     "shown": "Yes"
+    },
+    {
+     "type": "listbox",
+     "name": "subjects",
+     "rect": [ 39.5, 209.5, 151, 61 ],
+     "border": true,
+     "fontSize": 17,
+     "options": [
+      "Maths",
+      "Physics",
+      "Art" ],
+     "filled": "Physics"
+    },
+    {
+     "type": "text",
+     "name": "again",
+     "rect": [ 39.5, 279.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Both"
+    },
+    {
+     "type": "signature",
+     "name": "signed",
+     "rect": [ 40, 320, 160, 40 ],
+     "signed": true,
+     "one": true
+    },
+    {
+     "type": "signature",
+     "name": "sign",
+     "rect": [ 40, 380, 160, 40 ],
+     "one": true
+    },
+    {
+     "page": 1,
+     "type": "text",
+     "name": "again",
+     "rect": [ 39.5, 29.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Both"
+    } ],
+   "steps": [
+    {
+     "change": 3,
+     "set": {
+      "options": [
+       "Qatar",
+       "Oman" ]
+     },
+     "name": "applicant.country",
+     "at": 3,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "Qatar",
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 3,
+     "set": {
+      "options": [
+       "Qatar",
+       "India" ]
+     },
+     "name": "applicant.country",
+     "at": 3,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "Qatar",
+        "India" ]
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 5,
+     "set": {
+      "value": "Campus"
+     },
+     "name": "applicant.mode",
+     "at": 5,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "Qatar",
+        "India" ]
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Campus",
+       "states": [
+        "Online" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Campus",
+       "filled": "Campus",
+       "states": [
+        "Campus" ],
+       "shown": "Campus"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Campus",
+       "states": [
+        "Both" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 4,
+     "name": "applicant.mode",
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "Qatar",
+        "India" ]
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Campus",
+       "filled": "Campus",
+       "states": [
+        "Campus" ],
+       "shown": "Campus"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Campus",
+       "states": [
+        "Both" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 4,
+     "set": {
+      "value": "Online"
+     },
+     "name": "applicant.mode",
+     "at": 4,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "Qatar",
+        "India" ]
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Online",
+       "states": [
+        "Online" ],
+       "shown": "Online"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Online",
+       "states": [
+        "Both" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 5,
+     "set": {
+      "value": "Both ways"
+     },
+     "name": "applicant.mode",
+     "at": 5,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "Qatar",
+        "India" ]
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Online",
+       "states": [
+        "Online" ],
+       "shown": "Online"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both ways",
+       "filled": "Online",
+       "states": [
+        "Both ways" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 4,
+     "name": "applicant.mode",
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "Qatar",
+        "India" ]
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both ways",
+       "states": [
+        "Both ways" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 6,
+     "set": {
+      "options": [
+       "Physics",
+       "Music" ]
+     },
+     "name": "subjects",
+     "at": 6,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "Qatar",
+        "India" ]
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both ways",
+       "states": [
+        "Both ways" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Physics",
+        "Music" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 6,
+     "set": {
+      "options": [
+       "Music" ],
+      "fontSize": 7
+     },
+     "name": "subjects",
+     "at": 6,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "Qatar",
+        "India" ]
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both ways",
+       "states": [
+        "Both ways" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 7,
+       "options": [
+        "Music" ]
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    } ]
+  },
+  {
+   "name": "a filled form: names",
+   "source": "form",
+   "start": [
+    {
+     "type": "text",
+     "name": "applicant.name",
+     "rect": [ 39.5, 29.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Asha Rao"
+    },
+    {
+     "type": "text",
+     "name": "applicant.email",
+     "rect": [ 39.5, 59.5, 151, 21 ],
+     "required": true,
+     "border": true,
+     "fontSize": 9
+    },
+    {
+     "type": "text",
+     "name": "applicant.pin",
+     "rect": [ 39.5, 89.5, 151, 21 ],
+     "border": true,
+     "maxLen": 6,
+     "comb": true,
+     "fontSize": 26,
+     "filled": "1234"
+    },
+    {
+     "type": "select",
+     "name": "applicant.country",
+     "rect": [ 39.5, 119.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "options": [
+      [
+       "IN",
+       "India" ],
+      [
+       "OM",
+       "Oman" ] ],
+     "filled": "OM"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 39.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Online",
+     "filled": "Classroom",
+     "states": [
+      "0" ],
+     "shown": "Off"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 99.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Classroom",
+     "filled": "Classroom",
+     "states": [
+      "1" ],
+     "shown": "1"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 159.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Both",
+     "filled": "Classroom",
+     "states": [
+      "2" ],
+     "shown": "Off"
+    },
+    {
+     "type": "checkbox",
+     "name": "agree",
+     "rect": [ 39.5, 185.5, 15, 15 ],
+     "border": true,
+     "filled": true,
+     "states": [
+      "Yes" ],
+     "shown": "Yes"
+    },
+    {
+     "type": "listbox",
+     "name": "subjects",
+     "rect": [ 39.5, 209.5, 151, 61 ],
+     "border": true,
+     "fontSize": 17,
+     "options": [
+      "Maths",
+      "Physics",
+      "Art" ],
+     "filled": "Physics"
+    },
+    {
+     "type": "text",
+     "name": "again",
+     "rect": [ 39.5, 279.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Both"
+    },
+    {
+     "type": "signature",
+     "name": "signed",
+     "rect": [ 40, 320, 160, 40 ],
+     "signed": true,
+     "one": true
+    },
+    {
+     "type": "signature",
+     "name": "sign",
+     "rect": [ 40, 380, 160, 40 ],
+     "one": true
+    },
+    {
+     "page": 1,
+     "type": "text",
+     "name": "again",
+     "rect": [ 39.5, 29.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Both"
+    } ],
+   "steps": [
+    {
+     "change": 0,
+     "set": {
+      "name": "applicant.full name"
+     },
+     "name": "applicant.full name",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.full name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 1,
+     "set": {
+      "name": "contact.mail.home"
+     },
+     "name": "contact.mail.home",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.full name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "contact.mail.home",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 4,
+     "set": {
+      "name": " mode "
+     },
+     "name": "mode",
+     "at": 4,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.full name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "contact.mail.home",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 2,
+     "set": {
+      "name": "contact.pin"
+     },
+     "name": "contact.pin",
+     "at": 2,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.full name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "contact.mail.home",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "contact.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": "applicant.agree"
+     },
+     "name": "applicant.agree",
+     "at": 7,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.full name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "contact.mail.home",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "contact.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "applicant.agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "required": true,
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": "mode"
+     },
+     "error": "name-taken"
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": "mode.x"
+     },
+     "error": "name-taken"
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": "contact"
+     },
+     "error": "name-taken"
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": "contact.mail"
+     },
+     "error": "name-taken"
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": ""
+     },
+     "error": "name-empty"
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": "  "
+     },
+     "error": "name-empty"
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": "a..b"
+     },
+     "error": "name-empty"
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": ".a"
+     },
+     "error": "name-empty"
+    },
+    {
+     "change": 7,
+     "set": {
+      "name": "applicant.agree"
+     },
+     "name": "applicant.agree",
+     "at": 7,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.full name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "contact.mail.home",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "contact.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "applicant.agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "required": true,
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "add": {
+      "type": "text",
+      "name": "applicant",
+      "rect": {
+       "x": 40,
+       "y": 60,
+       "w": 120,
+       "h": 22
+      }
+     },
+     "name": "applicant 2",
+     "at": 12,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.full name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "contact.mail.home",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "contact.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "applicant.agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "required": true,
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "applicant 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    } ]
+  },
+  {
+   "name": "a filled form: settings",
+   "source": "form",
+   "start": [
+    {
+     "type": "text",
+     "name": "applicant.name",
+     "rect": [ 39.5, 29.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Asha Rao"
+    },
+    {
+     "type": "text",
+     "name": "applicant.email",
+     "rect": [ 39.5, 59.5, 151, 21 ],
+     "required": true,
+     "border": true,
+     "fontSize": 9
+    },
+    {
+     "type": "text",
+     "name": "applicant.pin",
+     "rect": [ 39.5, 89.5, 151, 21 ],
+     "border": true,
+     "maxLen": 6,
+     "comb": true,
+     "fontSize": 26,
+     "filled": "1234"
+    },
+    {
+     "type": "select",
+     "name": "applicant.country",
+     "rect": [ 39.5, 119.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "options": [
+      [
+       "IN",
+       "India" ],
+      [
+       "OM",
+       "Oman" ] ],
+     "filled": "OM"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 39.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Online",
+     "filled": "Classroom",
+     "states": [
+      "0" ],
+     "shown": "Off"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 99.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Classroom",
+     "filled": "Classroom",
+     "states": [
+      "1" ],
+     "shown": "1"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 159.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Both",
+     "filled": "Classroom",
+     "states": [
+      "2" ],
+     "shown": "Off"
+    },
+    {
+     "type": "checkbox",
+     "name": "agree",
+     "rect": [ 39.5, 185.5, 15, 15 ],
+     "border": true,
+     "filled": true,
+     "states": [
+      "Yes" ],
+     "shown": "Yes"
+    },
+    {
+     "type": "listbox",
+     "name": "subjects",
+     "rect": [ 39.5, 209.5, 151, 61 ],
+     "border": true,
+     "fontSize": 17,
+     "options": [
+      "Maths",
+      "Physics",
+      "Art" ],
+     "filled": "Physics"
+    },
+    {
+     "type": "text",
+     "name": "again",
+     "rect": [ 39.5, 279.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Both"
+    },
+    {
+     "type": "signature",
+     "name": "signed",
+     "rect": [ 40, 320, 160, 40 ],
+     "signed": true,
+     "one": true
+    },
+    {
+     "type": "signature",
+     "name": "sign",
+     "rect": [ 40, 380, 160, 40 ],
+     "one": true
+    },
+    {
+     "page": 1,
+     "type": "text",
+     "name": "again",
+     "rect": [ 39.5, 29.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Both"
+    } ],
+   "steps": [
+    {
+     "change": 2,
+     "set": {
+      "maxLen": null
+     },
+     "name": "applicant.pin",
+     "at": 2,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 2,
+     "set": {
+      "maxLen": 3
+     },
+     "name": "applicant.pin",
+     "at": 2,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 3,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 1,
+     "set": {
+      "fontSize": 12
+     },
+     "name": "applicant.email",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 12
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 3,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 1,
+     "set": {
+      "required": false,
+      "border": true
+     },
+     "name": "applicant.email",
+     "at": 1,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "border": true,
+       "fontSize": 12
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 3,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 0,
+     "set": {
+      "rect": {
+       "x": 60,
+       "y": 20,
+       "w": 100,
+       "h": 40
+      },
+      "multiline": true
+     },
+     "name": "applicant.name",
+     "at": 0,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 60, 20, 100, 40 ],
+       "border": true,
+       "multiline": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "border": true,
+       "fontSize": 12
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 3,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 7,
+     "set": {
+      "border": false
+     },
+     "name": "agree",
+     "at": 7,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 60, 20, 100, 40 ],
+       "border": true,
+       "multiline": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "border": true,
+       "fontSize": 12
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 3,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "change": 9,
+     "set": {
+      "label": "Twice",
+      "readOnly": true
+     },
+     "name": "again",
+     "at": 9,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 60, 20, 100, 40 ],
+       "border": true,
+       "multiline": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "border": true,
+       "fontSize": 12
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 3,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "label": "Twice",
+       "readOnly": true,
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "label": "Twice",
+       "readOnly": true,
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    } ]
+  },
+  {
+   "name": "a filled form: removing and copying",
+   "source": "form",
+   "start": [
+    {
+     "type": "text",
+     "name": "applicant.name",
+     "rect": [ 39.5, 29.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Asha Rao"
+    },
+    {
+     "type": "text",
+     "name": "applicant.email",
+     "rect": [ 39.5, 59.5, 151, 21 ],
+     "required": true,
+     "border": true,
+     "fontSize": 9
+    },
+    {
+     "type": "text",
+     "name": "applicant.pin",
+     "rect": [ 39.5, 89.5, 151, 21 ],
+     "border": true,
+     "maxLen": 6,
+     "comb": true,
+     "fontSize": 26,
+     "filled": "1234"
+    },
+    {
+     "type": "select",
+     "name": "applicant.country",
+     "rect": [ 39.5, 119.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "options": [
+      [
+       "IN",
+       "India" ],
+      [
+       "OM",
+       "Oman" ] ],
+     "filled": "OM"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 39.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Online",
+     "filled": "Classroom",
+     "states": [
+      "0" ],
+     "shown": "Off"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 99.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Classroom",
+     "filled": "Classroom",
+     "states": [
+      "1" ],
+     "shown": "1"
+    },
+    {
+     "type": "radio",
+     "name": "applicant.mode",
+     "rect": [ 159.5, 155.5, 15, 15 ],
+     "border": true,
+     "value": "Both",
+     "filled": "Classroom",
+     "states": [
+      "2" ],
+     "shown": "Off"
+    },
+    {
+     "type": "checkbox",
+     "name": "agree",
+     "rect": [ 39.5, 185.5, 15, 15 ],
+     "border": true,
+     "filled": true,
+     "states": [
+      "Yes" ],
+     "shown": "Yes"
+    },
+    {
+     "type": "listbox",
+     "name": "subjects",
+     "rect": [ 39.5, 209.5, 151, 61 ],
+     "border": true,
+     "fontSize": 17,
+     "options": [
+      "Maths",
+      "Physics",
+      "Art" ],
+     "filled": "Physics"
+    },
+    {
+     "type": "text",
+     "name": "again",
+     "rect": [ 39.5, 279.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Both"
+    },
+    {
+     "type": "signature",
+     "name": "signed",
+     "rect": [ 40, 320, 160, 40 ],
+     "signed": true,
+     "one": true
+    },
+    {
+     "type": "signature",
+     "name": "sign",
+     "rect": [ 40, 380, 160, 40 ],
+     "one": true
+    },
+    {
+     "page": 1,
+     "type": "text",
+     "name": "again",
+     "rect": [ 39.5, 29.5, 151, 21 ],
+     "border": true,
+     "fontSize": 15,
+     "filled": "Both"
+    } ],
+   "steps": [
+    {
+     "copy": 3,
+     "rect": {
+      "x": 40,
+      "y": 60,
+      "w": 120,
+      "h": 22
+     },
+     "name": "country",
+     "at": 12,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "copy": 8,
+     "rect": {
+      "x": 40,
+      "y": 60,
+      "w": 120,
+      "h": 22
+     },
+     "name": "subjects 2",
+     "at": 13,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "copy": 2,
+     "rect": {
+      "x": 40,
+      "y": 60,
+      "w": 120,
+      "h": 22
+     },
+     "name": "pin",
+     "at": 14,
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 279.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 9,
+     "name": "again",
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "signature",
+       "name": "sign",
+       "rect": [ 40, 380, 160, 40 ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 9,
+     "error": "signed"
+    },
+    {
+     "change": 9,
+     "set": {
+      "label": "x"
+     },
+     "error": "signed"
+    },
+    {
+     "remove": 10,
+     "name": "sign",
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "checkbox",
+       "name": "agree",
+       "rect": [ 39.5, 185.5, 15, 15 ],
+       "border": true,
+       "filled": true,
+       "states": [
+        "Yes" ],
+       "shown": "Yes"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 7,
+     "name": "agree",
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.name",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Asha Rao"
+      },
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 0,
+     "name": "applicant.name",
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.email",
+       "rect": [ 39.5, 59.5, 151, 21 ],
+       "required": true,
+       "border": true,
+       "fontSize": 9
+      },
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 0,
+     "name": "applicant.email",
+     "fields": [
+      {
+       "type": "text",
+       "name": "applicant.pin",
+       "rect": [ 39.5, 89.5, 151, 21 ],
+       "border": true,
+       "maxLen": 6,
+       "comb": true,
+       "fontSize": 26,
+       "filled": "1234"
+      },
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 0,
+     "name": "applicant.pin",
+     "fields": [
+      {
+       "type": "select",
+       "name": "applicant.country",
+       "rect": [ 39.5, 119.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        [
+         "IN",
+         "India" ],
+        [
+         "OM",
+         "Oman" ] ],
+       "filled": "OM"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 0,
+     "name": "applicant.country",
+     "fields": [
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 39.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Online",
+       "filled": "Classroom",
+       "states": [
+        "0" ],
+       "shown": "Off"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "1" ],
+       "shown": "1"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "2" ],
+       "shown": "Off"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 0,
+     "name": "applicant.mode",
+     "fields": [
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 99.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Classroom",
+       "filled": "Classroom",
+       "states": [
+        "Classroom" ],
+       "shown": "Classroom"
+      },
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "filled": "Classroom",
+       "states": [
+        "Both" ],
+       "shown": "Off"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 0,
+     "name": "applicant.mode",
+     "fields": [
+      {
+       "type": "radio",
+       "name": "applicant.mode",
+       "rect": [ 159.5, 155.5, 15, 15 ],
+       "border": true,
+       "value": "Both",
+       "states": [
+        "Both" ],
+       "shown": "Off"
+      },
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    },
+    {
+     "remove": 0,
+     "name": "applicant.mode",
+     "fields": [
+      {
+       "type": "listbox",
+       "name": "subjects",
+       "rect": [ 39.5, 209.5, 151, 61 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "filled": "Physics"
+      },
+      {
+       "type": "signature",
+       "name": "signed",
+       "rect": [ 40, 320, 160, 40 ],
+       "signed": true,
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "country",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 15,
+       "options": [
+        "India",
+        "Oman" ],
+       "one": true
+      },
+      {
+       "type": "select",
+       "name": "subjects 2",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "fontSize": 17,
+       "options": [
+        "Maths",
+        "Physics",
+        "Art" ],
+       "one": true
+      },
+      {
+       "type": "text",
+       "name": "pin",
+       "rect": [ 40, 60, 120, 22 ],
+       "border": true,
+       "maxLen": 6,
+       "fontSize": 26,
+       "one": true
+      },
+      {
+       "page": 1,
+       "type": "text",
+       "name": "again",
+       "rect": [ 39.5, 29.5, 151, 21 ],
+       "border": true,
+       "fontSize": 15,
+       "filled": "Both"
+      } ]
+    } ]
+  } ],
+ "words": [
+  {
+   "str": "Full",
+   "rect": {
+    "x": 40,
+    "y": 100,
+    "w": 24,
+    "h": 12
+   }
+  },
+  {
+   "str": "name:",
+   "rect": {
+    "x": 68,
+    "y": 100,
+    "w": 30,
+    "h": 12
+   }
+  },
+  {
+   "str": "Unrelated",
+   "rect": {
+    "x": 40,
+    "y": 300,
+    "w": 54,
+    "h": 12
+   }
+  },
+  {
+   "str": "I agree",
+   "rect": {
+    "x": 200,
+    "y": 200,
+    "w": 42,
+    "h": 12
+   }
+  },
+  {
+   "str": "to this",
+   "rect": {
+    "x": 246,
+    "y": 200,
+    "w": 42,
+    "h": 12
+   }
+  },
+  {
+   "str": "Address",
+   "rect": {
+    "x": 120,
+    "y": 400,
+    "w": 42,
+    "h": 12
+   }
+  },
+  {
+   "str": "पता",
+   "rect": {
+    "x": 40,
+    "y": 500,
+    "w": 18,
+    "h": 12
+   }
+  },
+  {
+   "str": "*",
+   "rect": {
+    "x": 60,
+    "y": 500,
+    "w": 6,
+    "h": 12
+   }
+  },
+  {
+   "str": "Date of",
+   "rect": {
+    "x": 300,
+    "y": 100,
+    "w": 42,
+    "h": 12
+   }
+  },
+  {
+   "str": "birth __",
+   "rect": {
+    "x": 345,
+    "y": 101,
+    "w": 48,
+    "h": 12
+   }
+  },
+  {
+   "str": "long long long long long long long long long long long long long long ",
+   "rect": {
+    "x": 40,
+    "y": 700,
+    "w": 100,
+    "h": 12
+   }
+  } ],
+ "labels": [
+  {
+   "box": {
+    "x": 110,
+    "y": 95,
+    "w": 100,
+    "h": 20
+   },
+   "type": "text",
+   "label": "Full name"
+  },
+  {
+   "box": {
+    "x": 180,
+    "y": 199,
+    "w": 14,
+    "h": 14
+   },
+   "type": "checkbox",
+   "label": "I agree to this"
+  },
+  {
+   "box": {
+    "x": 180,
+    "y": 199,
+    "w": 14,
+    "h": 14
+   },
+   "type": "text",
+   "label": "I agree to this"
+  },
+  {
+   "box": {
+    "x": 300,
+    "y": 199,
+    "w": 14,
+    "h": 14
+   },
+   "type": "radio",
+   "label": "I agree to this"
+  },
+  {
+   "box": {
+    "x": 118,
+    "y": 415,
+    "w": 200,
+    "h": 60
+   },
+   "type": "text",
+   "label": "Address"
+  },
+  {
+   "box": {
+    "x": 118,
+    "y": 600,
+    "w": 200,
+    "h": 20
+   },
+   "type": "text",
+   "label": ""
+  },
+  {
+   "box": {
+    "x": 90,
+    "y": 495,
+    "w": 100,
+    "h": 20
+   },
+   "type": "select",
+   "label": "पता"
+  },
+  {
+   "box": {
+    "x": 400,
+    "y": 95,
+    "w": 100,
+    "h": 60
+   },
+   "type": "signature",
+   "label": "Date of birth"
+  },
+  {
+   "box": {
+    "x": 220,
+    "y": 95,
+    "w": 60,
+    "h": 20
+   },
+   "type": "text",
+   "label": "Full name"
+  },
+  {
+   "box": {
+    "x": 150,
+    "y": 695,
+    "w": 60,
+    "h": 20
+   },
+   "type": "text",
+   "label": ""
+  },
+  {
+   "box": {
+    "x": 110,
+    "y": 130,
+    "w": 100,
+    "h": 60
+   },
+   "type": "text",
+   "label": ""
+  } ],
+ "snaps": [
+  {
+   "box": {
+    "x": 103,
+    "y": 90,
+    "w": 60,
+    "h": 20
+   },
+   "others": [
+    {
+     "x": 100,
+     "y": 50,
+     "w": 200,
+     "h": 20
+    } ],
+   "tolerance": 4,
+   "resize": false,
+   "to": {
+    "x": 100,
+    "y": 90,
+    "w": 60,
+    "h": 20
+   }
+  },
+  {
+   "box": {
+    "x": 100,
+    "y": 90,
+    "w": 197,
+    "h": 20
+   },
+   "others": [
+    {
+     "x": 100,
+     "y": 50,
+     "w": 200,
+     "h": 20
+    } ],
+   "tolerance": 4,
+   "resize": true,
+   "to": {
+    "x": 100,
+    "y": 90,
+    "w": 200,
+    "h": 20
+   }
+  },
+  {
+   "box": {
+    "x": 120,
+    "y": 90,
+    "w": 60,
+    "h": 20
+   },
+   "others": [
+    {
+     "x": 100,
+     "y": 50,
+     "w": 200,
+     "h": 20
+    } ],
+   "tolerance": 4,
+   "resize": false,
+   "to": {
+    "x": 120,
+    "y": 90,
+    "w": 60,
+    "h": 20
+   }
+  },
+  {
+   "box": {
+    "x": 238,
+    "y": 48,
+    "w": 60,
+    "h": 20
+   },
+   "others": [
+    {
+     "x": 100,
+     "y": 50,
+     "w": 200,
+     "h": 20
+    },
+    {
+     "x": 100,
+     "y": 70,
+     "w": 199,
+     "h": 20
+    } ],
+   "tolerance": 4,
+   "resize": false,
+   "to": {
+    "x": 239,
+    "y": 50,
+    "w": 60,
+    "h": 20
+   }
+  },
+  {
+   "box": {
+    "x": 98,
+    "y": 48,
+    "w": 3,
+    "h": 4
+   },
+   "others": [
+    {
+     "x": 98,
+     "y": 50,
+     "w": 2,
+     "h": 1
+    } ],
+   "tolerance": 4,
+   "resize": true,
+   "to": {
+    "x": 98,
+    "y": 48,
+    "w": 6,
+    "h": 6
+   }
+  },
+  {
+   "box": {
+    "x": 98,
+    "y": 48,
+    "w": 30,
+    "h": 40
+   },
+   "others": [],
+   "tolerance": 4,
+   "resize": false,
+   "to": {
+    "x": 98,
+    "y": 48,
+    "w": 30,
+    "h": 40
+   }
+  } ]
+}

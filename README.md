@@ -54,7 +54,7 @@ the server, so they are off in the demo.
 | View, search, annotate, organise pages | ✅ | ✅ | ✅ |
 | Edit text, also right-to-left | ✅ | ✅ | ✅ |
 | Fill in forms | ✅ | ✅ | ✅ |
-| Build forms | ✅ | — | — |
+| Build forms | ✅ | ✅ | ✅ |
 | Compare two PDFs | ✅ | ✅ | ✅ |
 | Extract text | ✅ | ✅ | ✅ |
 | Extract tables, images and fonts | ✅ | — | — |
