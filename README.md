@@ -121,11 +121,10 @@ import { PdfWebViewer } from '@pdf-studio/react-viewer';
 ### AI assistants (MCP)
 
 `packages/mcp` lets AI apps such as Claude read, fill in, edit and comment on the PDFs in folders you choose. It runs on your
-own computer, and originals are never changed. It is not on npm yet, so build it from source:
+own computer, and originals are never changed. For Claude Code:
 
 ```bash
-cd packages/mcp && npm install && npm run build
-claude mcp add pdf-studio -- node "$PWD/dist/cli.js" ~/Documents/pdfs
+claude mcp add pdf-studio -- npx -y @pdf-studio/mcp ~/Documents/pdfs
 ```
 
 Other apps, the list of tools and what happens to your files: [package README](packages/mcp/README.md).
