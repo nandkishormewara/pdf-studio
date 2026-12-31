@@ -43,6 +43,8 @@ data class ViewerConfig(
     val textEditingEnabled: Boolean = true,
     /** Password for a protected PDF. Without it (or if it is wrong) the viewer asks. */
     val password: String? = null,
+    /** Language of the viewer's own texts as a BCP 47 tag, for example "de" or "pt-BR". null follows the app, which follows the device. */
+    val language: String? = null,
 ) : Serializable
 
 object PdfStudioViewer {

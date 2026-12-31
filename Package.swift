@@ -6,12 +6,13 @@ import PackageDescription
 
 let package = Package(
     name: "PDFStudioKit",
+    defaultLocalization: "en",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "PDFStudioKit", targets: ["PDFStudioKit"]),
     ],
     targets: [
-        .target(name: "PDFStudioKit", path: "mobile/ios/PDFStudioKit/Sources/PDFStudioKit"),
+        .target(name: "PDFStudioKit", path: "mobile/ios/PDFStudioKit/Sources/PDFStudioKit", resources: [.process("Resources")]),
     ],
     swiftLanguageModes: [.v5]
 )

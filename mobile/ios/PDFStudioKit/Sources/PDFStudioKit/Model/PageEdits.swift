@@ -21,10 +21,10 @@ public enum PageEditError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .noSuchPage(let n): "There is no page \(n + 1)."
-        case .lastPage: "A document needs at least one page."
-        case .unreadable: "This file can't be opened as a PDF."
-        case .notAllowed: "The owner of this PDF doesn't allow this change."
+        case .noSuchPage(let n): tr("There is no page {n}.", ["n": n + 1])
+        case .lastPage: tr("A document needs at least one page.")
+        case .unreadable: tr("This file can't be opened as a PDF.")
+        case .notAllowed: tr("The owner of this PDF doesn't allow this change.")
         }
     }
 }

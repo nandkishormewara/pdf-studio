@@ -34,18 +34,20 @@ public struct PDFStudioSharedDocumentView: View {
         return [s.host, s.port.map(String.init)].compactMap { $0 }.joined(separator: ":")
     }
 
-    public var body: some View {
+    public var body: some View { content.viewerLanguage() }
+
+    @ViewBuilder private var content: some View {
         switch phase {
         case .asking: ask
         case .loading:
-            ProgressView("Opening the shared document…").task { await load() }
+            ProgressView(tr("Opening the shared document…")).task { await load() }
         case .open(let doc):
             PDFStudioEditor(document: doc, author: name)
                 .navigationTitle(doc.name).navigationBarTitleDisplayMode(.inline)
         case .failed(let message):
             ContentUnavailableView {
-                Label("Couldn't open the shared document", systemImage: "exclamationmark.triangle")
-            } description: { Text(message) } actions: { Button("Try again") { phase = .loading } }
+                Label(tr("Couldn't open the shared document"), systemImage: "exclamationmark.triangle")
+            } description: { Text(message) } actions: { Button(tr("Try again")) { phase = .loading } }
         }
     }
 
@@ -54,14 +56,14 @@ public struct PDFStudioSharedDocumentView: View {
     private var ask: some View {
         Form {
             Section {
-                TextField("Your name", text: $name).textContentType(.name).submitLabel(.go).onSubmit(join)
-            } header: { Text("Your name, as others see it") } footer: {
-                Text("Others who have this document open see your name and the page you are on.")
+                TextField(tr("Your name"), text: $name).textContentType(.name).submitLabel(.go).onSubmit(join)
+            } header: { Text(tr("Your name, as others see it")) } footer: {
+                Text(tr("Others who have this document open see your name and the page you are on."))
             }
-            if let otherServer { Section { Label("This link opens a document from \(otherServer).", systemImage: "network") } }
-            Section { Button("Open", action: join).disabled(trimmed.isEmpty) }
+            if let otherServer { Section { Label(tr("This link opens a document from {origin}.", ["origin": otherServer]), systemImage: "network") } }
+            Section { Button(tr("Open"), action: join).disabled(trimmed.isEmpty) }
         }
-        .navigationTitle("Open a shared document").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(tr("Open a shared document")).navigationBarTitleDisplayMode(.inline)
         .onAppear { if name.isEmpty { name = savedName } }
     }
 
@@ -90,24 +92,24 @@ struct SharingBar: View {
                 HStack(spacing: -6) { ForEach(sharing.others.prefix(5)) { PersonBadge(name: $0.name) } }
                 Text(summary).font(.footnote).foregroundStyle(.primary).lineLimit(1)
                 Spacer()
-                if sharing.status == .connecting { ProgressView().controlSize(.small); Text("Connecting…").font(.footnote).foregroundStyle(.secondary) }
+                if sharing.status == .connecting { ProgressView().controlSize(.small); Text(tr("Connecting…")).font(.footnote).foregroundStyle(.secondary) }
                 Image(systemName: "person.2").font(.footnote).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 16).frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain).background(.bar)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Shared document. \(summary)\(sharing.status == .connecting ? ". Connecting" : "")")
-        .accessibilityHint("Shows who has it open").accessibilityAddTraits(.isButton)
+        .accessibilityLabel(([tr("Shared document"), summary] + (sharing.status == .connecting ? [tr("Connecting…")] : [])).joined(separator: ". "))
+        .accessibilityHint(tr("Shows who has it open")).accessibilityAddTraits(.isButton)
     }
 
     private var summary: String {
         let names = sharing.others.map(\.name)
         switch names.count {
-        case 0: return "Shared, nobody else is here"
+        case 0: return tr("Shared, nobody else is here")
         case 1: return names[0]
-        case 2: return "\(names[0]) and \(names[1])"
-        default: return "\(names[0]) and \(names.count - 1) others"
+        case 2: return tr("{first} and {second}", ["first": names[0], "second": names[1]])
+        default: return tr("{name} and {n} others", ["name": names[0], "n": names.count - 1])
         }
     }
 }
@@ -136,30 +138,34 @@ struct PeopleSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("In this document now") {
+                Section(tr("In this document now")) {
                     ForEach(document.sharing?.people ?? []) { p in
                         Button { dismiss(); onPage(p.page) } label: {
                             HStack {
                                 PersonBadge(name: p.name)
-                                Text(p.id == document.sharing?.me ? "\(p.name) (you)" : p.name).foregroundStyle(.primary)
+                                Text(p.id == document.sharing?.me ? tr("{name} (you)", ["name": p.name]) : p.name).foregroundStyle(.primary)
                                 Spacer()
-                                Text("page \(p.page + 1)" + (p.canEdit ? "" : " · view only")).font(.footnote).foregroundStyle(.secondary)
+                                Text(([tr("page {n}", ["n": p.page + 1])] + (p.canEdit ? [] : [tr("view only")])).joined(separator: " · ")).font(.footnote).foregroundStyle(.secondary)
                             }
                         }
                         .tint(.primary)
-                        .accessibilityHint("Goes to this page")
+                        .accessibilityHint(tr("Goes to this page"))
                     }
                 }
                 Section {
-                    Button("Leave", role: .destructive) { dismiss(); onLeave() }
+                    Button(tr("Leave"), role: .destructive) { dismiss(); onLeave() }
                 } footer: {
-                    Text("After leaving, the document stays open here as your own copy.\n\nChanging pages, editing text, text recognition and applying redactions are off while the document is shared.")
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(tr("After leaving, the document stays open here as your own copy."))
+                        Text(tr("Changing pages, editing text, OCR, applying redactions and digital signing are off while the document is shared."))
+                    }
                 }
             }
-            .navigationTitle("Shared document").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .navigationTitle(tr("Shared document")).navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
+        .viewerLanguage()
     }
 }
 #endif

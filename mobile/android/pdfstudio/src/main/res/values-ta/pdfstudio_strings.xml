@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/i18n/build.mjs -->
+<resources>
+    <string name="pdfstudio_name_has_no_text_on_page_s_pages_so_they_b886" formatted="false">“{name}” கோப்பின் இந்தப் பக்கங்களில் உரை இல்லை: {pages}. எனவே அவை ஒப்பிடப்படவில்லை. மேலடுக்கைப் பயன்படுத்தவும், அல்லது முதலில் அவற்றின் உரையை அடையாளம் காணவும்.</string>
+    <string name="pdfstudio_0_results_ff70" formatted="false">முடிவுகள்: 0</string>
+    <string name="pdfstudio_1_change_27b0" formatted="false">1 மாற்றம்</string>
+    <string name="pdfstudio_1_overlapping_mark_or_form_field_removed_1b83" formatted="false">மேற்பொருந்திய 1 சிறுகுறிப்பு அல்லது படிவப் புலம் அகற்றப்பட்டது.</string>
+    <string name="pdfstudio_1_page_saved_as_a_new_pdf_8efd" formatted="false">1 பக்கம் புதிய PDF ஆகச் சேமிக்கப்பட்டது.</string>
+    <string name="pdfstudio_1_point_863f" formatted="false">1 புள்ளி</string>
+    <string name="pdfstudio_2_to_200_7847" formatted="false">2 முதல் 200 வரை</string>
+    <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">ஒரு மாற்றத்தைப் பகிர முடியவில்லை, அது செயல்தவிர்க்கப்பட்டது: {msg}</string>
+    <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">ஒரு வரியில் வரி முறிப்பு இருக்க முடியாது.</string>
+    <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">கடவுச்சொல்லால் பாதுகாக்கப்பட்ட PDFஇல் கையொப்பமிட முடியாது.</string>
+    <string name="pdfstudio_accepted_a00f" formatted="false">ஏற்கப்பட்டது</string>
+    <string name="pdfstudio_add_9fd7" formatted="false">சேர்</string>
+    <string name="pdfstudio_added_6b02" formatted="false">சேர்க்கப்பட்டது</string>
+    <string name="pdfstudio_after_7b68" formatted="false">பின்</string>
+    <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">வெளியேறிய பின்னும், ஆவணம் உங்கள் சொந்த நகலாக இங்கே திறந்திருக்கும்.</string>
+    <string name="pdfstudio_after_text_4fde" formatted="false">பின்: {text}</string>
+    <string name="pdfstudio_apply_31e3" formatted="false">செயல்படுத்து</string>
+    <string name="pdfstudio_apply_1_redaction_8177" formatted="false">1 நிரந்தர நீக்கத்தைச் செயல்படுத்தவா?</string>
+    <string name="pdfstudio_apply_1_redaction_c131" formatted="false">1 நிரந்தர நீக்கத்தைச் செயல்படுத்து…</string>
+    <string name="pdfstudio_apply_redactions_236f" formatted="false">நிரந்தர நீக்கத்தைச் செயல்படுத்து</string>
+    <string name="pdfstudio_apply_n_redactions_9837" formatted="false">நிரந்தர நீக்கத்தைச் செயல்படுத்தவா ({n})?</string>
+    <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">நிரந்தர நீக்கத்தைச் செயல்படுத்து ({n})…</string>
+    <string name="pdfstudio_area_024d" formatted="false">பரப்பளவு</string>
+    <string name="pdfstudio_arrow_0580" formatted="false">அம்புக்குறி</string>
+    <string name="pdfstudio_back_7690" formatted="false">பின்செல்</string>
+    <string name="pdfstudio_before_9bb7" formatted="false">முன்</string>
+    <string name="pdfstudio_before_text_e307" formatted="false">முன்: {text}</string>
+    <string name="pdfstudio_black_c6cf" formatted="false">கருப்பு</string>
+    <string name="pdfstudio_blank_page_after_0a57" formatted="false">இதற்குப் பின் வெற்றுப் பக்கம்</string>
+    <string name="pdfstudio_blue_ec7d" formatted="false">நீலம்</string>
+    <string name="pdfstudio_bold_94fe" formatted="false">தடிமன்</string>
+    <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">இரு பக்கங்களும் ஒன்றன் மேல் ஒன்றாக</string>
+    <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">பக்கம் {n}-இன் கீழ் வலது மூலை</string>
+    <string name="pdfstudio_box_512f" formatted="false">செவ்வகம்</string>
+    <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">{uri}-ஐத் திறக்க முடியவில்லை</string>
+    <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">{server} முகவரியில் உள்ள PDF Studio சர்வரைத் தொடர்புகொள்ள முடியவில்லை. அது இயங்குகிறதா?</string>
+    <string name="pdfstudio_cancel_1976" formatted="false">ரத்துசெய்</string>
+    <string name="pdfstudio_change_signed_document_a650" formatted="false">கையொப்பமிட்ட ஆவணத்தை மாற்றவா?</string>
+    <string name="pdfstudio_changed_2a61" formatted="false">மாற்றப்பட்டது</string>
+    <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">ஆவணம் பகிரப்பட்டிருக்கும் வரை பக்கங்களை மாற்றுதல், உரையைத் திருத்துதல், உரையை அடையாளம் காணுதல், நிரந்தர நீக்கத்தைச் செயல்படுத்துதல் ஆகியவை முடக்கப்பட்டிருக்கும்.</string>
+    <string name="pdfstudio_check_signatures_262a" formatted="false">கையொப்பங்களைச் சரிபார்…</string>
+    <string name="pdfstudio_checking_signatures_8a8b" formatted="false">கையொப்பங்கள் சரிபார்க்கப்படுகின்றன…</string>
+    <string name="pdfstudio_close_7d9e" formatted="false">மூடு</string>
+    <string name="pdfstudio_colour_3a9d" formatted="false">நிறம்</string>
+    <string name="pdfstudio_colour_name_a5ba" formatted="false">நிறம்: {name}</string>
+    <string name="pdfstudio_comment_44f5" formatted="false">கருத்து</string>
+    <string name="pdfstudio_comments_or_markup_d355" formatted="false">கருத்துகள் அல்லது சிறுகுறிப்புகள்</string>
+    <string name="pdfstudio_compare_pdfs_f369" formatted="false">PDFகளை ஒப்பிடு</string>
+    <string name="pdfstudio_compare_capital_letters_38ee" formatted="false">பெரிய, சிறிய எழுத்து வேறுபாட்டையும் ஒப்பிடு</string>
+    <string name="pdfstudio_compare_with_another_pdf_0a8c" formatted="false">வேறொரு PDF உடன் ஒப்பிடு…</string>
+    <string name="pdfstudio_compares_the_text_of_the_pages_annotatio_d372" formatted="false">பக்கங்களின் உரையை ஒப்பிடுகிறது. சிறுகுறிப்புகள், படிவ உள்ளீடுகள், படங்கள் ஒப்பிடப்படாது.</string>
+    <string name="pdfstudio_comparing_d753" formatted="false">ஒப்பிடப்படுகிறது…</string>
+    <string name="pdfstudio_completed_22a9" formatted="false">முடிந்தது</string>
+    <string name="pdfstudio_connecting_7202" formatted="false">இணைக்கப்படுகிறது…</string>
+    <string name="pdfstudio_continue_31fb" formatted="false">தொடர்</string>
+    <string name="pdfstudio_copy_e21f" formatted="false">நகலெடு</string>
+    <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">இந்த ஆவணத்தை ஏற்ற முடியவில்லை</string>
+    <string name="pdfstudio_decimals_7467" formatted="false">தசம இடங்கள்</string>
+    <string name="pdfstudio_delete_e2d0" formatted="false">நீக்கு</string>
+    <string name="pdfstudio_delete_line_5f19" formatted="false">வரியை நீக்கு</string>
+    <string name="pdfstudio_delete_paragraph_14d3" formatted="false">பத்தியை நீக்கு</string>
+    <string name="pdfstudio_distance_b7bd" formatted="false">தூரம்</string>
+    <string name="pdfstudio_document_d6bd" formatted="false">ஆவணம்</string>
+    <string name="pdfstudio_document_languages_e941" formatted="false">ஆவணத்தின் மொழிகள்</string>
+    <string name="pdfstudio_done_11a6" formatted="false">முடிந்தது</string>
+    <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">அகற்ற வேண்டிய உள்ளடக்கத்தின் மீது இழுக்கவும்.</string>
+    <string name="pdfstudio_drag_to_measure_001c" formatted="false">அளவிட இழுக்கவும்</string>
+    <string name="pdfstudio_drawing_39de" formatted="false">கையால் வரைந்தது</string>
+    <string name="pdfstudio_edit_464c" formatted="false">திருத்து</string>
+    <string name="pdfstudio_edit_line_text_3234" formatted="false">வரியைத் திருத்து: {text}</string>
+    <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">பத்தியைத் திருத்து: {text}</string>
+    <string name="pdfstudio_edit_text_7967" formatted="false">உரையைத் திருத்து</string>
+    <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">தேர்வின் முடிவு</string>
+    <string name="pdfstudio_error_54a0" formatted="false">பிழை</string>
+    <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">எல்லாப் பக்கங்களிலும் ஏற்கெனவே உரை உள்ளது.</string>
+    <string name="pdfstudio_extract_pages_0247" formatted="false">பக்கங்களைப் பிரித்தெடு</string>
+    <string name="pdfstudio_extract_fc08" formatted="false">பிரித்தெடு…</string>
+    <string name="pdfstudio_field_f45f" formatted="false">புலம்</string>
+    <string name="pdfstudio_field_name_f05c" formatted="false">புலம் “{name}”</string>
+    <string name="pdfstudio_font_64d0" formatted="false">எழுத்துரு</string>
+    <string name="pdfstudio_font_name_5e26" formatted="false">எழுத்துரு: {name}</string>
+    <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">எடுத்துக்காட்டாக 1-3, 5. இந்த ஆவணத்தில் உள்ள பக்கங்கள்: {n}.</string>
+    <string name="pdfstudio_form_2e0e" formatted="false">படிவம்</string>
+    <string name="pdfstudio_form_entries_or_another_signature_df31" formatted="false">படிவ உள்ளீடுகள் அல்லது மற்றொரு கையொப்பம்</string>
+    <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">சிறுகுறிப்புகள் பெறப்படுகின்றன…</string>
+    <string name="pdfstudio_go_to_a8aa" formatted="false">செல்</string>
+    <string name="pdfstudio_green_d486" formatted="false">பச்சை</string>
+    <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">அகற்றப்பட்ட மறைந்துள்ள தகவல்: {cleaned}.</string>
+    <string name="pdfstudio_highlight_07cc" formatted="false">ஹைலைட்</string>
+    <string name="pdfstudio_highlighter_3144" formatted="false">ஹைலைட்டர்</string>
+    <string name="pdfstudio_ignore_capital_letters_1041" formatted="false">பெரிய, சிறிய எழுத்து வேறுபாட்டைப் புறக்கணி</string>
+    <string name="pdfstudio_in_the_real_world_f088" formatted="false">நிஜ உலகில்</string>
+    <string name="pdfstudio_in_this_document_now_47e8" formatted="false">இப்போது இந்த ஆவணத்தில் இருப்பவர்கள்</string>
+    <string name="pdfstudio_indexing_740c" formatted="false">அட்டவணைப்படுத்தப்படுகிறது…</string>
+    <string name="pdfstudio_insert_file_after_a1e9" formatted="false">இதற்குப் பின் கோப்பைச் செருகு…</string>
+    <string name="pdfstudio_invisible_4ee4" formatted="false">கண்ணுக்குத் தெரியாதது</string>
+    <string name="pdfstudio_italic_9bf3" formatted="false">சாய்வு</string>
+    <string name="pdfstudio_keep_183f" formatted="false">அப்படியே வை</string>
+    <string name="pdfstudio_later_changes_2355" formatted="false">பிந்தைய மாற்றங்கள்</string>
+    <string name="pdfstudio_leave_fc6e" formatted="false">வெளியேறு</string>
+    <string name="pdfstudio_line_d785" formatted="false">கோடு</string>
+    <string name="pdfstudio_loading_document_d71a" formatted="false">ஆவணம் ஏற்றப்படுகிறது…</string>
+    <string name="pdfstudio_location_15b6" formatted="false">இடம்</string>
+    <string name="pdfstudio_location_optional_9dc1" formatted="false">இடம் (விருப்பத்திற்குரியது)</string>
+    <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">ஆவணத்தைப் பூட்டு: படிவம் நிரப்ப மட்டுமே அனுமதி</string>
+    <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">ஆவணத்தைப் பகிர்வது நின்ற பிறகு குறிகளைச் செயல்படுத்தலாம்.</string>
+    <string name="pdfstudio_move_down_40bb" formatted="false">கீழே நகர்த்து</string>
+    <string name="pdfstudio_move_up_c66f" formatted="false">மேலே நகர்த்து</string>
+    <string name="pdfstudio_name_dcd1" formatted="false">பெயர்</string>
+    <string name="pdfstudio_next_change_d7b5" formatted="false">அடுத்த மாற்றம்</string>
+    <string name="pdfstudio_next_page_c08a" formatted="false">அடுத்த பக்கம்</string>
+    <string name="pdfstudio_next_result_bf56" formatted="false">அடுத்த முடிவு</string>
+    <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">PDF Studio சர்வர் எதுவும் அமைக்கப்படவில்லை.</string>
+    <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">உரையில் மாற்றங்கள் இல்லை</string>
+    <string name="pdfstudio_no_comment_f23d" formatted="false">கருத்து இல்லை</string>
+    <string name="pdfstudio_none_dc93" formatted="false">நிலை இல்லை</string>
+    <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">இது PDF Studio சர்வர் அல்ல: {server}</string>
+    <string name="pdfstudio_note_d8da" formatted="false">குறிப்பு</string>
+    <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">குறிகளைச் செயல்படுத்தும் வரை எதுவும் அகற்றப்படாது.</string>
+    <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Office ஆவணங்களை மாற்ற வேண்டும். ViewerConfig.conversionServer (PDF Studio சர்வர்) அமைப்பை உள்ளமைக்கவும்.</string>
+    <string name="pdfstudio_on_the_page_af10" formatted="false">பக்கத்தில்</string>
+    <string name="pdfstudio_only_this_line_29cf" formatted="false">இந்த வரி மட்டும்</string>
+    <string name="pdfstudio_open_ed07" formatted="false">திற</string>
+    <string name="pdfstudio_open_a_shared_document_0626" formatted="false">பகிரப்பட்ட ஆவணத்தைத் திற</string>
+    <string name="pdfstudio_options_d0db" formatted="false">விருப்பங்கள்</string>
+    <string name="pdfstudio_other_content_0f8d" formatted="false">பிற உள்ளடக்கம்</string>
+    <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">இந்த ஆவணத்தைத் திறந்துள்ள மற்றவர்கள் உங்கள் பெயரையும் நீங்கள் இருக்கும் பக்கத்தையும் பார்க்கலாம்.</string>
+    <string name="pdfstudio_outline_eabb" formatted="false">பொருளடக்கம்</string>
+    <string name="pdfstudio_oval_9d56" formatted="false">நீள்வட்டம்</string>
+    <string name="pdfstudio_overlay_2af9" formatted="false">மேலடுக்கு</string>
+    <string name="pdfstudio_page_n_a456" formatted="false">பக்கம் {n}</string>
+    <string name="pdfstudio_page_n_of_total_3734" formatted="false">பக்கம் {n} / {total}</string>
+    <string name="pdfstudio_pages_9046" formatted="false">பக்கங்கள்</string>
+    <string name="pdfstudio_password_e7cf" formatted="false">கடவுச்சொல்</string>
+    <string name="pdfstudio_pen_a04b" formatted="false">பேனா</string>
+    <string name="pdfstudio_people_7db2" formatted="false">இருப்பவர்கள்</string>
+    <string name="pdfstudio_perimeter_e015" formatted="false">சுற்றளவு</string>
+    <string name="pdfstudio_placement_4df9" formatted="false">வைக்கும் இடம்</string>
+    <string name="pdfstudio_previous_change_55b2" formatted="false">முந்தைய மாற்றம்</string>
+    <string name="pdfstudio_previous_page_1208" formatted="false">முந்தைய பக்கம்</string>
+    <string name="pdfstudio_previous_result_965b" formatted="false">முந்தைய முடிவு</string>
+    <string name="pdfstudio_purple_7d46" formatted="false">ஊதா</string>
+    <string name="pdfstudio_read_scanned_pages_b209" formatted="false">ஸ்கேன் செய்த பக்கங்களைப் படி</string>
+    <string name="pdfstudio_read_scans_9efc" formatted="false">ஸ்கேன்களைப் படி…</string>
+    <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">ஸ்கேன் செய்த பக்கங்கள் படிக்கப்படுகின்றன…</string>
+    <string name="pdfstudio_reason_f81a" formatted="false">காரணம்</string>
+    <string name="pdfstudio_reason_optional_0f7d" formatted="false">காரணம் (விருப்பத்திற்குரியது)</string>
+    <string name="pdfstudio_red_ba19" formatted="false">சிவப்பு</string>
+    <string name="pdfstudio_red_was_removed_blue_was_added_1f2a" formatted="false">சிவப்பு அகற்றப்பட்டது, நீலம் சேர்க்கப்பட்டது.</string>
+    <string name="pdfstudio_redact_cbea" formatted="false">நிரந்தர நீக்கம்</string>
+    <string name="pdfstudio_redacted_1_area_on_1_page_e9f1" formatted="false">1 பக்கத்தில் 1 பகுதி நிரந்தரமாக நீக்கப்பட்டது.</string>
+    <string name="pdfstudio_redacted_n_areas_on_1_page_1e2e" formatted="false">1 பக்கத்தில் நிரந்தரமாக நீக்கப்பட்ட பகுதிகள்: {n}.</string>
+    <string name="pdfstudio_redacted_n_areas_on_pages_pages_ae79" formatted="false">நிரந்தர நீக்கம் முடிந்தது. பகுதிகள்: {n}, பக்கங்கள்: {pages}.</string>
+    <string name="pdfstudio_redacting_dc0c" formatted="false">நிரந்தரமாக நீக்கப்படுகிறது…</string>
+    <string name="pdfstudio_redaction_mark_448f" formatted="false">நிரந்தர நீக்கக் குறி</string>
+    <string name="pdfstudio_rejected_aea4" formatted="false">நிராகரிக்கப்பட்டது</string>
+    <string name="pdfstudio_removed_4118" formatted="false">அகற்றப்பட்டது</string>
+    <string name="pdfstudio_retry_9420" formatted="false">மீண்டும் முயல்</string>
+    <string name="pdfstudio_rotate_c361" formatted="false">சுழற்று</string>
+    <string name="pdfstudio_save_1509" formatted="false">சேமி</string>
+    <string name="pdfstudio_save_as_0635" formatted="false">இவ்வாறு சேமி…</string>
+    <string name="pdfstudio_save_text_7930" formatted="false">உரையைச் சேமி</string>
+    <string name="pdfstudio_saved_b5c1" formatted="false">சேமிக்கப்பட்டது</string>
+    <string name="pdfstudio_saved_the_signature_is_still_valid_119d" formatted="false">சேமிக்கப்பட்டது. கையொப்பம் இன்னும் செல்லுபடியாகும்.</string>
+    <string name="pdfstudio_saved_this_copy_no_longer_has_a_valid_si_fc13" formatted="false">சேமிக்கப்பட்டது. இந்த நகலில் இப்போது செல்லுபடியாகும் கையொப்பம் இல்லை.</string>
+    <string name="pdfstudio_saving_23e3" formatted="false">சேமிக்கப்படுகிறது…</string>
+    <string name="pdfstudio_scale_f102" formatted="false">அளவுகோல்</string>
+    <string name="pdfstudio_search_49c2" formatted="false">தேடு</string>
+    <string name="pdfstudio_search_document_bd42" formatted="false">ஆவணத்தில் தேடு</string>
+    <string name="pdfstudio_second_document_51b3" formatted="false">இரண்டாவது ஆவணம்</string>
+    <string name="pdfstudio_select_2a78" formatted="false">தேர்ந்தெடு</string>
+    <string name="pdfstudio_server_error_status_d871" formatted="false">சர்வர் பிழை {status}</string>
+    <string name="pdfstudio_set_b6f6" formatted="false">அமை</string>
+    <string name="pdfstudio_shared_document_7a4a" formatted="false">பகிரப்பட்ட ஆவணம்</string>
+    <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">பகிரப்பட்டது, இங்கே வேறு யாரும் இல்லை</string>
+    <string name="pdfstudio_show_all_n_languages_452e" formatted="false">எல்லா மொழிகளையும் காட்டு ({n})</string>
+    <string name="pdfstudio_sign_0c96" formatted="false">கையொப்பமிடு</string>
+    <string name="pdfstudio_sign_digitally_5a4c" formatted="false">டிஜிட்டல் கையொப்பமிடு</string>
+    <string name="pdfstudio_sign_digitally_3210" formatted="false">டிஜிட்டல் கையொப்பமிடு…</string>
+    <string name="pdfstudio_signature_f1a7" formatted="false">கையொப்பம்</string>
+    <string name="pdfstudio_signature_information_f326" formatted="false">கையொப்பத் தகவல்</string>
+    <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">கையொப்பம் செல்லாது</string>
+    <string name="pdfstudio_signatures_d348" formatted="false">கையொப்பங்கள்</string>
+    <string name="pdfstudio_signed_by_3bb4" formatted="false">கையொப்பமிட்டவர்</string>
+    <string name="pdfstudio_signed_by_signer_development_certificate_bf02" formatted="false">கையொப்பமிட்டவர்: {signer} (மேம்பாட்டுச் சான்றிதழ்). கையொப்பமிட்ட நகலை வைத்திருக்க, சேமி என்பதைத் தட்டவும்.</string>
+    <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">கையொப்பமிட்டவர்: {signer}. கையொப்பமிட்ட நகலை வைத்திருக்க, சேமி என்பதைத் தட்டவும்.</string>
+    <string name="pdfstudio_signing_bdab" formatted="false">கையொப்பமிடப்படுகிறது…</string>
+    <string name="pdfstudio_size_1af8" formatted="false">அளவு</string>
+    <string name="pdfstudio_squiggly_9c52" formatted="false">நெளிகோடு</string>
+    <string name="pdfstudio_stamp_2910" formatted="false">முத்திரை</string>
+    <string name="pdfstudio_start_e4bb" formatted="false">தொடங்கு</string>
+    <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">தேர்வின் தொடக்கம்</string>
+    <string name="pdfstudio_status_920e" formatted="false">நிலை</string>
+    <string name="pdfstudio_strike_92c8" formatted="false">குறுக்குக்கோடு</string>
+    <string name="pdfstudio_strikeout_92e4" formatted="false">குறுக்குக்கோடு</string>
+    <string name="pdfstudio_swap_before_and_after_a813" formatted="false">முன், பின் ஆகியவற்றை இடமாற்று</string>
+    <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">நிரந்தர நீக்கம் செய்த நகலை வைத்திருக்க, சேமி என்பதைத் தட்டவும்.</string>
+    <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">உரையை மாற்ற, ஒரு பத்தியைத் தட்டவும்.</string>
+    <string name="pdfstudio_tap_points_e87f" formatted="false">தட்டிப் புள்ளிகளை வைக்கவும்</string>
+    <string name="pdfstudio_text_7198" formatted="false">உரை</string>
+    <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">இந்த எழுத்துமுறையில் உள்ள உரையை இன்னும் திருத்த முடியாது.</string>
+    <string name="pdfstudio_text_of_the_line_d838" formatted="false">வரியின் உரை</string>
+    <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">பத்தியின் உரை</string>
+    <string name="pdfstudio_text_on_the_page_4da6" formatted="false">பக்கத்தில் உள்ள உரை</string>
+    <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">1 பக்கத்தில் உரை அடையாளம் காணப்பட்டது. இப்போது அதில் தேடலாம்.</string>
+    <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">உரை அடையாளம் காணப்பட்ட பக்கங்கள்: {n}. இப்போது அவற்றில் தேடலாம்.</string>
+    <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">அந்தக் கோப்பைப் படிக்க முடியவில்லை.</string>
+    <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">அந்தக் கடவுச்சொல் தவறானது.</string>
+    <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">நீங்கள் ஒப்பிடும் PDF கடவுச்சொல்லால் பாதுகாக்கப்பட்டுள்ளது.</string>
+    <string name="pdfstudio_the_pdf_you_are_inserting_is_password_pr_1074" formatted="false">நீங்கள் செருகும் PDF கடவுச்சொல்லால் பாதுகாக்கப்பட்டுள்ளது.</string>
+    <string name="pdfstudio_the_pdf_s_own_font_lacks_some_of_these_c_317a" formatted="false">PDFஇன் சொந்த எழுத்துருவில் இவற்றில் சில எழுத்துகள் இல்லை, எனவே உரையின் ஒரு பகுதி {font} எழுத்துருவில் உள்ளது.</string>
+    <string name="pdfstudio_the_annotations_of_this_file_could_not_b_013a" formatted="false">இந்தக் கோப்பின் சிறுகுறிப்புகளைப் பொருத்த முடியவில்லை.</string>
+    <string name="pdfstudio_the_document_could_not_be_converted_msg_312b" formatted="false">ஆவணத்தை மாற்ற முடியவில்லை: {msg}</string>
+    <string name="pdfstudio_the_document_could_not_be_downloaded_htt_a8a2" formatted="false">ஆவணத்தைப் பதிவிறக்க முடியவில்லை (HTTP {code}).</string>
+    <string name="pdfstudio_the_document_could_not_be_signed_02c0" formatted="false">ஆவணத்தில் கையொப்பமிட முடியவில்லை.</string>
+    <string name="pdfstudio_the_document_has_changed_try_again_1efe" formatted="false">ஆவணம் மாறியுள்ளது. மீண்டும் முயலவும்.</string>
+    <string name="pdfstudio_the_document_is_larger_than_n_mb_6783" formatted="false">ஆவணம் {n} MB-ஐ விடப் பெரியது.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_88e2" formatted="false">ஆவணம் PDF Studio சர்வருக்கு அனுப்பப்பட்டு, சர்வரின் சான்றிதழைக் கொண்டு கையொப்பமிடப்படும். பின்னர் கோப்பில் செய்யப்படும் எந்த மாற்றமும் கண்டறியப்படும். அதன்பின் கையொப்பமிட்ட நகல் உங்களுக்குக் கிடைக்கும். அசல் கோப்பு மாற்றப்படாது.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_c0f1" formatted="false">ஆவணம் PDF Studio சர்வருக்கு அனுப்பப்படும். குறிகளின் அடியில் உள்ள உரை, படங்கள், வரைபடங்களைச் சர்வர் நிரந்தரமாக அகற்றி, மறைந்துள்ள தகவலையும் நீக்கும். குறிக்கப்பட்ட பக்கத்தின் மற்ற பகுதிகள் அப்படியே இருக்கும். அது சாத்தியமில்லாதபோது, பக்கம் படமாக மாறும். அதன்பின் நிரந்தர நீக்கம் செய்த நகல் உங்களுக்குக் கிடைக்கும். அசல் கோப்பு மாற்றப்படாது.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_3594" formatted="false">ஆவணம் PDF Studio சர்வருக்கு அனுப்பப்படும். ஸ்கேன் செய்த பக்கங்களில், தேடக்கூடிய உரை சேர்க்கப்படும். ஏற்கெனவே உரை உள்ள பக்கங்கள் அப்படியே இருக்கும்.</string>
+    <string name="pdfstudio_the_document_was_altered_after_signing_t_5df2" formatted="false">கையொப்பமிட்ட பின் ஆவணம் மாற்றப்பட்டுள்ளது. கையொப்பம் செல்லாததாகிவிட்டது.</string>
+    <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">கையொப்பமிட்ட பின், கையொப்பம் அனுமதிக்காத வகையில் ஆவணம் மாற்றப்பட்டுள்ளது</string>
+    <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">குறிகளைச் செயல்படுத்த முடியவில்லை.</string>
+    <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">குறிகள் செயல்படுத்தப்பட்டன.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">இந்த PDFஇன் உரிமையாளர் மாற்றங்களை அனுமதிக்கவில்லை. திருத்த, உரிமையாளர் கடவுச்சொல்லை உள்ளிடவும்.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">இந்த PDFஇன் உரிமையாளர் மாற்றங்களை அனுமதிக்கவில்லை. உரிமையாளர் கடவுச்சொல் தேவை.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">இந்த PDFஇன் உரிமையாளர் இந்த மாற்றத்தை அனுமதிக்கவில்லை. உரிமையாளர் கடவுச்சொல்லைப் பயன்படுத்தவும்.</string>
+    <string name="pdfstudio_the_pages_are_saved_as_a_new_pdf_with_th_2e42" formatted="false">பக்கங்கள் அவற்றின் சிறுகுறிப்புகளுடன் புதிய PDF ஆகச் சேமிக்கப்படும். இந்த ஆவணம் அப்படியே இருக்கும்.</string>
+    <string name="pdfstudio_the_pages_could_not_be_added_7f93" formatted="false">பக்கங்களைச் சேர்க்க முடியவில்லை.</string>
+    <string name="pdfstudio_the_pages_could_not_be_saved_6d3b" formatted="false">பக்கங்களைச் சேமிக்க முடியவில்லை.</string>
+    <string name="pdfstudio_the_password_is_not_correct_0708" formatted="false">கடவுச்சொல் தவறானது.</string>
+    <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">சர்வர் PDF எதையும் அனுப்பவில்லை.</string>
+    <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">சர்வர் ஆவணத்திற்குப் பதிலாக ஒரு வலைப்பக்கத்தை அனுப்பியது (இணைப்பு காலாவதியாகியிருக்கலாம்).</string>
+    <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">கையொப்பங்களைச் சரிபார்க்க முடியவில்லை.</string>
+    <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">உரையை அடையாளம் காண முடியவில்லை.</string>
+    <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">இந்த PDFகளின் உரையைப் படிக்க முடியவில்லை. அதற்குப் பதிலாக மேலடுக்கைப் பயன்படுத்தவும்.</string>
+    <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">பொருந்துவதற்காக உரை குறுகலாக்கப்பட்டது.</string>
+    <string name="pdfstudio_there_are_no_redaction_marks_to_apply_d4b8" formatted="false">செயல்படுத்த நிரந்தர நீக்கக் குறிகள் எதுவும் இல்லை.</string>
+    <string name="pdfstudio_there_is_no_room_for_this_much_text_here_8a0d" formatted="false">இவ்வளவு உரைக்கு இங்கே இடமில்லை. உரையைச் சுருக்கவும், அல்லது சிறிய அளவைத் தேர்வுசெய்யவும்.</string>
+    <string name="pdfstudio_there_is_no_text_to_edit_on_this_page_th_a6ce" formatted="false">இந்தப் பக்கத்தில் திருத்துவதற்கு உரை இல்லை. ஸ்கேனில் உள்ள உரை படத்தின் ஒரு பகுதி.</string>
+    <string name="pdfstudio_these_characters_can_t_be_written_into_t_1d44" formatted="false">இந்த எழுத்துகளை இந்த PDFஇல் எழுத முடியாது: {chars}</string>
+    <string name="pdfstudio_these_two_pages_look_the_same_9964" formatted="false">இந்த இரண்டு பக்கங்களும் ஒரே மாதிரி உள்ளன.</string>
+    <string name="pdfstudio_this_pdf_is_only_partly_encrypted_which_a04d" formatted="false">இந்த PDF ஓரளவு மட்டுமே குறியாக்கம் செய்யப்பட்டுள்ளது, எனவே இதைச் சேமிக்க முடியாது.</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_ced9" formatted="false">இந்த PDF கடவுச்சொல்லால் பாதுகாக்கப்பட்டுள்ளது</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_a288" formatted="false">இந்த PDF கடவுச்சொல்லால் பாதுகாக்கப்பட்டுள்ளது.</string>
+    <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">இந்த ஆவணத்தில் ஏற்கெனவே டிஜிட்டல் கையொப்பம் உள்ளது. அந்தக் கையொப்பம் செல்லாததாகும் வகையில் ஆவணம் மாற்றப்பட்டுள்ளது.</string>
+    <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">இந்த ஆவணத்தில் டிஜிட்டல் கையொப்பங்கள் இல்லை.</string>
+    <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">இந்த ஆவணம் சேதமடைந்துள்ளது.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">இந்த ஆவணத்தில் டிஜிட்டல் கையொப்பம் உள்ளது. உரையை மாற்றினால் கையொப்பம் செல்லாததாகிவிடும்.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">இந்த ஆவணத்தில் டிஜிட்டல் கையொப்பம் உள்ளது. நிரந்தர நீக்கம் செய்த நகலில் செல்லுபடியாகும் கையொப்பம் இருக்காது.</string>
+    <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">இந்த ஆவணம் இப்போது பகிரப்படவில்லை. நீங்கள் மூடும் வரை உங்கள் திரையில் உள்ளது அப்படியே இருக்கும்.</string>
+    <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">இந்தக் கோப்பு PDF அல்லது ஆதரிக்கப்படும் படம் அல்ல.</string>
+    <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">ஆவணம் எந்தச் சர்வரில் உள்ளது என்று இந்த இணைப்பில் குறிப்பிடப்படவில்லை.</string>
+    <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">இந்த இணைப்பு {origin} தளத்திலிருந்து ஓர் ஆவணத்தைத் திறக்கும்.</string>
+    <string name="pdfstudio_this_server_can_t_sign_documents_0af7" formatted="false">இந்தச் சர்வரால் ஆவணங்களில் கையொப்பமிட முடியாது.</string>
+    <string name="pdfstudio_this_server_has_no_text_recognition_inst_b3b4" formatted="false">இந்தச் சர்வரில் உரையை அடையாளம் காணும் வசதி நிறுவப்படவில்லை.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_because_the_pd_276d" formatted="false">இந்த உரை எந்த எழுத்துகளைக் காட்டுகிறது என்று PDFஇல் குறிப்பிடப்படவில்லை, எனவே இதைத் திருத்த முடியாது.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_4b60" formatted="false">இந்த உரையைத் திருத்த முடியாது.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_text_85af" formatted="false">இந்த உரையைத் திருத்த முடியாது: {text}</string>
+    <string name="pdfstudio_this_text_is_too_long_for_the_line_short_8228" formatted="false">இந்த உரை வரிக்கு மிக நீளமாக உள்ளது. அதைச் சுருக்கவும், அல்லது ஒரு பகுதியை வேறு வரியில் வைக்கவும்.</string>
+    <string name="pdfstudio_time_33b9" formatted="false">நேரம்</string>
+    <string name="pdfstudio_too_many_people_have_this_document_open_26e6" formatted="false">இந்த ஆவணத்தை அதிகமானோர் திறந்துள்ளனர். பின்னர் மீண்டும் முயலவும்.</string>
+    <string name="pdfstudio_underline_02f8" formatted="false">அடிக்கோடு</string>
+    <string name="pdfstudio_undo_a828" formatted="false">செயல்தவிர்</string>
+    <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">சர்வரிடமிருந்து எதிர்பாராத பதில் வந்தது.</string>
+    <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">செல்லுபடியாகும், நம்பகமானது</string>
+    <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">செல்லுபடியாகும், ஆனால் கையொப்பமிட்டவரின் சான்றிதழ் நம்பகமானதல்ல</string>
+    <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">செல்லுபடியாகும். இந்தக் கையொப்பத்திற்குப் பின் ஆவணம் மாற்றப்பட்டுள்ளது</string>
+    <string name="pdfstudio_white_3495" formatted="false">வெள்ளை</string>
+    <string name="pdfstudio_xmp_metadata_bba4" formatted="false">XMP மெட்டாடேட்டா</string>
+    <string name="pdfstudio_yellow_19dd" formatted="false">மஞ்சள்</string>
+    <string name="pdfstudio_you_can_look_at_this_shared_document_cha_b25a" formatted="false">இந்தப் பகிரப்பட்ட ஆவணத்தை நீங்கள் பார்க்கலாம். மாற்றுவதற்கு, திருத்துவதற்கான இணைப்பு தேவை.</string>
+    <string name="pdfstudio_your_name_2c6b" formatted="false">உங்கள் பெயர்</string>
+    <string name="pdfstudio_document_actions_1cc1" formatted="false">ஆவணச் செயல்கள்</string>
+    <string name="pdfstudio_document_info_63f9" formatted="false">ஆவணத் தகவல்</string>
+    <string name="pdfstudio_embedded_files_dada" formatted="false">உட்பொதிக்கப்பட்ட கோப்புகள்</string>
+    <string name="pdfstudio_go_to_this_page_0f92" formatted="false">இந்தப் பக்கத்திற்குச் செல்ல</string>
+    <string name="pdfstudio_open_action_bd13" formatted="false">திறக்கும்போது இயங்கும் செயல்</string>
+    <string name="pdfstudio_page_n_7292" formatted="false">பக்கம் {n}</string>
+    <string name="pdfstudio_show_who_has_it_open_7b2f" formatted="false">இதை யார் திறந்துள்ளனர் என்பதைக் காண</string>
+    <string name="pdfstudio_the_system_font_92c1" formatted="false">சிஸ்டம்</string>
+    <string name="pdfstudio_view_only_6b11" formatted="false">பார்க்க மட்டும்</string>
+    <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">சேர்க்கப்பட்ட சொற்கள்: {added}, அகற்றப்பட்டவை: {removed}</string>
+    <string name="pdfstudio_name_you_f6bb" formatted="false">{name} (நீங்கள்)</string>
+    <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} மற்றும் மேலும் {n} பேர்</string>
+    <string name="pdfstudio_name_and_other_5271" formatted="false">{name} மற்றும் {other}</string>
+    <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name}, ஆசிரியர்: {author}</string>
+    <string name="pdfstudio_n_changes_4967" formatted="false">மாற்றங்கள்: {n}</string>
+    <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">அகற்றப்பட்ட மேற்பொருந்திய சிறுகுறிப்புகளும் படிவப் புலங்களும்: {n}.</string>
+    <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">புதிய PDF ஆகச் சேமிக்கப்பட்ட பக்கங்கள்: {n}.</string>
+    <string name="pdfstudio_n_points_566f" formatted="false">புள்ளிகள்: {n}</string>
+    <string name="pdfstudio_time_timestamped_81d0" formatted="false">{time} (நேரமுத்திரையுடன்)</string>
+    <string name="pdfstudio__b493" formatted="false">…</string>
+</resources>

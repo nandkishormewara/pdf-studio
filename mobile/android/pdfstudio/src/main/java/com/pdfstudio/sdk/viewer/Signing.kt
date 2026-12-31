@@ -46,26 +46,28 @@ import kotlinx.coroutines.withContext
 internal object Signing {
     fun fileName(title: String) = (if (title.endsWith(".pdf", ignoreCase = true)) title.dropLast(4) else title) + "-signed.pdf"
 
-    fun describe(r: PdfStudioServer.SignReport) =
-        "Signed by ${r.signer}${if (r.development) " (development certificate)" else ""}. Tap Save to keep the signed copy."
+    fun describe(r: PdfStudioServer.SignReport, tr: Translator) =
+        if (r.development) tr("Signed by {signer} (development certificate). Tap Save to keep the signed copy.", "signer" to r.signer)
+        else tr("Signed by {signer}. Tap Save to keep the signed copy.", "signer" to r.signer)
 
     /** The rows under a signature's headline. */
-    fun details(c: SignatureCheck): List<Pair<String, String>> = listOfNotNull(
-        c.signer?.let { "Signed by" to it },
-        c.signedAt?.let { s -> "Time" to (time(s) + if (c.timestamped) " (timestamped)" else "") },
-        c.reason?.ifBlank { null }?.let { "Reason" to it },
-        c.location?.ifBlank { null }?.let { "Location" to it },
-        c.laterChanges?.let { "Later changes" to it },
-        "Field" to c.field,
-        c.error?.let { "Error" to it },
+    fun details(c: SignatureCheck, tr: Translator): List<Pair<String, String>> = listOfNotNull(
+        c.signer?.let { tr("Signed by") to it },
+        c.signedAt?.let { s -> tr("Time") to time(s, tr).let { if (c.timestamped) tr("{time} (timestamped)", "time" to it) else it } },
+        c.reason?.ifBlank { null }?.let { tr("Reason") to it },
+        c.location?.ifBlank { null }?.let { tr("Location") to it },
+        c.laterChanges?.let { tr("Later changes") to tr(it) },
+        tr("Field") to c.field,
+        c.error?.let { tr("Error") to it },
     )
 
-    private fun time(iso: String) = Annotation.parseIso(iso)?.let { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(it) } ?: iso
+    private fun time(iso: String, tr: Translator) = Annotation.parseIso(iso)?.let(tr::date) ?: iso
 }
 
 /** Asks for the details of a digital signature, and stays open while the server works; [onSign] throws what went wrong. */
 @Composable
 internal fun SignDialog(server: String, author: String, page: Int, fields: List<String>, breaksSignature: Boolean, box: List<Double>, onDismiss: () -> Unit, onSign: suspend (PdfStudioServer.SignOptions) -> Unit) {
+    val tr = translator()
     val scope = rememberCoroutineScope()
     var job by remember { mutableStateOf<Job?>(null) }
     var ready by remember { mutableStateOf(false) }
@@ -78,33 +80,33 @@ internal fun SignDialog(server: String, author: String, page: Int, fields: List<
     var certify by remember { mutableStateOf(false) }
     LaunchedEffect(server) {
         withContext(Dispatchers.IO) { runCatching { PdfStudioServer(server).health() } }
-            .onSuccess { if (it.sign) ready = true else problem = "This server can't sign documents." }
-            .onFailure { problem = it.message }
+            .onSuccess { if (it.sign) ready = true else problem = tr("This server can't sign documents.") }
+            .onFailure { problem = tr.error(it) }
     }
     AlertDialog(
         // a tap beside the dialog must not stop the server's work; Cancel does
         onDismissRequest = { if (job == null) onDismiss() },
-        title = { Text("Sign digitally") },
+        title = { Text(tr("Sign digitally")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("The document is sent to the PDF Studio server and signed with the server's certificate. Any later change to the file is detected. You then get a signed copy. The original file is not changed.")
-                if (breaksSignature) Text("This document already has a digital signature and has been changed in a way that breaks it.", Modifier.padding(top = 12.dp))
+                Text(tr("The document is sent to the PDF Studio server and signed with the server's certificate. Any later change to the file is detected. You then get a signed copy. The original file is not changed."))
+                if (breaksSignature) Text(tr("This document already has a digital signature and has been changed in a way that breaks it."), Modifier.padding(top = 12.dp))
                 if (ready) {
-                    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().padding(top = 12.dp), label = { Text("Name") }, singleLine = true)
-                    OutlinedTextField(reason, { reason = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Reason (optional)") }, singleLine = true)
-                    OutlinedTextField(location, { location = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Location (optional)") }, singleLine = true)
-                    Text("Placement", Modifier.padding(top = 16.dp), style = MaterialTheme.typography.labelLarge)
-                    (fields.map { it to "Field \"$it\"" } + listOf(Place.VISIBLE to "Bottom right of page ${page + 1}", Place.INVISIBLE to "Invisible")).forEach { (value, label) ->
+                    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().padding(top = 12.dp), label = { Text(tr("Name")) }, singleLine = true)
+                    OutlinedTextField(reason, { reason = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(tr("Reason (optional)")) }, singleLine = true)
+                    OutlinedTextField(location, { location = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(tr("Location (optional)")) }, singleLine = true)
+                    Text(tr("Placement"), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.labelLarge)
+                    (fields.map { it to tr("Field \"{name}\"", "name" to it) } + listOf(Place.VISIBLE to tr("Bottom right of page {n}", "n" to page + 1), Place.INVISIBLE to tr("Invisible"))).forEach { (value, label) ->
                         Row(Modifier.fillMaxWidth().selectable(place == value, role = Role.RadioButton) { place = value }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(place == value, null); Text(label, Modifier.padding(start = 12.dp))
                         }
                     }
                     Row(Modifier.fillMaxWidth().toggleable(certify, role = Role.Checkbox) { certify = it }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(certify, null); Text("Lock the document: only form filling stays allowed", Modifier.padding(start = 12.dp))
+                        Checkbox(certify, null); Text(tr("Lock the document: only form filling stays allowed"), Modifier.padding(start = 12.dp))
                     }
                 } else if (problem == null) CircularProgressIndicator(Modifier.padding(12.dp))
                 if (job != null) Row(Modifier.padding(top = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(24.dp)); Text("Signing…", Modifier.padding(start = 12.dp))
+                    CircularProgressIndicator(Modifier.size(24.dp)); Text(tr("Signing…"), Modifier.padding(start = 12.dp))
                 }
                 problem?.let { Text(it, Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
             }
@@ -114,12 +116,12 @@ internal fun SignDialog(server: String, author: String, page: Int, fields: List<
                 problem = null
                 val options = PdfStudioServer.SignOptions(name, reason, location, fieldName = place as? String, page = page, box = box.takeIf { place == Place.VISIBLE }, certify = certify)
                 job = scope.launch {
-                    try { onSign(options) } catch (e: CancellationException) { throw e } catch (e: Exception) { problem = e.message ?: "The document could not be signed." }
+                    try { onSign(options) } catch (e: CancellationException) { throw e } catch (e: Exception) { problem = tr.error(e) ?: tr("The document could not be signed.") }
                     job = null
                 }
-            }) { Text("Sign") }
+            }) { Text(tr("Sign")) }
         },
-        dismissButton = { TextButton(onClick = { job?.cancel(); onDismiss() }) { Text(if (ready || problem == null) "Cancel" else "Close") } },
+        dismissButton = { TextButton(onClick = { job?.cancel(); onDismiss() }) { Text(if (ready || problem == null) tr("Cancel") else tr("Close")) } },
     )
 }
 
@@ -128,28 +130,29 @@ private enum class Place { VISIBLE, INVISIBLE }
 /** What the server found out about the document's signatures. */
 @Composable
 internal fun SignaturesDialog(load: suspend () -> List<SignatureCheck>, onDismiss: () -> Unit) {
+    val tr = translator()
     var checks by remember { mutableStateOf<List<SignatureCheck>?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
-        try { checks = load() } catch (e: CancellationException) { throw e } catch (e: Exception) { problem = e.message ?: "The signatures could not be checked." }
+        try { checks = load() } catch (e: CancellationException) { throw e } catch (e: Exception) { problem = tr.error(e) ?: tr("The signatures could not be checked.") }
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Signatures") },
+        title = { Text(tr("Signatures")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite }) {
                 val found = checks
                 if (problem != null) Text(problem!!, color = MaterialTheme.colorScheme.error)
-                else if (found == null) Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(24.dp)); Text("Checking signatures…", Modifier.padding(start = 12.dp)) }
-                else if (found.isEmpty()) Text("This document has no digital signatures.")
+                else if (found == null) Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(24.dp)); Text(tr("Checking signatures…"), Modifier.padding(start = 12.dp)) }
+                else if (found.isEmpty()) Text(tr("This document has no digital signatures."))
                 else found.forEachIndexed { i, c ->
                     if (i > 0) HorizontalDivider(Modifier.padding(vertical = 12.dp))
-                    Text(c.headline, style = MaterialTheme.typography.titleMedium,
+                    Text(tr(c.headline), style = MaterialTheme.typography.titleMedium,
                         color = if (c.state == SignatureCheck.State.BAD) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
-                    Signing.details(c).forEach { (k, v) -> Text("$k: $v", Modifier.padding(top = 4.dp)) }
+                    Signing.details(c, tr).forEach { (k, v) -> Text("$k: $v", Modifier.padding(top = 4.dp)) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Close")) } },
     )
 }

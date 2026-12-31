@@ -15,7 +15,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import com.pdfstudio.sdk.Annotation
-import com.pdfstudio.sdk.AnnotationKind
 import com.pdfstudio.sdk.Measure
 import com.pdfstudio.sdk.PageText
 
@@ -25,11 +24,12 @@ import com.pdfstudio.sdk.PageText
  */
 @Composable
 internal fun SpokenPage(text: PageText?, marks: List<Annotation>, selectedId: String?, px: Double, onSelect: (String) -> Unit) {
+    val tr = translator()
     val blocks = remember(text) { text?.blocks().orEmpty() }
     for ((words, box) in blocks) Box(Modifier.over(box, px).semantics { contentDescription = words })
     for (mark in marks) Box(
         Modifier.over(mark.bounds, px).semantics {
-            contentDescription = spoken(mark)
+            contentDescription = spoken(mark, tr)
             role = Role.Button
             selected = mark.id == selectedId
             onClick { onSelect(mark.id); true }
@@ -38,18 +38,11 @@ internal fun SpokenPage(text: PageText?, marks: List<Annotation>, selectedId: St
 }
 
 /** For example "Note by Asha. Please check". */
-internal fun spoken(a: Annotation): String {
-    val name = when (a.kind) {
-        AnnotationKind.RECT -> "Box"
-        AnnotationKind.ELLIPSE -> "Oval"
-        AnnotationKind.INK -> "Drawing"
-        AnnotationKind.FREETEXT -> "Text"
-        AnnotationKind.REDACT -> "Redaction mark"
-        else -> a.kind.name.lowercase().replaceFirstChar { it.uppercase() }
-    }
+internal fun spoken(a: Annotation, tr: Translator): String {
+    val name = Editing.title(a, tr)
     val measured = if (a.kind.isMeasurement) Measure.label(a) else null
     val more = listOfNotNull(measured, a.text, a.comment).map { it.trim() }.filter { it.isNotEmpty() }
-    return (listOf(if (a.author.isBlank()) name else "$name by ${a.author}") + more).joinToString(". ")
+    return (listOf(if (a.author.isBlank()) name else tr("{name} by {author}", "name" to name, "author" to a.author)) + more).joinToString(". ")
 }
 
 /** Placed over [box] of the page; thin marks get a size a finger can find. */

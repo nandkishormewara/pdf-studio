@@ -34,20 +34,21 @@ struct SignSheet: View {
         NavigationStack {
             Group {
                 if let failure {
-                    ContentUnavailableView("Signing isn't available", systemImage: "signature", description: Text(failure))
+                    ContentUnavailableView(tr("Signing isn't available"), systemImage: "signature", description: Text(failure))
                 } else if !ready {
                     ProgressView()
                 } else { form }
             }
-            .navigationTitle("Sign digitally").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(tr("Sign digitally")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Sign") { dismiss(); onSign(options) }.disabled(!ready) }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("Sign")) { dismiss(); onSign(options) }.disabled(!ready) }
             }
         }
+        .viewerLanguage()
         .task {
             do {
-                if try await server.health().features.sign == true { ready = true } else { failure = "This server can't sign documents." }
+                if try await server.health().features.sign == true { ready = true } else { failure = tr("This server can't sign documents.") }
             } catch { failure = error.localizedDescription }
         }
     }
@@ -55,28 +56,28 @@ struct SignSheet: View {
     private var form: some View {
         Form {
             Section {
-                Text("The document is sent to the PDF Studio server and signed with the server's certificate. Any later change to the file is detected. You then get a signed copy; this document is not changed.")
+                Text(tr("The document is sent to the PDF Studio server and signed with the server's certificate. Any later change to the file is detected. You then get a signed copy; this document is not changed."))
                     .font(.footnote).foregroundStyle(.secondary)
                 if document.isSigned, !document.keepsSignatures {
-                    Text("This document already has a digital signature and has been changed in a way that breaks it.").font(.footnote).foregroundStyle(.orange)
+                    Text(tr("This document already has a digital signature and has been changed in a way that breaks it.")).font(.footnote).foregroundStyle(.orange)
                 }
             }
             Section {
-                LabeledContent("Name") { TextField("Name", text: $name).multilineTextAlignment(.trailing) }
-                LabeledContent("Reason") { TextField("Optional", text: $reason).multilineTextAlignment(.trailing) }
-                LabeledContent("Location") { TextField("Optional", text: $location).multilineTextAlignment(.trailing) }
+                LabeledContent(tr("Name")) { TextField(tr("Name"), text: $name).multilineTextAlignment(.trailing) }
+                LabeledContent(tr("Reason")) { TextField(tr("Optional"), text: $reason).multilineTextAlignment(.trailing) }
+                LabeledContent(tr("Location")) { TextField(tr("Optional"), text: $location).multilineTextAlignment(.trailing) }
             }
             Section {
-                Picker("Placement", selection: $place) {
-                    ForEach(fields, id: \.self) { Text("Field \"\($0)\"").tag(Place.field($0)) }
-                    Text("Bottom right of page \(page + 1)").tag(Place.visible)
-                    Text("Invisible").tag(Place.invisible)
+                Picker(tr("Placement"), selection: $place) {
+                    ForEach(fields, id: \.self) { Text(tr("Field \"{name}\"", ["name": $0])).tag(Place.field($0)) }
+                    Text(tr("Bottom right of page {n}", ["n": page + 1])).tag(Place.visible)
+                    Text(tr("Invisible")).tag(Place.invisible)
                 }
-                if handwritten != nil, place != .invisible { Toggle("Show my drawn signature", isOn: $useHandwritten) }
+                if handwritten != nil, place != .invisible { Toggle(tr("Show my drawn signature"), isOn: $useHandwritten) }
             }
             Section {
-                Toggle("Lock the document", isOn: $certify)
-            } footer: { Text("When it is locked, only form filling stays allowed.") }
+                Toggle(tr("Lock the document"), isOn: $certify)
+            } footer: { Text(tr("When it is locked, only form filling stays allowed.")) }
         }
     }
 
@@ -104,16 +105,17 @@ struct SignaturesSheet: View {
         NavigationStack {
             Group {
                 if let failure {
-                    ContentUnavailableView("The signatures couldn't be checked", systemImage: "signature", description: Text(failure))
+                    ContentUnavailableView(tr("The signatures couldn't be checked"), systemImage: "signature", description: Text(failure))
                 } else if let checks {
-                    if checks.isEmpty { ContentUnavailableView("This document has no digital signatures.", systemImage: "signature") } else {
+                    if checks.isEmpty { ContentUnavailableView(tr("This document has no digital signatures."), systemImage: "signature") } else {
                         List(checks) { check in Section { row(check) } }
                     }
-                } else { ProgressView("Checking signatures…") }
+                } else { ProgressView(tr("Checking signatures…")) }
             }
-            .navigationTitle("Signatures").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .navigationTitle(tr("Signatures")).navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } } }
         }
+        .viewerLanguage()
         .task {
             do { checks = try await document.verifySignatures(using: server) } catch { failure = error.localizedDescription }
         }
@@ -129,13 +131,16 @@ struct SignaturesSheet: View {
             case .bad: Image(systemName: "xmark.octagon.fill").foregroundStyle(.red)
             }
         }
-        if let s = c.signer { LabeledContent("Signed by", value: s) }
-        if let d = c.date { LabeledContent("Time", value: d.formatted(date: .abbreviated, time: .shortened) + (c.timestamped == true ? " (timestamped)" : "")) }
-        if let r = c.reason, !r.isEmpty { LabeledContent("Reason", value: r) }
-        if let l = c.location, !l.isEmpty { LabeledContent("Location", value: l) }
-        if let l = c.laterChanges { LabeledContent("Later changes", value: l) }
-        LabeledContent("Field", value: c.field)
-        if let e = c.error { LabeledContent("Error", value: e) }
+        if let s = c.signer { LabeledContent(tr("Signed by"), value: s) }
+        if let d = c.date {
+            let time = d.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: Translations.shared.locale))
+            LabeledContent(tr("Time"), value: c.timestamped == true ? tr("{time} (timestamped)", ["time": time]) : time)
+        }
+        if let r = c.reason, !r.isEmpty { LabeledContent(tr("Reason"), value: r) }
+        if let l = c.location, !l.isEmpty { LabeledContent(tr("Location"), value: l) }
+        if let l = c.laterChanges { LabeledContent(tr("Later changes"), value: l) }
+        LabeledContent(tr("Field"), value: c.field)
+        if let e = c.error { LabeledContent(tr("Error"), value: e) }
     }
 }
 #endif

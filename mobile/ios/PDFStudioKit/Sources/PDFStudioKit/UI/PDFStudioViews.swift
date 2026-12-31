@@ -57,14 +57,14 @@ private struct PasswordPrompt: ViewModifier {
         content
             .onAppear { asking = document.isLocked }
             .onChange(of: askOwner) { _, ask in if ask { asking = true } }
-            .alert("Password", isPresented: $asking) {
-                SecureField("Password", text: $password)
-                Button("Cancel", role: .cancel) { finish(); if document.isLocked { dismiss() } }
-                Button("Open") { submit() }
+            .alert(tr("Password"), isPresented: $asking) {
+                SecureField(tr("Password"), text: $password)
+                Button(tr("Cancel"), role: .cancel) { finish(); if document.isLocked { dismiss() } }
+                Button(tr("Open")) { submit() }
             } message: {
-                let reason = document.isLocked ? "This PDF is password-protected."
-                    : "The owner of this PDF doesn't allow changes. Enter the owner password to edit it."
-                Text(wrong ? "That password is not correct. " + reason : reason)
+                Text(document.isLocked
+                    ? (wrong ? tr("Incorrect password. Try again:") : tr("\"{name}\" is password protected. Enter password:", ["name": document.name]))
+                    : (wrong ? tr("That is not the owner password. Try again:") : tr("The owner of this PDF doesn't allow this change. Enter the owner password to continue:")))
             }
     }
 
@@ -200,7 +200,7 @@ struct EditorContent: View {
     private var isShared: Bool { document.sharing?.isActive == true }
 
     static let colors = ["#ffd84d", "#7ee081", "#5ab0ff", "#ff7aa8", "#e5484d", "#1f6feb", "#111111", "#7c3aed"]
-    static let colorNames = ["#ffd84d": "Yellow", "#7ee081": "Light green", "#5ab0ff": "Light blue", "#ff7aa8": "Pink", "#e5484d": "Red", "#1f6feb": "Blue", "#111111": "Black", "#7c3aed": "Purple"]
+    static let colorNames = ["#ffd84d": trKey("Yellow"), "#7ee081": trKey("Light green"), "#5ab0ff": trKey("Light blue"), "#ff7aa8": trKey("Pink"), "#e5484d": trKey("Red"), "#1f6feb": trKey("Blue"), "#111111": trKey("Black"), "#7c3aed": trKey("Purple")]
     static let stamps = ["APPROVED", "REJECTED", "DRAFT", "CONFIDENTIAL", "REVIEWED", "स्वीकृत"]
 
     static func savedScale() -> MeasureScaleSetting {
@@ -209,7 +209,7 @@ struct EditorContent: View {
 
     // The view is in parts because Swift compilers up to Xcode 26 give up on one long body.
     var body: some View {
-        withDialogs(withSheets(withSharing(content.pdfPasswordPrompt(document, askOwner: $askOwner).toolbar { toolbar })))
+        withDialogs(withSheets(withSharing(content.pdfPasswordPrompt(document, askOwner: $askOwner).toolbar { toolbar }))).viewerLanguage()
     }
 
     private var content: some View {
@@ -231,21 +231,21 @@ struct EditorContent: View {
                          }, onToolFinished: { tool = .select }, onEditText: editText)
                 .ignoresSafeArea(edges: .bottom)
             if tool.isTextMarkup {
-                hintPill(controller.hasTextSelection ? nil : "Select text, then tap \(tool.title)") {
+                hintPill(controller.hasTextSelection ? nil : tr("Select text, then tap {tool}", ["tool": tool.title])) {
                     controller.view?.applyMarkupToSelection()
                 }
             }
             if tool.placesPoints { measurePill }
-            if tool == .distance { notePill("Drag between two points to measure") }
+            if tool == .distance { notePill(tr("Drag between two points to measure.")) }
             if tool == .editText, busy == nil, notice == nil {
-                notePill(controller.hasEditableText ? "Tap a paragraph or line to change its text." : "There is no text to edit on this page. The text of a scan is part of the picture.")
+                notePill(controller.hasEditableText ? tr("Tap a paragraph or line to change its text.") : tr("There is no text to edit on this page. The text of a scan is part of the picture."))
             }
             if redacting { redactionHint }
             if let busy {
                 ProgressView(busy).padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.top, 80)
             } else if let notice {
                 notePill(notice).onTapGesture { self.notice = nil }
-                    .accessibilityAddTraits(.isButton).accessibilityHint("Closes this message")
+                    .accessibilityAddTraits(.isButton).accessibilityHint(tr("Closes this message"))
             }
         }
     }
@@ -263,20 +263,20 @@ struct EditorContent: View {
 
     @ViewBuilder private var redactionHint: some View {
         if isShared {
-            notePill("Drag over content to remove. Marks can be applied once the document is no longer shared.")
+            notePill(tr("Drag over content to remove. Marks can be applied once the document is no longer shared."))
         } else if server != nil, !document.redactionMarks.isEmpty, busy == nil {
-            Button("Apply \(document.redactionMarks.count) redaction(s)…", systemImage: "eraser.line.dashed") { confirmRedaction = true }
+            Button(tr("Apply {n} redaction(s)…", ["n": document.redactionMarks.count]), systemImage: "eraser.line.dashed") { confirmRedaction = true }
                 .font(.footnote.bold()).buttonStyle(.borderedProminent).tint(.red).clipShape(Capsule()).padding(.top, 8)
         } else if busy == nil {
-            notePill("Drag over content to remove. Nothing is removed until the marks are applied.")
+            notePill(tr("Drag over content to remove. Nothing is removed until the marks are applied."))
         }
     }
 
     private var thumbnails: some View {
         HStack(spacing: 0) {
             ThumbnailStrip(pdfView: controller.view?.pdfView)
-            if document.permissions.assemble, !isShared { Button { showPages = true } label: { Label("Edit", systemImage: "rectangle.stack").labelStyle(.titleAndIcon) }
-                .font(.footnote).padding(.horizontal, 12).accessibilityLabel("Edit pages") }
+            if document.permissions.assemble, !isShared { Button { showPages = true } label: { Label(tr("Edit"), systemImage: "rectangle.stack").labelStyle(.titleAndIcon) }
+                .font(.footnote).padding(.horizontal, 12).accessibilityLabel(tr("Edit pages")) }
         }
         .frame(height: 96).background(Color(uiColor: .secondarySystemBackground))
     }
@@ -286,7 +286,7 @@ struct EditorContent: View {
             if let id = document.selectedID, let a = document.annotation(id: id) { selectionBar(a) }
             toolPalette
         } else if document.permissions.annotate {
-            Text(document.sharing?.role == nil ? "Getting the marks…" : "You can look at this shared document. Changing it needs an editing link.")
+            Text(document.sharing?.role == nil ? tr("Getting the marks…") : tr("You can look at this shared document. Changing it needs an editing link."))
                 .font(.footnote).frame(maxWidth: .infinity).padding(.horizontal, 16).padding(.vertical, 12).background(.bar)
         } else {
             ownerBar
@@ -301,15 +301,15 @@ struct EditorContent: View {
         .onChange(of: document.sharing) { _, now in
             guard let now else { return }
             if let why = now.refused {
-                failure = "A change could not be shared and was undone: \(why)"
+                failure = tr("A change could not be shared and was undone: {msg}", ["msg": why])
                 document.sharing?.refused = nil
             }
             if now.isActive {
                 if tool == .editText || now.isViewOnly, tool != .select { tool = .select }
             } else {
                 showPeople = false
-                if now.status == .full { failure = "Too many people have this document open. Try again later." } else {
-                    notice = "This document is no longer shared. What is on your screen stays until you close it."
+                if now.status == .full { failure = tr("Too many people have this document open. Try again later.") } else {
+                    notice = tr("This document is no longer shared. What is on your screen stays until you close it.")
                 }
                 document.sharing = nil
             }
@@ -351,20 +351,21 @@ struct EditorContent: View {
             TextEditSheet(document: document, edit: edit) { result, restyled in
                 // another font was asked for with a change of the look
                 if let font = result.substitute, !restyled {
-                    notice = "The PDF's own font lacks some of these characters, so part of the text is in \(font)."
-                } else { notice = result.narrowed < 1 ? "The text was made narrower to fit." : nil }
+                    notice = tr("The PDF's own font lacks some of these characters, so part of the text is in {font}.",
+                                ["font": font.components(separatedBy: ", ").map { tr($0) }.joined(separator: ", ")])
+                } else { notice = result.narrowed < 1 ? tr("The text was made narrower to fit.") : nil }
             }
         }
-        .alert("Change signed document?", isPresented: Binding(get: { signedEdit != nil }, set: { if !$0 { signedEdit = nil } }), presenting: signedEdit) { edit in
-            Button("Continue") { textEdit = edit }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in Text("This document is digitally signed. Changing its text makes the signature invalid.") }
+        .alert(tr("Change signed document?"), isPresented: Binding(get: { signedEdit != nil }, set: { if !$0 { signedEdit = nil } }), presenting: signedEdit) { edit in
+            Button(tr("Continue")) { textEdit = edit }
+            Button(tr("Cancel"), role: .cancel) {}
+        } message: { _ in Text(tr("This document is digitally signed. Changing its text makes the signature invalid. Continue?")) }
         .sheet(item: $share) { item in ActivityView(items: [item.url]) }
         .fileImporter(isPresented: $pickCompare, allowedContentTypes: [.pdf]) { result in
             guard case .success(let url) = result else { return }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            if let other = StudioDocument(url: url) { comparison = Comparison(other: other) } else { failure = "Couldn't open \(url.lastPathComponent)." }
+            if let other = StudioDocument(url: url) { comparison = Comparison(other: other) } else { failure = tr("Couldn't open \"{name}\".", ["name": url.lastPathComponent]) }
         }
         .fullScreenCover(item: $comparison) { PDFStudioCompareView(first: document, second: $0.other) }
         .sheet(isPresented: $showScale) {
@@ -380,19 +381,19 @@ struct EditorContent: View {
         .onChange(of: measureScale) { _, s in
             if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "pdfstudio.scale") }
         }
-        .confirmationDialog("Apply \(document.redactionMarks.count) redaction(s)?", isPresented: $confirmRedaction, titleVisibility: .visible) {
-            Button("Apply redactions", role: .destructive) { applyRedactions() }
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(tr("Apply {n} redaction(s)?", ["n": document.redactionMarks.count]), isPresented: $confirmRedaction, titleVisibility: .visible) {
+            Button(tr("Apply redactions"), role: .destructive) { applyRedactions() }
+            Button(tr("Cancel"), role: .cancel) {}
         } message: {
-            Text("The document is sent to the PDF Studio server, which permanently removes the text, images and drawings under the marks and cleans hidden information. You then get a redacted copy; this document is not changed.")
+            Text(tr("The document is sent to the PDF Studio server, which permanently removes the text, images and drawings under the marks and cleans hidden information. You then get a redacted copy; this document is not changed."))
         }
-        .alert("Something went wrong", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
-            Button("OK", role: .cancel) {}
+        .alert(tr("Something went wrong"), isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+            Button(tr("OK"), role: .cancel) {}
         } message: { Text(failure ?? "") }
         .alert(textPrompt?.title ?? "", isPresented: Binding(get: { textPrompt != nil }, set: { if !$0 { textPrompt = nil } })) {
             TextField("", text: Binding(get: { textPrompt?.text ?? "" }, set: { textPrompt?.text = $0 }), axis: .vertical)
-            Button("Cancel", role: .cancel) { textPrompt?.done(nil); textPrompt = nil }
-            Button("OK") { textPrompt?.done(textPrompt?.text ?? ""); textPrompt = nil }
+            Button(tr("Cancel"), role: .cancel) { textPrompt?.done(nil); textPrompt = nil }
+            Button(tr("OK")) { textPrompt?.done(textPrompt?.text ?? ""); textPrompt = nil }
         }
     }
 
@@ -400,49 +401,49 @@ struct EditorContent: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button { document.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }.disabled(!document.canUndo)
-            Button { document.redo() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }.disabled(!document.canRedo)
-            Button { showSearch = true } label: { Label("Search", systemImage: "magnifyingglass") }
-            Button { showComments = true } label: { Label("Comments", systemImage: "text.bubble") }
-            Button { showThumbnails.toggle() } label: { Label("Pages", systemImage: "square.grid.2x2") }
+            Button { document.undo() } label: { Label(tr("Undo"), systemImage: "arrow.uturn.backward") }.disabled(!document.canUndo)
+            Button { document.redo() } label: { Label(tr("Redo"), systemImage: "arrow.uturn.forward") }.disabled(!document.canRedo)
+            Button { showSearch = true } label: { Label(tr("Search"), systemImage: "magnifyingglass") }
+            Button { showComments = true } label: { Label(tr("Comments"), systemImage: "text.bubble") }
+            Button { showThumbnails.toggle() } label: { Label(tr("Pages"), systemImage: "square.grid.2x2") }
             Menu {
                 // shown only with a server and marks to apply (in this menu so it stays reachable on narrow screens)
                 if server != nil, !document.redactionMarks.isEmpty, !isShared {
-                    Button("Apply \(document.redactionMarks.count) redaction(s)…", systemImage: "eraser.line.dashed") { confirmRedaction = true }
+                    Button(tr("Apply {n} redaction(s)…", ["n": document.redactionMarks.count]), systemImage: "eraser.line.dashed") { confirmRedaction = true }
                         .disabled(busy != nil)
                     Divider()
                 }
-                if document.pdf.outlineRoot != nil { Button("Outline…", systemImage: "list.bullet.indent") { outline = document.outline } }
-                Button("Compare with another PDF…", systemImage: "rectangle.split.2x1") { pickCompare = true }
-                Button("Edit pages…", systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble || isShared)
+                if document.pdf.outlineRoot != nil { Button(tr("Outline…"), systemImage: "list.bullet.indent") { outline = document.outline } }
+                Button(tr("Compare with another PDF…"), systemImage: "rectangle.split.2x1") { pickCompare = true }
+                Button(tr("Edit pages…"), systemImage: "rectangle.stack") { showPages = true }.disabled(!document.permissions.assemble || isShared)
                 if server != nil {
-                    Button("Recognise text…", systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify || isShared)
-                    Button("Sign digitally…", systemImage: "signature") {
+                    Button(tr("Recognise text…"), systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify || isShared)
+                    Button(tr("Sign digitally…"), systemImage: "signature") {
                         let view = controller.view?.pdfView
                         signing = SigningPage(id: view?.currentPage.map(document.pdf.index(for:)) ?? 0)
                     }.disabled(busy != nil || document.isPasswordProtected || isShared)
-                    Button("Check signatures…", systemImage: "checkmark.seal") { showSignatures = true }
+                    Button(tr("Check signatures…"), systemImage: "checkmark.seal") { showSignatures = true }
                 }
                 Divider()
                 if document.isSigned {
-                    Text(document.keepsSignatures ? "The signature stays valid in the editable copy" : "These changes break the signature")
+                    Text(document.keepsSignatures ? tr("The signature stays valid in the editable copy") : tr("These changes break the signature"))
                 }
-                Button("Share PDF (editable annotations)", systemImage: "square.and.arrow.up") { export(.editable) }
-                Button("Share flattened PDF", systemImage: "doc.richtext") { export(.flattened) }.disabled(!document.permissions.modify)
-                Button("Export XFDF", systemImage: "chevron.left.forwardslash.chevron.right") { exportText(document.exportXFDF(), ext: "xfdf") }
-                Button("Export JSON", systemImage: "curlybraces") {
+                Button(tr("Share PDF (editable annotations)"), systemImage: "square.and.arrow.up") { export(.editable) }
+                Button(tr("Share flattened PDF"), systemImage: "doc.richtext") { export(.flattened) }.disabled(!document.permissions.modify)
+                Button(tr("Export XFDF"), systemImage: "chevron.left.forwardslash.chevron.right") { exportText(document.exportXFDF(), ext: "xfdf") }
+                Button(tr("Export JSON"), systemImage: "curlybraces") {
                     if let d = try? document.exportJSON() { exportText(String(decoding: d, as: UTF8.self), ext: "json") }
                 }
-            } label: { Label("Share and more", systemImage: "square.and.arrow.up") }.disabled(document.isLocked)
+            } label: { Label(tr("Share and more"), systemImage: "square.and.arrow.up") }.disabled(document.isLocked)
         }
     }
 
     /// Shown instead of the tools when the owner of a protected PDF forbids marks.
     private var ownerBar: some View {
         HStack {
-            Text("The owner of this PDF doesn't allow changes.").font(.footnote)
+            Text(tr("The owner of this PDF doesn't allow changes.")).font(.footnote)
             Spacer()
-            Button("Owner password…") { askOwner = true }.font(.footnote)
+            Button(tr("Owner password…")) { askOwner = true }.font(.footnote)
         }
         .padding(.horizontal, 16).padding(.vertical, 12).background(.bar)
     }
@@ -473,7 +474,7 @@ struct EditorContent: View {
                         .overlay(Circle().strokeBorder(Color.primary.opacity(0.3))) // black on a dark screen
                         .overlay(Circle().stroke(Color.primary, lineWidth: style.color == c ? 2 : 0).padding(-3))
                         .onTapGesture { setColor(c) }
-                        .accessibilityLabel(Self.colorNames[c] ?? "Colour \(c)")
+                        .accessibilityLabel(Self.colorNames[c].map { tr($0) } ?? tr("Colour {name}", ["name": c]))
                         .accessibilityAddTraits(style.color == c ? [.isButton, .isSelected] : .isButton)
                 }
                 Spacer(minLength: 12)
@@ -482,14 +483,14 @@ struct EditorContent: View {
                         .font(.footnote.bold())
                 }
                 if tool == .signature {
-                    Button(signature == nil ? "Create" : "Change") { showSignaturePad = true }.font(.footnote)
+                    Button(signature == nil ? tr("Create") : tr("Change")) { showSignaturePad = true }.font(.footnote)
                 }
                 if tool.isMeasurement || document.selectedID.flatMap(document.annotation(id:))?.measure != nil {
-                    Button { showScale = true } label: { Label(measureScale.summary, systemImage: "ruler") }
-                        .font(.footnote).accessibilityLabel("Measurement scale \(measureScale.summary)")
+                    Button { showScale = true } label: { Label { Text(measureScale.summary).leftToRight() } icon: { Image(systemName: "ruler") } }
+                        .font(.footnote).accessibilityLabel(tr("Measurement scale: {scale}", ["scale": measureScale.summary]))
                 }
                 if [.ink, .rect, .ellipse, .line, .arrow, .distance, .perimeter, .area].contains(tool) {
-                    Stepper(value: $style.strokeWidth, in: 0.5...12, step: 0.5) { Text("\(style.strokeWidth, specifier: "%.1f")").font(.footnote.monospacedDigit()).accessibilityLabel("Line width") }
+                    Stepper(value: $style.strokeWidth, in: 0.5...12, step: 0.5) { Text("\(style.strokeWidth, specifier: "%.1f")").font(.footnote.monospacedDigit()).accessibilityLabel(tr("Line width")) }
                         .fixedSize()
                 }
             }
@@ -502,16 +503,16 @@ struct EditorContent: View {
     private func selectionBar(_ a: Annotation) -> some View {
         HStack {
             Text(a.kind.title).font(.footnote.bold())
-            if a.kind.isMeasurement { Text(Measure.label(a)).font(.footnote.monospacedDigit()) }
-            Text("p.\(a.page + 1) · \(a.author)").accessibilityLabel("Page \(a.page + 1), \(a.author)").font(.footnote).foregroundStyle(.secondary)
+            if a.kind.isMeasurement { Text(Measure.label(a)).font(.footnote.monospacedDigit()).leftToRight() }
+            Text(tr("p.{page} · {author}", ["page": a.page + 1, "author": a.author])).accessibilityLabel(tr("{name}, page {n}", ["name": a.author, "n": a.page + 1])).font(.footnote).foregroundStyle(.secondary)
             Spacer()
-            Button("Comment") {
-                textPrompt = TextPrompt(title: "Comment", text: a.comment ?? "") { t in
+            Button(tr("Comment")) {
+                textPrompt = TextPrompt(title: tr("Comment"), text: a.comment ?? "") { t in
                     guard let t else { return }
                     document.update(a.id) { $0.comment = t.isEmpty ? nil : t }
                 }
             }
-            Button(role: .destructive) { document.remove(a.id) } label: { Image(systemName: "trash") }.accessibilityLabel("Delete")
+            Button(role: .destructive) { document.remove(a.id) } label: { Image(systemName: "trash") }.accessibilityLabel(tr("Delete"))
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
         .background(.thinMaterial)
@@ -533,14 +534,14 @@ struct EditorContent: View {
         let d = controller.measureDraft
         return HStack(spacing: 8) {
             if let d, !d.points.isEmpty {
-                Text(d.points.count >= 2 ? d.label(scale: measureScale.measureScale) : "Tap the next point").font(.footnote.monospacedDigit())
+                Text(d.points.count >= 2 ? d.label(scale: measureScale.measureScale) : tr("Tap the next point")).font(.footnote.monospacedDigit())
                 Button { controller.view?.removeLastMeasurePoint() } label: { Image(systemName: "arrow.uturn.backward") }
-                    .accessibilityLabel("Remove last point")
-                Button("Cancel") { controller.view?.cancelMeasurement() }.font(.footnote)
-                Button("Finish") { controller.view?.finishMeasurement() }
+                    .accessibilityLabel(tr("Remove last point"))
+                Button(tr("Cancel")) { controller.view?.cancelMeasurement() }.font(.footnote)
+                Button(tr("Finish")) { controller.view?.finishMeasurement() }
                     .font(.footnote.bold()).buttonStyle(.borderedProminent).disabled(!d.canFinish)
             } else {
-                Text("Tap points to measure \(tool == .area ? "an area" : "a perimeter"), then Finish").font(.footnote)
+                Text(tool == .area ? tr("Tap points to measure an area, then Finish") : tr("Tap points to measure a perimeter, then Finish")).font(.footnote)
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
@@ -555,7 +556,7 @@ struct EditorContent: View {
 
     private func applyRedactions() {
         guard let server else { return }
-        busy = "Redacting…"
+        busy = tr("Redacting…")
         Task {
             defer { busy = nil }
             do {
@@ -563,7 +564,8 @@ struct EditorContent: View {
                 tool = .select
                 onRedacted(doc)
                 let cleaned = r.sanitized.isEmpty ? "—" : r.sanitized.joined(separator: ", ")
-                notice = "Redacted \(r.regions) area(s) on \(r.pages.count) page(s); removed \(r.annotationsRemoved) overlapping annotation(s); hidden information cleaned: \(cleaned). Share to save the redacted file."
+                notice = tr("Redacted {regions} area(s) on {pages} page(s); removed {removed} overlapping annotation(s); hidden information cleaned: {cleaned}. Share to save the redacted file.",
+                            ["regions": r.regions, "pages": r.pages.count, "removed": r.annotationsRemoved, "cleaned": cleaned])
             } catch {
                 failure = error.localizedDescription
             }
@@ -574,14 +576,15 @@ struct EditorContent: View {
 
     private func sign(_ options: PDFStudioServer.SignOptions) {
         guard let server else { return }
-        busy = "Signing…"
+        busy = tr("Signing…")
         Task {
             defer { busy = nil }
             do {
                 let (doc, r) = try await document.sign(using: server, options: options)
                 tool = .select
                 onRedacted(doc)
-                notice = "Signed by \(r.signer)\(r.development ? " (development certificate)" : ""). Share to save the signed file."
+                notice = r.development ? tr("Signed by {signer} (development certificate). Share to save the signed file.", ["signer": r.signer])
+                    : tr("Signed by {signer}. Share to save the signed file.", ["signer": r.signer])
             } catch {
                 failure = error.localizedDescription
             }
@@ -590,15 +593,15 @@ struct EditorContent: View {
 
     private func recognize(_ languages: [String]) {
         guard let server else { return }
-        busy = "Recognising text…"
+        busy = tr("Recognising text…")
         Task {
             defer { busy = nil }
             do {
                 let (doc, r) = try await document.recognizeText(using: server, languages: languages)
-                guard !r.ocrPages.isEmpty else { notice = "Every page already has text."; return }
+                guard !r.ocrPages.isEmpty else { notice = tr("Every page already contains text; nothing to recognise."); return }
                 tool = .select
                 onRedacted(doc)
-                notice = "Text recognised on \(r.ocrPages.count) page(s). You can search and copy it now."
+                notice = tr("Text recognised on {n} page(s). You can search and copy it now.", ["n": r.ocrPages.count])
             } catch {
                 failure = error.localizedDescription
             }
@@ -606,7 +609,7 @@ struct EditorContent: View {
     }
 
     private func editText(_ page: Int, _ block: EditableBlock, _ line: EditableLine) {
-        notice = block.locked == nil ? nil : "This text can't be edited, because the PDF doesn't say which letters it shows."
+        notice = block.locked == nil ? nil : tr("This text can't be edited, because the PDF doesn't say which letters it shows.")
         guard block.locked == nil else { return }
         let edit = TextEdit(page: page, block: block, line: line)
         if document.keepsSignatures { signedEdit = edit } else { textEdit = edit }
@@ -631,7 +634,7 @@ struct EditorContent: View {
     }
 
     private func export(_ mode: StudioDocument.SaveMode) {
-        guard let data = document.pdfData(mode) else { failure = "This document couldn't be saved."; return }
+        guard let data = document.pdfData(mode) else { failure = tr("This document couldn't be saved."); return }
         exportData(data, suffix: mode == .editable ? "annotated" : "flattened")
     }
 
@@ -665,25 +668,25 @@ struct ScaleSheet: View {
             Form {
                 Section {
                     HStack {
-                        TextField("Paper", value: value(\.paperValue), format: .number).keyboardType(.decimalPad)
+                        TextField(tr("Paper"), value: value(\.paperValue), format: .number).keyboardType(.decimalPad)
                         Picker("", selection: binding(\.paperUnit)) { ForEach(MeasureScaleSetting.paperUnitNames, id: \.self) { Text($0) } }.labelsHidden()
                     }
                     HStack {
                         Text("=")
-                        TextField("Real world", value: value(\.worldValue), format: .number).keyboardType(.decimalPad)
+                        TextField(tr("Real world"), value: value(\.worldValue), format: .number).keyboardType(.decimalPad)
                         Picker("", selection: binding(\.worldUnit)) { ForEach(MeasureScaleSetting.worldUnits, id: \.self) { Text($0) } }.labelsHidden()
                     }
-                    Picker("Precision", selection: binding(\.precision)) { ForEach(0...3, id: \.self) { Text("\($0)") } }
+                    Picker(tr("Precision"), selection: binding(\.precision)) { ForEach(0...3, id: \.self) { Text("\($0)") } }
                 } header: {
-                    Text(selected?.measure != nil ? "Scale (also applied to the selected measurement)" : "Scale")
+                    Text(selected?.measure != nil ? tr("Scale (also applied to the selected measurement)") : tr("Scale"))
                 } footer: {
-                    Text("Length on the page = length in the real world, e.g. 1 in = 10 ft.")
+                    Text(tr("Length on the page = length in the real world, e.g. 1 in = 10 ft."))
                 }
                 if let a = selected, a.kind == .distance {
                     Section {
                         HStack {
-                            TextField("Real length in \(scale.worldUnit)", text: $realLength).keyboardType(.decimalPad)
-                            Button("Calibrate") {
+                            TextField(tr("Real length in {unit}", ["unit": scale.worldUnit]), text: $realLength).keyboardType(.decimalPad)
+                            Button(tr("Calibrate")) {
                                 guard let v = Double(realLength.replacingOccurrences(of: ",", with: ".")),
                                       let (next, factor) = scale.calibrated(to: a, realLength: v) else { return }
                                 scale = next
@@ -692,18 +695,19 @@ struct ScaleSheet: View {
                             }
                         }
                     } footer: {
-                        Text("Enter the real length of the selected distance measurement to set the scale from it.")
+                        Text(tr("Enter the real length of the selected distance measurement to set the scale from it."))
                     }
                 }
             }
-            .navigationTitle("Measurement scale")
+            .navigationTitle(tr("Measurement scale"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Reset") { set(.default) } }
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Reset")) { set(.default) } }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } }
             }
         }
         .presentationDetents([.medium, .large])
+        .viewerLanguage()
     }
 
     private func set(_ next: MeasureScaleSetting) {
@@ -751,6 +755,7 @@ struct ThumbnailStrip: UIViewRepresentable {
         v.thumbnailSize = CGSize(width: 44, height: 60) // the current page is drawn half as large again
         v.backgroundColor = .secondarySystemBackground
         v.pdfView = pdfView
+        v.traitOverrides.layoutDirection = .leftToRight // the pages keep their order
         return v
     }
     func updateUIView(_ v: PDFThumbnailView, context: Context) { v.pdfView = pdfView }
@@ -774,22 +779,23 @@ struct SearchSheet: View {
                     dismiss()
                 } label: {
                     VStack(alignment: .leading) {
-                        Text("Page \((sel.pages.first.map { document.pdf.index(for: $0) } ?? 0) + 1)").font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Page {n}", ["n": (sel.pages.first.map { document.pdf.index(for: $0) } ?? 0) + 1])).font(.caption).foregroundStyle(.secondary)
                         Text(context(sel)).lineLimit(2)
                     }
                 }
             }
-            .overlay { if !query.isEmpty && results.isEmpty { ContentUnavailableView.search(text: query) } }
+            .overlay { if !query.isEmpty && results.isEmpty { ContentUnavailableView(tr("No results for \"{text}\"", ["text": query]), systemImage: "magnifyingglass") } }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
             .onChange(of: query) { _, q in
                 results = q.count < 2 ? [] : document.pdf.findString(q, withOptions: [.caseInsensitive, .diacriticInsensitive])
                 pdfView?.highlightedSelections = results
-                if q.count >= 2 { UIAccessibility.post(notification: .announcement, argument: "\(results.count) results") }
+                if q.count >= 2 { UIAccessibility.post(notification: .announcement, argument: tr("{n} results", ["n": results.count])) }
             }
-            .navigationTitle(query.count < 2 ? "Search" : "\(results.count) results")
+            .navigationTitle(query.count < 2 ? tr("Search") : tr("{n} results", ["n": results.count]))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
+            .toolbar { Button(tr("Done")) { dismiss() } }
         }
+        .viewerLanguage()
     }
 
     private func context(_ sel: PDFSelection) -> String {
@@ -813,18 +819,18 @@ struct CommentsSheet: View {
                         HStack {
                             Circle().fill(Color(uiColor: UIColor(hex: a.color))).frame(width: 10, height: 10)
                             Text(a.kind.title).bold()
-                            Text("p.\(a.page + 1) · \(a.author)").accessibilityLabel("Page \(a.page + 1), \(a.author)").font(.caption).foregroundStyle(.secondary)
+                            Text(tr("p.{page} · {author}", ["page": a.page + 1, "author": a.author])).accessibilityLabel(tr("{name}, page {n}", ["name": a.author, "n": a.page + 1])).font(.caption).foregroundStyle(.secondary)
                             Spacer()
-                            Button { go(a) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.borderless).accessibilityLabel("Go to page \(a.page + 1)")
+                            Button { go(a) } label: { Image(systemName: "arrow.forward.circle") }.buttonStyle(.borderless).accessibilityLabel(tr("Go to page {n}", ["n": a.page + 1]))
                         }
                         if let t = a.text, a.kind == .freetext { Text(t).font(.callout).foregroundStyle(.secondary) }
-                        if a.kind.isMeasurement { Text(Measure.label(a)).font(.callout).foregroundStyle(.secondary) }
-                        TextField("Add a comment", text: Binding(
+                        if a.kind.isMeasurement { Text(Measure.label(a)).leftToRight().font(.callout).foregroundStyle(.secondary) }
+                        TextField(tr("Add a comment"), text: Binding(
                             get: { a.comment ?? "" },
                             set: { v in document.update(a.id) { $0.comment = v.isEmpty ? nil : v } }
                         ), axis: .vertical)
-                        Picker("Status", selection: Binding(get: { a.status }, set: { s in document.update(a.id) { $0.status = s } })) {
-                            ForEach(ReviewStatus.allCases, id: \.self) { Text($0 == .none ? "No status" : $0.rawValue.capitalized).tag($0) }
+                        Picker(tr("Status"), selection: Binding(get: { a.status }, set: { s in document.update(a.id) { $0.status = s } })) {
+                            ForEach(ReviewStatus.allCases, id: \.self) { Text($0.title).tag($0) }
                         }
                         .pickerStyle(.segmented)
                     }
@@ -835,11 +841,12 @@ struct CommentsSheet: View {
                     idx.map { sorted[$0].id }.forEach(document.remove)
                 }
             }
-            .overlay { if document.annotations.isEmpty { ContentUnavailableView("No annotations", systemImage: "text.bubble") } }
-            .navigationTitle("Annotations")
+            .overlay { if document.annotations.isEmpty { ContentUnavailableView(tr("No annotations"), systemImage: "text.bubble") } }
+            .navigationTitle(tr("Annotations"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
+            .toolbar { Button(tr("Done")) { dismiss() } }
         }
+        .viewerLanguage()
     }
 
     private func go(_ a: Annotation) {
@@ -874,22 +881,24 @@ struct SignaturePad: View {
                 .gesture(DragGesture(minimumDistance: 0)
                     .onChanged { current.append($0.location) }
                     .onEnded { _ in strokes.append(current); current = [] })
+                .leftToRight() // points are drawn and saved as they were touched
                 .padding()
-                Text("Sign above").font(.footnote).foregroundStyle(.secondary)
+                Text(tr("Sign above")).font(.footnote).foregroundStyle(.secondary)
                 Spacer()
             }
-            .navigationTitle("Signature")
+            .navigationTitle(tr("Signature"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .principal) { ColorPicker("Ink", selection: $ink).labelsHidden() }
-                ToolbarItem(placement: .destructiveAction) { Button("Clear") { strokes = []; current = [] }.disabled(strokes.isEmpty) }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } }
+                ToolbarItem(placement: .principal) { ColorPicker(tr("Ink"), selection: $ink).labelsHidden() }
+                ToolbarItem(placement: .destructiveAction) { Button(tr("Clear")) { strokes = []; current = [] }.disabled(strokes.isEmpty) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Use") { if let png = render() { onDone(png) }; dismiss() }.disabled(strokes.isEmpty)
+                    Button(tr("Use")) { if let png = render() { onDone(png) }; dismiss() }.disabled(strokes.isEmpty)
                 }
             }
         }
         .presentationDetents([.medium])
+        .viewerLanguage()
     }
 
     /// Renders the strokes cropped to their bounds, at 3x, as a PNG data URL.

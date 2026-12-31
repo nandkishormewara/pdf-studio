@@ -3,6 +3,7 @@ package com.pdfstudio.sdk.pdf
 import com.pdfstudio.sdk.PdfPasswordException
 import com.pdfstudio.sdk.PdfPermission
 import com.pdfstudio.sdk.PdfPermissionException
+import com.pdfstudio.sdk.viewer.trKey
 import com.tom_roush.pdfbox.cos.COSArray
 import com.tom_roush.pdfbox.cos.COSBase
 import com.tom_roush.pdfbox.cos.COSDictionary
@@ -85,7 +86,7 @@ internal object Documents {
     ) {
         val v = dict.getInt(COSName.V)
         val clear = v >= 4 && listOf(COSName.STM_F, COSName.STR_F).any { (dict.getCOSName(it) ?: COSName.IDENTITY) == COSName.IDENTITY }
-        if (clear) throw IOException("This PDF is only partly encrypted, which can't be saved.")
+        if (clear) throw IOException(trKey("This PDF is only partly encrypted, which can't be saved."))
         encryption.securityHandler = SameKey(opened, encryption.isEncryptMetaData)
         doc.isAllSecurityToBeRemoved = false
     }

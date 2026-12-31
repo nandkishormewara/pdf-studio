@@ -54,7 +54,7 @@ struct WordDrawing {
             if !names.contains(shown) { names.append(shown) }
         }
         if !missing.isEmpty { throw EditTextError.noFont(missing) }
-        fonts = names.map { $0.hasPrefix(".") ? "the system font" : $0 }
+        fonts = names.map { $0.hasPrefix(".") ? trKey("the system font") : $0 }
         width = CTLineGetTypographicBounds(line, nil, nil, nil)
     }
 

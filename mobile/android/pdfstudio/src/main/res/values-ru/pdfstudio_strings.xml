@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/i18n/build.mjs -->
+<resources>
+    <string name="pdfstudio_name_has_no_text_on_page_s_pages_so_they_b886" formatted="false">В файле «{name}» нет текста на страницах: {pages}. Поэтому они не сравнивались. Используйте режим «Наложение» или сначала распознайте текст.</string>
+    <string name="pdfstudio_0_results_ff70" formatted="false">Результатов: 0</string>
+    <string name="pdfstudio_1_change_27b0" formatted="false">1 изменение</string>
+    <string name="pdfstudio_1_overlapping_mark_or_form_field_removed_1b83" formatted="false">Удалена 1 пересекающаяся аннотация или поле формы.</string>
+    <string name="pdfstudio_1_page_saved_as_a_new_pdf_8efd" formatted="false">1 страница сохранена как новый PDF.</string>
+    <string name="pdfstudio_1_point_863f" formatted="false">1 точка</string>
+    <string name="pdfstudio_2_to_200_7847" formatted="false">От 2 до 200</string>
+    <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">Не удалось передать изменение другим участникам, оно отменено: {msg}</string>
+    <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">Строка не может содержать разрыв строки.</string>
+    <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">PDF, защищённый паролем, нельзя подписать.</string>
+    <string name="pdfstudio_accepted_a00f" formatted="false">Принято</string>
+    <string name="pdfstudio_add_9fd7" formatted="false">Добавить</string>
+    <string name="pdfstudio_added_6b02" formatted="false">Добавлено</string>
+    <string name="pdfstudio_after_7b68" formatted="false">После</string>
+    <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">После выхода документ останется открытым здесь как ваша собственная копия.</string>
+    <string name="pdfstudio_after_text_4fde" formatted="false">После: {text}</string>
+    <string name="pdfstudio_apply_31e3" formatted="false">Применить</string>
+    <string name="pdfstudio_apply_1_redaction_8177" formatted="false">Применить 1 вымарывание?</string>
+    <string name="pdfstudio_apply_1_redaction_c131" formatted="false">Применить 1 вымарывание…</string>
+    <string name="pdfstudio_apply_redactions_236f" formatted="false">Применить вымарывание</string>
+    <string name="pdfstudio_apply_n_redactions_9837" formatted="false">Применить вымарывание ({n})?</string>
+    <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">Применить вымарывание ({n})…</string>
+    <string name="pdfstudio_area_024d" formatted="false">Площадь</string>
+    <string name="pdfstudio_arrow_0580" formatted="false">Стрелка</string>
+    <string name="pdfstudio_back_7690" formatted="false">Назад</string>
+    <string name="pdfstudio_before_9bb7" formatted="false">До</string>
+    <string name="pdfstudio_before_text_e307" formatted="false">До: {text}</string>
+    <string name="pdfstudio_black_c6cf" formatted="false">Чёрный</string>
+    <string name="pdfstudio_blank_page_after_0a57" formatted="false">Пустая страница после этой</string>
+    <string name="pdfstudio_blue_ec7d" formatted="false">Синий</string>
+    <string name="pdfstudio_bold_94fe" formatted="false">Полужирный</string>
+    <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">Обе страницы одна поверх другой</string>
+    <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">Справа внизу на странице {n}</string>
+    <string name="pdfstudio_box_512f" formatted="false">Прямоугольник</string>
+    <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">Не удалось открыть {uri}</string>
+    <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">Не удалось связаться с сервером PDF Studio по адресу {server}. Он запущен?</string>
+    <string name="pdfstudio_cancel_1976" formatted="false">Отмена</string>
+    <string name="pdfstudio_change_signed_document_a650" formatted="false">Изменить подписанный документ?</string>
+    <string name="pdfstudio_changed_2a61" formatted="false">Изменено</string>
+    <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">Изменение страниц, редактирование текста, распознавание текста и применение вымарывания отключены, пока к документу открыт общий доступ.</string>
+    <string name="pdfstudio_check_signatures_262a" formatted="false">Проверить подписи…</string>
+    <string name="pdfstudio_checking_signatures_8a8b" formatted="false">Проверка подписей…</string>
+    <string name="pdfstudio_close_7d9e" formatted="false">Закрыть</string>
+    <string name="pdfstudio_colour_3a9d" formatted="false">Цвет</string>
+    <string name="pdfstudio_colour_name_a5ba" formatted="false">Цвет: {name}</string>
+    <string name="pdfstudio_comment_44f5" formatted="false">Комментарий</string>
+    <string name="pdfstudio_comments_or_markup_d355" formatted="false">Комментарии или пометки</string>
+    <string name="pdfstudio_compare_pdfs_f369" formatted="false">Сравнить PDF</string>
+    <string name="pdfstudio_compare_capital_letters_38ee" formatted="false">Учитывать регистр</string>
+    <string name="pdfstudio_compare_with_another_pdf_0a8c" formatted="false">Сравнить с другим PDF…</string>
+    <string name="pdfstudio_compares_the_text_of_the_pages_annotatio_d372" formatted="false">Сравнивается текст страниц. Аннотации, данные форм и изображения не сравниваются.</string>
+    <string name="pdfstudio_comparing_d753" formatted="false">Сравнение…</string>
+    <string name="pdfstudio_completed_22a9" formatted="false">Завершено</string>
+    <string name="pdfstudio_connecting_7202" formatted="false">Подключение…</string>
+    <string name="pdfstudio_continue_31fb" formatted="false">Продолжить</string>
+    <string name="pdfstudio_copy_e21f" formatted="false">Копировать</string>
+    <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">Не удалось загрузить этот документ</string>
+    <string name="pdfstudio_decimals_7467" formatted="false">Знаки после запятой</string>
+    <string name="pdfstudio_delete_e2d0" formatted="false">Удалить</string>
+    <string name="pdfstudio_delete_line_5f19" formatted="false">Удалить строку</string>
+    <string name="pdfstudio_delete_paragraph_14d3" formatted="false">Удалить абзац</string>
+    <string name="pdfstudio_distance_b7bd" formatted="false">Расстояние</string>
+    <string name="pdfstudio_document_d6bd" formatted="false">Документ</string>
+    <string name="pdfstudio_document_languages_e941" formatted="false">Языки документа</string>
+    <string name="pdfstudio_done_11a6" formatted="false">Готово</string>
+    <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">Проведите по содержимому, которое нужно удалить.</string>
+    <string name="pdfstudio_drag_to_measure_001c" formatted="false">Проведите, чтобы измерить</string>
+    <string name="pdfstudio_drawing_39de" formatted="false">Рисунок от руки</string>
+    <string name="pdfstudio_edit_464c" formatted="false">Изменить</string>
+    <string name="pdfstudio_edit_line_text_3234" formatted="false">Изменить строку: {text}</string>
+    <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">Изменить абзац: {text}</string>
+    <string name="pdfstudio_edit_text_7967" formatted="false">Редактировать текст</string>
+    <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">Конец выделения</string>
+    <string name="pdfstudio_error_54a0" formatted="false">Ошибка</string>
+    <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">На всех страницах уже есть текст.</string>
+    <string name="pdfstudio_extract_pages_0247" formatted="false">Извлечь страницы</string>
+    <string name="pdfstudio_extract_fc08" formatted="false">Извлечь…</string>
+    <string name="pdfstudio_field_f45f" formatted="false">Поле</string>
+    <string name="pdfstudio_field_name_f05c" formatted="false">Поле «{name}»</string>
+    <string name="pdfstudio_font_64d0" formatted="false">Шрифт</string>
+    <string name="pdfstudio_font_name_5e26" formatted="false">Шрифт: {name}</string>
+    <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">Например, 1-3, 5. Страниц в этом документе: {n}.</string>
+    <string name="pdfstudio_form_2e0e" formatted="false">Форма</string>
+    <string name="pdfstudio_form_entries_or_another_signature_df31" formatted="false">Данные формы или другая подпись</string>
+    <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">Загрузка аннотаций…</string>
+    <string name="pdfstudio_go_to_a8aa" formatted="false">Перейти</string>
+    <string name="pdfstudio_green_d486" formatted="false">Зелёный</string>
+    <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">Удалены скрытые сведения: {cleaned}.</string>
+    <string name="pdfstudio_highlight_07cc" formatted="false">Выделение цветом</string>
+    <string name="pdfstudio_highlighter_3144" formatted="false">Маркер</string>
+    <string name="pdfstudio_ignore_capital_letters_1041" formatted="false">Не учитывать регистр</string>
+    <string name="pdfstudio_in_the_real_world_f088" formatted="false">В реальности</string>
+    <string name="pdfstudio_in_this_document_now_47e8" formatted="false">Сейчас в этом документе</string>
+    <string name="pdfstudio_indexing_740c" formatted="false">Индексирование…</string>
+    <string name="pdfstudio_insert_file_after_a1e9" formatted="false">Вставить файл после…</string>
+    <string name="pdfstudio_invisible_4ee4" formatted="false">Невидимая</string>
+    <string name="pdfstudio_italic_9bf3" formatted="false">Курсив</string>
+    <string name="pdfstudio_keep_183f" formatted="false">Не менять</string>
+    <string name="pdfstudio_later_changes_2355" formatted="false">Последующие изменения</string>
+    <string name="pdfstudio_leave_fc6e" formatted="false">Выйти</string>
+    <string name="pdfstudio_line_d785" formatted="false">Линия</string>
+    <string name="pdfstudio_loading_document_d71a" formatted="false">Загрузка документа…</string>
+    <string name="pdfstudio_location_15b6" formatted="false">Место</string>
+    <string name="pdfstudio_location_optional_9dc1" formatted="false">Место (необязательно)</string>
+    <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">Заблокировать документ: разрешено только заполнение форм</string>
+    <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">Применить метки можно будет, когда общий доступ к документу будет закрыт.</string>
+    <string name="pdfstudio_move_down_40bb" formatted="false">Переместить вниз</string>
+    <string name="pdfstudio_move_up_c66f" formatted="false">Переместить вверх</string>
+    <string name="pdfstudio_name_dcd1" formatted="false">Имя</string>
+    <string name="pdfstudio_next_change_d7b5" formatted="false">Следующее изменение</string>
+    <string name="pdfstudio_next_page_c08a" formatted="false">Следующая страница</string>
+    <string name="pdfstudio_next_result_bf56" formatted="false">Следующий результат</string>
+    <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">Сервер PDF Studio не задан.</string>
+    <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">В тексте нет изменений</string>
+    <string name="pdfstudio_no_comment_f23d" formatted="false">Нет комментария</string>
+    <string name="pdfstudio_none_dc93" formatted="false">Нет</string>
+    <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">Это не сервер PDF Studio: {server}</string>
+    <string name="pdfstudio_note_d8da" formatted="false">Заметка</string>
+    <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">Ничего не удаляется, пока метки не применены.</string>
+    <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Документы Office нужно преобразовать. Настройте ViewerConfig.conversionServer (сервер PDF Studio).</string>
+    <string name="pdfstudio_on_the_page_af10" formatted="false">На странице</string>
+    <string name="pdfstudio_only_this_line_29cf" formatted="false">Только эта строка</string>
+    <string name="pdfstudio_open_ed07" formatted="false">Открыть</string>
+    <string name="pdfstudio_open_a_shared_document_0626" formatted="false">Открыть общий документ</string>
+    <string name="pdfstudio_options_d0db" formatted="false">Параметры</string>
+    <string name="pdfstudio_other_content_0f8d" formatted="false">Другое содержимое</string>
+    <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">Другие пользователи, открывшие этот документ, видят ваше имя и страницу, на которой вы находитесь.</string>
+    <string name="pdfstudio_outline_eabb" formatted="false">Закладки</string>
+    <string name="pdfstudio_oval_9d56" formatted="false">Эллипс</string>
+    <string name="pdfstudio_overlay_2af9" formatted="false">Наложение</string>
+    <string name="pdfstudio_page_n_a456" formatted="false">Страница {n}</string>
+    <string name="pdfstudio_page_n_of_total_3734" formatted="false">Страница {n} из {total}</string>
+    <string name="pdfstudio_pages_9046" formatted="false">Страницы</string>
+    <string name="pdfstudio_password_e7cf" formatted="false">Пароль</string>
+    <string name="pdfstudio_pen_a04b" formatted="false">Ручка</string>
+    <string name="pdfstudio_people_7db2" formatted="false">Участники</string>
+    <string name="pdfstudio_perimeter_e015" formatted="false">Периметр</string>
+    <string name="pdfstudio_placement_4df9" formatted="false">Размещение</string>
+    <string name="pdfstudio_previous_change_55b2" formatted="false">Предыдущее изменение</string>
+    <string name="pdfstudio_previous_page_1208" formatted="false">Предыдущая страница</string>
+    <string name="pdfstudio_previous_result_965b" formatted="false">Предыдущий результат</string>
+    <string name="pdfstudio_purple_7d46" formatted="false">Фиолетовый</string>
+    <string name="pdfstudio_read_scanned_pages_b209" formatted="false">Распознать отсканированные страницы</string>
+    <string name="pdfstudio_read_scans_9efc" formatted="false">Распознать сканы…</string>
+    <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">Распознавание отсканированных страниц…</string>
+    <string name="pdfstudio_reason_f81a" formatted="false">Причина</string>
+    <string name="pdfstudio_reason_optional_0f7d" formatted="false">Причина (необязательно)</string>
+    <string name="pdfstudio_red_ba19" formatted="false">Красный</string>
+    <string name="pdfstudio_red_was_removed_blue_was_added_1f2a" formatted="false">Красное удалено, синее добавлено.</string>
+    <string name="pdfstudio_redact_cbea" formatted="false">Вымарать</string>
+    <string name="pdfstudio_redacted_1_area_on_1_page_e9f1" formatted="false">Вымарана 1 область на 1 странице.</string>
+    <string name="pdfstudio_redacted_n_areas_on_1_page_1e2e" formatted="false">Вымарано областей на 1 странице: {n}.</string>
+    <string name="pdfstudio_redacted_n_areas_on_pages_pages_ae79" formatted="false">Вымарано областей: {n}, страниц: {pages}.</string>
+    <string name="pdfstudio_redacting_dc0c" formatted="false">Вымарывание…</string>
+    <string name="pdfstudio_redaction_mark_448f" formatted="false">Метка вымарывания</string>
+    <string name="pdfstudio_rejected_aea4" formatted="false">Отклонено</string>
+    <string name="pdfstudio_removed_4118" formatted="false">Удалено</string>
+    <string name="pdfstudio_retry_9420" formatted="false">Повторить попытку</string>
+    <string name="pdfstudio_rotate_c361" formatted="false">Повернуть</string>
+    <string name="pdfstudio_save_1509" formatted="false">Сохранить</string>
+    <string name="pdfstudio_save_as_0635" formatted="false">Сохранить как…</string>
+    <string name="pdfstudio_save_text_7930" formatted="false">Сохранить текст</string>
+    <string name="pdfstudio_saved_b5c1" formatted="false">Сохранено</string>
+    <string name="pdfstudio_saved_the_signature_is_still_valid_119d" formatted="false">Сохранено. Подпись по-прежнему действительна.</string>
+    <string name="pdfstudio_saved_this_copy_no_longer_has_a_valid_si_fc13" formatted="false">Сохранено. В этой копии больше нет действительной подписи.</string>
+    <string name="pdfstudio_saving_23e3" formatted="false">Сохранение…</string>
+    <string name="pdfstudio_scale_f102" formatted="false">Масштаб</string>
+    <string name="pdfstudio_search_49c2" formatted="false">Поиск</string>
+    <string name="pdfstudio_search_document_bd42" formatted="false">Поиск в документе</string>
+    <string name="pdfstudio_second_document_51b3" formatted="false">Второй документ</string>
+    <string name="pdfstudio_select_2a78" formatted="false">Выбрать</string>
+    <string name="pdfstudio_server_error_status_d871" formatted="false">Ошибка сервера {status}</string>
+    <string name="pdfstudio_set_b6f6" formatted="false">Задать</string>
+    <string name="pdfstudio_shared_document_7a4a" formatted="false">Общий документ</string>
+    <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">Общий доступ открыт, кроме вас здесь никого нет</string>
+    <string name="pdfstudio_show_all_n_languages_452e" formatted="false">Показать все языки ({n})</string>
+    <string name="pdfstudio_sign_0c96" formatted="false">Подписать</string>
+    <string name="pdfstudio_sign_digitally_5a4c" formatted="false">Подписать цифровой подписью</string>
+    <string name="pdfstudio_sign_digitally_3210" formatted="false">Подписать цифровой подписью…</string>
+    <string name="pdfstudio_signature_f1a7" formatted="false">Подпись</string>
+    <string name="pdfstudio_signature_information_f326" formatted="false">Сведения о подписи</string>
+    <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">Подпись недействительна</string>
+    <string name="pdfstudio_signatures_d348" formatted="false">Подписи</string>
+    <string name="pdfstudio_signed_by_3bb4" formatted="false">Кем подписано</string>
+    <string name="pdfstudio_signed_by_signer_development_certificate_bf02" formatted="false">Подписано: {signer} (сертификат разработки). Нажмите «Сохранить», чтобы сохранить подписанную копию.</string>
+    <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">Подписано: {signer}. Нажмите «Сохранить», чтобы сохранить подписанную копию.</string>
+    <string name="pdfstudio_signing_bdab" formatted="false">Подписание…</string>
+    <string name="pdfstudio_size_1af8" formatted="false">Размер</string>
+    <string name="pdfstudio_squiggly_9c52" formatted="false">Волнистая линия</string>
+    <string name="pdfstudio_stamp_2910" formatted="false">Штамп</string>
+    <string name="pdfstudio_start_e4bb" formatted="false">Начать</string>
+    <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">Начало выделения</string>
+    <string name="pdfstudio_status_920e" formatted="false">Статус</string>
+    <string name="pdfstudio_strike_92c8" formatted="false">Зачёркивание</string>
+    <string name="pdfstudio_strikeout_92e4" formatted="false">Зачёркивание</string>
+    <string name="pdfstudio_swap_before_and_after_a813" formatted="false">Поменять местами «до» и «после»</string>
+    <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">Нажмите «Сохранить», чтобы сохранить вымаранную копию.</string>
+    <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">Коснитесь абзаца, чтобы изменить текст.</string>
+    <string name="pdfstudio_tap_points_e87f" formatted="false">Отметьте точки</string>
+    <string name="pdfstudio_text_7198" formatted="false">Текст</string>
+    <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">Текст с такой письменностью пока нельзя редактировать.</string>
+    <string name="pdfstudio_text_of_the_line_d838" formatted="false">Текст строки</string>
+    <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">Текст абзаца</string>
+    <string name="pdfstudio_text_on_the_page_4da6" formatted="false">Текст на странице</string>
+    <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">Текст распознан на 1 странице. Теперь по нему можно искать.</string>
+    <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">Текст распознан на страницах: {n}. Теперь по нему можно искать.</string>
+    <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">Не удалось прочитать этот файл.</string>
+    <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">Это неверный пароль.</string>
+    <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">PDF, с которым вы сравниваете, защищён паролем.</string>
+    <string name="pdfstudio_the_pdf_you_are_inserting_is_password_pr_1074" formatted="false">PDF, который вы вставляете, защищён паролем.</string>
+    <string name="pdfstudio_the_pdf_s_own_font_lacks_some_of_these_c_317a" formatted="false">В шрифте этого PDF нет некоторых из этих символов, поэтому часть текста набрана шрифтом {font}.</string>
+    <string name="pdfstudio_the_annotations_of_this_file_could_not_b_013a" formatted="false">Не удалось сопоставить аннотации этого файла.</string>
+    <string name="pdfstudio_the_document_could_not_be_converted_msg_312b" formatted="false">Не удалось преобразовать документ: {msg}</string>
+    <string name="pdfstudio_the_document_could_not_be_downloaded_htt_a8a2" formatted="false">Не удалось скачать документ (HTTP {code}).</string>
+    <string name="pdfstudio_the_document_could_not_be_signed_02c0" formatted="false">Не удалось подписать документ.</string>
+    <string name="pdfstudio_the_document_has_changed_try_again_1efe" formatted="false">Документ изменился. Повторите попытку.</string>
+    <string name="pdfstudio_the_document_is_larger_than_n_mb_6783" formatted="false">Документ больше {n} МБ.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_88e2" formatted="false">Документ отправляется на сервер PDF Studio и подписывается сертификатом сервера. Любое последующее изменение файла будет обнаружено. Затем вы получите подписанную копию. Исходный файл не изменится.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_c0f1" formatted="false">Документ отправляется на сервер PDF Studio, который навсегда удаляет текст, изображения и рисунки под метками, а также скрытые сведения. Остальная часть помеченной страницы не меняется. Если это невозможно, страница становится изображением. Затем вы получите вымаранную копию. Исходный файл не изменится.</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_3594" formatted="false">Документ отправляется на сервер PDF Studio. На отсканированных страницах появится текст, по которому можно искать. Страницы, где текст уже есть, не изменятся.</string>
+    <string name="pdfstudio_the_document_was_altered_after_signing_t_5df2" formatted="false">Документ был изменён после подписания. Подпись нарушена.</string>
+    <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">После подписания документ был изменён способом, который подпись не разрешает</string>
+    <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">Не удалось применить метки.</string>
+    <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">Метки применены.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">Владелец этого PDF не разрешает изменения. Чтобы редактировать его, введите пароль владельца.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">Владелец этого PDF не разрешает изменения. Нужен пароль владельца.</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">Владелец этого PDF не разрешает такое изменение. Используйте пароль владельца.</string>
+    <string name="pdfstudio_the_pages_are_saved_as_a_new_pdf_with_th_2e42" formatted="false">Страницы сохраняются как новый PDF вместе с аннотациями. Этот документ не меняется.</string>
+    <string name="pdfstudio_the_pages_could_not_be_added_7f93" formatted="false">Не удалось добавить страницы.</string>
+    <string name="pdfstudio_the_pages_could_not_be_saved_6d3b" formatted="false">Не удалось сохранить страницы.</string>
+    <string name="pdfstudio_the_password_is_not_correct_0708" formatted="false">Неверный пароль.</string>
+    <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">Сервер не вернул PDF.</string>
+    <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">Сервер вернул веб-страницу вместо документа (возможно, срок действия ссылки истёк).</string>
+    <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">Не удалось проверить подписи.</string>
+    <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">Не удалось распознать текст.</string>
+    <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">Не удалось прочитать текст этих PDF. Используйте режим «Наложение».</string>
+    <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">Текст сужен, чтобы он поместился.</string>
+    <string name="pdfstudio_there_are_no_redaction_marks_to_apply_d4b8" formatted="false">Нет меток вымарывания, которые можно применить.</string>
+    <string name="pdfstudio_there_is_no_room_for_this_much_text_here_8a0d" formatted="false">Здесь не хватает места для такого объёма текста. Сократите его или выберите меньший размер.</string>
+    <string name="pdfstudio_there_is_no_text_to_edit_on_this_page_th_a6ce" formatted="false">На этой странице нет текста для редактирования. Текст на скане является частью изображения.</string>
+    <string name="pdfstudio_these_characters_can_t_be_written_into_t_1d44" formatted="false">Эти символы нельзя записать в этот PDF: {chars}</string>
+    <string name="pdfstudio_these_two_pages_look_the_same_9964" formatted="false">Эти две страницы выглядят одинаково.</string>
+    <string name="pdfstudio_this_pdf_is_only_partly_encrypted_which_a04d" formatted="false">Этот PDF зашифрован лишь частично, поэтому его нельзя сохранить.</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_ced9" formatted="false">Этот PDF защищён паролем</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_a288" formatted="false">Этот PDF защищён паролем.</string>
+    <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">В этом документе уже есть цифровая подпись, и он был изменён так, что она нарушается.</string>
+    <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">В этом документе нет цифровых подписей.</string>
+    <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">Этот документ повреждён.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">Этот документ подписан цифровой подписью. Изменение текста сделает подпись недействительной.</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">Этот документ подписан цифровой подписью. В вымаранной копии нет действительной подписи.</string>
+    <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">Общий доступ к этому документу закрыт. То, что у вас на экране, останется, пока вы его не закроете.</string>
+    <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">Этот файл не является PDF или поддерживаемым изображением.</string>
+    <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">В этой ссылке не указано, на каком сервере находится документ.</string>
+    <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">Эта ссылка открывает документ с {origin}.</string>
+    <string name="pdfstudio_this_server_can_t_sign_documents_0af7" formatted="false">Этот сервер не может подписывать документы.</string>
+    <string name="pdfstudio_this_server_has_no_text_recognition_inst_b3b4" formatted="false">На этом сервере не установлено распознавание текста.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_because_the_pd_276d" formatted="false">Этот текст нельзя редактировать, потому что в PDF не указано, какие буквы он показывает.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_4b60" formatted="false">Этот текст нельзя редактировать.</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_text_85af" formatted="false">Этот текст нельзя редактировать: {text}</string>
+    <string name="pdfstudio_this_text_is_too_long_for_the_line_short_8228" formatted="false">Этот текст слишком длинный для строки. Сократите его или перенесите часть на другую строку.</string>
+    <string name="pdfstudio_time_33b9" formatted="false">Время</string>
+    <string name="pdfstudio_too_many_people_have_this_document_open_26e6" formatted="false">Этот документ открыло слишком много людей. Повторите попытку позже.</string>
+    <string name="pdfstudio_underline_02f8" formatted="false">Подчёркивание</string>
+    <string name="pdfstudio_undo_a828" formatted="false">Отменить</string>
+    <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">Неожиданный ответ сервера.</string>
+    <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">Действительная и доверенная</string>
+    <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">Действительная, но сертификат подписавшего не является доверенным</string>
+    <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">Действительная, но документ был изменён после этой подписи</string>
+    <string name="pdfstudio_white_3495" formatted="false">Белый</string>
+    <string name="pdfstudio_xmp_metadata_bba4" formatted="false">метаданные XMP</string>
+    <string name="pdfstudio_yellow_19dd" formatted="false">Жёлтый</string>
+    <string name="pdfstudio_you_can_look_at_this_shared_document_cha_b25a" formatted="false">Вы можете просматривать этот общий документ. Чтобы изменять его, нужна ссылка для редактирования.</string>
+    <string name="pdfstudio_your_name_2c6b" formatted="false">Ваше имя</string>
+    <string name="pdfstudio_document_actions_1cc1" formatted="false">действия документа</string>
+    <string name="pdfstudio_document_info_63f9" formatted="false">сведения о документе</string>
+    <string name="pdfstudio_embedded_files_dada" formatted="false">вложенные файлы</string>
+    <string name="pdfstudio_go_to_this_page_0f92" formatted="false">перейти на эту страницу</string>
+    <string name="pdfstudio_open_action_bd13" formatted="false">действие при открытии</string>
+    <string name="pdfstudio_page_n_7292" formatted="false">страница {n}</string>
+    <string name="pdfstudio_show_who_has_it_open_7b2f" formatted="false">показать, кто открыл документ</string>
+    <string name="pdfstudio_the_system_font_92c1" formatted="false">системный шрифт</string>
+    <string name="pdfstudio_view_only_6b11" formatted="false">только просмотр</string>
+    <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">Слов добавлено: {added}, удалено: {removed}</string>
+    <string name="pdfstudio_name_you_f6bb" formatted="false">{name} (вы)</string>
+    <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} и ещё {n}</string>
+    <string name="pdfstudio_name_and_other_5271" formatted="false">{name} и {other}</string>
+    <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name}, автор: {author}</string>
+    <string name="pdfstudio_n_changes_4967" formatted="false">Изменений: {n}</string>
+    <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">Удалено пересекающихся аннотаций и полей формы: {n}.</string>
+    <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">Сохранено страниц как новый PDF: {n}.</string>
+    <string name="pdfstudio_n_points_566f" formatted="false">Точек: {n}</string>
+    <string name="pdfstudio_time_timestamped_81d0" formatted="false">{time} (с меткой времени)</string>
+    <string name="pdfstudio__b493" formatted="false">…</string>
+</resources>

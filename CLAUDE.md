@@ -9,4 +9,4 @@ server and the Python server. It needs `npm install` in `web/`, `packages/react-
 server's packages in `server/.venv`.
 The Android and iOS tests are not part of it: see CONTRIBUTING.md.
 
-gstack:verify: (cd web && npm run lint && npm run i18n:check && npm run build) && (cd packages/react-viewer && npm run typecheck && npm test) && (cd packages/mcp && npm run typecheck && npm test) && (cd server && .venv/bin/python -m pytest -q)
+gstack:verify: (cd web && npm run lint && npm run i18n:check && npm run build) && node mobile/i18n/build.mjs --check && (cd packages/react-viewer && npm run typecheck && npm test) && (cd packages/mcp && npm run typecheck && npm test) && (cd server && .venv/bin/python -m pytest -q)

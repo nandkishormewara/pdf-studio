@@ -169,6 +169,19 @@ The library's Maven name is `io.github.nandkishormewara:pdfstudio`. It is not on
 - A shared document ends up the same for everyone, on the web, iOS and Android (`shared/shared-marks.json`, and the random three-person check in each test suite).
 - Changing a line of existing text writes the same page content as the web app, byte for byte (`shared/edit-text.json`). Words that need a system font are drawn differently on each platform but stay real, searchable text.
 
+### Languages
+
+The viewers come in 23 languages: the same ones as the web app. They follow the language of the app or the device, and
+use English when there is no translation. In Arabic and Urdu the screen is mirrored; pages never are.
+
+| | iOS | Android |
+|---|---|---|
+| Set the language yourself | `PDFStudioSettings.language = "de"` | `ViewerConfig(language = "de")` |
+| Follow the device | iOS only offers languages the app lists. If your app has no translations of its own, add the languages you want to `CFBundleLocalizations` in its Info.plist (see `mobile/ios/Demo/Info.plist`) | Nothing to do. For mirrored screens in Arabic and Urdu, the app needs `android:supportsRtl="true"` |
+| Good to know | Apple's own menus follow the app's language, not `PDFStudioSettings.language` | An App Bundle delivers only the device's languages. If you set `language`, add `bundle { language { enableSplit = false } }` to the app's Gradle file |
+
+To correct or add a translation, see [CONTRIBUTING](../CONTRIBUTING.md).
+
 ## 4. Known gaps
 
 | Platform | Gap |
@@ -179,7 +192,7 @@ The library's Maven name is `io.github.nandkishormewara:pdfstudio`. It is not on
 | Both | Shared documents can be joined, not started: sharing starts in the web app. The app decides how a link reaches it (paste, QR code, its own link handling). |
 | Both | Emoji and the text of scans can't be edited. On Android neither can right-to-left scripts other than Arabic and Hebrew, such as Syriac. |
 | Both | Extraction is text only: images and fonts come from the web app or the server's `/extract`. |
-| Both | Screen texts are the host app's; the SDK views use a few English labels (tool names) that the host app may need to translate. |
+| Both | Server error messages, stamp texts, and the default author and signing reason are in English. Most translations haven't been read by a native speaker yet. |
 
 ## 5. Release checklist (SDK change)
 

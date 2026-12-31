@@ -32,7 +32,7 @@ public enum XFDF {
     public enum Error: Swift.Error, LocalizedError {
         case invalid(String)
         public var errorDescription: String? {
-            if case .invalid(let m) = self { return "Invalid XFDF: \(m)" }
+            if case .invalid(let m) = self { return tr("Invalid XFDF: {msg}", ["msg": m]) }
             return nil
         }
     }

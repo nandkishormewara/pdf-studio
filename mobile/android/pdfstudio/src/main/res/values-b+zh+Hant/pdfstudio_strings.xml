@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/i18n/build.mjs -->
+<resources>
+    <string name="pdfstudio_name_has_no_text_on_page_s_pages_so_they_b886" formatted="false">「{name}」的第 {pages} 頁沒有文字，因此未進行比較。請使用「重疊」，或先辨識其中的文字。</string>
+    <string name="pdfstudio_0_results_ff70" formatted="false">0 個結果</string>
+    <string name="pdfstudio_1_change_27b0" formatted="false">1 處變更</string>
+    <string name="pdfstudio_1_overlapping_mark_or_form_field_removed_1b83" formatted="false">已移除 1 個重疊的註解或表單欄位。</string>
+    <string name="pdfstudio_1_page_saved_as_a_new_pdf_8efd" formatted="false">已將 1 頁儲存為新的 PDF。</string>
+    <string name="pdfstudio_1_point_863f" formatted="false">1 個點</string>
+    <string name="pdfstudio_2_to_200_7847" formatted="false">2 到 200</string>
+    <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">有一項變更無法共用，已復原：{msg}</string>
+    <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">一行中不能包含換行符號。</string>
+    <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">無法簽署受密碼保護的 PDF。</string>
+    <string name="pdfstudio_accepted_a00f" formatted="false">已接受</string>
+    <string name="pdfstudio_add_9fd7" formatted="false">新增</string>
+    <string name="pdfstudio_added_6b02" formatted="false">已新增</string>
+    <string name="pdfstudio_after_7b68" formatted="false">變更後</string>
+    <string name="pdfstudio_after_leaving_the_document_stays_open_he_a74f" formatted="false">離開後，文件會以您自己的複本繼續在此開啟。</string>
+    <string name="pdfstudio_after_text_4fde" formatted="false">變更後：{text}</string>
+    <string name="pdfstudio_apply_31e3" formatted="false">套用</string>
+    <string name="pdfstudio_apply_1_redaction_8177" formatted="false">要套用 1 處密文嗎？</string>
+    <string name="pdfstudio_apply_1_redaction_c131" formatted="false">套用 1 處密文…</string>
+    <string name="pdfstudio_apply_redactions_236f" formatted="false">套用密文</string>
+    <string name="pdfstudio_apply_n_redactions_9837" formatted="false">要套用 {n} 處密文嗎？</string>
+    <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">套用 {n} 處密文…</string>
+    <string name="pdfstudio_area_024d" formatted="false">面積</string>
+    <string name="pdfstudio_arrow_0580" formatted="false">箭頭</string>
+    <string name="pdfstudio_back_7690" formatted="false">返回</string>
+    <string name="pdfstudio_before_9bb7" formatted="false">變更前</string>
+    <string name="pdfstudio_before_text_e307" formatted="false">變更前：{text}</string>
+    <string name="pdfstudio_black_c6cf" formatted="false">黑色</string>
+    <string name="pdfstudio_blank_page_after_0a57" formatted="false">在後面插入空白頁</string>
+    <string name="pdfstudio_blue_ec7d" formatted="false">藍色</string>
+    <string name="pdfstudio_bold_94fe" formatted="false">粗體</string>
+    <string name="pdfstudio_both_pages_on_top_of_each_other_6731" formatted="false">兩個頁面重疊顯示</string>
+    <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">第 {n} 頁右下角</string>
+    <string name="pdfstudio_box_512f" formatted="false">矩形</string>
+    <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">無法開啟 {uri}</string>
+    <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">無法連線到 PDF Studio 伺服器 {server}。請確認伺服器正在執行。</string>
+    <string name="pdfstudio_cancel_1976" formatted="false">取消</string>
+    <string name="pdfstudio_change_signed_document_a650" formatted="false">要變更已簽署的文件嗎？</string>
+    <string name="pdfstudio_changed_2a61" formatted="false">已變更</string>
+    <string name="pdfstudio_changing_pages_editing_text_text_recogni_55d9" formatted="false">文件共用期間，無法變更頁面、編輯文字、辨識文字和套用密文。</string>
+    <string name="pdfstudio_check_signatures_262a" formatted="false">檢查簽章…</string>
+    <string name="pdfstudio_checking_signatures_8a8b" formatted="false">正在檢查簽章…</string>
+    <string name="pdfstudio_close_7d9e" formatted="false">關閉</string>
+    <string name="pdfstudio_colour_3a9d" formatted="false">顏色</string>
+    <string name="pdfstudio_colour_name_a5ba" formatted="false">顏色：{name}</string>
+    <string name="pdfstudio_comment_44f5" formatted="false">留言</string>
+    <string name="pdfstudio_comments_or_markup_d355" formatted="false">留言或註解</string>
+    <string name="pdfstudio_compare_pdfs_f369" formatted="false">比較 PDF</string>
+    <string name="pdfstudio_compare_capital_letters_38ee" formatted="false">大小寫須相符</string>
+    <string name="pdfstudio_compare_with_another_pdf_0a8c" formatted="false">與另一個 PDF 比較…</string>
+    <string name="pdfstudio_compares_the_text_of_the_pages_annotatio_d372" formatted="false">比較頁面中的文字。不比較註解、表單輸入內容和圖片。</string>
+    <string name="pdfstudio_comparing_d753" formatted="false">正在比較…</string>
+    <string name="pdfstudio_completed_22a9" formatted="false">已完成</string>
+    <string name="pdfstudio_connecting_7202" formatted="false">正在連線…</string>
+    <string name="pdfstudio_continue_31fb" formatted="false">繼續</string>
+    <string name="pdfstudio_copy_e21f" formatted="false">複製</string>
+    <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">無法載入此文件</string>
+    <string name="pdfstudio_decimals_7467" formatted="false">小數位數</string>
+    <string name="pdfstudio_delete_e2d0" formatted="false">刪除</string>
+    <string name="pdfstudio_delete_line_5f19" formatted="false">刪除行</string>
+    <string name="pdfstudio_delete_paragraph_14d3" formatted="false">刪除段落</string>
+    <string name="pdfstudio_distance_b7bd" formatted="false">距離</string>
+    <string name="pdfstudio_document_d6bd" formatted="false">文件</string>
+    <string name="pdfstudio_document_languages_e941" formatted="false">文件語言</string>
+    <string name="pdfstudio_done_11a6" formatted="false">完成</string>
+    <string name="pdfstudio_drag_over_content_to_remove_3930" formatted="false">在要移除的內容上拖曳。</string>
+    <string name="pdfstudio_drag_to_measure_001c" formatted="false">拖曳以測量</string>
+    <string name="pdfstudio_drawing_39de" formatted="false">手繪</string>
+    <string name="pdfstudio_edit_464c" formatted="false">編輯</string>
+    <string name="pdfstudio_edit_line_text_3234" formatted="false">編輯行：{text}</string>
+    <string name="pdfstudio_edit_paragraph_text_58e9" formatted="false">編輯段落：{text}</string>
+    <string name="pdfstudio_edit_text_7967" formatted="false">編輯文字</string>
+    <string name="pdfstudio_end_of_the_selection_d4b1" formatted="false">選取範圍的結尾</string>
+    <string name="pdfstudio_error_54a0" formatted="false">錯誤</string>
+    <string name="pdfstudio_every_page_already_has_text_ee9e" formatted="false">所有頁面都已有文字。</string>
+    <string name="pdfstudio_extract_pages_0247" formatted="false">擷取頁面</string>
+    <string name="pdfstudio_extract_fc08" formatted="false">擷取…</string>
+    <string name="pdfstudio_field_f45f" formatted="false">表單欄位</string>
+    <string name="pdfstudio_field_name_f05c" formatted="false">欄位「{name}」</string>
+    <string name="pdfstudio_font_64d0" formatted="false">字型</string>
+    <string name="pdfstudio_font_name_5e26" formatted="false">字型：{name}</string>
+    <string name="pdfstudio_for_example_1_3_5_this_document_has_n_9ea1" formatted="false">例如 1-3, 5。此文件共 {n} 頁。</string>
+    <string name="pdfstudio_form_2e0e" formatted="false">表單</string>
+    <string name="pdfstudio_form_entries_or_another_signature_df31" formatted="false">表單輸入內容或其他簽章</string>
+    <string name="pdfstudio_getting_the_marks_c2cd" formatted="false">正在取得註解…</string>
+    <string name="pdfstudio_go_to_a8aa" formatted="false">前往</string>
+    <string name="pdfstudio_green_d486" formatted="false">綠色</string>
+    <string name="pdfstudio_hidden_information_cleaned_cleaned_7764" formatted="false">已清除的隱藏資訊：{cleaned}。</string>
+    <string name="pdfstudio_highlight_07cc" formatted="false">螢光標示</string>
+    <string name="pdfstudio_highlighter_3144" formatted="false">螢光筆</string>
+    <string name="pdfstudio_ignore_capital_letters_1041" formatted="false">忽略大小寫</string>
+    <string name="pdfstudio_in_the_real_world_f088" formatted="false">實際長度</string>
+    <string name="pdfstudio_in_this_document_now_47e8" formatted="false">目前在此文件中的使用者</string>
+    <string name="pdfstudio_indexing_740c" formatted="false">正在建立索引…</string>
+    <string name="pdfstudio_insert_file_after_a1e9" formatted="false">在後面插入檔案…</string>
+    <string name="pdfstudio_invisible_4ee4" formatted="false">不可見</string>
+    <string name="pdfstudio_italic_9bf3" formatted="false">斜體</string>
+    <string name="pdfstudio_keep_183f" formatted="false">保持不變</string>
+    <string name="pdfstudio_later_changes_2355" formatted="false">後續變更</string>
+    <string name="pdfstudio_leave_fc6e" formatted="false">離開</string>
+    <string name="pdfstudio_line_d785" formatted="false">線條</string>
+    <string name="pdfstudio_loading_document_d71a" formatted="false">正在載入文件…</string>
+    <string name="pdfstudio_location_15b6" formatted="false">地點</string>
+    <string name="pdfstudio_location_optional_9dc1" formatted="false">地點（選填）</string>
+    <string name="pdfstudio_lock_the_document_only_form_filling_stay_e60c" formatted="false">鎖定文件：僅允許填寫表單</string>
+    <string name="pdfstudio_marks_can_be_applied_once_the_document_i_08de" formatted="false">文件停止共用後，才能套用密文標記。</string>
+    <string name="pdfstudio_move_down_40bb" formatted="false">下移</string>
+    <string name="pdfstudio_move_up_c66f" formatted="false">上移</string>
+    <string name="pdfstudio_name_dcd1" formatted="false">名稱</string>
+    <string name="pdfstudio_next_change_d7b5" formatted="false">下一處變更</string>
+    <string name="pdfstudio_next_page_c08a" formatted="false">下一頁</string>
+    <string name="pdfstudio_next_result_bf56" formatted="false">下一個結果</string>
+    <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">尚未設定 PDF Studio 伺服器。</string>
+    <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">文字沒有變更</string>
+    <string name="pdfstudio_no_comment_f23d" formatted="false">無留言</string>
+    <string name="pdfstudio_none_dc93" formatted="false">無</string>
+    <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">不是 PDF Studio 伺服器：{server}</string>
+    <string name="pdfstudio_note_d8da" formatted="false">便利貼</string>
+    <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">套用密文標記之前，不會移除任何內容。</string>
+    <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Office 文件需要轉換。請設定 ViewerConfig.conversionServer（PDF Studio 伺服器）。</string>
+    <string name="pdfstudio_on_the_page_af10" formatted="false">頁面上的長度</string>
+    <string name="pdfstudio_only_this_line_29cf" formatted="false">僅此行</string>
+    <string name="pdfstudio_open_ed07" formatted="false">開啟</string>
+    <string name="pdfstudio_open_a_shared_document_0626" formatted="false">開啟共用文件</string>
+    <string name="pdfstudio_options_d0db" formatted="false">選項</string>
+    <string name="pdfstudio_other_content_0f8d" formatted="false">其他內容</string>
+    <string name="pdfstudio_others_who_have_this_document_open_see_y_7fbf" formatted="false">開啟此文件的其他人可以看到您的姓名和您所在的頁面。</string>
+    <string name="pdfstudio_outline_eabb" formatted="false">大綱</string>
+    <string name="pdfstudio_oval_9d56" formatted="false">橢圓形</string>
+    <string name="pdfstudio_overlay_2af9" formatted="false">重疊</string>
+    <string name="pdfstudio_page_n_a456" formatted="false">第 {n} 頁</string>
+    <string name="pdfstudio_page_n_of_total_3734" formatted="false">第 {n} 頁，共 {total} 頁</string>
+    <string name="pdfstudio_pages_9046" formatted="false">頁面</string>
+    <string name="pdfstudio_password_e7cf" formatted="false">密碼</string>
+    <string name="pdfstudio_pen_a04b" formatted="false">畫筆</string>
+    <string name="pdfstudio_people_7db2" formatted="false">使用者</string>
+    <string name="pdfstudio_perimeter_e015" formatted="false">周長</string>
+    <string name="pdfstudio_placement_4df9" formatted="false">簽章位置</string>
+    <string name="pdfstudio_previous_change_55b2" formatted="false">上一處變更</string>
+    <string name="pdfstudio_previous_page_1208" formatted="false">上一頁</string>
+    <string name="pdfstudio_previous_result_965b" formatted="false">上一個結果</string>
+    <string name="pdfstudio_purple_7d46" formatted="false">紫色</string>
+    <string name="pdfstudio_read_scanned_pages_b209" formatted="false">辨識掃描頁面</string>
+    <string name="pdfstudio_read_scans_9efc" formatted="false">辨識掃描文件…</string>
+    <string name="pdfstudio_reading_the_scanned_pages_ff4c" formatted="false">正在辨識掃描頁面…</string>
+    <string name="pdfstudio_reason_f81a" formatted="false">原因</string>
+    <string name="pdfstudio_reason_optional_0f7d" formatted="false">原因（選填）</string>
+    <string name="pdfstudio_red_ba19" formatted="false">紅色</string>
+    <string name="pdfstudio_red_was_removed_blue_was_added_1f2a" formatted="false">紅色為已移除的內容，藍色為已新增的內容。</string>
+    <string name="pdfstudio_redact_cbea" formatted="false">密文</string>
+    <string name="pdfstudio_redacted_1_area_on_1_page_e9f1" formatted="false">已對 1 頁中的 1 個區域套用密文。</string>
+    <string name="pdfstudio_redacted_n_areas_on_1_page_1e2e" formatted="false">已對 1 頁中的 {n} 個區域套用密文。</string>
+    <string name="pdfstudio_redacted_n_areas_on_pages_pages_ae79" formatted="false">已對 {pages} 頁中的 {n} 個區域套用密文。</string>
+    <string name="pdfstudio_redacting_dc0c" formatted="false">正在套用密文…</string>
+    <string name="pdfstudio_redaction_mark_448f" formatted="false">密文標記</string>
+    <string name="pdfstudio_rejected_aea4" formatted="false">已拒絕</string>
+    <string name="pdfstudio_removed_4118" formatted="false">已移除</string>
+    <string name="pdfstudio_retry_9420" formatted="false">重試</string>
+    <string name="pdfstudio_rotate_c361" formatted="false">旋轉</string>
+    <string name="pdfstudio_save_1509" formatted="false">儲存</string>
+    <string name="pdfstudio_save_as_0635" formatted="false">另存新檔…</string>
+    <string name="pdfstudio_save_text_7930" formatted="false">儲存文字</string>
+    <string name="pdfstudio_saved_b5c1" formatted="false">已儲存</string>
+    <string name="pdfstudio_saved_the_signature_is_still_valid_119d" formatted="false">已儲存。簽章仍然有效。</string>
+    <string name="pdfstudio_saved_this_copy_no_longer_has_a_valid_si_fc13" formatted="false">已儲存。此複本不再具有有效簽章。</string>
+    <string name="pdfstudio_saving_23e3" formatted="false">正在儲存…</string>
+    <string name="pdfstudio_scale_f102" formatted="false">比例</string>
+    <string name="pdfstudio_search_49c2" formatted="false">搜尋</string>
+    <string name="pdfstudio_search_document_bd42" formatted="false">搜尋文件</string>
+    <string name="pdfstudio_second_document_51b3" formatted="false">第二個文件</string>
+    <string name="pdfstudio_select_2a78" formatted="false">選取</string>
+    <string name="pdfstudio_server_error_status_d871" formatted="false">伺服器錯誤 {status}</string>
+    <string name="pdfstudio_set_b6f6" formatted="false">設定</string>
+    <string name="pdfstudio_shared_document_7a4a" formatted="false">共用文件</string>
+    <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">已共用，目前沒有其他人</string>
+    <string name="pdfstudio_show_all_n_languages_452e" formatted="false">顯示全部 {n} 種語言</string>
+    <string name="pdfstudio_sign_0c96" formatted="false">簽署</string>
+    <string name="pdfstudio_sign_digitally_5a4c" formatted="false">數位簽署</string>
+    <string name="pdfstudio_sign_digitally_3210" formatted="false">數位簽署…</string>
+    <string name="pdfstudio_signature_f1a7" formatted="false">簽名</string>
+    <string name="pdfstudio_signature_information_f326" formatted="false">簽章資訊</string>
+    <string name="pdfstudio_signature_is_not_valid_bb5a" formatted="false">簽章無效</string>
+    <string name="pdfstudio_signatures_d348" formatted="false">簽章</string>
+    <string name="pdfstudio_signed_by_3bb4" formatted="false">簽署者</string>
+    <string name="pdfstudio_signed_by_signer_development_certificate_bf02" formatted="false">已由 {signer} 簽署（開發憑證）。點一下「儲存」以保留已簽署的複本。</string>
+    <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">已由 {signer} 簽署。點一下「儲存」以保留已簽署的複本。</string>
+    <string name="pdfstudio_signing_bdab" formatted="false">正在簽署…</string>
+    <string name="pdfstudio_size_1af8" formatted="false">大小</string>
+    <string name="pdfstudio_squiggly_9c52" formatted="false">波浪底線</string>
+    <string name="pdfstudio_stamp_2910" formatted="false">圖章</string>
+    <string name="pdfstudio_start_e4bb" formatted="false">開始</string>
+    <string name="pdfstudio_start_of_the_selection_f19c" formatted="false">選取範圍的開頭</string>
+    <string name="pdfstudio_status_920e" formatted="false">狀態</string>
+    <string name="pdfstudio_strike_92c8" formatted="false">刪除線</string>
+    <string name="pdfstudio_strikeout_92e4" formatted="false">刪除線</string>
+    <string name="pdfstudio_swap_before_and_after_a813" formatted="false">交換變更前後</string>
+    <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">點一下「儲存」以保留套用密文後的複本。</string>
+    <string name="pdfstudio_tap_a_paragraph_to_change_its_text_067d" formatted="false">點一下段落以變更其文字。</string>
+    <string name="pdfstudio_tap_points_e87f" formatted="false">點一下以新增點</string>
+    <string name="pdfstudio_text_7198" formatted="false">文字</string>
+    <string name="pdfstudio_text_in_this_script_can_t_be_edited_yet_565a" formatted="false">目前無法編輯這種文字系統的文字。</string>
+    <string name="pdfstudio_text_of_the_line_d838" formatted="false">行的文字</string>
+    <string name="pdfstudio_text_of_the_paragraph_d05b" formatted="false">段落的文字</string>
+    <string name="pdfstudio_text_on_the_page_4da6" formatted="false">頁面上顯示的文字</string>
+    <string name="pdfstudio_text_recognised_on_1_page_you_can_search_f5cf" formatted="false">已辨識 1 頁的文字。現在可以搜尋。</string>
+    <string name="pdfstudio_text_recognised_on_n_pages_you_can_searc_b7f2" formatted="false">已辨識 {n} 頁的文字。現在可以搜尋。</string>
+    <string name="pdfstudio_that_file_could_not_be_read_e9fe" formatted="false">無法讀取該檔案。</string>
+    <string name="pdfstudio_that_password_is_not_correct_3c82" formatted="false">密碼不正確。</string>
+    <string name="pdfstudio_the_pdf_you_are_comparing_with_is_passwo_40ad" formatted="false">要比較的 PDF 受密碼保護。</string>
+    <string name="pdfstudio_the_pdf_you_are_inserting_is_password_pr_1074" formatted="false">要插入的 PDF 受密碼保護。</string>
+    <string name="pdfstudio_the_pdf_s_own_font_lacks_some_of_these_c_317a" formatted="false">PDF 本身的字型缺少其中部分字元，因此部分文字使用 {font}。</string>
+    <string name="pdfstudio_the_annotations_of_this_file_could_not_b_013a" formatted="false">無法比對此檔案中的註解。</string>
+    <string name="pdfstudio_the_document_could_not_be_converted_msg_312b" formatted="false">無法轉換文件：{msg}</string>
+    <string name="pdfstudio_the_document_could_not_be_downloaded_htt_a8a2" formatted="false">無法下載文件 (HTTP {code})。</string>
+    <string name="pdfstudio_the_document_could_not_be_signed_02c0" formatted="false">無法簽署文件。</string>
+    <string name="pdfstudio_the_document_has_changed_try_again_1efe" formatted="false">文件已變更。請再試一次。</string>
+    <string name="pdfstudio_the_document_is_larger_than_n_mb_6783" formatted="false">文件大於 {n} MB。</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_88e2" formatted="false">文件會傳送到 PDF Studio 伺服器，並使用伺服器的憑證簽署。之後對檔案的任何變更都會被偵測到。接著您會取得已簽署的複本。原始檔案不會變更。</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_c0f1" formatted="false">文件會傳送到 PDF Studio 伺服器，由伺服器永久移除密文標記下方的文字、影像和繪圖，並清除隱藏資訊。標記頁面的其餘部分保持不變。如果無法做到，該頁面將轉為影像。接著您會取得套用密文後的複本。原始檔案不會變更。</string>
+    <string name="pdfstudio_the_document_is_sent_to_the_pdf_studio_s_3594" formatted="false">文件會傳送到 PDF Studio 伺服器。掃描頁面會加上可搜尋的文字。已有文字的頁面保持不變。</string>
+    <string name="pdfstudio_the_document_was_altered_after_signing_t_5df2" formatted="false">文件在簽署後遭到更動。簽章已損毀。</string>
+    <string name="pdfstudio_the_document_was_changed_after_signing_i_32fc" formatted="false">文件在簽署後進行了簽章不允許的變更</string>
+    <string name="pdfstudio_the_marks_could_not_be_applied_ee36" formatted="false">無法套用密文標記。</string>
+    <string name="pdfstudio_the_marks_were_applied_86f8" formatted="false">已套用密文標記。</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_c2bc" formatted="false">此 PDF 的擁有者不允許進行變更。請輸入擁有者密碼以進行編輯。</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_chan_95ae" formatted="false">此 PDF 的擁有者不允許進行變更。需要擁有者密碼。</string>
+    <string name="pdfstudio_the_owner_of_this_pdf_doesn_t_allow_this_b15f" formatted="false">此 PDF 的擁有者不允許進行此變更。請使用擁有者密碼。</string>
+    <string name="pdfstudio_the_pages_are_saved_as_a_new_pdf_with_th_2e42" formatted="false">這些頁面及其註解會儲存為新的 PDF。此文件保持不變。</string>
+    <string name="pdfstudio_the_pages_could_not_be_added_7f93" formatted="false">無法新增頁面。</string>
+    <string name="pdfstudio_the_pages_could_not_be_saved_6d3b" formatted="false">無法儲存頁面。</string>
+    <string name="pdfstudio_the_password_is_not_correct_0708" formatted="false">密碼不正確。</string>
+    <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">伺服器未傳回 PDF。</string>
+    <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">伺服器傳回的是網頁而不是文件（連結可能已過期）。</string>
+    <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">無法檢查簽章。</string>
+    <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">無法辨識文字。</string>
+    <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">無法讀取這些 PDF 的文字。請改用「重疊」。</string>
+    <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">已將文字變窄以符合空間。</string>
+    <string name="pdfstudio_there_are_no_redaction_marks_to_apply_d4b8" formatted="false">沒有可套用的密文標記。</string>
+    <string name="pdfstudio_there_is_no_room_for_this_much_text_here_8a0d" formatted="false">此處空間不足，無法容納這麼多文字。請縮短文字或選擇較小的字級。</string>
+    <string name="pdfstudio_there_is_no_text_to_edit_on_this_page_th_a6ce" formatted="false">此頁面上沒有可編輯的文字。掃描文件中的文字是圖片的一部分。</string>
+    <string name="pdfstudio_these_characters_can_t_be_written_into_t_1d44" formatted="false">無法將這些字元寫入此 PDF：{chars}</string>
+    <string name="pdfstudio_these_two_pages_look_the_same_9964" formatted="false">這兩個頁面看起來相同。</string>
+    <string name="pdfstudio_this_pdf_is_only_partly_encrypted_which_a04d" formatted="false">此 PDF 僅部分加密，無法儲存。</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_ced9" formatted="false">此 PDF 受密碼保護</string>
+    <string name="pdfstudio_this_pdf_is_password_protected_a288" formatted="false">此 PDF 受密碼保護。</string>
+    <string name="pdfstudio_this_document_already_has_a_digital_sign_c8da" formatted="false">此文件已有數位簽章，且所做的變更已破壞該簽章。</string>
+    <string name="pdfstudio_this_document_has_no_digital_signatures_d304" formatted="false">此文件沒有數位簽章。</string>
+    <string name="pdfstudio_this_document_is_damaged_7d03" formatted="false">此文件已損毀。</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_changi_da56" formatted="false">此文件已進行數位簽署。變更其文字會使簽章失效。</string>
+    <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">此文件已進行數位簽署。套用密文後的複本不具有有效簽章。</string>
+    <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">此文件已不再共用。畫面上的內容會保留，直到您將其關閉。</string>
+    <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">此檔案不是 PDF，也不是支援的影像。</string>
+    <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">此連結未指明文件位於哪個伺服器。</string>
+    <string name="pdfstudio_this_link_opens_a_document_from_origin_8c25" formatted="false">此連結將開啟來自 {origin} 的文件。</string>
+    <string name="pdfstudio_this_server_can_t_sign_documents_0af7" formatted="false">此伺服器無法簽署文件。</string>
+    <string name="pdfstudio_this_server_has_no_text_recognition_inst_b3b4" formatted="false">此伺服器未安裝文字辨識功能。</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_because_the_pd_276d" formatted="false">無法編輯此文字，因為 PDF 未說明它顯示的是哪些字元。</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_4b60" formatted="false">無法編輯此文字。</string>
+    <string name="pdfstudio_this_text_can_t_be_edited_text_85af" formatted="false">無法編輯此文字：{text}</string>
+    <string name="pdfstudio_this_text_is_too_long_for_the_line_short_8228" formatted="false">此文字超出了行的長度。請縮短文字，或將一部分放到另一行。</string>
+    <string name="pdfstudio_time_33b9" formatted="false">時間</string>
+    <string name="pdfstudio_too_many_people_have_this_document_open_26e6" formatted="false">開啟此文件的人數過多。請稍後再試。</string>
+    <string name="pdfstudio_underline_02f8" formatted="false">底線</string>
+    <string name="pdfstudio_undo_a828" formatted="false">復原</string>
+    <string name="pdfstudio_unexpected_answer_from_the_server_1962" formatted="false">伺服器傳回未預期的回應。</string>
+    <string name="pdfstudio_valid_and_trusted_2a38" formatted="false">有效且受信任</string>
+    <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">有效，但簽署者的憑證不受信任</string>
+    <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">有效；文件在此簽章之後有變更</string>
+    <string name="pdfstudio_white_3495" formatted="false">白色</string>
+    <string name="pdfstudio_xmp_metadata_bba4" formatted="false">XMP 中繼資料</string>
+    <string name="pdfstudio_yellow_19dd" formatted="false">黃色</string>
+    <string name="pdfstudio_you_can_look_at_this_shared_document_cha_b25a" formatted="false">您可以檢視此共用文件。若要變更，需要編輯連結。</string>
+    <string name="pdfstudio_your_name_2c6b" formatted="false">您的姓名</string>
+    <string name="pdfstudio_document_actions_1cc1" formatted="false">文件動作</string>
+    <string name="pdfstudio_document_info_63f9" formatted="false">文件資訊</string>
+    <string name="pdfstudio_embedded_files_dada" formatted="false">內嵌檔案</string>
+    <string name="pdfstudio_go_to_this_page_0f92" formatted="false">前往此頁</string>
+    <string name="pdfstudio_open_action_bd13" formatted="false">開啟文件時的動作</string>
+    <string name="pdfstudio_page_n_7292" formatted="false">第 {n} 頁</string>
+    <string name="pdfstudio_show_who_has_it_open_7b2f" formatted="false">顯示誰開啟了此文件</string>
+    <string name="pdfstudio_the_system_font_92c1" formatted="false">系統字型</string>
+    <string name="pdfstudio_view_only_6b11" formatted="false">僅供檢視</string>
+    <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">新增了 {added} 個單字，移除了 {removed} 個</string>
+    <string name="pdfstudio_name_you_f6bb" formatted="false">{name}（您）</string>
+    <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} 和其他 {n} 人</string>
+    <string name="pdfstudio_name_and_other_5271" formatted="false">{name} 和 {other}</string>
+    <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name}，作者：{author}</string>
+    <string name="pdfstudio_n_changes_4967" formatted="false">{n} 處變更</string>
+    <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">已移除 {n} 個重疊的註解和表單欄位。</string>
+    <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">已將 {n} 頁儲存為新的 PDF。</string>
+    <string name="pdfstudio_n_points_566f" formatted="false">{n} 個點</string>
+    <string name="pdfstudio_time_timestamped_81d0" formatted="false">{time}（含時間戳記）</string>
+    <string name="pdfstudio__b493" formatted="false">…</string>
+</resources>

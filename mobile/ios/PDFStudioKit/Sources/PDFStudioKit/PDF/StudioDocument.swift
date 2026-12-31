@@ -776,14 +776,14 @@ public final class StudioDocument: ObservableObject {
     public func applyRedactions(using server: PDFStudioServer, sanitize: Bool = true,
                                 ocrLanguages: [String] = []) async throws -> (document: StudioDocument, report: PDFStudioServer.RedactReport) {
         let regions = redactionRegions()
-        guard !regions.isEmpty else { throw PDFStudioServerError(message: "There are no redaction marks to apply.") }
+        guard !regions.isEmpty else { throw PDFStudioServerError(message: tr("There are no redaction marks to apply.")) }
         guard !isShared else { throw SharedDocumentError() }
-        guard permissions.modify else { throw PDFStudioServerError(message: "The owner of this PDF doesn't allow changes. The owner password is needed.") }
-        guard let upload = openData(.editable, redactionMarks: false) else { throw PDFStudioServerError(message: "Couldn't write the document.") }
+        guard permissions.modify else { throw PDFStudioServerError(message: tr("The owner of this PDF doesn't allow changes. The owner password is needed.")) }
+        guard let upload = openData(.editable, redactionMarks: false) else { throw PDFStudioServerError(message: tr("Couldn't write the document.")) }
         let result = try await server.redact(pdf: upload, regions: regions, sanitize: sanitize, ocrLanguages: ocrLanguages)
         let base = name.lowercased().hasSuffix(".pdf") ? String(name.dropLast(4)) : name
         guard let doc = StudioDocument(data: result.pdf, name: base + "-redacted.pdf") else {
-            throw PDFStudioServerError(message: "The server returned a PDF that couldn't be opened.")
+            throw PDFStudioServerError(message: tr("The server returned a PDF that couldn't be opened."))
         }
         // copies of the redacted document stay protected too
         doc.isProtected = isProtected
@@ -800,10 +800,10 @@ public final class StudioDocument: ObservableObject {
     /// searched and copied from. This document is left unchanged. `languages` are Tesseract codes ("eng", "hin").
     public func recognizeText(using server: PDFStudioServer, languages: [String] = ["eng"]) async throws -> (document: StudioDocument, report: PDFStudioServer.OcrReport) {
         guard !isShared else { throw SharedDocumentError() }
-        guard permissions.modify else { throw PDFStudioServerError(message: "The owner of this PDF doesn't allow changes. The owner password is needed.") }
-        guard let upload = openData(.editable, redactionMarks: true) else { throw PDFStudioServerError(message: "Couldn't write the document.") }
+        guard permissions.modify else { throw PDFStudioServerError(message: tr("The owner of this PDF doesn't allow changes. The owner password is needed.")) }
+        guard let upload = openData(.editable, redactionMarks: true) else { throw PDFStudioServerError(message: tr("Couldn't write the document.")) }
         let result = try await server.recognizeText(pdf: upload, languages: languages)
-        guard let doc = StudioDocument(data: result.pdf, name: name) else { throw PDFStudioServerError(message: "The server returned a PDF that couldn't be opened.") }
+        guard let doc = StudioDocument(data: result.pdf, name: name) else { throw PDFStudioServerError(message: tr("The server returned a PDF that couldn't be opened.")) }
         doc.isProtected = isProtected
         doc.protection = protection
         return (doc, result.report)
