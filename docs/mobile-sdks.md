@@ -26,7 +26,7 @@ open ../Demo/PDFStudioDemo.xcodeproj      # then Run on an iPhone or iPad simula
 
 ### Add to an app
 
-*File ▸ Add Package Dependencies…* → `https://github.com/nandkishormewara/pdf-studio`, pinned to a release tag (for example `from: "1.9.0"`). To work on the SDK itself, use *Add Local…* → `mobile/ios/PDFStudioKit`. No licence key and no initialisation call are needed.
+*File ▸ Add Package Dependencies…* → `https://github.com/nandkishormewara/pdf-studio`, pinned to a release tag (for example `from: "1.10.0"`). To work on the SDK itself, use *Add Local…* → `mobile/ios/PDFStudioKit`. No licence key and no initialisation call are needed.
 
 ```swift
 import PDFStudioKit
@@ -113,7 +113,7 @@ cd mobile/android
 ### Add to an app
 
 ```kotlin
-implementation("io.github.nandkishormewara:pdfstudio:1.9.0")   // from Maven Central
+implementation("io.github.nandkishormewara:pdfstudio:1.10.0")   // from Maven Central
 ```
 
 If you are replacing PDFTron, remove `com.pdftron:pdftron` and `com.pdftron:tools`.
