@@ -113,3 +113,145 @@ final class FormBuilderTests: XCTestCase {
         }
     }
 }
+
+/// Changing the form of an open document: filled values, undo and saved copies.
+@MainActor final class FormBuilderDocumentTests: XCTestCase {
+    private func open(_ name: String = "built-form.pdf") throws -> StudioDocument { try XCTUnwrap(StudioDocument(data: Fixtures.data(name), name: name)) }
+    private func widgets(_ doc: StudioDocument, _ name: String) -> [PDFAnnotation] {
+        (0..<doc.pageCount).flatMap { doc.pdf.page(at: $0)!.annotations }.filter { $0.type == "Widget" && $0.fieldName == name }
+    }
+    private func field(_ doc: StudioDocument, _ name: String, _ i: Int = 0) async throws -> FormFieldBox {
+        let found = await doc.formFields().filter { $0.name == name }
+        return try XCTUnwrap(found.indices.contains(i) ? found[i] : nil, name)
+    }
+    private func saved(_ doc: StudioDocument) throws -> StudioDocument { try XCTUnwrap(StudioDocument(data: XCTUnwrap(doc.pdfData()), name: "saved.pdf")) }
+
+    func testWhatIsFilledInStays() async throws {
+        let doc = try open()
+        widgets(doc, "Full name")[0].widgetStringValue = "Asha Rao"
+        widgets(doc, "address.country")[0].widgetStringValue = "Oman"
+        widgets(doc, "Choice")[1].buttonWidgetState = .onState
+        widgets(doc, "I agree to the terms")[0].buttonWidgetState = .onState
+
+        try await doc.changeField(field(doc, "Full name"), FormFieldChange(name: "applicant.name"))
+        try await doc.changeField(field(doc, "Choice"), FormFieldChange(name: "Mode", value: "At home"))
+        try await doc.changeField(field(doc, "I agree to the terms"), FormFieldChange(name: "agree"))
+        XCTAssertEqual(widgets(doc, "applicant.name").first?.widgetStringValue, "Asha Rao")
+        XCTAssertEqual(widgets(doc, "Mode").map(\.buttonWidgetState), [.offState, .onState])
+        XCTAssertEqual(widgets(doc, "agree").first?.buttonWidgetState, .onState)
+
+        // a choice that is gone is cleared, and comes back with undo
+        try await doc.changeField(field(doc, "address.country"), FormFieldChange(options: ["India", "Nepal"]))
+        XCTAssertEqual(widgets(doc, "address.country")[0].widgetStringValue ?? "", "")
+        widgets(doc, "applicant.name")[0].widgetStringValue = "Asha R."
+        doc.undo()
+        XCTAssertEqual(widgets(doc, "address.country")[0].widgetStringValue, "Oman")
+        XCTAssertEqual(widgets(doc, "applicant.name")[0].widgetStringValue, "Asha R.")
+        doc.redo()
+        XCTAssertEqual(widgets(doc, "address.country")[0].widgetStringValue ?? "", "")
+        for _ in 0..<4 { doc.undo() }
+        XCTAssertFalse(doc.canUndo)
+        XCTAssertEqual(widgets(doc, "Full name")[0].widgetStringValue, "Asha R.")
+        XCTAssertEqual(widgets(doc, "Choice").map(\.buttonWidgetState), [.offState, .onState])
+        for _ in 0..<4 { doc.redo() }
+
+        let back = try saved(doc)
+        XCTAssertEqual(widgets(back, "applicant.name").first?.widgetStringValue, "Asha R.")
+        XCTAssertEqual(widgets(back, "Mode").map(\.buttonWidgetState), [.offState, .onState])
+        XCTAssertEqual(widgets(back, "agree").first?.buttonWidgetState, .onState)
+    }
+
+    func testAFormFromNothing() async throws {
+        let doc = try XCTUnwrap(StudioDocument(data: Fixtures.pdf(pages: 2, rotation: 90), name: "a.pdf"))
+        let note = Annotation(page: 0, kind: .rect, color: "#ff0000", rect: Box(x: 10, y: 10, w: 40, h: 40), author: "A")
+        doc.add(note)
+        let new: [NewFormField] = [
+            .init(page: 0, rect: Box(x: 40, y: 100, w: 180, h: 22), type: .text, name: "Full name", label: "Full name"),
+            .init(page: 0, rect: Box(x: 40, y: 140, w: 14, h: 14), type: .checkbox, name: "agree"),
+            .init(page: 0, rect: Box(x: 40, y: 170, w: 14, h: 14), type: .radio, name: "Mode", value: "Online"),
+            .init(page: 0, rect: Box(x: 40, y: 190, w: 14, h: 14), type: .radio, name: "Mode", value: "हाँ", group: "Mode"),
+            .init(page: 1, rect: Box(x: 40, y: 100, w: 160, h: 22), type: .dropdown, name: "Country", options: ["India", "भारत"]),
+            .init(page: 1, rect: Box(x: 40, y: 200, w: 180, h: 48), type: .signature, name: "Sign"),
+        ]
+        for f in new {
+            let made = try await doc.addField(f)
+            XCTAssertEqual(made.rect.x, f.rect.x, accuracy: 0.1)
+            XCTAssertEqual(made.rect.h, f.rect.h, accuracy: 0.1)
+            XCTAssertEqual(made.type, f.type)
+        }
+        XCTAssertEqual(doc.annotations.map(\.id), [note.id])
+        widgets(doc, "Full name")[0].widgetStringValue = "Asha Rao"
+        widgets(doc, "agree")[0].buttonWidgetState = .onState
+        widgets(doc, "Mode")[1].buttonWidgetState = .onState
+        widgets(doc, "Country")[0].widgetStringValue = "India"
+
+        let out = try XCTUnwrap(doc.pdfData())
+        if let to = ProcessInfo.processInfo.environment["FORM_OUT"] { try out.write(to: URL(fileURLWithPath: to)) }
+        let back = try XCTUnwrap(StudioDocument(data: out, name: "b.pdf"))
+        let fields = await back.formFields()
+        XCTAssertEqual(fields.map(\.type), new.map(\.type))
+        XCTAssertEqual(fields.filter { $0.type == .radio }.map(\.value), ["Online", "हाँ"])
+        XCTAssertEqual(widgets(back, "Mode").map(\.buttonWidgetState), [.offState, .onState])
+        XCTAssertEqual(widgets(back, "agree").first?.buttonWidgetState, .onState)
+        XCTAssertEqual(widgets(back, "Full name").first?.widgetStringValue, "Asha Rao")
+        // the drawings of buttons made here are in the saved copy too
+        let file = try XCTUnwrap(PDFObjects(out))
+        for n in FormEditor.widgets(out).joined() {
+            let node = try XCTUnwrap(file.object(n)?.node)
+            guard node["/AS"] != nil, case .dict(let looks)? = file.resolve(file.resolve(node["/AP"])?["/N"]) else { continue }
+            XCTAssertEqual(looks.count, 2)
+        }
+    }
+
+    func testTogetherWithPageAndTextChanges() async throws {
+        let doc = try open()
+        widgets(doc, "Full name")[0].widgetStringValue = "Asha Rao"
+        widgets(doc, "Choice")[0].buttonWidgetState = .onState
+        try doc.insertBlankPage(at: 0)
+        let first = try await field(doc, "Full name")
+        XCTAssertEqual(first.page, 1)
+        try await doc.changeField(first, FormFieldChange(name: "Name", hasBorder: false))
+        try await doc.addField(.init(page: 0, rect: Box(x: 40, y: 40, w: 14, h: 14), type: .checkbox, name: "new"))
+        widgets(doc, "new")[0].buttonWidgetState = .onState
+        XCTAssertEqual(widgets(doc, "Name").first?.widgetStringValue, "Asha Rao")
+        XCTAssertEqual(widgets(doc, "Choice").map(\.buttonWidgetState), [.onState, .offState])
+        let line = await doc.textLines(page: 1).first
+        if let line { try await doc.replaceText(page: 1, line: line, with: "New") }
+        XCTAssertEqual(widgets(doc, "new").first?.buttonWidgetState, .onState)
+        let copy = try await doc.copyField(field(doc, "Choice", 1), to: Box(x: 300, y: 300, w: 14, h: 14))
+        XCTAssertEqual(copy.name, "Choice")
+        try await doc.removeField(field(doc, "Name"))
+        let back = try saved(doc)
+        XCTAssertEqual(widgets(back, "Choice").map(\.buttonWidgetState), [.onState, .offState, .offState])
+        XCTAssertEqual(widgets(back, "new").first?.buttonWidgetState, .onState)
+        XCTAssertTrue(widgets(back, "Name").isEmpty)
+        while doc.canUndo { doc.undo() }
+        XCTAssertEqual(widgets(doc, "Full name").first?.widgetStringValue, "Asha Rao")
+        XCTAssertEqual(doc.pageCount, try open().pageCount)
+    }
+
+    /// PDFKit alone leaves the boxes out of the form.
+    func testSavedAfterAPageChange() async throws {
+        let doc = try open()
+        let before = await doc.formFields()
+        try doc.insertBlankPage(at: 0)
+        widgets(doc, "Choice")[1].buttonWidgetState = .onState
+        let out = try XCTUnwrap(doc.pdfData()), g = (0..<2).map { doc.geometry(page: $0) }
+        let editor = try XCTUnwrap(FormEditor(out))
+        XCTAssertFalse(editor.isRepaired)
+        XCTAssertEqual(editor.boxes(g).map(\.name), before.map(\.name))
+        XCTAssertEqual(editor.boxes(g).map(\.value), before.map(\.value))
+        XCTAssertEqual(try widgets(saved(doc), "Choice").map(\.buttonWidgetState), [.offState, .onState])
+        XCTAssertEqual(try widgets(saved(doc), "address.country").count, 1)
+    }
+
+    func testRules() async throws {
+        let doc = try open()
+        let a = try await field(doc, "Full name")
+        do { try await doc.changeField(a, FormFieldChange(name: "address")); XCTFail("taken") } catch { XCTAssertEqual(error as? FormBuilderError, .nameTaken) }
+        XCTAssertFalse(doc.canUndo)
+        XCTAssertTrue(doc.canBuildForm)
+        XCTAssertEqual(FormDrawing.box(.text, from: Pt(x: 390, y: 5), to: Pt(x: 391, y: 5), page: CGSize(width: 400, height: 300)), Box(x: 220, y: 0, w: 180, h: 22))
+        XCTAssertEqual(FormDrawing.placeForCopy(Box(x: 10, y: 270, w: 50, h: 20), page: CGSize(width: 400, height: 300)).y, 242)
+    }
+}

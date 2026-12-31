@@ -1,0 +1,171 @@
+import Combine
+import Foundation
+
+/// The state of the Build a form tool: the fields of the document, which one is selected, and what drawing adds.
+/// Changes run one after the other, each on what the one before it left.
+@MainActor
+public final class FormBuilder: ObservableObject {
+    /// What drawing on the page adds; nil adds nothing.
+    @Published public var kind: FormFieldType? = .text
+    @Published public private(set) var fields: [FormFieldBox] = []
+    @Published public var selectedID: Int?
+    /// Why the last change could not be made.
+    @Published public var problem: String?
+    /// Asked before the first change of a signed document, whose signature it makes invalid. Call the closure to go on.
+    public var confirmSigned: ((_ goOn: @escaping () -> Void) -> Void)?
+
+    private weak var document: StudioDocument?
+    private var loaded: TextEditor.Key?
+    private var last: Task<Void, Never>?
+
+    public init() {}
+
+    public var selected: FormFieldBox? { fields.first { $0.id == selectedID } }
+
+    /// Shows the fields of a document, and reads them again when it has changed.
+    func follow(_ doc: StudioDocument) {
+        if document !== doc { document = doc; loaded = nil; fields = []; selectedID = nil }
+        guard loaded != doc.contentKey else { return }
+        loaded = doc.contentKey
+        Task { await load() }
+    }
+
+    private func load() async {
+        guard let doc = document else { return }
+        let key = doc.contentKey, found = await doc.formFields()
+        guard doc === document, key == doc.contentKey else { return }
+        loaded = key
+        if found != fields { fields = found }
+        if let id = selectedID, !found.contains(where: { $0.id == id }) { selectedID = nil }
+    }
+
+    /// Runs `action` now, or once it is agreed that the signature becomes invalid.
+    func whenAgreed(_ action: @escaping () -> Void) {
+        if let document, document.keepsSignatures, let confirmSigned { confirmSigned(action) } else { action() }
+    }
+
+    /// Makes a change after the ones that are still running. `change` gives the box to select.
+    private func queue(_ change: @escaping (StudioDocument) async throws -> FormFieldBox?) -> Task<Void, Error> {
+        let before = last, doc = document
+        let task = Task { [weak self] in
+            await before?.value
+            guard let self, let doc, doc === self.document else { return }
+            do {
+                let made = try await change(doc)
+                await self.load()
+                self.selectedID = made?.id
+            } catch {
+                await self.load()
+                throw error
+            }
+        }
+        last = Task { _ = await task.result }
+        return task
+    }
+
+    private func start(_ change: @escaping (StudioDocument) async throws -> FormFieldBox?) {
+        problem = nil
+        let task = queue(change)
+        Task { do { try await task.value } catch { problem = error.localizedDescription } }
+    }
+
+    private static let names: [FormFieldType: String] = [.text: "Text", .checkbox: "Checkbox", .radio: "Choice", .dropdown: "Dropdown", .signature: "Signature"]
+
+    /// Adds a field of `kind`, named after the words next to it. A radio button joins the group of the selected one.
+    public func add(page: Int, rect: Box) {
+        guard let kind else { return }
+        whenAgreed { [self] in
+            let group = selected.flatMap { $0.type == .radio ? $0.name : nil }
+            start { doc in
+                let label = doc.label(near: rect, page: page, type: kind), name = Self.names[kind] ?? "Field"
+                let options = [1, 2].map { tr("Option {n}", ["n": $0]) }
+                return try await doc.addField(kind == .radio
+                    ? NewFormField(page: page, rect: rect, type: kind, name: name, value: label.isEmpty ? nil : label, group: group)
+                    : NewFormField(page: page, rect: rect, type: kind, name: label.isEmpty ? name : label, label: label, options: options))
+            }
+        }
+    }
+
+    public func place(_ field: FormFieldBox, at rect: Box) {
+        whenAgreed { [self] in
+            // there at once, not only when the new version of the file is ready
+            if let i = fields.firstIndex(where: { $0.id == field.id }) { fields[i].rect = rect }
+            start { try await $0.changeField(field, FormFieldChange(rect: rect)) }
+        }
+    }
+
+    public func duplicate(_ field: FormFieldBox) {
+        whenAgreed { [self] in
+            start { try await $0.copyField(field, to: FormDrawing.placeForCopy(field.rect, page: $0.geometry(page: field.page).size)) }
+        }
+    }
+
+    public func remove(_ field: FormFieldBox) {
+        whenAgreed { [self] in start { try await $0.removeField(field); return nil } }
+    }
+
+    /// For the settings, which show the problem themselves.
+    func save(_ field: FormFieldBox, _ change: FormFieldChange) async throws {
+        try await queue { try await $0.changeField(field, change) }.value
+    }
+}
+
+extension FormFieldType {
+    /// What can be added, in the order of the buttons.
+    static let new: [FormFieldType] = [.text, .checkbox, .radio, .dropdown, .signature]
+
+    var title: String {
+        switch self {
+        case .text: tr("Text field"); case .checkbox: tr("Checkbox"); case .radio: tr("Radio button")
+        case .dropdown: tr("Dropdown"); case .list: tr("List"); case .signature: tr("Signature field")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .text: "character.cursor.ibeam"; case .checkbox: "checkmark.square"; case .radio: "largecircle.fill.circle"
+        case .dropdown: "chevron.up.chevron.down"; case .list: "list.bullet"; case .signature: "signature"
+        }
+    }
+}
+
+/// What is typed and chosen in the settings of a field, apart from the views.
+struct FormFieldDraft {
+    let field: FormFieldBox
+    var name: String, label: String, value: String, options: String
+    var isRequired: Bool, isReadOnly: Bool, hasBorder: Bool, isMultiline: Bool
+    /// empty: no limit
+    var maxLength: String
+    /// empty: fits the box
+    var fontSize: String
+
+    init(_ f: FormFieldBox) {
+        field = f
+        name = f.name; label = f.label; value = f.value; options = f.options.joined(separator: "\n")
+        isRequired = f.isRequired; isReadOnly = f.isReadOnly; hasBorder = f.hasBorder; isMultiline = f.isMultiline
+        maxLength = f.maxLength.map(String.init) ?? ""
+        fontSize = f.fontSize > 0 ? f.fontSize.formatted(.number.precision(.fractionLength(0...1)).grouping(.never)) : ""
+    }
+
+    private static func number(_ s: String) -> Double {
+        let s = s.trimmingCharacters(in: .whitespaces)
+        return (try? Double(s, format: .number)) ?? Double(s.replacingOccurrences(of: ",", with: ".")) ?? 0
+    }
+
+    /// Only what differs from the field.
+    var change: FormFieldChange {
+        let old = FormFieldDraft(field)
+        var c = FormFieldChange()
+        if name != old.name { c.name = name }
+        if label != old.label { c.label = label }
+        if field.type == .radio, value != old.value { c.value = value }
+        if field.type == .dropdown || field.type == .list, options != old.options { c.options = options.components(separatedBy: .newlines) }
+        if isRequired != old.isRequired { c.isRequired = isRequired }
+        if isReadOnly != old.isReadOnly { c.isReadOnly = isReadOnly }
+        if hasBorder != old.hasBorder { c.hasBorder = hasBorder }
+        if isMultiline != old.isMultiline { c.isMultiline = isMultiline }
+        if maxLength != old.maxLength { c.maxLength = Int(min(100_000, max(0, Self.number(maxLength)))) }
+        if fontSize != old.fontSize { let s = Self.number(fontSize); c.fontSize = s > 0 ? min(72, max(4, s)) : 0 }
+        return c
+    }
+}

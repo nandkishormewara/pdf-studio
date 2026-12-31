@@ -5,7 +5,7 @@ import UIKit
 
 public enum StudioTool: String, CaseIterable, Identifiable, Sendable {
     case select, highlight, underline, strikeout, freetext, note, ink, rect, ellipse, line, arrow, stamp, signature
-    case distance, perimeter, area, redact, editText
+    case distance, perimeter, area, redact, editText, buildForm
 
     public var id: String { rawValue }
     var kind: AnnotationKind? { AnnotationKind(rawValue: rawValue) }
@@ -23,6 +23,7 @@ public enum StudioTool: String, CaseIterable, Identifiable, Sendable {
         case .freetext: tr("Text"); case .note: tr("Note"); case .ink: tr("Pen"); case .rect: tr("Rectangle"); case .ellipse: tr("Ellipse")
         case .line: tr("Line"); case .arrow: tr("Arrow"); case .stamp: tr("Stamp"); case .signature: tr("Signature"); case .redact: tr("Redact")
         case .distance: tr("Distance"); case .perimeter: tr("Perimeter"); case .area: tr("Area"); case .editText: tr("Edit text")
+        case .buildForm: tr("Build a form")
         }
     }
 
@@ -32,6 +33,7 @@ public enum StudioTool: String, CaseIterable, Identifiable, Sendable {
         case .freetext: "textformat"; case .note: "note.text"; case .ink: "pencil.tip"; case .rect: "rectangle"; case .ellipse: "circle"
         case .line: "line.diagonal"; case .arrow: "arrow.up.right"; case .stamp: "seal"; case .signature: "signature"; case .redact: "rectangle.fill.badge.xmark"
         case .distance: "ruler"; case .perimeter: "point.3.connected.trianglepath.dotted"; case .area: "pentagon"; case .editText: "character.cursor.ibeam"
+        case .buildForm: "rectangle.and.pencil.and.ellipsis"
         }
     }
 }
@@ -113,6 +115,13 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     public var onEditLine: ((_ page: Int, _ line: EditableLine) -> Void)?
     /// With the Edit text tool: whether the page in view has text to edit.
     public var onEditableTextChanged: ((Bool) -> Void)?
+    /// The Build a form tool: what drawing adds, the fields and the selected one.
+    public var formBuilder = FormBuilder() { didSet { if formBuilder !== oldValue { followFormBuilder() } } }
+    /// With the Build a form tool: the selected field was tapped again, or a field was activated with VoiceOver.
+    public var onFieldSettings: ((FormFieldBox) -> Void)?
+    private var formBag = Set<AnyCancellable>()
+    private let fieldLayer = CAShapeLayer()
+    private var fieldDrag: FieldDrag?
     /// What can be tapped: a paragraph with its lines, or one line.
     private struct EditableText {
         let block: EditableBlock?, lines: [EditableLine]
@@ -164,6 +173,11 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         lockedLinesLayer.strokeColor = UIColor.systemGray.cgColor
         lockedLinesLayer.fillColor = UIColor.clear.cgColor
         lockedLinesLayer.lineDashPattern = [4, 3]
+        fieldLayer.lineWidth = 2
+        fieldLayer.strokeColor = UIColor.systemBlue.cgColor
+        fieldLayer.fillColor = UIColor.systemBlue.withAlphaComponent(0.2).cgColor
+        overlay.layer.addSublayer(fieldLayer)
+        followFormBuilder()
         draftLayer.fillColor = UIColor.clear.cgColor
         draftLayer.lineCap = .round
         draftLayer.lineJoin = .round
@@ -355,9 +369,12 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         // only when set: assigning publishes, and hosts set this from SwiftUI updates
         if isReadOnly, document?.selectedID != nil { document?.selectedID = nil }
         overlay.resetPreview()
+        fieldDrag = nil
+        if t != .buildForm, formBuilder.selectedID != nil { DispatchQueue.main.async { [formBuilder] in formBuilder.selectedID = nil } }
         // a tap on the text of a link edits it instead of following the link
-        if t == .editText, pdfView.delegate !== linkBlocker { hostDelegate = pdfView.delegate; pdfView.delegate = linkBlocker }
-        if t != .editText, pdfView.delegate === linkBlocker { pdfView.delegate = hostDelegate }
+        let keepsLinks = t != .editText && t != .buildForm
+        if !keepsLinks, pdfView.delegate !== linkBlocker { hostDelegate = pdfView.delegate; pdfView.delegate = linkBlocker }
+        if keepsLinks, pdfView.delegate === linkBlocker { pdfView.delegate = hostDelegate }
         updateEditableText()
     }
 
@@ -411,6 +428,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
             if let (page, text, line) = editableText(at: g.location(in: self)) { edit(page, text, line) }
             return
         }
+        if tool == .buildForm { formBuilder.selectedID = nil }
         guard tool == .select else { return }
         doc.selectedID = annotationID(at: g.location(in: self))
     }
@@ -478,6 +496,8 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
 
     private func updateEditableText() {
         lineButtons = nil
+        if buildsForm { drawFields(); return }
+        if fieldLayer.path != nil { fieldLayer.path = nil }
         guard editsText, let doc = document else {
             if linesLayer.path != nil || lockedLinesLayer.path != nil { linesLayer.path = nil; lockedLinesLayer.path = nil }
             return
@@ -547,6 +567,12 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
 
     /// The paragraphs or lines as buttons for VoiceOver.
     fileprivate func lineElements() -> [Any]? {
+        if buildsForm {
+            if let lineButtons { return lineButtons }
+            let made = fieldElements()
+            lineButtons = made
+            return made
+        }
         guard editsText else { return nil }
         if let lineButtons { return lineButtons }
         let made = visibleText().compactMap { page, text -> LineElement? in
@@ -563,6 +589,148 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         }
         lineButtons = made
         return made
+    }
+
+    // MARK: - Building a form
+
+    private var buildsForm: Bool { !isReadOnly && tool == .buildForm }
+
+    private enum FieldDrag {
+        /// a new field
+        case draw(page: Int, from: Pt, to: Pt)
+        case move(FormFieldBox, from: Pt, now: Box, moved: Bool)
+        case resize(FormFieldBox, from: Pt, now: Box)
+        /// a tap that has done its work
+        case done
+    }
+
+    private func followFormBuilder() {
+        formBag.removeAll()
+        formBuilder.objectWillChange.sink { [weak self] in DispatchQueue.main.async { self?.updateEditableText() } }.store(in: &formBag)
+        if buildsForm { updateEditableText() }
+    }
+
+    private func visibleFields() -> [FormFieldBox] {
+        guard let doc = document else { return [] }
+        let pages = Set(visiblePages(doc))
+        return formBuilder.fields.filter { pages.contains($0.page) }
+    }
+
+    /// Where a field is on the screen, in the overlay.
+    private func frame(_ rect: Box, page: Int) -> CGRect? { viewRect(rect, page: page).map { overlay.convert($0, from: self) } }
+
+    private func drawFields() {
+        guard let doc = document else { return }
+        formBuilder.follow(doc)
+        let free = CGMutablePath(), signed = CGMutablePath(), chosen = CGMutablePath()
+        for f in visibleFields() {
+            var rect = f.rect
+            switch fieldDrag {
+            case .move(let g, _, let now, _), .resize(let g, _, let now): if g.id == f.id { rect = now }
+            default: break
+            }
+            guard let r = frame(rect, page: f.page) else { continue }
+            if f.id == formBuilder.selectedID {
+                chosen.addRect(r)
+                if !f.isSigned { chosen.addEllipse(in: CGRect(x: r.maxX - 6, y: r.maxY - 6, width: 12, height: 12)) }
+            } else { (f.isSigned ? signed : free).addRect(r) }
+        }
+        if case .draw(let page, let from, let to) = fieldDrag, let rect = newBox(page: page, from: from, to: to), let r = frame(rect, page: page) { free.addRect(r) }
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        for (layer, path) in [(linesLayer, free), (lockedLinesLayer, signed), (fieldLayer, chosen)] { layer.frame = overlay.bounds; layer.path = path }
+        CATransaction.commit()
+    }
+
+    private func newBox(page: Int, from: Pt, to: Pt) -> Box? {
+        guard let kind = formBuilder.kind, let size = document?.geometry(page: page).size else { return nil }
+        let others = formBuilder.fields.filter { $0.page == page }.map(\.rect)
+        return FormDrawing.inside(FormDrawing.snap(FormDrawing.box(kind, from: from, to: to, page: size), to: others, tolerance: 5 / max(zoom, 0.1)), size)
+    }
+
+    private func field(at p: CGPoint) -> FormFieldBox? {
+        // small boxes are hard to hit; while drawing, the space next to them is for new ones
+        let slop: CGFloat = formBuilder.kind == nil ? 10 : 3
+        return visibleFields().compactMap { f -> (CGFloat, FormFieldBox)? in
+            guard let r = frame(f.rect, page: f.page), r.insetBy(dx: -slop, dy: -slop).contains(p) else { return nil }
+            return (hypot(max(r.minX - p.x, 0, p.x - r.maxX), max(r.minY - p.y, 0, p.y - r.maxY)), f)
+        }.reversed().min { $0.0 < $1.0 }?.1
+    }
+
+    private func isOnHandle(_ p: CGPoint) -> FormFieldBox? {
+        guard let f = formBuilder.selected, !f.isSigned, let r = frame(f.rect, page: f.page) else { return nil }
+        // outside the corner, so that a small field can still be moved
+        return CGRect(x: r.maxX - min(8, r.width / 3), y: r.maxY - min(8, r.height / 3), width: 30, height: 30).contains(p) ? f : nil
+    }
+
+    /// Other touches scroll the page.
+    fileprivate func takesTouch(at p: CGPoint) -> Bool {
+        tool != .buildForm || formBuilder.kind != nil || isOnHandle(p) != nil || field(at: p) != nil
+    }
+
+    fileprivate func fieldTouchBegan(_ p: CGPoint) {
+        guard let (page, at) = pageLocation(convert(p, from: overlay)) else { return }
+        if let f = isOnHandle(p) { fieldDrag = .resize(f, from: at, now: f.rect) }
+        else if let f = field(at: p) {
+            if f.id == formBuilder.selectedID { fieldDrag = f.isSigned ? .done : .move(f, from: at, now: f.rect, moved: false) }
+            else { formBuilder.selectedID = f.id; fieldDrag = .done; UISelectionFeedbackGenerator().selectionChanged() }
+        } else if formBuilder.kind != nil { fieldDrag = .draw(page: page, from: at, to: at) }
+        drawFields()
+    }
+
+    fileprivate func fieldTouchMoved(_ p: CGPoint) {
+        guard let doc = document, let (page, at) = pageLocation(convert(p, from: overlay)) else { return }
+        func others(_ f: FormFieldBox) -> [Box] { formBuilder.fields.filter { $0.page == f.page && $0.id != f.id }.map(\.rect) }
+        let tolerance = 5 / max(zoom, 0.1)
+        switch fieldDrag {
+        case .draw(let on, let from, _) where on == page: fieldDrag = .draw(page: on, from: from, to: at)
+        case .move(let f, let from, _, let moved) where f.page == page:
+            guard moved || hypot(at.x - from.x, at.y - from.y) * zoom > 4 else { return }
+            let to = Box(x: f.rect.x + at.x - from.x, y: f.rect.y + at.y - from.y, w: f.rect.w, h: f.rect.h)
+            fieldDrag = .move(f, from: from, now: FormDrawing.inside(FormDrawing.snap(to, to: others(f), tolerance: tolerance), doc.geometry(page: page).size), moved: true)
+        case .resize(let f, let from, _) where f.page == page:
+            let size = doc.geometry(page: page).size, r = f.rect
+            let to = Box(x: r.x, y: r.y, w: min(size.width - r.x, max(FormDrawing.minimum, r.w + at.x - from.x)), h: min(size.height - r.y, max(FormDrawing.minimum, r.h + at.y - from.y)))
+            fieldDrag = .resize(f, from: from, now: FormDrawing.snap(to, to: others(f), tolerance: tolerance, resize: true))
+        default: return
+        }
+        drawFields()
+    }
+
+    fileprivate func fieldTouchEnded(cancelled: Bool) {
+        let drag = fieldDrag
+        fieldDrag = nil
+        defer { drawFields() }
+        guard !cancelled else { return }
+        switch drag {
+        case .draw(let page, let from, let to): if let rect = newBox(page: page, from: from, to: to) { formBuilder.add(page: page, rect: rect) }
+        case .move(let f, _, let now, let moved): if moved { formBuilder.place(f, at: now) } else { onFieldSettings?(f) }
+        case .resize(let f, _, let now): if now != f.rect { formBuilder.place(f, at: now) }
+        case .done, nil: break
+        }
+    }
+
+    /// Adds a field where drawing isn't possible, such as with VoiceOver.
+    public func addFieldInMiddle() {
+        guard let doc = document, let kind = formBuilder.kind, let page = pdfView.currentPage else { return }
+        let index = doc.pdf.index(for: page), size = doc.geometry(page: index).size, s = FormDrawing.defaultSize(kind)
+        formBuilder.add(page: index, rect: FormDrawing.inside(Box(x: (size.width - s.w) / 2, y: (size.height - s.h) / 2, w: s.w, h: s.h), size))
+    }
+
+    /// The fields as buttons for VoiceOver.
+    private func fieldElements() -> [LineElement] {
+        visibleFields().compactMap { f in
+            guard let r = frame(f.rect, page: f.page), r.intersects(overlay.bounds) else { return nil }
+            let e = LineElement(accessibilityContainer: overlay)
+            e.accessibilityLabel = [f.type.title, f.type == .radio ? "\(f.name): \(f.value)" : f.name, f.isRequired ? tr("Required") : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+            e.accessibilityTraits = f.id == formBuilder.selectedID ? [.button, .selected] : .button
+            e.accessibilityFrameInContainerSpace = r.insetBy(dx: min(0, (r.width - 24) / 2), dy: min(0, (r.height - 24) / 2))
+            e.activate = { [weak self] in
+                guard let self else { return }
+                self.formBuilder.selectedID = f.id
+                if !f.isSigned { self.onFieldSettings?(f) }
+            }
+            return e
+        }
     }
 
     /// The annotations on the pages in view for VoiceOver. Double tap selects one, as a tap does.
@@ -790,9 +958,15 @@ final class DrawingOverlay: UIView {
 
     override var accessibilityElements: [Any]? { get { host?.lineElements() ?? host?.marksForVoiceOver() } set {} }
 
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hit = super.hitTest(point, with: event)
+        return hit === self && host?.takesTouch(at: point) == false ? nil : hit
+    }
+
     func resetPreview() { preview.path = nil; start = nil; path = []; screenPath = [] }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if let host, host.tool == .buildForm { touches.first.map { host.fieldTouchBegan($0.location(in: self)) }; return }
         guard let host, let t = touches.first, let loc = host.pageLocation(t.location(in: host)) else { return }
         page = loc.0
         start = loc.1
@@ -805,6 +979,7 @@ final class DrawingOverlay: UIView {
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if let host, host.tool == .buildForm { touches.first.map { host.fieldTouchMoved($0.location(in: self)) }; return }
         guard let host, start != nil, let t = touches.first else { return }
         let all = (event?.coalescedTouches(for: t) ?? [t])
         for c in all {
@@ -829,6 +1004,7 @@ final class DrawingOverlay: UIView {
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if let host, host.tool == .buildForm { host.fieldTouchEnded(cancelled: false); return }
         defer { resetPreview() }
         guard let host, let s = start, let t = touches.first else { return }
         if host.tool.placesPoints { return } // points are placed by `pointTap`
@@ -836,7 +1012,10 @@ final class DrawingOverlay: UIView {
         if let a = host.makeAnnotation(page: page, start: s, end: end, path: path) { host.commit(a) }
     }
 
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { resetPreview() }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if let host, host.tool == .buildForm { host.fieldTouchEnded(cancelled: true) }
+        resetPreview()
+    }
 }
 
 extension UIView {

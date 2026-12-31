@@ -27,9 +27,61 @@ final class FormEditor {
         catalog = root
         form = node["/AcroForm"]?.reference.flatMap { file.object($0) == nil ? nil : $0 }
         if form == nil, let inline = file.resolve(node["/AcroForm"]) { setForm(inline) }
+        isRepaired = repair()
+    }
+
+    /// Something had to be put right to read the form.
+    private(set) var isRepaired = false
+
+    /// `data` with every form box in the form again, when PDFKit took some out.
+    static func repaired(_ data: Data) -> Data {
+        guard let e = FormEditor(data), e.isRepaired else { return data }
+        return e.data() ?? data
+    }
+
+    /// When pages were moved or added, PDFKit lists copies of the fields in the form, not the boxes on the pages, leaves some
+    /// out, and puts whole names on them. Lists the boxes themselves.
+    private func repair() -> Bool {
+        let listed = Set(fields().flatMap(\.boxes)), all = file.pages.flatMap { references(node($0)["/Annots"]) }
+        let lost = all.filter { !listed.contains($0) && file.resolve(node($0)["/Subtype"])?.name == "Widget" && inherited($0, "/FT") != nil }
+        guard !lost.isEmpty else { return false }
+        let shown = Set(all)
+        var tops: [Int] = []
+        for n in lost {
+            guard node(n)["/T"] == nil, let parent = node(n)["/Parent"]?.reference, file.object(parent) != nil else { tops.append(n); continue }
+            if tops.contains(parent) { continue }
+            setItems(parent, "/Kids", all.filter { node($0)["/Parent"]?.reference == parent }.map(file.reference))
+            // flags of the group that only its boxes have
+            if inherited(parent, "/Ff") == nil, let ff = file.resolve(node(n)["/Ff"]) { edit(parent) { $0.set("/Ff", ff) } }
+            tops.append(parent)
+        }
+        for n in tops where inherited(n, "/T") != nil && node(n)["/Parent"]?.reference == nil {
+            let form = theForm(), list = references(node(form)["/Fields"])
+            guard let name = file.resolve(node(n)["/T"])?.string else { continue }
+            if !list.contains(n) {
+                let copy = list.firstIndex { !shown.contains($0) && node($0)["/Kids"] == nil && file.resolve(node($0)["/T"])?.string == name }
+                var next = items(node(form)["/Fields"])
+                if let copy { next = next.map { $0.reference == list[copy] ? file.reference(n) : $0 } } else { next.append(file.reference(n)) }
+                setItems(form, "/Fields", next)
+            }
+            let parts = name.components(separatedBy: ".")
+            if parts.count > 1, !parts.contains(""), !isTaken(name, fields().filter { $0.n != n }.map(\.name)) { place(n, parts) }
+        }
+        return true
     }
 
     func data() -> Data? { file.data() }
+
+    /// The object numbers of the form boxes on each page, in the order PDFKit lists them. Empty when they can't be told.
+    static func widgets(_ data: Data) -> [[Int]] {
+        guard let file = PDFFile(data) else { return [] }
+        return file.pages.map { page in
+            (file.resolve(file.object(page)?.node["/Annots"])?.items ?? []).compactMap { a in
+                guard file.resolve(a)?["/Subtype"]?.name == "Widget" else { return nil }
+                return a.reference ?? 0
+            }
+        }
+    }
 
     // MARK: - Objects
 
@@ -376,23 +428,34 @@ final class FormEditor {
         var names = fields().map(\.name)
         if let i = names.firstIndex(of: f.name) { names.remove(at: i) }
         if isTaken(name, names) { throw FormBuilderError.nameTaken }
-        let group = parts.dropLast()
-        if Array(group) != Array(f.name.components(separatedBy: ".").dropLast()) {
+        place(f.n, parts)
+    }
+
+    /// Puts a field in the groups its new name says.
+    private func place(_ n: Int, _ parts: [String]) {
+        var now: [String] = [], up = node(n)["/Parent"]?.reference
+        for _ in 0..<64 {
+            guard let i = up else { break }
+            if let t = file.resolve(node(i)["/T"])?.string { now.insert(t, at: 0) }
+            up = node(i)["/Parent"]?.reference
+        }
+        let group = Array(parts.dropLast())
+        if group != now {
             // what the old group said about the field goes with it
-            for key in Self.inherited where node(f.n)[key] == nil {
-                if let v = inherited(f.n, key) { edit(f.n) { $0.set(key, v) } }
+            for key in Self.inherited where node(n)[key] == nil {
+                if let v = inherited(n, key) { edit(n) { $0.set(key, v) } }
             }
-            detach(f.n)
+            detach(n)
             var owner = theForm(), key = "/Fields", parent: Int?
             for part in group {
                 let known = references(node(owner)[key]).first { file.resolve(node($0)["/T"])?.string == part && file.resolve(node($0)["/Kids"]) != nil }
                 let next = known ?? append(.dict([("/T", Self.string(part)), ("/Kids", .array([]))] + (parent.map { [("/Parent", file.reference($0))] } ?? [])), to: owner, key)
                 owner = next; key = "/Kids"; parent = next
             }
-            setItems(owner, key, items(node(owner)[key]) + [file.reference(f.n)])
-            edit(f.n) { if let parent { $0.set("/Parent", file.reference(parent)) } else { $0.remove("/Parent") } }
+            setItems(owner, key, items(node(owner)[key]) + [file.reference(n)])
+            edit(n) { if let parent { $0.set("/Parent", file.reference(parent)) } else { $0.remove("/Parent") } }
         }
-        edit(f.n) { $0.set("/T", Self.string(parts.last!)) }
+        edit(n) { $0.set("/T", Self.string(parts.last!)) }
     }
 
     /// Takes a field out of the form, and the groups that it leaves empty.

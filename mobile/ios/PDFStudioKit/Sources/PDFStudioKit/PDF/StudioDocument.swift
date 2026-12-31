@@ -238,7 +238,7 @@ public final class StudioDocument: ObservableObject {
     }
 
     private func restore(_ s: Snapshot) {
-        if s.pdf !== pdf { switchTo(s.pdf) }
+        if s.pdf !== pdf { switchTo(s.pdf, isNew: false) }
         if s.pages != pageStates { setPages(s.pages) }
         apply(s.annotations)
     }
@@ -316,19 +316,46 @@ public final class StudioDocument: ObservableObject {
         guard !isShared else { throw SharedDocumentError() }
         guard !isLocked, permissions.modify else { throw EditTextError.notAllowed }
         guard (0..<pdf.pageCount).contains(page) else { throw EditTextError.changed }
+        return try await rewrite(unreadable: EditTextError.notEditable, changed: EditTextError.changed, change)
+    }
+
+    /// Goes on with the document that `change` makes of this one's bytes, as one undoable step.
+    func rewrite<T>(unreadable: Error, changed: Error, _ change: (Data) async throws -> (Data, T)) async throws -> T {
         let key = textKey
-        guard let data = writtenData ?? pageData() else { throw EditTextError.notEditable }
-        let (changed, result) = try await change(data)
-        guard key == textKey else { throw EditTextError.changed }
-        guard let next = PDFDocument(data: changed), next.pageCount == pdf.pageCount else { throw EditTextError.notEditable }
+        guard let data = editableData else { throw unreadable }
+        let (out, result) = try await change(data)
+        let boxes = await Task.detached { (FormEditor.widgets(data), FormEditor.widgets(out)) }.value
+        guard key == textKey else { throw changed }
+        guard let next = PDFDocument(data: out), next.pageCount == pdf.pageCount else { throw unreadable }
         let marks = annotations
         checkpoint()
-        switchTo(next)
+        match(next, boxes.0, boxes.1)
+        switchTo(next, isNew: true)
         removeImported()
-        keepExact(changed)
+        keepExact(out)
+        buttonSource.setObject(out as NSData, forKey: next)
         holdFields()
         apply(marks)
         return result
+    }
+
+    /// The bytes that text and form changes start from. The same until the pages change, so the ids of form fields stay.
+    var editableData: Data? {
+        if let writtenData { return writtenData }
+        if let rewritten, rewritten.key == textKey { return rewritten.data }
+        guard let data = pageData().map(correctingButtons) else { return nil }
+        rewritten = (textKey, data)
+        return data
+    }
+    private var rewritten: (key: TextEditor.Key, data: Data)?
+    /// Changes with the pages and with each `rewrite`.
+    var contentKey: TextEditor.Key { textKey }
+
+    /// A damaged file that only PDFKit can read: go on with what it makes of it. False when that is what is used already.
+    func leaveExactData() -> Bool {
+        guard writtenData != nil else { return false }
+        written.removeObject(forKey: pdf)
+        return true
     }
 
     /// Takes the marks that `importExisting` made part of the model off the pages: the bytes of the opened file still have them.
@@ -355,20 +382,73 @@ public final class StudioDocument: ObservableObject {
         return pdf.dataRepresentation()
     }
 
+    // The boxes of the form in every version of the document that undo can go back to: the same number is the same box.
+    // Names don't tell, because a field can be renamed.
+    private let boxNumbers = NSMapTable<PDFAnnotation, NSNumber>.weakToStrongObjects()
+    private var lastBox = 0
+    /// What a version was filled in with when it was made.
+    private final class Filled { let values: [Int: String]; init(_ values: [Int: String]) { self.values = values } }
+    private let filled = NSMapTable<PDFDocument, Filled>.weakToStrongObjects()
+    /// Where the drawings of checkboxes and radio buttons are, for versions made here.
+    private let buttonSource = NSMapTable<PDFDocument, NSData>.weakToStrongObjects()
+
+    private func number(_ w: PDFAnnotation) -> Int {
+        if let n = boxNumbers.object(forKey: w) { return n.intValue }
+        lastBox += 1
+        boxNumbers.setObject(NSNumber(value: lastBox), forKey: w)
+        return lastBox
+    }
+
+    private static func value(_ w: PDFAnnotation) -> String {
+        w.widgetFieldType == .button ? "\(w.buttonWidgetState.rawValue)" : w.widgetStringValue ?? ""
+    }
+
+    /// Finds the form's boxes again in `next`, by their object numbers in the bytes of both versions.
+    private func match(_ next: PDFDocument, _ before: [[Int]], _ after: [[Int]]) {
+        let boxes = { (d: PDFDocument, i: Int) in (d.page(at: i)?.annotations ?? []).filter { $0.type == "Widget" } }
+        var known: [Int: Int] = [:], names: [String: Int] = [:]
+        let name = { (w: PDFAnnotation) in "\(w.fieldName ?? "")|\(w.widgetFieldType.rawValue)|\(w.buttonWidgetStateString)" }
+        for i in 0..<pdf.pageCount {
+            let old = boxes(pdf, i)
+            for w in old where names[name(w)] == nil { names[name(w)] = number(w) }
+            guard before.indices.contains(i), before[i].count == old.count else { continue }
+            for (n, w) in zip(before[i], old) { known[n] = number(w) }
+        }
+        for i in 0..<next.pageCount {
+            let new = boxes(next, i), listed = after.indices.contains(i) && after[i].count == new.count ? after[i] : nil
+            for (k, w) in new.enumerated() {
+                if let n = listed.map({ known[$0[k]] }) ?? names[name(w)] { boxNumbers.setObject(NSNumber(value: n), forKey: w) }
+            }
+        }
+    }
+
     /// Goes on with another version of the document. What was filled into the form stays; `apply` puts the marks on.
-    private func switchTo(_ next: PDFDocument) {
+    /// `isNew`: made from this one just now. Otherwise the version was open before, and only what was filled in since counts.
+    private func switchTo(_ next: PDFDocument, isNew: Bool) {
         for (_, annot) in live { annot.page?.removeAnnotation(annot) }
         live.removeAll()
-        let key = { (w: PDFAnnotation) in "\(w.fieldName ?? "")|\(w.widgetFieldType.rawValue)|\(w.buttonWidgetStateString)" }
-        let filled = Dictionary(widgets.map { (key($0), $0) }, uniquingKeysWith: { a, _ in a })
+        let from = Dictionary(widgets.map { (number($0), $0) }, uniquingKeysWith: { a, _ in a })
+        let since = isNew ? nil : filled.object(forKey: pdf)?.values
         pdf = next
+        var ticks: [(PDFAnnotation, PDFWidgetCellState)] = []
         for w in widgets {
-            guard w.fieldName != nil, let from = filled[key(w)] else { continue }
-            if w.widgetFieldType == .button {
-                if w.buttonWidgetState != from.buttonWidgetState { w.buttonWidgetState = from.buttonWidgetState }
-            } else if w.widgetFieldType != .signature, w.widgetStringValue ?? "" != from.widgetStringValue ?? "" { w.widgetStringValue = from.widgetStringValue }
+            guard let old = from[number(w)], w.widgetFieldType == old.widgetFieldType, w.widgetFieldType != .signature else { continue }
+            let value = Self.value(old)
+            if value == Self.value(w) || since?[number(w)] == value { continue }
+            if w.widgetFieldType == .button { ticks.append((w, old.buttonWidgetState)); continue }
+            // a choice that is no longer offered goes
+            if w.widgetFieldType == .choice, Self.offers(old, value), !Self.offers(w, value) { continue }
+            w.widgetStringValue = value
         }
+        // clearing one radio button clears its group
+        for (w, state) in ticks where state != .onState { w.buttonWidgetState = state }
+        for (w, state) in ticks where state == .onState { w.buttonWidgetState = state }
+        if isNew { filled.setObject(Filled(Dictionary(widgets.map { (number($0), Self.value($0)) }, uniquingKeysWith: { a, _ in a })), forKey: pdf) }
         pagesVersion += 1
+    }
+
+    private static func offers(_ w: PDFAnnotation, _ value: String) -> Bool {
+        w.choices?.contains(value) == true || w.values?.contains(value) == true
     }
 
     // MARK: - Pages
@@ -677,7 +757,7 @@ public final class StudioDocument: ObservableObject {
                 return w.buttonWidgetState == .onState
             }
         }
-        return hasButtons ? PDFRevision.correctingButtons(in: saved, ticked: ticked, original: openedData) : saved
+        return hasButtons ? PDFRevision.correctingButtons(in: saved, ticked: ticked, original: buttonSource.object(forKey: pdf).map { $0 as Data } ?? openedData) : saved
     }
 
     /// `plain` protected like the file that was opened.
@@ -699,7 +779,12 @@ public final class StudioDocument: ObservableObject {
         defer { for (page, annot) in marks { pdf.page(at: page)?.addAnnotation(annot) } }
         switch mode {
         case .editable:
-            return pdf.dataRepresentation().map { correctingButtons(in: AnnotationNames.restoringNames(in: $0)) }
+            // PDFKit only takes boxes out of the form when the pages changed
+            let hasForm = writtenData == nil && !widgets.isEmpty
+            return pdf.dataRepresentation().map { d in
+                let d = AnnotationNames.restoringNames(in: d)
+                return correctingButtons(in: hasForm ? FormEditor.repaired(d) : d)
+            }
         case .flattened:
             // PDFKit's burn-in never calls our `draw`: it drops stamp-type marks and redraws free text from its own
             // contents. So the marks we draw ourselves are taken out, the rest is burned in by PDFKit, and each page
