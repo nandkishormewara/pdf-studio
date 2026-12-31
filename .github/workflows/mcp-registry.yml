@@ -1,0 +1,27 @@
+# Lists @pdf-studio/mcp in the official MCP Registry (registry.modelcontextprotocol.io), which other directories read.
+# Run it by hand after `npm publish`: the registry checks the version on npm. GitHub signs it in, so there is no secret.
+name: MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/mcp
+    steps:
+      - uses: actions/checkout@v5
+      - name: Get mcp-publisher
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/p.tar.gz" https://github.com/modelcontextprotocol/registry/releases/download/v1.8.63/mcp-publisher_linux_amd64.tar.gz
+          echo "f941fe70294f400d98705b584c889d68172409eca22b392cc1e0a59eaf2ae043  $RUNNER_TEMP/p.tar.gz" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/p.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+      - run: '"$RUNNER_TEMP/mcp-publisher" validate'
+      - run: '"$RUNNER_TEMP/mcp-publisher" login github-oidc'
+      - run: '"$RUNNER_TEMP/mcp-publisher" publish'

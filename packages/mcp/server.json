@@ -1,0 +1,51 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nandkishormewara/pdf-studio",
+  "title": "PDF Studio",
+  "description": "Read, fill in, edit, comment on and arrange PDFs in folders you choose, on your own computer.",
+  "websiteUrl": "https://github.com/nandkishormewara/pdf-studio/tree/main/packages/mcp#readme",
+  "repository": {
+    "url": "https://github.com/nandkishormewara/pdf-studio",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@pdf-studio/mcp",
+      "version": "0.1.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "valueHint": "folder",
+          "description": "A folder with PDFs the assistant may use. It can't open files anywhere else.",
+          "isRequired": true,
+          "isRepeated": true,
+          "format": "filepath"
+        },
+        {
+          "type": "named",
+          "name": "--server",
+          "description": "Address of a PDF Studio server, for signing, redaction, OCR and Office files.",
+          "isRequired": false,
+          "format": "string",
+          "placeholder": "http://localhost:8787"
+        },
+        {
+          "type": "named",
+          "name": "--author",
+          "description": "Name on the comments it adds.",
+          "isRequired": false,
+          "format": "string",
+          "default": "AI assistant"
+        }
+      ]
+    }
+  ]
+}
