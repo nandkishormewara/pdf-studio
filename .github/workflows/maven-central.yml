@@ -26,7 +26,7 @@ jobs:
         run: test "$GITHUB_REF" = "refs/tags/v$(sed -n 's/^pdfstudio.version=//p' mobile/android/gradle.properties)"
       - name: Test, sign and upload
         working-directory: mobile/android
-        run: ./gradlew --no-daemon :pdfstudio:testReleaseUnitTest :pdfstudio:publishToMavenCentral
+        run: ./gradlew --no-daemon :pdfstudio:testDebugUnitTest :pdfstudio:publishToMavenCentral
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
