@@ -8,6 +8,8 @@ public final class FormBuilder: ObservableObject {
     /// What drawing on the page adds; nil adds nothing.
     @Published public var kind: FormFieldType? = .text
     @Published public private(set) var fields: [FormFieldBox] = []
+    /// The fields have been read; until then a touch could miss one.
+    private(set) var isReady = false
     @Published public var selectedID: Int?
     /// Why the last change could not be made.
     @Published public var problem: String?
@@ -24,7 +26,7 @@ public final class FormBuilder: ObservableObject {
 
     /// Shows the fields of a document, and reads them again when it has changed.
     func follow(_ doc: StudioDocument) {
-        if document !== doc { document = doc; loaded = nil; fields = []; selectedID = nil }
+        if document !== doc { document = doc; loaded = nil; isReady = false; fields = []; selectedID = nil }
         guard loaded != doc.contentKey else { return }
         loaded = doc.contentKey
         Task { await load() }
@@ -35,6 +37,7 @@ public final class FormBuilder: ObservableObject {
         let key = doc.contentKey, found = await doc.formFields()
         guard doc === document, key == doc.contentKey else { return }
         loaded = key
+        isReady = true
         if found != fields { fields = found }
         if let id = selectedID, !found.contains(where: { $0.id == id }) { selectedID = nil }
     }

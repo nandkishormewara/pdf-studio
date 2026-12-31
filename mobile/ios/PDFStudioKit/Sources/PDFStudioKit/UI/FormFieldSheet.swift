@@ -15,7 +15,7 @@ struct FormKindsBar: View {
                     let isOn = builder.kind == kind
                     Button {
                         builder.kind = isOn ? nil : kind
-                        builder.selectedID = nil
+                        if kind != .radio { builder.selectedID = nil }
                     } label: {
                         Label(kind.title, systemImage: kind.symbol).font(.footnote)
                             .padding(.horizontal, 10).frame(minHeight: 34)
@@ -30,53 +30,56 @@ struct FormKindsBar: View {
     }
 }
 
-/// The selected field, with what can be done to it.
+/// The selected field with what can be done to it, or what the tool does now. It keeps its height, so that the page
+/// doesn't move away under the finger when a field is selected.
 struct FormFieldBar: View {
     @ObservedObject var builder: FormBuilder
     let showSettings: (FormFieldBox) -> Void
 
     var body: some View {
-        if let f = builder.selected {
-            HStack(spacing: 18) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(f.type == .radio ? "\(f.name): \(f.value)" : f.name).font(.footnote.bold()).lineLimit(1)
-                    Text(f.isSigned ? tr("This field is signed, so it can't be changed.") : f.type.title).font(.caption).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-                Spacer(minLength: 0)
-                if !f.isSigned {
-                    Button { showSettings(f) } label: { Image(systemName: "slider.horizontal.3") }.accessibilityLabel(tr("Field settings"))
-                }
-                Button { builder.duplicate(f) } label: { Image(systemName: "plus.square.on.square") }.accessibilityLabel(tr("Duplicate"))
-                if !f.isSigned {
-                    Button(role: .destructive) { builder.remove(f) } label: { Image(systemName: "trash") }.accessibilityLabel(tr("Delete field"))
-                }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 8)
+        Group { if let f = builder.selected { field(f) } else { Text(hint).font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity) } }
+            .frame(minHeight: 40)
+            .padding(.horizontal, 16).padding(.vertical, 6)
             .background(.thinMaterial)
-        }
-    }
-}
-
-/// What the tool does now, over the page.
-struct FormHint: View {
-    @ObservedObject var builder: FormBuilder
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Text(text).font(.footnote).multilineTextAlignment(.center)
-            if group != nil { Button(tr("Start a new group")) { builder.selectedID = nil }.font(.footnote.bold()) }
-        }
-        .padding(.horizontal, 12).padding(.vertical, 6).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16)).padding(.top, 8).padding(.horizontal, 12)
     }
 
-    private var group: String? { builder.kind == .radio ? builder.selected.flatMap { $0.type == .radio ? $0.name : nil } : nil }
+    private func field(_ f: FormFieldBox) -> some View {
+        HStack(spacing: 18) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(f.type == .radio ? "\(f.name): \(f.value)" : f.name).font(.footnote.bold()).lineLimit(1)
+                Text(f.isSigned ? tr("This field is signed, so it can't be changed.") : f.type.title).font(.caption).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            if !f.isSigned {
+                Button { showSettings(f) } label: { Image(systemName: "slider.horizontal.3") }.accessibilityLabel(tr("Field settings"))
+            }
+            Button { builder.duplicate(f) } label: { Image(systemName: "plus.square.on.square") }.accessibilityLabel(tr("Duplicate"))
+            if !f.isSigned {
+                Button(role: .destructive) { builder.remove(f) } label: { Image(systemName: "trash") }.accessibilityLabel(tr("Delete field"))
+            }
+        }
+    }
 
-    private var text: String {
-        if let group { return tr("The next button joins the group \"{name}\".", ["name": group]) }
+    private var hint: String {
         if builder.kind == nil { return tr("Tap a field to select it. Then drag it to move it, or drag its corner to change its size.") }
         if builder.kind == .radio { return tr("The next button starts a new group.") }
         return tr("Drag on the page to add a field, or tap for the usual size.")
+    }
+}
+
+/// Which group the next radio button joins, over the page.
+struct FormGroupHint: View {
+    @ObservedObject var builder: FormBuilder
+
+    var body: some View {
+        if builder.kind == .radio, let f = builder.selected, f.type == .radio {
+            HStack(spacing: 10) {
+                Text(tr("The next button joins the group \"{name}\".", ["name": f.name])).font(.footnote)
+                Button(tr("Start a new group")) { builder.selectedID = nil }.font(.footnote.bold())
+            }
+            .padding(.horizontal, 12).padding(.vertical, 6).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16)).padding(.top, 8).padding(.horizontal, 12)
+        }
     }
 }
 

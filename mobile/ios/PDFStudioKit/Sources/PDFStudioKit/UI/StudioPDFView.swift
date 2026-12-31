@@ -668,7 +668,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     }
 
     fileprivate func fieldTouchBegan(_ p: CGPoint) {
-        guard let (page, at) = pageLocation(convert(p, from: overlay)) else { return }
+        guard formBuilder.isReady, let (page, at) = pageLocation(convert(p, from: overlay)) else { return }
         if let f = isOnHandle(p) { fieldDrag = .resize(f, from: at, now: f.rect) }
         else if let f = field(at: p) {
             if f.id == formBuilder.selectedID { fieldDrag = f.isSigned ? .done : .move(f, from: at, now: f.rect, moved: false) }

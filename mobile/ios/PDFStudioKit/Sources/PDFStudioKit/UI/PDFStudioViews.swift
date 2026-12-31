@@ -246,7 +246,7 @@ struct EditorContent: View {
             if tool == .editText, busy == nil, notice == nil {
                 notePill(controller.hasEditableText ? tr("Tap a paragraph or line to change its text.") : tr("There is no text to edit on this page. The text of a scan is part of the picture."))
             }
-            if tool == .buildForm, busy == nil, notice == nil { FormHint(builder: controller.formBuilder) }
+            if tool == .buildForm, busy == nil, notice == nil { FormGroupHint(builder: controller.formBuilder) }
             if redacting { redactionHint }
             if let busy {
                 ProgressView(busy).padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.top, 80)
