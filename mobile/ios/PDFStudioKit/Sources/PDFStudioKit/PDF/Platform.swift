@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import PDFKit
 
 #if canImport(UIKit)
 import UIKit
@@ -79,4 +80,13 @@ public func pngDataURL(_ image: CGImage) -> String? {
     CGImageDestinationAddImage(dest, image, nil)
     guard CGImageDestinationFinalize(dest) else { return nil }
     return "data:image/png;base64," + (data as Data).base64EncodedString()
+}
+
+extension PDFDocument {
+    /// Where a page is. nil for a page of another document: after a change of the text or the form, PDFView goes on with
+    /// the pages of the version before for a moment.
+    func position(of page: PDFPage) -> Int? {
+        let index = index(for: page)
+        return index == NSNotFound ? nil : index
+    }
 }

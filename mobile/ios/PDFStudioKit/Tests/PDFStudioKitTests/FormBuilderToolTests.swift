@@ -67,4 +67,22 @@ import XCTest
         draft.name = ""
         do { try await b.save(field, draft.change); XCTFail("a field needs a name") } catch { XCTAssertEqual(error as? FormBuilderError, .emptyName) }
     }
+
+    #if canImport(UIKit)
+    func testATouchBeforeTheViewCaughtUpIsLeftOut() async throws {
+        let (doc, _) = try await open()
+        let view = StudioPDFView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        view.setDocument(doc)
+        view.layoutIfNeeded()
+        let middle = CGPoint(x: 200, y: 200)
+        XCTAssertEqual(view.pageLocation(middle)?.0, 0)
+        let old = try XCTUnwrap(doc.pdf.page(at: 0))
+        _ = try await doc.addField(NewFormField(page: 0, rect: Box(x: 40, y: 100, w: 100, h: 20), type: .text, name: "Name"))
+        XCTAssertNil(doc.pdf.position(of: old), "a page of the version before has no place in this one")
+        // as PDFView does for a moment
+        view.pdfView.document = old.document
+        view.pdfView.layoutDocumentView()
+        XCTAssertNil(view.pageLocation(middle), "no page, instead of one that doesn't exist")
+    }
+    #endif
 }

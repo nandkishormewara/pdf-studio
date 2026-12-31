@@ -328,8 +328,8 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     }
 
     private func tellPage() {
-        guard let doc = document, let page = pdfView.currentPage else { return }
-        doc.showsPage(doc.pdf.index(for: page))
+        guard let doc = document, let index = pdfView.currentPage.flatMap(doc.pdf.position) else { return }
+        doc.showsPage(index)
     }
 
     /// Another version of the same document, at the same place and zoom.
@@ -389,8 +389,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     /// Page index and page-unit point under a point in this view.
     func pageLocation(_ viewPoint: CGPoint) -> (Int, Pt)? {
         let p = convert(viewPoint, to: pdfView)
-        guard let doc = document, let page = pdfView.page(for: p, nearest: true) else { return nil }
-        let index = doc.pdf.index(for: page)
+        guard let doc = document, let page = pdfView.page(for: p, nearest: true), let index = doc.pdf.position(of: page) else { return nil }
         let pdfPoint = pdfView.convert(p, to: page)
         return (index, doc.geometry(page: index).toPage(pdfPoint))
     }
@@ -412,11 +411,10 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
 
     private func annotationID(at viewPoint: CGPoint) -> String? {
         let p = convert(viewPoint, to: pdfView)
-        guard let doc = document, let page = pdfView.page(for: p, nearest: false) else { return nil }
+        guard let doc = document, let page = pdfView.page(for: p, nearest: false), let index = doc.pdf.position(of: page) else { return nil }
         let pagePoint = pdfView.convert(p, to: page)
         if let hit = page.annotation(at: pagePoint), let id = doc.id(of: hit) { return id }
         // Thin shapes (lines, ink) are hard to hit exactly: fall back to a small radius around bounds.
-        let index = doc.pdf.index(for: page)
         let pt = doc.geometry(page: index).toPage(pagePoint)
         let slop = 10 / max(zoom, 0.1)
         return doc.annotations.last { $0.page == index && $0.bounds.insetBy(-slop).contains(pt) }?.id
@@ -525,11 +523,11 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
                 UIAccessibility.post(notification: .layoutChanged, argument: nil)
             }
         }
-        if let page = pdfView.currentPage, let found = editableText[doc.pdf.index(for: page)] { onEditableTextChanged?(!found.isEmpty) }
+        if let index = pdfView.currentPage.flatMap(doc.pdf.position), let found = editableText[index] { onEditableTextChanged?(!found.isEmpty) }
     }
 
     private func visiblePages(_ doc: StudioDocument) -> [Int] {
-        pdfView.visiblePages.map { doc.pdf.index(for: $0) }.filter { $0 != NSNotFound }
+        pdfView.visiblePages.compactMap(doc.pdf.position)
     }
 
     private func visibleText() -> [(page: Int, text: EditableText)] {
@@ -715,8 +713,8 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
 
     /// Adds a field where drawing isn't possible, such as with VoiceOver.
     public func addFieldInMiddle() {
-        guard let doc = document, let kind = formBuilder.kind, let page = pdfView.currentPage else { return }
-        let index = doc.pdf.index(for: page), size = doc.geometry(page: index).size, s = FormDrawing.defaultSize(kind)
+        guard let doc = document, let kind = formBuilder.kind, let index = pdfView.currentPage.flatMap(doc.pdf.position) else { return }
+        let size = doc.geometry(page: index).size, s = FormDrawing.defaultSize(kind)
         formBuilder.add(page: index, rect: FormDrawing.inside(Box(x: (size.width - s.w) / 2, y: (size.height - s.h) / 2, w: s.w, h: s.h), size))
     }
 
@@ -837,7 +835,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     func applyMarkup(_ kind: AnnotationKind) {
         guard let doc = document, let sel = pdfView.currentSelection else { return }
         for page in sel.pages {
-            let index = doc.pdf.index(for: page)
+            guard let index = doc.pdf.position(of: page) else { continue }
             let g = doc.geometry(page: index)
             let rects = sel.selectionsByLine().filter { $0.pages.contains(page) }.map { g.toPage($0.bounds(for: page)) }
                 .filter { $0.w > 0.5 && $0.h > 0.5 }

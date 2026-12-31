@@ -443,7 +443,7 @@ struct EditorContent: View {
                     Button(tr("Recognise text…"), systemImage: "text.viewfinder") { showOcr = true }.disabled(busy != nil || !document.permissions.modify || isShared)
                     Button(tr("Sign digitally…"), systemImage: "signature") {
                         let view = controller.view?.pdfView
-                        signing = SigningPage(id: view?.currentPage.map(document.pdf.index(for:)) ?? 0)
+                        signing = SigningPage(id: view?.currentPage.flatMap(document.pdf.position) ?? 0)
                     }.disabled(busy != nil || document.isPasswordProtected || isShared)
                     Button(tr("Check signatures…"), systemImage: "checkmark.seal") { showSignatures = true }
                 }
@@ -811,7 +811,7 @@ struct SearchSheet: View {
                     dismiss()
                 } label: {
                     VStack(alignment: .leading) {
-                        Text(tr("Page {n}", ["n": (sel.pages.first.map { document.pdf.index(for: $0) } ?? 0) + 1])).font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Page {n}", ["n": (sel.pages.first.flatMap(document.pdf.position) ?? 0) + 1])).font(.caption).foregroundStyle(.secondary)
                         Text(context(sel)).lineLimit(2)
                     }
                 }
