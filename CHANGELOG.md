@@ -4,7 +4,7 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
-### PDF tools for AI assistants
+### PDF tools for AI assistants 0.1.0 (2026-12-31)
 - **New package `@pdf-studio/mcp`.** With it, AI apps that support MCP, such as Claude, can work with the PDFs in folders you
   choose: read and search them, fill in forms, edit text, comment, and arrange and merge pages. It runs on your computer. Every
   change is a new file, and the original stays as it is. With a PDF Studio server it can also sign, redact, recognise
