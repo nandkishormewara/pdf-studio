@@ -4,6 +4,10 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+## 1.10.1 (2027-01-01)
+
+The web app, the React package, the PDF tools for AI assistants and the server are the same as in 1.10.0.
+
 ### iOS and Android SDKs
 - iOS: two fingers zoom and move the page while a drawing tool or **Build a form** is on. Before, a pinch left a small line or
   field on the page and didn't zoom. A hand resting beside a pencil, or beside a line you are drawing, changes nothing.
