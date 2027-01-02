@@ -75,6 +75,7 @@ The full list, with limits, is in [docs/product-and-features.md](docs/product-an
 | [`server/`](server) | Optional FastAPI server: Office → PDF, OCR, redaction, signatures |
 | [`deploy/`](deploy), [`scripts/`](scripts) | Ubuntu deployment, local start script, licence-notice generator |
 | [`docs/`](docs/README.md) | Product, user, developer, server, mobile and migration guides |
+| [`site/`](site) | Extra pages of the public demo site, for people who search for a PDF library |
 
 ## Quick start
 
