@@ -920,7 +920,7 @@ public final class StudioDocument: ObservableObject {
         defer { for (page, annot) in marks { pdf.page(at: page)?.addAnnotation(annot) } }
         switch mode {
         case .editable:
-            return pdf.dataRepresentation().map { correctingForm(in: AnnotationNames.restoringNames(in: $0)) }
+            return pdf.dataRepresentation().map { PDFFile.withLengths(correctingForm(in: AnnotationNames.restoringNames(in: $0))) }
         case .flattened:
             // PDFKit's burn-in never calls our `draw`: it drops stamp-type marks and redraws free text from its own
             // contents. So the marks we draw ourselves are taken out, the rest is burned in by PDFKit, and each page

@@ -53,6 +53,12 @@ final class PDFFile {
         next = source.size
     }
 
+    /// PDFKit leaves out the length of the fonts it adds, which other readers have to repair. `saved` with all of them.
+    static func withLengths(_ saved: Data) -> Data {
+        guard let source = PDFObjects(saved), source.lacksLengths else { return saved }
+        return PDFFile(saved)?.data() ?? saved
+    }
+
     func object(_ n: Int) -> Object? {
         if let o = changed[n] ?? read[n] { return o }
         guard let (node, stream) = source.object(n) else { return nil }

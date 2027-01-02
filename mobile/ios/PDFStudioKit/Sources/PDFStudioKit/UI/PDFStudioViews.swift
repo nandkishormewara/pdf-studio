@@ -272,7 +272,10 @@ struct EditorContent: View {
             Text(shown.map { problems[$0].message } ?? tr("{n} field(s) to complete or correct", ["n": problems.count])).font(.footnote)
             Button(shown != nil && problems.count > 1 ? tr("Next field") : tr("Show field")) { showProblem(shown.map { $0 + 1 } ?? 0) }.font(.footnote.bold())
         }
-        .padding(.horizontal, 12).padding(.vertical, 6).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16)).padding(.top, 8).padding(.horizontal, 12)
+        .padding(.horizontal, 12).padding(.vertical, 6)
+        // not see-through: in dark mode the white page behind it would make the button hard to read
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16)).shadow(color: .black.opacity(0.2), radius: 3, y: 1)
+        .padding(.top, 8).padding(.horizontal, 12)
         .onChange(of: problems) { _, now in if !now.contains(where: { $0.name == shownProblem }) { shownProblem = nil; controller.view?.show(nil) } }
     }
 
