@@ -2,7 +2,9 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.11.1 (2027-01-02)
+
+Only the iOS SDK has changes. The Android library is the same as in 1.11.0, and so are the web app, the npm packages and the server.
 
 ### iOS SDK
 - Forms that were filled in are saved as complete PDF files. Before, the saved file left out the length of some small fonts,

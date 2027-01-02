@@ -140,7 +140,7 @@ In Xcode choose **File → Add Package Dependencies…** and enter
 `https://github.com/nandkishormewara/pdf-studio`, or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/nandkishormewara/pdf-studio", from: "1.11.0")
+.package(url: "https://github.com/nandkishormewara/pdf-studio", from: "1.11.1")
 // target dependency: .product(name: "PDFStudioKit", package: "pdf-studio")
 ```
 
@@ -160,7 +160,7 @@ The library is on [Maven Central](https://central.sonatype.com/artifact/io.githu
 
 ```kotlin
 dependencies {
-    implementation("io.github.nandkishormewara:pdfstudio:1.11.0")
+    implementation("io.github.nandkishormewara:pdfstudio:1.11.1")
 }
 ```
 
