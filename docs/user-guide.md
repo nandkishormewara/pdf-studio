@@ -128,6 +128,8 @@ Form fields in a PDF appear as light-blue boxes. Use the **Select** tool and sim
 
 - Text fields (single and multi-line), checkboxes, radio buttons, dropdowns and list boxes are supported.
 - Hindi and other scripts can be typed.
+- Some forms ask for a number or a date, or calculate totals. Totals follow what you enter and can't be typed over. An entry that doesn't fit turns red: point at it to read why.
+- Once you have begun, a line above the page says how many fields are still empty or wrong. **Show field** takes you to the first one. You can save an unfinished form; the app asks first.
 - **Save ▸ Fill from JSON…** fills fields from a file such as `{"applicant.name": "Priya"}`.
 - **Save ▸ Export form data (JSON)** saves all current values.
 - **Save ▸ Reset edited fields** returns fields to the document's original values.
@@ -249,6 +251,8 @@ Turn any PDF into a form that people can fill in. To begin from nothing, choose 
 - **Move** a field by dragging it, or with the arrow keys (Shift: 10 times as far). **Resize** it with the handle at its corner, or with Alt and the arrow keys. Edges snap to those of other fields. Hold Alt while dragging to turn that off.
 - **Radio buttons** drawn one after the other form a group, in which only one can be chosen. **Start a new group** begins the next question.
 - **Duplicate** makes a copy just below. **Delete field** or the Delete key removes a field. **Undo** covers all of it.
+- **Numbers and dates:** under *What can be entered*, choose **Number** or **Date**. A number can have a smallest and a largest value. A date is rewritten in the form's own format, so 2/1/27 becomes 02/01/2027.
+- **Totals:** under *Calculation*, choose **Sum**, **Product**, **Average**, **Smallest value** or **Largest value**, then tick the fields to use. For an order form, make each amount the product of quantity and price, and the total the sum of the amounts. A product stays empty until all its fields are filled in; the others leave empty fields out.
 - A dot in a name makes a group: `address.city` and `address.country` belong together in exported form data.
 - Fields that were already in the PDF can be changed in the same way.
 

@@ -1,9 +1,11 @@
 import {
   AcroFieldFlags, PDFAcroTerminal, PDFArray, PDFCheckBox, PDFDict, PDFDocument, PDFDropdown, PDFHexString, PDFName, PDFNumber, PDFOptionList,
-  PDFRadioGroup, PDFRef, PDFSignature, PDFString, PDFTextField, StandardFonts,
+  PDFRadioGroup, PDFRawStream, PDFRef, PDFSignature, PDFString, PDFTextField, StandardFonts, decodePDFRawStream,
 } from 'pdf-lib';
 import type { PDFField, PDFFont, PDFForm } from 'pdf-lib';
 import type { PDFPageProxy, PageViewport } from 'pdfjs-dist';
+import { calcOrder, readRules, writeRules } from './formRules';
+import type { FieldRules, RuleScripts } from './formRules';
 import { redrawField } from './forms';
 import type { FieldType, Rect } from './types';
 
@@ -47,6 +49,8 @@ export interface FieldChange {
   options?: string[];
   /** radio: the value of this button */
   value?: string;
+  /** text: all its rules; what is left out is removed. Scripts that PDF Studio doesn't know stay. */
+  rules?: FieldRules;
 }
 
 export interface BuildResult {
@@ -56,7 +60,7 @@ export interface BuildResult {
   name: string;
 }
 
-export type FormBuilderErrorCode = 'name-empty' | 'name-taken' | 'value-empty' | 'value-taken' | 'no-options' | 'signed' | 'not-found';
+export type FormBuilderErrorCode = 'name-empty' | 'name-taken' | 'value-empty' | 'value-taken' | 'no-options' | 'signed' | 'not-found' | 'calc-loop' | 'min-max';
 
 export class FormBuilderError extends Error {
   readonly code: FormBuilderErrorCode;
@@ -354,6 +358,7 @@ class Builder {
         redraw = true;
       }
     }
+    if (c.rules && field instanceof PDFTextField) this.setRules(field, c.rules);
     if (c.fontSize !== undefined && !(field instanceof PDFSignature)) {
       const now = text(dict.lookup(n('DA'))) || field.acroField.getDefaultAppearance() || '/Helv 0 Tf 0 g';
       const size = `${Math.max(0, c.fontSize)} Tf`;
@@ -405,6 +410,109 @@ class Builder {
       else dict.delete(n('Parent'));
     }
     dict.set(n('T'), PDFHexString.fromText(own));
+    this.followName(was, name);
+  }
+
+  // ------------------------------------------------------------ rules
+
+  /** On the field or, in some files, on its box. */
+  private actionDicts(field: PDFField) {
+    return [...new Set([field.acroField.dict, ...field.acroField.getWidgets().map((w) => w.dict)])];
+  }
+
+  private scripts(field: PDFField): RuleScripts {
+    const out: RuleScripts = {};
+    for (const d of this.actionDicts(field)) {
+      const aa = d.lookup(n('AA'));
+      if (!(aa instanceof PDFDict)) continue;
+      for (const key of ['K', 'F', 'V', 'C'] as const) {
+        const action = aa.lookup(n(key));
+        const js = action instanceof PDFDict ? action.lookup(n('JS')) : undefined;
+        const code = js instanceof PDFRawStream ? PDFString.of(new TextDecoder('latin1').decode(decodePDFRawStream(js).decode())).decodeText() : text(js);
+        if (code && out[key] === undefined) out[key] = code;
+      }
+    }
+    return out;
+  }
+
+  private setRules(field: PDFField, rules: FieldRules) {
+    if (rules.min !== undefined && rules.max !== undefined && rules.min > rules.max) throw new FormBuilderError('min-max');
+    const name = field.getName();
+    const old = this.scripts(field);
+    const calcs = this.calcs();
+    if (rules.calc) calcs.set(name, rules.calc.fields);
+    else calcs.delete(name);
+    // one that was there before is not this change's fault
+    if (rules.calc && calcOrder(calcs).loops.includes(name)) throw new FormBuilderError('calc-loop');
+    this.writeScripts(field, old, writeRules(rules, old));
+    this.writeOrder();
+  }
+
+  private writeScripts(field: PDFField, old: RuleScripts, next: RuleScripts) {
+    const dicts = this.actionDicts(field);
+    for (const key of ['K', 'F', 'V', 'C'] as const) {
+      if (old[key] === next[key]) continue;
+      for (const d of dicts) {
+        const aa = d.lookup(n('AA'));
+        if (aa instanceof PDFDict) aa.delete(n(key));
+      }
+      const code = next[key];
+      if (code === undefined) continue;
+      const have = dicts[0].lookup(n('AA'));
+      const aa = have instanceof PDFDict ? have : (this.doc.context.obj({}) as PDFDict);
+      dicts[0].set(n('AA'), aa);
+      aa.set(n(key), this.doc.context.obj({ S: 'JavaScript', JS: PDFHexString.fromText(code) }));
+    }
+    for (const d of dicts) {
+      const aa = d.lookup(n('AA'));
+      if (aa instanceof PDFDict && !aa.keys().length) d.delete(n('AA'));
+    }
+  }
+
+  private calculated() {
+    return this.form.getFields().flatMap((field) => {
+      if (!(field instanceof PDFTextField)) return [];
+      const scripts = this.scripts(field);
+      const { rules } = scripts.C ? readRules(scripts) : {};
+      return rules?.calc ? [{ field, scripts, rules, calc: rules.calc }] : [];
+    });
+  }
+
+  private calcs() {
+    return new Map(this.calculated().map(({ field, calc }) => [field.getName(), calc.fields]));
+  }
+
+  /** The order in which readers calculate: each field after the ones it needs. Fields with scripts of their own keep their place. */
+  private writeOrder() {
+    const acro = this.form.acroForm.dict;
+    const had = acro.lookup(n('CO'));
+    const list = had instanceof PDFArray ? had.asArray().filter((r): r is PDFRef => r instanceof PDFRef) : [];
+    const refs = new Map(this.form.getFields().map((f) => [f.getName(), f.ref]));
+    const { order, loops } = calcOrder(this.calcs());
+    const ours = [...order, ...loops].map((name) => refs.get(name)!);
+    const scripted = new Set(this.form.getFields().filter((f) => this.scripts(f).C).map((f) => f.ref));
+    const kept = list.filter((r) => scripted.has(r) || ![...refs.values()].includes(r));
+    const all = [...kept, ...ours.filter((r) => !kept.includes(r))];
+    let next = 0;
+    const sorted = all.map((r) => (ours.includes(r) ? ours[next++] : r));
+    if (sorted.length) acro.set(n('CO'), this.doc.context.obj(sorted));
+    else acro.delete(n('CO'));
+  }
+
+  /** Calculations name the fields they use: they follow a new name, and forget a field that is gone. */
+  private followName(was: string, now: string | null) {
+    const names = this.names();
+    for (const { field, scripts, rules, calc } of this.calculated()) {
+      if (!calc.fields.some((f) => f === was || was.startsWith(`${f}.`))) continue;
+      const fields = calc.fields.flatMap((f) => {
+        if (f === was) return now === null ? [] : [now];
+        // a group that the field has left still counts while something is in it
+        if (!was.startsWith(`${f}.`) || now?.startsWith(`${f}.`)) return [f];
+        return [...(names.some((x) => x.startsWith(`${f}.`)) ? [f] : []), ...(now === null ? [] : [now])];
+      });
+      this.writeScripts(field, scripts, writeRules({ ...rules, calc: fields.length ? { ...calc, fields: [...new Set(fields)] } : undefined }, scripts));
+    }
+    this.writeOrder();
   }
 
   // ------------------------------------------------------------ copying and removing
@@ -431,12 +539,18 @@ class Builder {
       ...(field instanceof PDFTextField ? { multiline: field.isMultiline(), maxLen: field.getMaxLength() ?? null } : {}),
       ...(type === 'text' || type === 'select' ? { fontSize: size } : {}),
     });
+    const scripts = field instanceof PDFTextField ? this.scripts(field) : {};
+    if (Object.keys(scripts).length) {
+      this.writeScripts(made.field, {}, scripts);
+      this.writeOrder();
+    }
     return made;
   }
 
   remove(id: string) {
     const { field, ref, index } = this.find(id);
     if (field instanceof PDFSignature && field.acroField.dict.has(n('V'))) throw new FormBuilderError('signed');
+    const name = field.getName();
     for (const page of this.doc.getPages()) page.node.removeAnnot(ref);
     const kids = field.acroField.Kids();
     if (kids && kids.size() > 1) {
@@ -449,9 +563,12 @@ class Builder {
       const at = order instanceof PDFArray ? order.asArray().indexOf(field.ref) : -1;
       if (at >= 0) (order as PDFArray).remove(at);
       this.doc.context.delete(field.ref);
+      this.doc.context.delete(ref);
+      this.followName(name, null);
+      return name;
     }
     this.doc.context.delete(ref);
-    return field.getName();
+    return name;
   }
 
   save() {

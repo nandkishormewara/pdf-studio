@@ -223,6 +223,7 @@ To correct or add a translation, see [CONTRIBUTING](../CONTRIBUTING.md).
 | iOS | Redaction marks, text recognition, digital signatures and Office files need a PDF Studio server (Office: convert with `/convert`, or keep using QuickLook). |
 | Android | Applying redaction marks, text recognition, digital signatures and Office files need a PDF Studio server (`ViewerConfig.conversionServer`). |
 | Both | No signing on the device; signed files keep their signature when marks or form values are added. Emoji are drawn correctly in saved marks but may be missing from copied text. |
+| Both | Rules of a form (numbers, dates, limits, totals) are kept in the file but not applied: entries aren't checked, and totals aren't worked out again. The web app does both. |
 | Both | Shared documents can be joined, not started: sharing starts in the web app. The app decides how a link reaches it (paste, QR code, its own link handling). |
 | Both | Emoji and the text of scans can't be edited. On Android neither can right-to-left scripts other than Arabic and Hebrew, such as Syriac. |
 | Both | Extraction is text only: images and fonts come from the web app or the server's `/extract`. |

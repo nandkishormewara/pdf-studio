@@ -2,6 +2,7 @@ import { resolveDestination } from './outline';
 import { PDFBool, PDFCheckBox, PDFDocument, PDFDropdown, PDFName, PDFOptionList, PDFRadioGroup, PDFSignature, PDFTextField } from 'pdf-lib';
 import type { PDFField, PDFFont, PDFForm } from 'pdf-lib';
 import type { PDFDocumentProxy, PDFPageProxy, PageViewport } from 'pdfjs-dist';
+import { readRules } from './formRules';
 import { normRect } from './geometry';
 import type { FormValues, FormWidget, PageLink } from './types';
 
@@ -72,12 +73,19 @@ export async function readPageInteractive(pdf: PDFDocumentProxy, page: PDFPagePr
       },
     };
     switch (it.fieldType) {
-      case 'Tx':
+      case 'Tx': {
+        const scripts = (key: string) => ((it.actions instanceof Map ? it.actions.get(key) : it.actions?.[key]) ?? []) as string[];
+        // PDF.js lists both scripts of a date as "Format"
+        const both = !scripts('Keystroke').length && scripts('Format').length === 2 && scripts('Format').every((s) => s.startsWith('AFDate_'));
+        const script = (key: string) => (both && key === 'Format' ? scripts(key)[0] : scripts(key).join('\n'));
+        const { rules, unknown } = readRules({ K: script('Keystroke'), F: script('Format'), V: script('Validate'), C: script('Calculate') });
         widgets.push({
           ...base, type: 'text', multiline: !!it.multiLine, maxLen: it.maxLen || undefined, comb: !!it.comb,
           password: !!it.password, initial: typeof it.fieldValue === 'string' ? it.fieldValue : '',
+          ...(rules ? { rules } : {}), ...(unknown ? { ownScript: true } : {}),
         });
         break;
+      }
       case 'Btn':
         if (it.checkBox) widgets.push({ ...base, type: 'checkbox', exportValue: it.exportValue, initial: it.fieldValue === it.exportValue });
         else if (it.radioButton) widgets.push({ ...base, type: 'radio', exportValue: it.buttonValue, initial: it.fieldValue ?? '' });
@@ -97,6 +105,15 @@ export async function readPageInteractive(pdf: PDFDocumentProxy, page: PDFPagePr
     }
   }
   return { widgets, links };
+}
+
+/** Every field of the document. Pages without one are not looked at. */
+export async function readForm(pdf: PDFDocumentProxy, viewports: PageViewport[]): Promise<PageInteractive['widgets']> {
+  const objects = (await pdf.getFieldObjects() ?? new Map()) as Map<string, { page?: number }[]>;
+  const pages = new Set([...objects.values()].flat().flatMap((o) => (typeof o.page === 'number' && o.page >= 0 ? [o.page] : [])));
+  const out: PageInteractive['widgets'] = [];
+  for (const i of [...pages].sort((a, b) => a - b)) out.push(...(await readPageInteractive(pdf, await pdf.getPage(i + 1), i, viewports[i])).widgets);
+  return out;
 }
 
 /** All field values (edited value if present, otherwise the document's). */

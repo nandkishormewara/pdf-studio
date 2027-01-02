@@ -60,6 +60,7 @@ export function pageOf(doc: Doc, page: number): number {
 export interface Field {
   name: string; type: FormWidget['type']; page: number; value: string | boolean | string[]; label?: string;
   options?: { value: string; label: string }[]; required?: boolean; readOnly?: boolean; multiline?: boolean; maxLen?: number; multiSelect?: boolean; password?: boolean;
+  rules?: FormWidget['rules'];
 }
 
 /** The form's fields, one entry each: the buttons of a radio group are its options. */
@@ -77,7 +78,7 @@ export async function readFields(doc: Pick<Doc, 'pdf' | 'viewports'>): Promise<F
       if (had) continue;
       fields.set(w.name, {
         name: w.name, type: w.type, page: i, value: w.initial, label: w.label, required: w.required, readOnly: w.readOnly,
-        multiline: w.multiline, maxLen: w.maxLen, multiSelect: w.multiSelect, password: w.password,
+        multiline: w.multiline, maxLen: w.maxLen, multiSelect: w.multiSelect, password: w.password, rules: w.rules,
         options: w.type === 'radio' ? (w.exportValue ? [{ value: w.exportValue, label: w.exportValue }] : []) : w.options,
       });
     }
