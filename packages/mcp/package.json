@@ -1,6 +1,6 @@
 {
   "name": "@pdf-studio/mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "mcpName": "io.github.nandkishormewara/pdf-studio",
   "description": "PDF tools for AI assistants (MCP server): read, search, fill in forms, edit text, comment and arrange pages, on your own computer.",
   "keywords": [
