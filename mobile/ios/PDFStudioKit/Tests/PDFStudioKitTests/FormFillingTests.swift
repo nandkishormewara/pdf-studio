@@ -218,8 +218,21 @@ import XCTest
     }
 
     func testAProtectedFile() async throws {
-        let plain = try XCTUnwrap(PDFDocument(data: Self.invoice()))
-        let data = try XCTUnwrap(plain.dataRepresentation(options: [PDFDocumentWriteOption.ownerPasswordOption: "owner", PDFDocumentWriteOption.accessPermissionsOption: PDFAccessPermissions.allowsContentCopying.rawValue]))
+        let plain = try Self.invoice()
+        for kind in ["rc4-40", "rc4-128", "aes-128", "aes-256-r5", "aes-256"] {
+            let protection = try XCTUnwrap(PDFProtection(data: Fixtures.data("encrypted/\(kind).pdf"), password: "user"))
+            let protected = try XCTUnwrap(protection.protect(plain), kind)
+            XCTAssertNil(FormEditor(protected), kind)
+            XCTAssertEqual(FormEditor.scripts(protected, protection: protection), FormEditor.scripts(plain), kind)
+            let doc = try XCTUnwrap(StudioDocument(data: protected, name: "p.pdf", password: "owner"), kind)
+            _ = await enter(doc, "quantity 1", "2")
+            _ = await enter(doc, "price 1", "3")
+            XCTAssertEqual(value(doc, "total"), "6.00", kind)
+        }
+        XCTAssertFalse(FormEditor.scripts(plain) == FormEditor.Scripts())
+
+        let restricted = try XCTUnwrap(PDFProtection(data: Fixtures.data("encrypted/restricted-aes-256.pdf"), password: "owner"))
+        let data = try XCTUnwrap(restricted.protect(plain))
         let doc = try XCTUnwrap(StudioDocument(data: data, name: "p.pdf"))
         var problems = await doc.checkForm()
         XCTAssertEqual(problems, [], "it can't be filled in")

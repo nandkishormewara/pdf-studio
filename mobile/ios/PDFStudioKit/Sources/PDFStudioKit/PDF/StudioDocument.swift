@@ -163,11 +163,14 @@ public final class StudioDocument: ObservableObject {
             assemble: pdf.allowsDocumentAssembly, copy: pdf.allowsCopying)
         // From here on work with a copy without protection: PDFKit won't add or draw marks in a restricted file, and
         // doesn't flatten protected ones. Copies are protected again when they are saved.
-        if let open = pdf.dataRepresentation().flatMap({ PDFProtection.open($0, passwords: [password, ""]) }),
-           let copy = PDFDocument(data: open), !copy.isLocked, copy.pageCount == pdf.pageCount {
-            pdf = copy
-            openedData = open
-            keepExact(open)
+        if var open = pdf.dataRepresentation().flatMap({ PDFProtection.open($0, passwords: [password, ""]) }) {
+            // PDFKit of iOS 26 / macOS 26 leaves out the scripts of the form, which carry its rules
+            if let found, !widgets.isEmpty { open = FormEditor.repaired(open, original: nil, scripts: FormEditor.scripts(data, protection: found)) }
+            if let copy = PDFDocument(data: open), !copy.isLocked, copy.pageCount == pdf.pageCount {
+                pdf = copy
+                openedData = open
+                keepExact(open)
+            }
         }
         holdFields()
         importExisting(names: AnnotationNames(data: data, password: password))
@@ -893,7 +896,7 @@ public final class StudioDocument: ObservableObject {
     private var addedScripts: [FormEditor.Scripts] = []
 
     private func scripts(_ original: Data?) -> FormEditor.Scripts {
-        let own = formScripts.object(forKey: pdf) ?? Scripts(original.map(FormEditor.scripts) ?? .init())
+        let own = formScripts.object(forKey: pdf) ?? Scripts(original.map { FormEditor.scripts($0) } ?? .init())
         formScripts.setObject(own, forKey: pdf)
         return addedScripts.reduce(into: own.value) { $0.add($1) }
     }

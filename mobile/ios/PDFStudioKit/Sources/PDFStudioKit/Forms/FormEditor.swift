@@ -21,8 +21,8 @@ final class FormEditor {
         var isOneObject: Bool { boxes == [n] }
     }
 
-    init?(_ data: Data) {
-        guard let file = PDFFile(data), let root = file.root, let node = file.object(root)?.node else { return nil }
+    init?(_ data: Data, protection: PDFProtection? = nil) {
+        guard let file = PDFFile(data, protection: protection), let root = file.root, let node = file.object(root)?.node else { return nil }
         self.file = file
         catalog = root
         form = node["/AcroForm"]?.reference.flatMap { file.object($0) == nil ? nil : $0 }
@@ -43,7 +43,7 @@ final class FormEditor {
     }
 
     /// The scripts of a form by the names of its fields, and the order in which readers calculate.
-    struct Scripts: Sendable {
+    struct Scripts: Equatable, Sendable {
         fileprivate var names: Set<String> = [], fields: [String: RuleScripts] = [:], order: [String] = []
 
         /// Those of a file whose pages were added: a field that is here already keeps its own.
@@ -55,8 +55,8 @@ final class FormEditor {
         }
     }
 
-    static func scripts(_ data: Data) -> Scripts {
-        guard let e = FormEditor(data) else { return Scripts() }
+    static func scripts(_ data: Data, protection: PDFProtection? = nil) -> Scripts {
+        guard let e = FormEditor(data, protection: protection) else { return Scripts() }
         var out = Scripts(), byNumber: [Int: String] = [:]
         for f in e.fields() {
             byNumber[f.n] = f.name
