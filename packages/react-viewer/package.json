@@ -1,6 +1,6 @@
 {
   "name": "@pdf-studio/react-viewer",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "PDF editor and viewer components for React: edit text, forms, pages and comments. Built on PDF Studio (PDF.js + pdf-lib).",
   "keywords": [
     "pdf",

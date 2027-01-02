@@ -105,7 +105,7 @@ npm pack             # optional: a tarball to install elsewhere
 Then add it to your app, for example as a workspace package or from the tarball:
 
 ```bash
-npm install /path/to/pdf-studio/packages/react-viewer/pdf-studio-react-viewer-2.0.0.tgz
+npm install /path/to/pdf-studio/packages/react-viewer/pdf-studio-react-viewer-2.1.0.tgz
 npm uninstall @pdftron/webviewer
 ```
 
@@ -259,7 +259,7 @@ Library: `mobile/android/pdfstudio` (Kotlin, minSdk 24, PdfBox-Android + Android
 | `TextExtractor` | `PdfStudio.extractText(pdf)`, `extractPlainText(pdf)`, `extractTextJson(pdf)` |
 | `pdftron_license_key` manifest meta-data / `PDFNet.initialize` | Remove; call `PdfStudio.init(context)` once in `Application.onCreate` |
 | `DocumentActivity` manifest entry + PDFTron theme | Remove (the library declares its own activity) |
-| PDFTron Maven repository + `com.pdftron:pdftron` / `com.pdftron:tools` + ProGuard keep rules | `implementation("io.github.nandkishormewara:pdfstudio:1.10.1")` from Maven Central; consumer ProGuard rules are included |
+| PDFTron Maven repository + `com.pdftron:pdftron` / `com.pdftron:tools` + ProGuard keep rules | `implementation("io.github.nandkishormewara:pdfstudio:1.11.0")` from Maven Central; consumer ProGuard rules are included |
 | Office rendering inside `DocumentActivity` | `ViewerConfig(conversionServer = "https://…")` (the PDF Studio server's `/convert`), or convert on your backend first |
 
 Other `ViewerConfig` options: `secure = true` blocks screenshots and screen recording (FLAG_SECURE); `headers` adds

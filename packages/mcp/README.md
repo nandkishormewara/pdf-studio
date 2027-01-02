@@ -45,7 +45,7 @@ Then ask, for example:
 | `pdf_info` | Pages, bookmarks, form, comments, protection and signatures |
 | `read_text`, `search_text`, `read_tables` | Text in reading order, search with page numbers, tables as Markdown |
 | `view_page` | A picture of a page |
-| `read_form`, `fill_form` | Lists form fields, and fills them in |
+| `read_form`, `fill_form` | Lists form fields and what they ask for, and fills them in. Checks numbers and dates, and works out totals |
 | `edit_text` | Changes words that are already in the PDF, in the same font and place |
 | `read_comments`, `add_comments` | Highlights, underlines, strikeouts, notes, and text on the page |
 | `arrange_pages`, `merge_pdfs` | Reorders, removes, rotates and takes out pages, and puts files together |

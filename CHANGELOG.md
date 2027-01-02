@@ -2,9 +2,11 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.11.0 (2027-01-02)
 
-### Web app and React package
+The server is the same as in 1.10.1.
+
+### Web app and React package 2.1.0
 - **Forms that check and calculate.** In **Build a form**, a text field can ask for a number or a date, have a smallest and
   largest number, and be worked out from other fields: sum, product, average, smallest or largest value.
 - While a form is filled in, wrong entries are marked, totals follow every change, and a line above the page leads to the
@@ -17,7 +19,7 @@ All notable changes are listed here. The project follows [semantic versioning](h
   calculated correctly.
 - React package: `getFormProblems()` of `PdfEditor` lists what is missing or wrong.
 
-### PDF tools for AI assistants
+### PDF tools for AI assistants 0.2.0
 - `read_form` tells what a field asks for. `fill_form` refuses entries that don't fit, works out the calculated fields and
   lists required fields that are still empty.
 
