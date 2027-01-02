@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { FieldChange } from '../sdk/formBuilder';
+import { DATE_PATTERNS, MAX_DECIMALS, parseNumber } from '../sdk/formRules';
+import type { CalcOp, FieldRules } from '../sdk/formRules';
 import { readPageInteractive } from '../sdk/forms';
 import type { PageInteractive } from '../sdk/forms';
 import { useT } from '../i18n';
@@ -13,6 +15,8 @@ interface Props {
   pdf: PDFDocumentProxy;
   selected: { id: string; page: number } | null;
   signedFields: string[];
+  /** all fields of the document, for calculations */
+  fields: Widget[];
   onChange: Save;
   onCopy: (w: Widget) => void;
   onRemove: (w: Widget) => void;
@@ -49,8 +53,87 @@ function TextSetting({ label, value, lines, type, min, max, placeholder, hint, o
   );
 }
 
+/** Number, date, limits and calculation. Changes are saved at once. */
+function RuleSettings({ w, fields, onSave }: { w: Widget; fields: Widget[]; onSave: (r: FieldRules) => Promise<boolean> }) {
+  const t = useT();
+  const rules = w.rules ?? {};
+  const { format, calc } = rules;
+  // a calculation without fields can't be saved, so it waits here for the first one
+  const [op, setOp] = useState<CalcOp | ''>(calc?.op ?? '');
+  useEffect(() => { if (calc) setOp(calc.op); }, [calc?.op, calc]);
+  const used = (name: string) => !!calc?.fields.some((f) => f === name || name.startsWith(`${f}.`));
+  const sources = [...new Map(fields.filter((f) => f.name !== w.name && (used(f.name) || ((f.type === 'text' || f.type === 'select') && f.rules?.format?.kind !== 'date'))).map((f) => [f.name, f])).keys()];
+  const saveCalc = (o: CalcOp | '', names: string[]) => {
+    setOp(o);
+    const next = o && names.length ? { op: o, fields: names } : undefined;
+    if (next || calc) onSave({ ...rules, format: next && !format ? { kind: 'number', decimals: 2 } : format, calc: next }).then((ok) => { if (!ok) setOp(calc?.op ?? ''); });
+  };
+  const limit = (v: string) => { const n = parseNumber(v); return n === null ? undefined : n; };
+  return (
+    <>
+      <label className="setting">
+        <span>{t('What can be entered')}</span>
+        <select value={format?.kind ?? ''} onChange={(e) => {
+          const kind = e.target.value;
+          onSave(kind === 'number' ? { ...rules, format: { kind, decimals: 2 } } : kind === 'date' ? { format: { kind, pattern: DATE_PATTERNS[0] } } : {});
+          if (kind !== 'number') setOp('');
+        }}>
+          <option value="">{t('Any text')}</option>
+          <option value="number">{t('Number')}</option>
+          <option value="date">{t('Date')}</option>
+        </select>
+      </label>
+      {format?.kind === 'number' && (
+        <>
+          <TextSetting label={t('Decimal places')} type="number" min={0} max={MAX_DECIMALS} value={String(format.decimals)}
+            onSave={(v) => onSave({ ...rules, format: { ...format, decimals: Math.max(0, Math.min(MAX_DECIMALS, Math.round(Number(v) || 0))) } })} />
+          {(!op || rules.min !== undefined || rules.max !== undefined) && (
+            <>
+              <TextSetting label={t('Smallest number allowed')} placeholder={t('No limit')} value={rules.min === undefined ? '' : String(rules.min)}
+                onSave={async (v) => (v.trim() && limit(v) === undefined ? false : onSave({ ...rules, min: limit(v) }))} />
+              <TextSetting label={t('Largest number allowed')} placeholder={t('No limit')} value={rules.max === undefined ? '' : String(rules.max)}
+                onSave={async (v) => (v.trim() && limit(v) === undefined ? false : onSave({ ...rules, max: limit(v) }))} />
+            </>
+          )}
+        </>
+      )}
+      {format?.kind === 'date' && (
+        <label className="setting">
+          <span>{t('Date format')}</span>
+          <select value={format.pattern} dir="ltr" onChange={(e) => onSave({ ...rules, format: { kind: 'date', pattern: e.target.value } })}>
+            {[...new Set([...DATE_PATTERNS, format.pattern])].map((p) => <option key={p}>{p}</option>)}
+          </select>
+        </label>
+      )}
+      {format?.kind !== 'date' && (
+        <label className="setting">
+          <span>{t('Calculation')}</span>
+          <select value={op} onChange={(e) => saveCalc(e.target.value as CalcOp | '', e.target.value ? calc?.fields ?? [] : [])}>
+            <option value="">{t('No calculation')}</option>
+            <option value="SUM">{t('Sum')}</option>
+            <option value="PRD">{t('Product')}</option>
+            <option value="AVG">{t('Average')}</option>
+            <option value="MIN">{t('Smallest value')}</option>
+            <option value="MAX">{t('Largest value')}</option>
+          </select>
+        </label>
+      )}
+      {op && format?.kind !== 'date' && (
+        <fieldset className="setting calc-fields">
+          <legend>{t('Fields to calculate with')}</legend>
+          {sources.length ? sources.map((name) => (
+            <label key={name} className="setting-check"><input type="checkbox" checked={used(name)}
+              onChange={(e) => saveCalc(op, sources.filter((s) => (s === name ? e.target.checked : used(s))))} /> <span dir="auto">{name}</span></label>
+          )) : <small className="muted">{t('Add the text fields to calculate with first.')}</small>}
+        </fieldset>
+      )}
+      {w.ownScript && <small className="muted">{t('This field has a script of its own. PDF Studio keeps it, but doesn\'t run it.')}</small>}
+    </>
+  );
+}
+
 /** The settings of the form field that is selected in the form building tool. */
-export function FieldPanel({ pdf, selected, signedFields, onChange, onCopy, onRemove, onNewGroup }: Props) {
+export function FieldPanel({ pdf, selected, signedFields, fields, onChange, onCopy, onRemove, onNewGroup }: Props) {
   const t = useT();
   const [w, setW] = useState<Widget | null>(null);
   const id = selected?.id, page = selected?.page;
@@ -89,6 +172,7 @@ export function FieldPanel({ pdf, selected, signedFields, onChange, onCopy, onRe
             <TextSetting label={t('Options, one per line')} lines={Math.min(10, Math.max(4, w.options.length + 1))} value={w.options.map((o) => o.label).join('\n')}
               onSave={(v) => save({ options: v.split('\n') })} />
           )}
+          {w.type === 'text' && !w.multiline && !w.password && <RuleSettings w={w} fields={fields} onSave={(rules) => save({ rules })} />}
           {check(t('Required'), !!w.required, (required) => ({ required }))}
           {check(t('Read only'), !!w.readOnly, (readOnly) => ({ readOnly }))}
           {check(t('Border'), !!w.border, (border) => ({ border }))}

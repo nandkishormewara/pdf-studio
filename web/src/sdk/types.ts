@@ -1,3 +1,4 @@
+import type { FieldRules } from './formRules';
 import type { TextRun } from './richtext';
 
 // All coordinates are in "page units": the pdf.js viewport at scale 1,
@@ -130,6 +131,10 @@ export interface FormWidget {
   /** what the document calls the field for screen readers and tooltips */
   label?: string;
   border?: boolean;
+  /** text: what the entry must be, and how it is worked out */
+  rules?: FieldRules;
+  /** it has a script that PDF Studio leaves alone */
+  ownScript?: boolean;
 }
 
 /** field name -> value. checkbox: boolean; listbox(multi): string[]; others: string */

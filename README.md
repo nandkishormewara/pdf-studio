@@ -32,7 +32,7 @@ the server, so they are off in the demo.
   and colour can be changed. Hindi, Arabic, Urdu and Hebrew text too.
 - **Annotate:** highlight, underline, strikeout, squiggly, text boxes, notes, ink, shapes, arrows, clouds,
   stamps and signatures, with comments, replies and review status. Text in any script stays searchable in saved files.
-- **Forms:** build a form in any PDF, fill all common field types, import/export JSON, flatten.
+- **Forms:** build a form in any PDF with required fields, number and date checks and totals (web), fill all common field types, import/export JSON, flatten.
 - **Pages:** rotate, delete, reorder by drag, insert blank, merge PDFs, images to pages, extract pages.
 - **Compare:** two versions of a PDF, by their text or laid on top of each other.
 - **Extract:** text, tables (to Excel or CSV), images and fonts.

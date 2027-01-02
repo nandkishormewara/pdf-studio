@@ -14,6 +14,8 @@ import { getPageText, searchDocument } from '../../../web/src/sdk/search';
 import { PdfServer, ServerError } from '../../../web/src/sdk/server';
 import type { RedactRegion, SignOptions } from '../../../web/src/sdk/server';
 import { tableToGrid } from '../../../web/src/sdk/tables';
+import { calcSources, calculate, checkValue, findProblems, isCalculated, tidy } from '../../../web/src/sdk/formRules';
+import type { RuledField } from '../../../web/src/sdk/formRules';
 import type { Annotation, FormValues, Rect, SearchHit } from '../../../web/src/sdk/types';
 import { finish, mustAllow, openPdf, pageOf, pagesOf, readFields, withPdf } from './document';
 import type { Doc, Field } from './document';
@@ -197,6 +199,8 @@ export function createServer({ files, version, author, server }: Settings): McpS
         name: f.name, type: f.type, page: f.page + 1, value: f.password && f.value ? '(hidden)' : f.type === 'signature' ? (doc.signedFields.includes(f.name) ? 'signed' : 'not signed') : f.value,
         label: f.label, choices: f.options?.map((o) => (o.label === o.value ? o.value : { value: o.value, label: o.label })),
         required: f.required || undefined, readOnly: f.readOnly || undefined, multiline: f.multiline || undefined, maxLength: f.maxLen, severalChoices: f.multiSelect || undefined,
+        entry: f.rules?.format?.kind === 'date' ? `a date as ${f.rules.format.pattern}` : f.rules?.format ? 'a number' : undefined,
+        smallest: f.rules?.min, largest: f.rules?.max, calculatedFrom: isCalculated(f) ? f.rules!.calc!.fields : undefined,
       })).join('\n')));
     }));
 
@@ -207,9 +211,20 @@ export function createServer({ files, version, author, server }: Settings): McpS
     if (!Object.keys(a.values).length && !a.flatten) throw new UserError('No values were given.');
     mustAllow(doc, 'fillForms');
     if (a.flatten) mustAllow(doc, 'modify');
-    const formValues = checkValues(await readFields(doc), a.values);
+    const fields = await readFields(doc);
+    const given = checkValues(fields, a.values);
+    const ruled: RuledField[] = fields.map((f) => ({ ...f, id: f.name, initial: f.value }));
+    const formValues = calculate(ruled, given);
     const out = await finish(doc, { formValues, flattenForms: a.flatten });
-    return { ...out, done: `Filled in ${Object.keys(formValues).length} field(s)${a.flatten ? ' and made the form plain content' : ''}.` };
+    const worked = Object.keys(formValues).filter((name) => !(name in given));
+    const empty = findProblems(ruled, formValues).filter((p) => p.kind === 'required').map((p) => p.name);
+    return {
+      ...out, notes: [
+        ...out.notes, ...(worked.length ? [`Calculated from the entries: ${worked.map((name) => `${name} = ${formValues[name] || 'empty'}`).join(', ')}.`] : []),
+        ...(empty.length ? [`Required and still empty: ${empty.join(', ')}.`] : []),
+      ],
+      done: `Filled in ${Object.keys(given).length} field(s)${a.flatten ? ' and made the form plain content' : ''}.`,
+    };
   }));
 
   // ---------------------------------------------------------------- changing
@@ -487,11 +502,13 @@ function userBox(doc: Doc, page: number, r: Rect): [number, number, number, numb
 /** Values as the form takes them. All problems are reported together, before anything is written. */
 function checkValues(fields: Field[], values: Record<string, string | boolean | string[]>): FormValues {
   const problems: string[] = [], out: FormValues = {};
+  const counted = calcSources(fields.map((f) => ({ ...f, id: f.name, initial: f.value })));
   for (const [name, given] of Object.entries(values)) {
     const f = fields.find((x) => x.name === name);
     const bad = (why: string) => { problems.push(`${name}: ${why}`); };
     if (!f) { bad('there is no such field'); continue; }
     if (f.readOnly) { bad('the form doesn\'t allow changes to this field'); continue; }
+    if (isCalculated(f)) { bad(`this field is calculated from ${f.rules!.calc!.fields.join(', ')}`); continue; }
     if (f.type === 'signature') { bad('a signature field can\'t be filled in with text'); continue; }
     if (f.type === 'checkbox') {
       if (typeof given === 'boolean') out[name] = given; else bad('give true or false');
@@ -502,7 +519,14 @@ function checkValues(fields: Field[], values: Record<string, string | boolean | 
       if (typeof given !== 'string') bad('give one text');
       else if (f.maxLen && given.length > f.maxLen) bad(`at most ${f.maxLen} characters`);
       else if (/[\r\n]/.test(given) && !f.multiline) bad('this field has one line');
-      else out[name] = given;
+      else {
+        const wrong = checkValue({ ...f, required: false }, given, counted.has(name));
+        if (wrong === 'date') bad(`give a date as ${f.rules?.format?.kind === 'date' ? f.rules.format.pattern : ''}`);
+        else if (wrong === 'number') bad('give a number');
+        else if (wrong === 'min') bad(`give ${f.rules!.min} or more`);
+        else if (wrong === 'max') bad(`give ${f.rules!.max} or less`);
+        else out[name] = tidy(f.rules, given, counted.has(name));
+      }
       continue;
     }
     // a choice, by its value or as it is shown

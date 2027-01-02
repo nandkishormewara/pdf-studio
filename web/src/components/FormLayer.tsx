@@ -1,8 +1,10 @@
 import type { CSSProperties } from 'react';
 import { isChecked } from '../sdk/forms';
 import type { PageInteractive } from '../sdk/forms';
+import { checkValue, isCalculated, tidy } from '../sdk/formRules';
 import type { FormValues, PageLink } from '../sdk/types';
 import { useT } from '../i18n';
+import { problemText } from './formProblems';
 
 interface Props {
   data: PageInteractive;
@@ -15,10 +17,14 @@ interface Props {
   readOnly?: boolean;
   /** The page below shows the saved values too: hide them behind the controls. */
   cover?: boolean;
+  /** Point out required fields that are empty, too. Before anyone tried to save, that would only be in the way. */
+  showMissing?: boolean;
+  /** fields that calculations use */
+  counted?: ReadonlySet<string>;
 }
 
 /** HTML form controls and link hot-spots positioned over the rendered page. */
-export function FormLayer({ data, scale, values, interactive, onChange, onLink, signedFields = [], readOnly = false, cover = false }: Props) {
+export function FormLayer({ data, scale, values, interactive, onChange, onLink, signedFields = [], readOnly = false, cover = false, showMissing = false, counted }: Props) {
   const t = useT();
   const box = (r: { x: number; y: number; w: number; h: number }): CSSProperties => ({
     left: r.x * scale, top: r.y * scale, width: r.w * scale, height: r.h * scale,
@@ -39,7 +45,18 @@ export function FormLayer({ data, scale, values, interactive, onChange, onLink, 
         const fontSize = Math.min(declared || 12, w.rect.h * 0.75) * scale;
         const style: CSSProperties = { ...box(w.rect), fontSize, textAlign: w.align,
           ...(w.type === 'checkbox' || w.type === 'radio' || w.type === 'signature' ? {} : { color: w.colors?.text, borderColor: w.colors?.border, backgroundColor: w.colors?.fill }) };
-        const common = { title: w.name, disabled: w.readOnly || readOnly, 'aria-label': w.name, required: w.required, ...stop };
+        const found = readOnly ? null : checkValue(w, value, counted?.has(w.name));
+        const problem = found && (found !== 'required' || showMissing) ? problemText(t, { ...w, kind: found }) : undefined;
+        const calculated = isCalculated(w);
+        const common = {
+          'data-widget': w.id, title: problem ?? (calculated ? t('{field}: calculated from other fields', { field: w.label || w.name }) : w.label || w.name),
+          disabled: w.readOnly || readOnly, 'aria-label': w.label || w.name, required: w.required, 'aria-invalid': problem ? true : undefined, 'aria-description': problem, ...stop,
+        };
+        const entry = {
+          readOnly: calculated, placeholder: w.rules?.format?.kind === 'date' ? w.rules.format.pattern : undefined,
+          inputMode: w.rules?.format?.kind === 'number' || (!w.rules && counted?.has(w.name)) ? 'decimal' as const : undefined,
+          onBlur: () => { const s = tidy(w.rules, String(value ?? ''), counted?.has(w.name)); if (!calculated && s !== String(value ?? '')) onChange(w.name, s); },
+        };
         switch (w.type) {
           case 'text':
             return w.multiline ? (
@@ -47,7 +64,7 @@ export function FormLayer({ data, scale, values, interactive, onChange, onLink, 
                 maxLength={w.maxLen} onChange={(e) => onChange(w.name, e.target.value)} />
             ) : (
               <input key={w.id} className={`field ${w.comb ? 'comb' : ''}`} style={{ ...style, ...(w.comb && w.maxLen ? { letterSpacing: `calc(${(w.rect.w * scale) / w.maxLen}px - 0.6em)` } : {}) }}
-                {...common} type={w.password ? 'password' : 'text'} value={String(value ?? '')} maxLength={w.maxLen}
+                {...common} {...entry} type={w.password ? 'password' : 'text'} value={String(value ?? '')} maxLength={w.maxLen}
                 onChange={(e) => onChange(w.name, e.target.value)} />
             );
           case 'checkbox':

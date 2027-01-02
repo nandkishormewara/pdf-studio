@@ -11,7 +11,10 @@ import { Viewer } from './components/Viewer';
 import type { PageLayout, ViewerApi } from './components/Viewer';
 import { pageRows } from './components/Viewer';
 import { annotationsFromJson, annotationsToJson, download, exportPdf } from './sdk/export';
-import { collectFormData, valuesInDocument } from './sdk/forms';
+import { collectFormData, readForm, valuesInDocument } from './sdk/forms';
+import type { PageInteractive } from './sdk/forms';
+import { calcSources, calculate, findProblems } from './sdk/formRules';
+import { problemText } from './components/formProblems';
 import { bbox } from './sdk/geometry';
 import { DEFAULT_SCALE, PAPER_UNITS, WORLD_UNITS, calibrate, describeScale, toMeasureScale } from './sdk/measure';
 import type { ScaleSetting } from './sdk/measure';
@@ -185,6 +188,9 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
   const buildFieldRef = useRef(buildField);
   /** names the form builder gave or took away: what is filled in under one that is gone is kept for undo, but not saved */
   const builtNames = useRef(new Set<string>());
+  /** calculations that were set up just now: their result is worked out without waiting for an entry */
+  const recalculate = useRef(new Set<string>());
+  const readingForm = useRef<Promise<PageInteractive['widgets']>>(Promise.resolve([]));
   const viewerApi = useRef<ViewerApi | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const annotInput = useRef<HTMLInputElement>(null);
@@ -240,6 +246,9 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
       buildFieldRef.current = null;
       setBuildField(null);
       builtNames.current.clear();
+      recalculate.current.clear();
+      setShowMissing(false);
+      setShownField(null);
       setPage(0);
       const avail = (viewerApi.current?.containerWidth() ?? window.innerWidth - 400) - 48;
       setScale(Math.min(1.5, Math.max(0.5, avail / loaded.pageSizes[0].width)));
@@ -667,7 +676,10 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
   // ------------------------------------------------------------ building a form
   const [buildKind, setBuildKind] = useState<NewFieldType | null>('text');
   const selectField = (f: typeof buildField) => { buildFieldRef.current = f; setBuildField(f); };
-  const liveValues = async (): Promise<FormValues> => valuesInDocument(doc!.pdf, formValues, builtNames.current);
+  const liveValues = async (): Promise<FormValues> => {
+    const values = await valuesInDocument(doc!.pdf, formValues, builtNames.current);
+    return viewOnly ? values : calculate(await readingForm.current, values, recalculate.current);
+  };
   const buildMessage = (e: unknown): string => {
     switch ((e as Partial<FormBuilderError>).code) {
       case 'name-empty': return t('A field needs a name. Dots divide a name into groups, so there must be text on both sides.');
@@ -677,6 +689,8 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
       case 'no-options': return t('Enter at least one option.');
       case 'signed': return t('This field is signed, so it can\'t be changed.');
       case 'not-found': return t('This field can\'t be changed.');
+      case 'calc-loop': return t('A field can\'t be calculated from its own result.');
+      case 'min-max': return t('The smallest number allowed is larger than the largest one.');
       default: return errMsg(e);
     }
   };
@@ -715,9 +729,13 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
   }, []);
 
   const changeFormField = async (w: { id: string; name: string; exportValue?: string; type: string; options?: { value: string }[] }, c: FieldChange, p?: number) => {
+    if (c.rules?.calc) recalculate.current.add(w.name);
     const res = await queueFormChange((d) => changeField(d.bytes, w.id, c, p === undefined ? undefined : d.viewports[p]));
     if (!res) return false;
-    if (res.name !== w.name) builtNames.current.add(w.name).add(res.name);
+    if (res.name !== w.name) {
+      builtNames.current.add(w.name).add(res.name);
+      if (recalculate.current.has(w.name)) recalculate.current.add(res.name);
+    }
     setFormValues((v) => {
       if (!(w.name in v)) return v;
       let value = v[w.name];
@@ -977,7 +995,7 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
     (!Object.keys(formValues).length || await allowed('fillForms')) &&
     (!flattenForms || await allowed('modify'));
 
-  const doDownload = (mode: 'editable' | 'flatten') => withBusy(t('Preparing PDF…'), async () => {
+  const doDownload = (mode: 'editable' | 'flatten') => formAgreed() && withBusy(t('Preparing PDF…'), async () => {
     if (!await canSave()) return;
     const { bytes, warnings, signaturesKept } = await build(mode);
     if (doc!.signature.signed && !signaturesKept) warnings.push(t('The saved copy no longer has a valid signature.'));
@@ -1225,6 +1243,7 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
       else store.replaceAll((list) => mergeXfdf(list, usable));
     },
     formValues: async () => (doc ? collectFormData(doc.pdf, doc.viewports, await liveValues()) : {}),
+    formProblems: async () => (doc ? findProblems(await readForm(doc.pdf, doc.viewports), await liveValues()) : []),
     fill: (values) => setFormValues((v) => ({ ...v, ...values })),
     goToPage: (i) => viewerApi.current?.scrollToPage(i),
     pageCount: doc?.pdf.numPages ?? 0, page, annotations: store.annotations,
@@ -1284,7 +1303,7 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
       if (/INPUT|TEXTAREA|SELECT/.test(target.tagName)) return;
       const mod = e.metaKey || e.ctrlKey;
       const k = e.key.toLowerCase();
-      if (mod && k === 's' && embed?.onSave && !viewOnly) { e.preventDefault(); saveBack(); return; }
+      if (mod && k === 's' && embed?.onSave && !viewOnly) { e.preventDefault(); if (formAgreed()) saveBack(); return; }
       if (mod && k === 'z') { e.preventDefault(); travel(e.shiftKey ? 'redo' : 'undo'); return; }
       if (mod && k === 'y') { e.preventDefault(); travel('redo'); return; }
       if (mod && k === 'f') { e.preventDefault(); setPanel('search'); return; }
@@ -1307,6 +1326,52 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // ------------------------------------------------------------ filling in a form
+  const [form, setForm] = useState<{ doc: LoadedDoc; fields: PageInteractive['widgets'] } | null>(null);
+  const [showMissing, setShowMissing] = useState(false);
+  const [shownField, setShownField] = useState<string | null>(null);
+  useEffect(() => {
+    if (!doc || doc.partial) { readingForm.current = Promise.resolve([]); return setForm(null); }
+    const reading = readingForm.current = readForm(doc.pdf, doc.viewports).catch(() => []);
+    let current = true;
+    reading.then((fields) => { if (current) setForm({ doc, fields }); });
+    return () => { current = false; };
+  }, [doc]);
+  // Here and not where a value is typed, so that answers from a file or from someone else count too.
+  useEffect(() => {
+    if (!form || form.doc !== doc || viewOnly) return;
+    const next = calculate(form.fields, formValues, recalculate.current);
+    if (next === formValues) return;
+    const b = baseline.current; // the totals of saved answers are no change of the person's own
+    if (b && b !== 'changed' && b.formValues === formValues) b.formValues = next;
+    setFormValues((v) => (v === formValues ? next : calculate(form.fields, v, recalculate.current)));
+  }, [form, doc, formValues, viewOnly]);
+  const counted = useMemo(() => calcSources(form?.doc === doc ? form?.fields ?? [] : []), [form, doc]);
+  const formStarted = !viewOnly && Object.keys(formValues).length > 0;
+  const problems = useMemo(() => (form && form.doc === doc && !viewOnly ? findProblems(form.fields, formValues) : []), [form, doc, formValues, viewOnly]);
+  const shownProblem = problems.find((p) => p.name === shownField);
+  const showProblem = (i: number) => {
+    const p = problems[i % problems.length];
+    setShowMissing(true);
+    setShownField(p.name);
+    setTool('select');
+    viewerApi.current?.scrollToPage(p.page, form?.fields.find((f) => f.id === p.id)?.rect.y);
+    let tries = 0;
+    const focus = () => { // the page may still have to be drawn
+      const el = root.current?.querySelector<HTMLElement>(`[data-widget="${p.id}"]`);
+      if (el) el.focus({ preventScroll: true });
+      else if (++tries < 40) setTimeout(focus, 50);
+    };
+    requestAnimationFrame(focus);
+  };
+  /** An unfinished form can be saved, but not by accident. */
+  const formAgreed = () => {
+    if (!formStarted || !problems.length) return true;
+    if (window.confirm(t('{n} field(s) are empty or not right yet. Save anyway?', { n: problems.length }))) return true;
+    showProblem(0);
+    return false;
+  };
+
   const setFormValue = useCallback((name: string, value: string | boolean | string[]) => {
     if (!viewOnly) setFormValues((v) => ({ ...v, [name]: value }));
   }, [viewOnly]);
@@ -1315,9 +1380,9 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
     pdf: doc.pdf, scale, tool, style, store, signature, author, editingId: viewOnly ? null : editingId, setEditingId,
     onNoteCreated: (id: string) => { setPanel('comments'); setFocusComment(id); },
     onToolDone: () => setTool('select'),
-    measure, formValues, setFormValue, onLink, signedFields: doc.signedFields,
+    measure, formValues, setFormValue, showMissing, counted, onLink, signedFields: doc.signedFields,
     layerConfig: layers?.config ?? null, layerHash, textLines, saveText, build: pageBuild,
-  }, [pageBuild, textLines, saveText, doc, scale, tool, style, store, signature, author, editingId, measure, formValues, setFormValue, onLink, layers, layerHash, viewOnly]);
+  }, [pageBuild, textLines, saveText, doc, scale, tool, style, store, signature, author, editingId, measure, formValues, setFormValue, showMissing, counted, onLink, layers, layerHash, viewOnly]);
 
   const counts = useMemo(() => {
     const m = new Map<number, number>();
@@ -1489,7 +1554,7 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
                   </>
                 )}
               </Menu>}
-              {embed?.onSave && !viewOnly && <button className="primary" disabled={!!busy || !dirty} onClick={saveBack}>{t('Save')}</button>}
+              {embed?.onSave && !viewOnly && <button className="primary" disabled={!!busy || !dirty} onClick={() => { if (formAgreed()) saveBack(); }}>{t('Save')}</button>}
               <input ref={compareInput} type="file" accept=".pdf,application/pdf" hidden
                 onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openCompare(f); }} />
               <input ref={annotInput} type="file" accept=".xfdf,.xml,.json,application/json" hidden
@@ -1653,6 +1718,12 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
             </div>
           )}
           {doc && <div className="hint" aria-live="polite">{hint}</div>}
+          {doc && !hint && tool === 'select' && formStarted && problems.length > 0 && (
+            <div className="hint form-status">
+              <span aria-live="polite">{shownProblem ? problemText(t, shownProblem) : t('{n} field(s) to complete or correct', { n: problems.length })}</span>
+              <button onClick={() => showProblem(shownProblem ? problems.indexOf(shownProblem) + 1 : 0)}>{shownProblem && problems.length > 1 ? t('Next field') : t('Show field')}</button>
+            </div>
+          )}
           {(loading || busy) && <div className="toast">{busy ?? t('Opening document…')}</div>}
           {!loading && !busy && notice && <div className="toast">{notice}<button className="icon" aria-label={t('Close')} onClick={() => setNotice(null)}>✕</button></div>}
           {/* always there, because screen readers miss a status that appears together with its text */}
@@ -1662,7 +1733,7 @@ export default function App({ embed }: { embed?: EmbedOptions }) {
         </section>
         {doc && tool === 'formedit' && (
           <aside className={`right ${buildField ? '' : 'idle'}`} aria-label={t('Field settings')}>
-            <FieldPanel pdf={doc.pdf} selected={buildField} signedFields={doc.signedFields} onChange={(w, c) => changeFormField(w, c)}
+            <FieldPanel pdf={doc.pdf} selected={buildField} signedFields={doc.signedFields} fields={form?.doc === doc ? form.fields : []} onChange={(w, c) => changeFormField(w, c)}
               onCopy={(w) => copyFormField(w, w.page)} onRemove={removeFormField} onNewGroup={() => { setBuildKind('radio'); selectField(null); }} />
           </aside>
         )}

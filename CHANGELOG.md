@@ -4,6 +4,21 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+### Web app and React package
+- **Forms that check and calculate.** In **Build a form**, a text field can ask for a number or a date, have a smallest and
+  largest number, and be worked out from other fields: sum, product, average, smallest or largest value.
+- While a form is filled in, wrong entries are marked, totals follow every change, and a line above the page leads to the
+  fields that are empty or wrong. Saving an unfinished form asks first.
+- Rules in existing forms work too, when they use Acrobat's standard number, date, range and calculation scripts. PDF Studio
+  recognises these scripts by their text and never runs code from a PDF. Other scripts stay in the file.
+- Calculations follow a field that gets a new name, and forget one that is deleted.
+- Screen readers say the description of a field. Before, they said its name.
+- React package: `getFormProblems()` of `PdfEditor` lists what is missing or wrong.
+
+### PDF tools for AI assistants
+- `read_form` tells what a field asks for. `fill_form` refuses entries that don't fit, works out the calculated fields and
+  lists required fields that are still empty.
+
 ## 1.10.1 (2027-01-01)
 
 The web app, the React package, the PDF tools for AI assistants and the server are the same as in 1.10.0.
