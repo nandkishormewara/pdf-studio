@@ -93,19 +93,8 @@ flattened PDF a cloud is drawn as its polygon.
 
 ### Install
 
-The package bundles the web SDK into `dist/`. Build it from this repository:
-
 ```bash
-cd packages/react-viewer
-npm install
-npm run build        # tsc (declarations) + Vite library build → dist/
-npm pack             # optional: a tarball to install elsewhere
-```
-
-Then add it to your app, for example as a workspace package or from the tarball:
-
-```bash
-npm install /path/to/pdf-studio/packages/react-viewer/pdf-studio-react-viewer-2.1.0.tgz
+npm install @pdf-studio/react-viewer
 npm uninstall @pdftron/webviewer
 ```
 

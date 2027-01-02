@@ -1,0 +1,63 @@
+<!--{"order":2,"menu":"React PDF editor","title":"React PDF editor component, free and open source","description":"Add a PDF editor to a React app: annotate, edit text, build and fill in forms, and change pages. MIT licence, no licence key, and files stay in the browser."}-->
+    <div class="hero">
+      <div>
+        <h1>A PDF editor for your React app</h1>
+        <p class="lead">One component to annotate, edit text, build and fill in forms, and change pages. Files stay in the browser. MIT licence, no licence key.</p>
+        <p class="go"><a href="../">Try the editor</a><a href="https://www.npmjs.com/package/@pdf-studio/react-viewer">See it on npm</a></p>
+      </div>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="../images/editor-still.jpg" /><img src="../images/editor.gif" width="960" height="600" alt="The editor: a sentence is highlighted, words are added to a paragraph and a form field is drawn" /></picture>
+    </div>
+  </header>
+  <main>
+  <section class="two">
+    <div>
+      <h2>Add it to your app</h2>
+      <p>You need React 19. The editor fills the element around it, so give that a height.</p>
+      <p>With Vite, also exclude the package from <code>optimizeDeps</code>. The <a href="https://github.com/nandkishormewara/pdf-studio/blob/main/packages/react-viewer/README.md">package README</a> has the line to copy, and the steps for Next.js.</p>
+    </div>
+    <div>
+<pre><code>npm install @pdf-studio/react-viewer</code></pre>
+<pre><code>import { PdfEditor } from '@pdf-studio/react-viewer/editor';
+
+&lt;div style={{ height: '100vh' }}&gt;
+  &lt;PdfEditor
+    document="/files/report.pdf"
+    onSave={(pdf, name) =&gt; upload(pdf, name)}
+  /&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+  </section>
+  <section class="two">
+    <div>
+      <h2>Show only what people need</h2>
+      <p>Turn parts off with <code>features</code>, open a file as read-only, or follow the device's dark mode with <code>theme="auto"</code>. The editor is available in 23 languages. Most translations haven't been read by a native speaker yet.</p>
+<pre><code>&lt;PdfEditor
+  document={file}
+  language="de"
+  theme="auto"
+  features={{ pages: false, buildForms: false }}
+/&gt;</code></pre>
+    </div>
+    <div>
+      <h2>Read forms from your code</h2>
+      <p>Set and get form values, and find out what is missing or wrong before you accept a form.</p>
+<pre><code>const values = await editor.current.getFormValues();
+const open = await editor.current.getFormProblems();
+// [{ name: 'Date', page: 1, problem: 'date' }]
+
+const pdf = await editor.current.getPdf({ flatten: true });</code></pre>
+    </div>
+  </section>
+  <section>
+    <h2>Only need to view and annotate?</h2>
+    <p>The same package has <code>PdfWebViewer</code>, a smaller viewer with annotation tools. It saves annotations as XFDF, which Acrobat and Apryse WebViewer also read. If you use WebViewer today, see <a href="../pdftron-alternative/">what replaces each part</a>.</p>
+  </section>
+  <section>
+    <h2>Good to know</h2>
+    <ul>
+      <li>Redaction, text recognition and digital signatures need the free PDF Studio server, which you run yourself.</li>
+      <li>Read-only mode changes what people see. It doesn't protect the file, because whoever can load it can keep it.</li>
+      <li>Text in scanned pages can't be edited.</li>
+    </ul>
+  </section>
+  </main>

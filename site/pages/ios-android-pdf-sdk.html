@@ -1,0 +1,58 @@
+<!--{"order":3,"menu":"iOS and Android","title":"Open-source PDF SDK for iOS and Android","description":"A free PDF viewer and editor for SwiftUI and Android apps. Annotate, edit text, build and fill in forms with checks and totals. MIT licence, no licence key."}-->
+    <div class="hero">
+      <div>
+        <h1>A PDF viewer and editor for iOS and Android apps</h1>
+        <p class="lead">Add annotations, text editing and forms to your own app. Files are opened and saved on the device. MIT licence, no licence key.</p>
+        <p class="go"><a href="https://github.com/nandkishormewara/pdf-studio/blob/main/docs/mobile-sdks.md">Mobile SDK guide</a><a href="https://github.com/nandkishormewara/pdf-studio">See the code</a></p>
+      </div>
+      <div class="phones">
+        <figure><img src="../images/iphone-form.jpg" width="640" height="870" alt="An order form on an iPhone. A line above the page says that one field is still to be completed." /><figcaption>iPhone: the form says what is missing</figcaption></figure>
+        <figure><img src="../images/android-field-settings.jpg" width="495" height="1100" alt="Field settings on Android: the field asks for a number with two decimal places and works out a sum." /><figcaption>Android: setting what a field asks for</figcaption></figure>
+      </div>
+    </div>
+  </header>
+  <main>
+  <section class="two">
+    <div>
+      <h2>iOS and iPadOS</h2>
+      <p>A Swift package with a SwiftUI viewer, for iOS 17 and later. In Xcode, choose <b>File → Add Package Dependencies…</b> and enter <code>https://github.com/nandkishormewara/pdf-studio</code></p>
+<pre><code>import PDFStudioKit
+
+let doc = StudioDocument(data: pdfData, name: "order.pdf")!
+PDFStudioViewer(document: doc)</code></pre>
+    </div>
+    <div>
+      <h2>Android</h2>
+      <p>A Kotlin library on <a href="https://central.sonatype.com/artifact/io.github.nandkishormewara/pdfstudio">Maven Central</a> with its own viewer screen, for Android 7 and later. Add <code>io.github.nandkishormewara:pdfstudio</code></p>
+<pre><code>PdfStudioViewer.open(
+    context, uri,
+    ViewerConfig(title = "Order")
+)</code></pre>
+    </div>
+  </section>
+  <section>
+    <h2>Forms that check entries and add up</h2>
+    <p>Fields can ask for a number or a date, set a smallest and largest value, and work out a sum, product or average. Totals follow while people type. Your code can ask what is still missing with <code>checkForm()</code>, or build and fill in forms without showing the viewer.</p>
+    <p>Forms made elsewhere work too when they use Acrobat's standard rules. Scripts inside a PDF are never run.</p>
+  </section>
+  <section class="two">
+    <div>
+      <h2>Also included</h2>
+      <ul>
+        <li>Highlights, notes, drawings, shapes, stamps and signatures</li>
+        <li>Editing the text of a PDF, also in Hindi, Arabic, Urdu and Hebrew</li>
+        <li>Search, page tools, comparing two PDFs, and measuring</li>
+        <li>Annotations as XFDF, the same on web, iOS and Android</li>
+        <li>Page text and marks for VoiceOver and TalkBack</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Good to know</h2>
+      <ul>
+        <li>Redaction, text recognition, digital signatures and live collaboration need the PDF Studio server, which you run yourself.</li>
+        <li>There are no packages for Flutter or React Native.</li>
+        <li>If you use the PDFTron SDKs today, see <a href="../pdftron-alternative/">what replaces each part</a>.</li>
+      </ul>
+    </div>
+  </section>
+  </main>
