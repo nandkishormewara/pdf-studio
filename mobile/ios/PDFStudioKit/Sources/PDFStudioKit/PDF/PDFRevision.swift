@@ -75,7 +75,8 @@ final class PDFObjects {
             var p = PDFParser(bytes, at: header + at)
             guard p.node()?.int == n, p.node()?.int != nil, p.node()?.text == "obj", let node = p.node() else { return nil }
             guard case .dict = node, p.stream() else { return protection?.open(node, nil, n, generation(n)) ?? (node, nil) }
-            guard let length = resolve(node["/Length"])?.int, length >= 0, p.at + length <= bytes.count else { return nil }
+            guard let length = node["/Length"] == nil ? lengthFound(from: p.at, node) : resolve(node["/Length"])?.int,
+                  length >= 0, p.at + length <= bytes.count else { return nil }
             let stream = Array(bytes[p.at..<p.at + length])
             return protection?.open(node, stream, n, generation(n)) ?? (node, stream)
         case .inStream(let holder):
@@ -92,6 +93,32 @@ final class PDFObjects {
                 streams[holder] = found
             }
             return streams[holder]?[n].map { ($0, nil) }
+        }
+    }
+
+    /// The length of a stream that doesn't say it, like the fonts PDFKit adds for filled-in fields.
+    private func lengthFound(from start: Int, _ node: PDFNode) -> Int? {
+        let word = Array("endstream".utf8)
+        // not packed: a font says how long it is in another place
+        if node["/Filter"] == nil, let n = node["/Length1"]?.int, n >= 0, start + n <= bytes.count {
+            var p = PDFParser(bytes, at: start + n)
+            p.skip()
+            if bytes[p.at...].starts(with: word) { return n }
+        }
+        guard var end = bytes[start...].firstRange(of: word)?.lowerBound else { return nil }
+        if end > start, bytes[end - 1] == 0x0A { end -= 1 }
+        if end > start, bytes[end - 1] == 0x0D { end -= 1 }
+        return end - start
+    }
+
+    /// Some stream of the file doesn't say how long it is.
+    var lacksLengths: Bool {
+        guard Data(bytes).range(of: Data("/Length1".utf8)) != nil else { return false }
+        return places.contains { n, entry in
+            guard case .at(let at) = entry.place, at > 0, header + at < bytes.count else { return false }
+            var p = PDFParser(bytes, at: header + at)
+            guard p.node()?.int == n, p.node()?.int != nil, p.node()?.text == "obj", let node = p.node(), case .dict = node else { return false }
+            return node["/Length"] == nil && p.stream()
         }
     }
 

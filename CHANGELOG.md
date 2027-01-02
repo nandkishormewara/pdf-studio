@@ -2,6 +2,15 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### iOS SDK
+- Forms that were filled in are saved as complete PDF files. Before, the saved file left out the length of some small fonts,
+  which most readers put right by themselves.
+- A form that was filled in, saved and opened again can be changed with **Build a form** and **Edit text**. Before, this failed
+  for some files. It works for files that were saved with an older version too.
+- In dark mode, the line that leads to empty or wrong fields is easier to read.
+
 ## 1.11.0 (2027-01-02)
 
 The server is the same as in 1.10.1.
