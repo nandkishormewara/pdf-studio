@@ -61,7 +61,7 @@ struct PDFParser {
     static func isSpace(_ c: UInt8) -> Bool { c == 0x20 || (0x09...0x0D).contains(c) && c != 0x0B || c == 0 }
     static func isRegular(_ c: UInt8) -> Bool { !isSpace(c) && ![0x28, 0x29, 0x3C, 0x3E, 0x5B, 0x5D, 0x7B, 0x7D, 0x2F, 0x25].contains(c) }
 
-    private mutating func skip() {
+    mutating func skip() {
         while at < b.count {
             if Self.isSpace(b[at]) { at += 1 } else if b[at] == 0x25 { while at < b.count, b[at] != 0x0A, b[at] != 0x0D { at += 1 } } else { return }
         }
