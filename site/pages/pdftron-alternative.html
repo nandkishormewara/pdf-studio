@@ -1,0 +1,57 @@
+<!--{"order":1,"menu":"PDFTron alternative","title":"Open-source PDFTron (Apryse) alternative for web, iOS and Android","description":"PDF Studio is an MIT-licensed PDF viewer and editor for web, iOS and Android. It reads and writes the XFDF that Apryse WebViewer uses, so saved annotations keep opening."}-->
+    <div class="hero">
+      <div>
+        <h1>An open-source alternative to PDFTron and Apryse</h1>
+        <p class="lead">View, mark up, edit and fill in PDFs on web, iOS and Android. MIT licence, no licence key. Annotations you saved as XFDF keep opening.</p>
+        <p class="go"><a href="../">Try it in your browser</a><a href="https://github.com/nandkishormewara/pdf-studio/blob/main/docs/migrating-from-pdftron.md">Migration guide</a></p>
+      </div>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="../images/editor-still.jpg" /><img src="../images/editor.gif" width="960" height="600" alt="PDF Studio on the web: a sentence is highlighted, words are added to a paragraph and a form field is drawn" /></picture>
+    </div>
+  </header>
+  <main>
+  <section>
+    <h2>Your saved annotations stay as they are</h2>
+    <p>Most apps built on WebViewer store annotations as XFDF and leave the PDF unchanged. PDF Studio reads and writes the same format on all three platforms, including <code>&lt;add&gt;</code>, <code>&lt;modify&gt;</code> and <code>&lt;delete&gt;</code> commands. XFDF that PDF Studio writes opens in WebViewer again, so you can go back if you need to.</p>
+    <p>Test this with a sample of your own files before you switch. The migration guide shows how.</p>
+  </section>
+  <section>
+    <h2>What you use now, and what replaces it</h2>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">PDFTron / Apryse</th><th scope="col">PDF Studio</th></tr></thead>
+      <tbody>
+        <tr><td>WebViewer</td><td><code>@pdf-studio/react-viewer</code>, a React component</td></tr>
+        <tr><td><code>importAnnotations</code>, <code>exportAnnotations</code></td><td><code>importAnnotations</code>, <code>exportXfdf</code></td></tr>
+        <tr><td>PDFTron iOS SDK</td><td>PDFStudioKit, a Swift package for iOS 17 and later</td></tr>
+        <tr><td>PDFTron Android SDK</td><td>An Android library on Maven Central for Android 7 and later</td></tr>
+        <tr><td>Server-side PDFNet</td><td>An optional Python server for Office files, text recognition, redaction and digital signatures</td></tr>
+        <tr><td>Licence key</td><td>None</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="two">
+    <div>
+      <h2>What it does</h2>
+      <ul>
+        <li>Annotations with comments, replies and review status</li>
+        <li>Changes to the text already in a PDF, by line or paragraph</li>
+        <li>Forms: build them, fill them in, check entries and work out totals</li>
+        <li>Page tools, comparing two PDFs, and measuring</li>
+        <li>With the server: redaction, text recognition, digital signatures and live collaboration</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What it doesn't do</h2>
+      <ul>
+        <li>No editor for Word or Excel files. The server turns them into PDFs to view.</li>
+        <li>No CAD, 3D, video or audio annotation.</li>
+        <li>No scripts in forms. Acrobat's standard number, date and calculation rules work, and other scripts stay in the file without running.</li>
+        <li>No support contract. Questions and bugs go to GitHub.</li>
+      </ul>
+      <p>The <a href="https://github.com/nandkishormewara/pdf-studio/blob/main/docs/product-and-features.md#6-known-limitations-partly-built">full list of limits</a> is in the documentation.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Built on parts you can inspect</h2>
+    <p>The web app uses PDF.js and pdf-lib, iOS uses Apple PDFKit, and Android uses PdfBox-Android. All the code is <a href="https://github.com/nandkishormewara/pdf-studio">on GitHub</a>, with tests that run on every change. The project is young, so try it with your own documents first and <a href="https://github.com/nandkishormewara/pdf-studio/issues">report what breaks</a>.</p>
+  </section>
+  </main>
