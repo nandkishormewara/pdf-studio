@@ -5,6 +5,7 @@
 "1 mark" = "1 个注释";
 "A change could not be shared and was undone: {msg}" = "有一项更改无法共享，已撤销：{msg}";
 "A document needs at least one page." = "文档至少需要一页。";
+"A field can't be calculated from its own result." = "表单域不能根据自身的结果计算。";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "表单域需要名称。点号用于将名称分组，因此点号两侧都必须有文字。";
 "A line can't contain a line break." = "一行中不能包含换行符。";
 "A password-protected PDF can't be signed." = "无法对受密码保护的 PDF 进行签名。";
@@ -14,6 +15,7 @@
 "Add a comment" = "添加评论";
 "Add blank page after" = "在后面添加空白页";
 "Add pages" = "添加页面";
+"Add the text fields to calculate with first." = "请先添加用于计算的文本域。";
 "Add to the middle of the page" = "添加到页面中间";
 "Added" = "已添加";
 "After" = "更改后";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "在末尾添加另一个 PDF…";
 "Another button of this group already has this value." = "该组中的另一个按钮已使用此值。";
 "Another field or group already has this name." = "另一个表单域或组已使用此名称。";
+"Any text" = "任意文本";
 "Apply redactions" = "应用密文";
 "Apply {n} redaction(s)?" = "要应用 {n} 处密文吗？";
 "Apply {n} redaction(s)…" = "应用 {n} 处密文…";
 "Area" = "面积";
 "Arrow" = "箭头";
+"Average" = "平均值";
 "Before" = "更改前";
 "Before: {text}" = "更改前：{text}";
 "Black" = "黑色";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "两个页面重叠显示";
 "Bottom right of page {n}" = "第 {n} 页右下角";
 "Build a form" = "创建表单";
+"Calculation" = "计算";
 "Calibrate" = "校准";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "无法连接到 PDF Studio 服务器 {url}。请确认它正在运行。";
 "Cancel" = "取消";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "无法读取文档。";
 "Couldn't write the document." = "无法写入文档。";
 "Create" = "创建";
+"Date" = "日期";
+"Date format" = "日期格式";
+"Decimal places" = "小数位数";
 "Delete" = "删除";
 "Delete field" = "删除表单域";
 "Delete line" = "删除行";
@@ -103,6 +111,7 @@
 "Field" = "表单域";
 "Field \"{name}\"" = "域“{name}”";
 "Field settings" = "表单域设置";
+"Fields to calculate with" = "用于计算的表单域";
 "Finish" = "完成";
 "Fits the box" = "适应框大小";
 "Font" = "字体";
@@ -121,6 +130,8 @@
 "Invisible" = "不可见";
 "Italic" = "斜体";
 "Keep" = "保持不变";
+"Largest number allowed" = "允许的最大数字";
+"Largest value" = "最大值";
 "Later changes" = "后续更改";
 "Leave" = "离开";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "页面上的长度 = 实际长度，例如 1 in = 10 ft。";
@@ -138,14 +149,17 @@
 "Move up" = "上移";
 "Name" = "名称";
 "Next change" = "下一处更改";
+"Next field" = "下一个表单域";
 "Next page" = "下一页";
 "No annotations" = "没有注释";
+"No calculation" = "不计算";
 "No changes in the text" = "文本没有更改";
 "No limit" = "无限制";
 "No results for \"{text}\"" = "未找到“{text}”";
 "No status" = "无状态";
 "Not a PDF Studio server: {url}" = "不是 PDF Studio 服务器：{url}";
 "Note" = "附注";
+"Number" = "数字";
 "OK" = "确定";
 "Only one button of a group can be chosen." = "一组中只能选择一个按钮。";
 "Only this line" = "仅此行";
@@ -175,6 +189,7 @@
 "Precision" = "精度";
 "Previous change" = "上一处更改";
 "Previous page" = "上一页";
+"Product" = "乘积";
 "Purple" = "紫色";
 "Radio button" = "单选按钮";
 "Read aloud by screen readers." = "供屏幕阅读器朗读。";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "共享拼合后的 PDF";
 "Shared document" = "共享文档";
 "Shared, nobody else is here" = "已共享，当前没有其他人";
+"Show field" = "显示表单域";
 "Show my drawn signature" = "显示我的手写签名";
 "Shows who has it open" = "显示谁打开了此文档";
 "Sign" = "签名";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "签名功能不可用";
 "Signing…" = "正在签名…";
 "Size" = "大小";
+"Smallest number allowed" = "允许的最小数字";
+"Smallest value" = "最小值";
 "Something went wrong" = "出现问题";
 "Stamp" = "图章";
 "Start a new group" = "新建组";
 "Status" = "状态";
 "Strikeout" = "删除线";
+"Sum" = "求和";
 "Swap before and after" = "交换更改前后";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "轻点表单域以选中。然后拖动它进行移动，或拖动其一角更改大小。";
 "Tap a paragraph or line to change its text." = "点按段落或行以更改其文本。";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "无法将共享文档作为 PDF 打开。";
 "The signature stays valid in the editable copy" = "签名在可编辑的副本中仍然有效";
 "The signatures couldn't be checked" = "无法检查签名";
+"The smallest number allowed is larger than the largest one." = "允许的最小数字大于最大数字。";
 "The text was made narrower to fit." = "已将文本变窄以适应空间。";
 "There are no redaction marks to apply." = "没有可应用的密文标记。";
 "There is no page {n}." = "没有第 {n} 页。";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "此文档已进行数字签名。更改其文本会使签名失效。要继续吗？";
 "This document is no longer shared. What is on your screen stays until you close it." = "此文档已不再共享。屏幕上的内容会保留，直到您将其关闭。";
 "This field can't be changed." = "无法更改此表单域。";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "此表单域有自己的脚本。PDF Studio 会保留该脚本，但不会运行。";
 "This field is signed, so it can't be changed." = "此表单域已签名，因此无法更改。";
 "This file can't be opened as a PDF." = "无法将此文件作为 PDF 打开。";
 "This link doesn't say which server the document is on." = "此链接未说明文档位于哪个服务器。";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "有效，但签名者的证书不受信任";
 "Valid; the document was changed after this signature" = "有效；文档在此签名之后有更改";
 "Value of this button" = "此按钮的值";
+"What can be entered" = "可输入的内容";
 "When it is locked, only form filling stays allowed." = "锁定后，仅允许填写表单。";
 "Yellow" = "黄色";
 "You can look at this shared document. Changing it needs an editing link." = "您可以查看此共享文档。若要更改，需要编辑链接。";
@@ -318,12 +340,19 @@
 "the system font" = "系统字体";
 "view only" = "仅查看";
 "{added} words added, {removed} removed" = "添加了 {added} 个单词，删除了 {removed} 个";
+"{field}: enter a date as {format}." = "{field}：请按 {format} 格式输入日期。";
+"{field}: enter a number." = "{field}：请输入数字。";
+"{field}: enter {n} or less." = "{field}：请输入 {n} 或更小的数字。";
+"{field}: enter {n} or more." = "{field}：请输入 {n} 或更大的数字。";
+"{field}: this field is required." = "{field}：此表单域为必填项。";
 "{first} and {second}" = "{first} 和 {second}";
 "{mark} by {author}" = "{mark}，作者：{author}";
 "{name} (you)" = "{name}（您）";
 "{name} and {n} others" = "{name} 和其他 {n} 人";
 "{name}, page {n}" = "{name}，第 {n} 页";
 "{n} changes" = "{n} 处更改";
+"{n} field(s) are empty or not right yet. Save anyway?" = "有 {n} 个表单域为空或尚不正确。仍要保存吗？";
+"{n} field(s) to complete or correct" = "有 {n} 个表单域需要填写或更正";
 "{n} marks" = "{n} 个注释";
 "{n} results" = "{n} 个结果";
 "{n} selected" = "已选择 {n} 项";

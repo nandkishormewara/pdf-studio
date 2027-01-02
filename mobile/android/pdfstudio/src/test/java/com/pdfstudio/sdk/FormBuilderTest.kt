@@ -7,6 +7,7 @@ import com.pdfstudio.sdk.viewer.FormBuilding
 import com.tom_roush.pdfbox.cos.COSDictionary
 import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.cos.COSStream
+import com.tom_roush.pdfbox.cos.COSString
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import kotlinx.serialization.json.*
 import org.junit.Assert.assertEquals
@@ -43,6 +44,8 @@ class FormBuilderTest {
             b.options.zip(b.optionValues).forEach { (label, value) -> if (label == value) add(label) else addJsonArray { add(value); add(label) } }
         }
         if (b.type == FormFieldType.RADIO) put("value", b.value)
+        b.rules?.let { put("rules", FormRulesTest.described(it)) }
+        if (b.hasOwnScript) put("ownScript", true)
         // the rest from the file itself
         val d = doc.getPage(b.page).cosObject.getCOSArray(COSName.ANNOTS).getObject(b.id.substringAfter('/').toInt()) as COSDictionary
         if (!d.containsKey(COSName.KIDS) && d.containsKey(COSName.T)) put("one", true)
@@ -53,6 +56,15 @@ class FormBuilderTest {
             assertTrue(looks.keySet().all { looks.getDictionaryObject(it) is COSStream })
         }
         d.getCOSName(COSName.AS)?.let { put("shown", it.name) }
+        if (b.type == FormFieldType.TEXT) {
+            val field = if (d.containsKey(COSName.T)) d else d.getCOSDictionary(COSName.PARENT) ?: d
+            val kids = field.getCOSArray(COSName.KIDS)?.let { k -> (0 until k.size()).map { k.getObject(it) as COSDictionary } }.orEmpty()
+            val own = (listOf(field) + kids).flatMap { n ->
+                val aa = n.getCOSDictionary(COSName.AA)
+                aa?.keySet()?.mapNotNull { k -> (aa.getCOSDictionary(k)?.getDictionaryObject(COSName.JS) as? COSString)?.let { k.name to it.string } }.orEmpty()
+            }.toMap()
+            if (own.isNotEmpty()) putJsonObject("scripts") { own.forEach { (k, v) -> put(k, v) } }
+        }
     }
 
     /** Numbers are compared as numbers: 14 is 14.0. */
@@ -68,11 +80,19 @@ class FormBuilderTest {
         found.zip(wanted).forEachIndexed { i, (f, w) -> assertEquals("$at, field $i", same(JsonObject(w.jsonObject - "filled")), same(f)) }
     }
 
+    /** Names of the fields in the order they are calculated in; null without one. */
+    private fun order(pdf: ByteArray): List<String>? = PDDocument.load(pdf).use { doc ->
+        val list = doc.documentCatalog.cosObject.getCOSDictionary(COSName.ACRO_FORM)?.getCOSArray(COSName.getPDFName("CO")) ?: return@use null
+        (0 until list.size()).map { i ->
+            generateSequence(list.getObject(i) as COSDictionary) { it.getCOSDictionary(COSName.PARENT) }.mapNotNull { it.getString(COSName.T) }.toList().reversed().joinToString(".")
+        }
+    }
+
     private fun saved(doc: PDDocument) = ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
 
     @Test fun doesWhatTheWebBuilderDoes() {
         val sources = shared.getValue("sources").jsonObject
-        val codes = mapOf("name-empty" to Reason.EMPTY_NAME, "name-taken" to Reason.NAME_TAKEN, "value-empty" to Reason.EMPTY_VALUE, "value-taken" to Reason.VALUE_TAKEN, "no-options" to Reason.NO_OPTIONS, "signed" to Reason.SIGNED, "not-found" to Reason.NOT_FOUND)
+        val codes = mapOf("name-empty" to Reason.EMPTY_NAME, "name-taken" to Reason.NAME_TAKEN, "value-empty" to Reason.EMPTY_VALUE, "value-taken" to Reason.VALUE_TAKEN, "no-options" to Reason.NO_OPTIONS, "signed" to Reason.SIGNED, "min-max" to Reason.LIMITS, "calc-loop" to Reason.CALCULATION_LOOP, "not-found" to Reason.NOT_FOUND)
         for (c in shared.getValue("cases").jsonArray.map { it.jsonObject }) {
             val name = c.s("name")
             var pdf = Base64.getDecoder().decode(sources.s(c.s("source")!!))
@@ -89,7 +109,7 @@ class FormBuilderTest {
                             s != null -> (now.getOrNull(n("change")!!)?.id ?: "0/999").also {
                                 editor.change(it, FormFieldChange(
                                     box(s["rect"]), s.s("name"), s.s("label"), s.b("required"), s.b("readOnly"), s.b("border"), s.b("multiline"), s["maxLen"]?.let { m -> m.jsonPrimitive.intOrNull ?: 0 },
-                                    s["fontSize"]?.jsonPrimitive?.double, s["options"]?.jsonArray?.map { o -> o.jsonPrimitive.content }, s.s("value")))
+                                    s["fontSize"]?.jsonPrimitive?.double, s["options"]?.jsonArray?.map { o -> o.jsonPrimitive.content }, s.s("value"), s["rules"]?.jsonObject?.let(FormRulesTest::rules)))
                             }
                             n("copy") != null -> now[n("copy")!!].let { editor.copy(it.id, it.page, box(step["rect"])!!) }
                             else -> { editor.remove(now[n("remove")!!].id); null }
@@ -101,6 +121,7 @@ class FormBuilderTest {
                     assertNull(at, step["error"])
                     pdf = saved(doc)
                     check(pdf, step["fields"], at)
+                    assertEquals(at, step["order"]?.jsonArray?.map { it.jsonPrimitive.content }, order(pdf))
                     if (made != null) assertEquals(at, n("at"), PDDocument.load(pdf).use { d -> FormEditor(d).boxes().indexOfFirst { it.id == made } })
                 }
             }

@@ -7,9 +7,12 @@ import com.pdfstudio.sdk.FormDrawing
 import com.pdfstudio.sdk.FormFieldBox
 import com.pdfstudio.sdk.FormFieldChange
 import com.pdfstudio.sdk.FormFieldType
+import com.pdfstudio.sdk.FormRules
 import com.pdfstudio.sdk.NewFormField
 import com.pdfstudio.sdk.PageGeometry
 import com.pdfstudio.sdk.PdfRect
+import com.pdfstudio.sdk.RuleScripts
+import com.pdfstudio.sdk.RuledForm
 import com.pdfstudio.sdk.collapsed
 import com.pdfstudio.sdk.pdf.text.StandardFonts
 import com.pdfstudio.sdk.pdf.text.points
@@ -111,7 +114,7 @@ internal class FormEditor(private val doc: PDDocument) {
     fun boxes(): List<FormFieldBox> {
         val owners = IdentityHashMap<COSDictionary, Pair<Field, Int>>()
         for (f in fields()) f.boxes.forEachIndexed { i, b -> owners[b] = f to i }
-        val values = IdentityHashMap<COSDictionary, List<String>>()
+        val values = IdentityHashMap<COSDictionary, List<String>>(); val rules = IdentityHashMap<COSDictionary, Pair<FormRules?, Boolean>>()
         return pages.flatMapIndexed { p, page ->
             val annots = page.array(COSName.ANNOTS)
             (0 until (annots?.size() ?: 0)).mapNotNull { i ->
@@ -122,6 +125,7 @@ internal class FormEditor(private val doc: PDDocument) {
                 if (f.name.isEmpty() || d.getInt(COSName.F, 0) and 2 != 0 || r == null) return@mapNotNull null
                 val bits = flags(f.node); val text = type == FormFieldType.TEXT; val choice = type == FormFieldType.DROPDOWN || type == FormFieldType.LIST
                 val options = if (choice) options(f.node) else emptyList()
+                val asked = if (text) rules.getOrPut(f.node) { FormRules.read(scripts(f)) } else null
                 FormFieldBox(
                     id = "$p/$i", page = p, rect = geometries[p].toPage(r), type = type, name = f.name,
                     label = d.text(COSName.TU) ?: (inherited(f.node, COSName.TU) as? COSString)?.string.orEmpty(), required = bits and REQUIRED != 0, readOnly = bits and READ_ONLY != 0,
@@ -129,7 +133,7 @@ internal class FormEditor(private val doc: PDDocument) {
                     maxLength = (inherited(f.node, COSName.MAX_LEN) as? COSNumber)?.intValue()?.takeIf { text && it > 0 }, fontSize = if (text || choice) size(appearance(d, f.node)) else 0.0,
                     options = options.map { it.second }, optionValues = options.map { it.first },
                     value = if (type == FormFieldType.RADIO) values.getOrPut(f.node) { radioValues(f) }.getOrElse(at) { "" } else "",
-                    signed = type == FormFieldType.SIGNATURE && f.node.at(COSName.V) != null,
+                    signed = type == FormFieldType.SIGNATURE && f.node.at(COSName.V) != null, rules = asked?.first, hasOwnScript = asked?.second == true,
                 )
             }
         }
@@ -328,6 +332,7 @@ internal class FormEditor(private val doc: PDDocument) {
             }
         }
         if (type == FormFieldType.DROPDOWN || type == FormFieldType.LIST) c.options?.let { writeOptions(it, n); again = true }
+        if (type == FormFieldType.TEXT) c.rules?.let { setRules(it, f) }
         if (type != FormFieldType.SIGNATURE) c.fontSize?.let {
             val now = appearance(box, n); val wanted = "${number(max(0.0, it))} Tf"
             helvetica()
@@ -353,6 +358,7 @@ internal class FormEditor(private val doc: PDDocument) {
         if (name == f.name) return
         if (taken(name, fields().map { it.name } - f.name)) throw FormBuilderException(Reason.NAME_TAKEN)
         place(f.node, parts)
+        follow(f.name, name)
     }
 
     /** Puts a field in the groups its new name says. */
@@ -403,6 +409,8 @@ internal class FormEditor(private val doc: PDDocument) {
             multiline = if (text) bits and MULTILINE != 0 else null, maxLength = if (text) (inherited(n, COSName.MAX_LEN) as? COSNumber)?.intValue() ?: 0 else null,
             fontSize = if (text || type == FormFieldType.DROPDOWN || type == FormFieldType.LIST) size(appearance(box, n)) else null,
         ), geometries[page])
+        val own = if (text) scripts(f) else emptyMap()
+        if (own.isNotEmpty()) { write(own, emptyMap(), find(made).first); writeOrder() }
         return id(made)
     }
 
@@ -417,7 +425,77 @@ internal class FormEditor(private val doc: PDDocument) {
         } else {
             detach(n)
             form?.array(ORDER)?.without(n)
+            follow(f.name, null)
         }
+    }
+
+    // Rules
+
+    private fun scripts(f: Field): RuleScripts = scripts(listOf(f.node) + f.boxes)
+
+    private fun setRules(rules: FormRules, f: Field) {
+        if (rules.minimum != null && rules.maximum != null && rules.minimum > rules.maximum) throw FormBuilderException(Reason.LIMITS)
+        val old = scripts(f)
+        rules.calculation?.let { c ->
+            val all = calculated().map { it.field.name to it.calculation.fields }
+            val next = if (all.any { it.first == f.name }) all.map { if (it.first == f.name) f.name to c.fields else it } else all + (f.name to c.fields)
+            // one that was there before is not this change's fault
+            if (f.name in RuledForm.order(next).second) throw FormBuilderException(Reason.CALCULATION_LOOP)
+        }
+        write(rules.scripts(old), old, f)
+        writeOrder()
+    }
+
+    private fun write(next: RuleScripts, old: RuleScripts, f: Field) {
+        val all = listOf(f.node) + f.boxes.filter { it !== f.node }
+        for (key in SCRIPTS) {
+            if (old[key] == next[key]) continue
+            val name = COSName.getPDFName(key)
+            for (d in all) d.dict(COSName.AA)?.removeItem(name)
+            next[key]?.let { code ->
+                val aa = f.node.dict(COSName.AA) ?: COSDictionary().also { f.node.setItem(COSName.AA, it) }
+                aa.setItem(name, COSDictionary().apply { setItem(COSName.S, COSName.getPDFName("JavaScript")); setItem(COSName.JS, COSString(code)) })
+            }
+        }
+        for (d in all) if (d.dict(COSName.AA)?.size() == 0) d.removeItem(COSName.AA)
+    }
+
+    private class Calculated(val field: Field, val scripts: RuleScripts, val rules: FormRules, val calculation: FormRules.Calculation)
+
+    private fun calculated(): List<Calculated> = fields().filter { type(it.node) == FormFieldType.TEXT }.mapNotNull { f ->
+        val own = scripts(f)
+        val rules = if ("C" in own) FormRules.read(own).first else null
+        rules?.calculation?.let { Calculated(f, own, rules, it) }
+    }
+
+    /** The order in which readers calculate: each field after the ones it needs. Fields with scripts of their own keep their place. */
+    private fun writeOrder() {
+        val form = form ?: return
+        val all = fields()
+        val (order, loops) = RuledForm.order(calculated().map { it.field.name to it.calculation.fields })
+        val ours = (order + loops).mapNotNull { name -> all.firstOrNull { it.name == name }?.node }
+        fun List<COSDictionary>.has(d: COSDictionary) = any { it === d }
+        val scripted = all.filter { "C" in scripts(it) }.map { it.node }; val known = all.map { it.node }
+        val kept = form.array(ORDER).dicts().filter { scripted.has(it) || !known.has(it) }
+        val next = ours.iterator()
+        val sorted = (kept + ours.filter { !kept.has(it) }).map { if (ours.has(it)) next.next() else it }
+        if (sorted.isEmpty()) form.removeItem(ORDER) else form.setItem(ORDER, COSArray().apply { sorted.forEach { add(it) } })
+    }
+
+    /** Calculations name the fields they use: they follow a new name, and forget a field that is gone. */
+    private fun follow(was: String, now: String?) {
+        val names = fields().map { it.name }
+        for (c in calculated()) {
+            if (c.calculation.fields.none { it == was || was.startsWith("$it.") }) continue
+            val new = c.calculation.fields.flatMap { f ->
+                if (f == was) listOfNotNull(now)
+                // a group that the field has left still counts while something is in it
+                else if (!was.startsWith("$f.") || now?.startsWith("$f.") == true) listOf(f)
+                else listOfNotNull(f.takeIf { names.any { it.startsWith("$f.") } }, now)
+            }.distinct()
+            write(c.rules.copy(calculation = if (new.isEmpty()) null else c.calculation.copy(fields = new)).scripts(c.scripts), c.scripts, c.field)
+        }
+        writeOrder()
     }
 
     // Drawing
@@ -566,7 +644,7 @@ internal class FormEditor(private val doc: PDDocument) {
         return out.append("ET Q EMC").toString()
     }
 
-    private companion object {
+    companion object {
         const val READ_ONLY = 1; const val REQUIRED = 2; const val MULTILINE = 1 shl 12; const val PASSWORD = 1 shl 13
         const val RADIO = 1 shl 15; const val PUSH = 1 shl 16; const val COMBO = 1 shl 17; const val COMB = 1 shl 24
         const val USUAL = "/Helv 0 Tf 0 g"
@@ -574,6 +652,21 @@ internal class FormEditor(private val doc: PDDocument) {
         val FORM: COSName = COSName.ACRO_FORM
         val HELV: COSName = COSName.getPDFName("Helv")
         val ORDER: COSName = COSName.getPDFName("CO")
+        private val SCRIPTS = listOf("K", "F", "V", "C")
+
+        /** The scripts of a field. They are kept on the field or, in some files, on its box. */
+        fun scripts(nodes: List<COSDictionary>): RuleScripts {
+            val out = HashMap<String, String>()
+            for (d in nodes) {
+                val aa = d.getDictionaryObject(COSName.AA) as? COSDictionary ?: continue
+                for (key in SCRIPTS) if (key !in out) when (val js = (aa.getDictionaryObject(COSName.getPDFName(key)) as? COSDictionary)?.getDictionaryObject(COSName.JS)) {
+                    is COSStream -> runCatching { COSString(js.createInputStream().use { it.readBytes() }).string }.getOrNull()
+                    is COSString -> js.string
+                    else -> null
+                }?.let { if (it.isNotEmpty()) out[key] = it }
+            }
+            return out
+        }
         val INHERITED = listOf(COSName.FT, COSName.FF, COSName.V, COSName.DV, COSName.DA, COSName.Q, COSName.MAX_LEN, COSName.OPT)
         val SIZE = Regex("([\\d.]+)\\s+Tf")
         val FONT = Regex("/\\S*\\s+[\\d.]+\\s+Tf")

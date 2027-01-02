@@ -4,7 +4,7 @@
  *
  * After an intended change of the builder: UPDATE_FIXTURES=1 npx vitest run test/form-builder-fixtures.test.ts
  */
-import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFString, StandardFonts, degrees } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFString, StandardFonts, degrees } from 'pdf-lib';
 import type { PageViewport } from 'pdfjs-dist';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { addField, changeField, copyField, nearbyLabel, removeField, snapBox } from '../../../web/src/sdk/formBuilder';
 import type { BuildResult, FieldChange, FormBuilderError, NewField, NewFieldType } from '../../../web/src/sdk/formBuilder';
+import type { CalcOp, FieldRules } from '../../../web/src/sdk/formRules';
 import { readPageInteractive } from '../../../web/src/sdk/forms';
 import type { Rect } from '../../../web/src/sdk/types';
 
@@ -68,10 +69,37 @@ const form = async () => {
   return doc.save({ useObjectStreams: false, updateFieldAppearances: false });
 };
 
+/** Rules written by other programs, one of them on the box instead of the field, and scripts that are not understood. */
+const scripted = async () => {
+  const doc = await PDFDocument.create({ updateMetadata: false });
+  const p = doc.addPage([400, 400]);
+  const f = doc.getForm();
+  const js = (code: string) => ({ S: 'JavaScript', JS: PDFString.of(code.replace(/[()\\]/g, '\\$&')) });
+  const fields = ['own', 'price', 'qty', 'amount', 'twice'].map((name, i) => {
+    const t = f.createTextField(name);
+    t.addToPage(p, { x: 40, y: 350 - i * 30, width: 150, height: 20 });
+    if (name === 'twice') t.addToPage(p, { x: 200, y: 350 - i * 30, width: 150, height: 20 });
+    return t;
+  });
+  const [own, price, , amount, twice] = fields.map((t) => t.acroField.dict);
+  own.set(n('AA'), doc.context.obj({ C: js('event.value = "(" + getField("price").value + ")";'), F: js('mine()') }));
+  price.set(n('AA'), doc.context.obj({ K: js('AFNumber_Keystroke(2, 0, 0, 0, "$", true);'), F: js('AFNumber_Format(2, 0, 0, 0, "$", true);') }));
+  const code = doc.context.register(doc.context.flateStream('AFSimple_Calculate("PRD", new Array ("price", "qty"));'));
+  amount.set(n('AA'), doc.context.register(doc.context.obj({ C: doc.context.register(doc.context.obj({ S: 'JavaScript', JS: code })) })));
+  twice.lookup(n('Kids'), PDFArray).lookup(1, PDFDict).set(n('AA'), doc.context.obj({ V: js('AFRange_Validate(true, 1, true, 5);') }));
+  f.acroForm.dict.set(n('CO'), doc.context.obj([fields[3].ref, fields[0].ref]));
+  return doc.save({ useObjectStreams: false });
+};
+
 const rect = { x: 40, y: 60, w: 120, h: 22 };
 const at = (y: number, w = 14, h = 14) => ({ x: 40, y, w, h });
 const text = (name: string, y = 60, more: Partial<NewField> = {}): Step => ({ add: { type: 'text', name, rect: { ...rect, y }, ...more } });
 const radio = (value: string | undefined, y: number, group?: string): Step => ({ add: { type: 'radio', name: 'Mode', rect: at(y), value, group } });
+
+const two: FieldRules = { format: { kind: 'number', decimals: 2 } };
+const rules = (change: number, r: FieldRules): Step => ({ change, set: { rules: r } });
+const calc = (change: number, op: CalcOp, ...names: string[]) => rules(change, { ...two, calc: { op, fields: names } });
+const named = (change: number, name: string): Step => ({ change, set: { name } });
 
 const CASES: { name: string; source: string; steps: Step[] }[] = [
   { name: 'one of each', source: 'plain', steps: [
@@ -116,6 +144,22 @@ const CASES: { name: string; source: string; steps: Step[] }[] = [
   ] },
 ];
 
+CASES.push(
+  { name: 'rules', source: 'plain', steps: [
+    text('a'), rules(0, { ...two, min: 0, max: 5.5 }), rules(0, { min: 2, max: 1 }), rules(0, { format: { kind: 'date', pattern: 'dd/mm/yyyy' } }), rules(0, { format: { kind: 'number', decimals: 0, comma: true }, max: 9 }), rules(0, {}),
+    { change: 0, set: { rules: { ...two, min: 1 }, required: true, name: 'b.c' } }, { add: { type: 'checkbox', name: 'c', rect: at(90) } }, rules(1, two),
+  ] },
+  { name: 'calculations follow their fields', source: 'plain', steps: [
+    text('total'), text('sub'), text('a'), text('b'), calc(0, 'SUM', 'sub', 'b'), calc(1, 'SUM', 'a'), calc(1, 'SUM', 'total'), calc(1, 'MAX', 'sub'), named(3, 'extra.राशि'), named(0, 'sum.total'), { copy: 1, rect: { ...rect, y: 200 } }, { remove: 3 }, { remove: 1 }, calc(1, 'SUM', 'gone'), rules(0, two), rules(1, {}),
+  ] },
+  { name: 'a group in a calculation', source: 'plain', steps: [
+    text('t'), text('x'), text('y'), named(1, 'row.1'), named(2, 'row.2'), calc(0, 'SUM', 'row'), named(1, 'row.first'), named(1, 'other'), { remove: 2 }, { remove: 1 },
+  ] },
+  { name: 'scripts of other programs', source: 'scripts', steps: [
+    rules(1, { format: { kind: 'number', decimals: 3 } }), rules(0, { min: 3 }), rules(0, two), calc(1, 'SUM', 'qty'), rules(4, { min: 1, max: 6 }), named(2, 'count'), { copy: 3, rect }, { copy: 0, rect: { ...rect, y: 90 } }, calc(0, 'SUM', 'count'), { remove: 2 }, rules(4, {}), { remove: 3 },
+  ] },
+);
+
 const word = (str: string, x: number, y: number, w = str.length * 6, h = 12) => ({ str, rect: { x, y, w, h } });
 const WORDS = [word('Full', 40, 100), word('name:', 68, 100), word('Unrelated', 40, 300), word('I agree', 200, 200), word('to this', 246, 200), word('Address', 120, 400), word('पता', 40, 500), word('*', 60, 500), word('Date of', 300, 100), word('birth __', 345, 101), word(`${'long '.repeat(14)}`, 40, 700, 100)];
 const LABELS: [Rect, NewFieldType][] = [
@@ -139,6 +183,23 @@ async function open(bytes: Uint8Array) {
   return pages;
 }
 
+/** The rules as they are in the file, letter by letter. */
+function scriptsOf(...dicts: (PDFDict | PDFDict[])[]) {
+  const out: Record<string, string> = {};
+  for (const d of dicts.flat()) for (const key of ['K', 'F', 'V', 'C']) {
+    const js = (d.lookup(n('AA')) as PDFDict | undefined)?.lookupMaybe(n(key), PDFDict)?.lookup(n('JS'));
+    if (js instanceof PDFString || js instanceof PDFHexString) out[key] ??= js.decodeText();
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** The names of the fields that are calculated, in the order the file gives. */
+async function order(bytes: Uint8Array) {
+  const form = (await PDFDocument.load(bytes)).getForm();
+  const names = new Map(form.getFields().map((f) => [f.ref, f.getName()]));
+  return form.acroForm.dict.lookupMaybe(n('CO'), PDFArray)?.asArray().map((r) => names.get(r as never) ?? '?');
+}
+
 const round = (v: number) => Math.round(v * 10) / 10;
 
 /** Every field box, without what is as usual. */
@@ -159,6 +220,7 @@ async function fields(bytes: Uint8Array) {
       shown: button ? (box.lookup(n('AS')) as PDFName | undefined)?.decodeText() : undefined,
       /** the field and its box are one object */
       one: !acro.Kids(),
+      rules: w.rules, ownScript: w.ownScript, scripts: w.type === 'text' ? scriptsOf(acro.dict, acro.getWidgets().map((x) => x.dict)) : undefined,
       turned: (box.lookupMaybe(n('MK'), PDFDict)?.lookup(n('R')) as PDFNumber | undefined)?.asNumber(),
     };
     return Object.fromEntries(Object.entries(all).filter(([, v]) => v !== undefined && v !== false && v !== '' && v !== 0));
@@ -177,7 +239,7 @@ async function run(source: Uint8Array, step: Step): Promise<BuildResult> {
 it('the shared cases are what the builder does', async () => {
   const old = JSON.parse(process.env.UPDATE_FIXTURES ? 'null' : readFileSync(file, 'utf8')) as { sources: Record<string, string> } | null;
   const sources: Record<string, string> = old?.sources ?? Object.fromEntries(Object.entries({
-    plain: await page(), 'turned 90': await page(90), 'turned 180': await page(180), 'turned 270': await page(270), cropped: await page(0, true), 'turned 90 and cropped': await page(90, true), form: await form(),
+    plain: await page(), 'turned 90': await page(90), 'turned 180': await page(180), 'turned 270': await page(270), cropped: await page(0, true), 'turned 90 and cropped': await page(90, true), form: await form(), scripts: await scripted(),
   }).map(([k, v]) => [k, Buffer.from(v).toString('base64')]));
   const cases = [];
   for (const c of CASES) {
@@ -190,7 +252,7 @@ it('the shared cases are what the builder does', async () => {
         bytes = r.bytes;
         const now = await fields(bytes);
         const at = (await open(bytes)).flatMap((p) => p.widgets).findIndex((w) => w.id === r.id);
-        steps.push({ ...step, name: r.name, ...(at >= 0 ? { at } : {}), fields: now });
+        steps.push({ ...step, name: r.name, ...(at >= 0 ? { at } : {}), fields: now, order: await order(bytes) });
         before = JSON.stringify(now);
       } catch (e) {
         const { code } = e as FormBuilderError;

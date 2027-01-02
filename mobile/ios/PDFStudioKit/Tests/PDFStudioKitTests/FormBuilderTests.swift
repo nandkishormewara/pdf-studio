@@ -30,7 +30,28 @@ final class FormBuilderTests: XCTestCase {
         if b.fontSize > 0 { d["fontSize"] = b.fontSize }
         if b.type == .dropdown || b.type == .list { d["options"] = zip(b.options, b.optionValues).map { $0 == $1 ? $0 as Any : [$1, $0] as Any } }
         if b.type == .radio { d["value"] = b.value }
+        if let r = b.rules { d["rules"] = FormRulesTests.described(r) }
+        if b.hasOwnScript { d["ownScript"] = true }
         return d
+    }
+
+    /// The scripts of a field as they are in the file, and the order of the calculations.
+    private func scripts(_ data: Data) throws -> (fields: [String: [String: String]], order: [String]?) {
+        let file = try XCTUnwrap(PDFFile(data)), form = file.resolve(file.object(file.root!)?.node["/AcroForm"])
+        var out: [String: [String: String]] = [:], names: [Int: String] = [:]
+        func walk(_ node: PDFNode, _ group: String) {
+            guard let n = node.reference, let d = file.object(n)?.node else { return }
+            let name = [group, file.resolve(d["/T"])?.string ?? ""].filter { !$0.isEmpty }.joined(separator: ".")
+            names[n] = name
+            for key in ["K", "F", "V", "C"] {
+                guard out[name]?[key] == nil, let js = file.resolve(file.resolve(d["/AA"])?["/" + key])?["/JS"] else { continue }
+                // the web test lists strings, not streams
+                if let code = file.resolve(js)?.string { out[name, default: [:]][key] = code }
+            }
+            for kid in file.resolve(d["/Kids"])?.items ?? [] { walk(kid, name) }
+        }
+        for f in file.resolve(form?["/Fields"])?.items ?? [] { walk(f, "") }
+        return (out, file.resolve(form?["/CO"])?.items?.map { $0.reference.flatMap { names[$0] } ?? "?" })
     }
 
     /// The rest of what the web test lists, from the file itself.
@@ -57,12 +78,13 @@ final class FormBuilderTests: XCTestCase {
     }
 
     private func check(_ data: Data, _ expected: Any?, _ at: String) throws {
-        let found = try boxes(data), more = try stored(data), wanted = try XCTUnwrap(expected as? [JSON], at)
+        let found = try boxes(data), more = try stored(data), code = try scripts(data).fields, wanted = try XCTUnwrap(expected as? [JSON], at)
         XCTAssertEqual(found.count, wanted.count, at)
         for (i, (b, w)) in zip(found, wanted).enumerated() {
             var w = w
             w["filled"] = nil
-            let now = described(b).merging(more[b.id] ?? [:]) { a, _ in a }
+            var now = described(b).merging(more[b.id] ?? [:]) { a, _ in a }
+            if b.type == .text, let own = code[b.name] { now["scripts"] = own }
             XCTAssertEqual(now as NSDictionary, w as NSDictionary, "\(at), field \(i)")
         }
     }
@@ -86,18 +108,19 @@ final class FormBuilderTests: XCTestCase {
                         made = b?.id
                         try editor.change(b?.id ?? 99999, FormFieldChange(
                             rect: box(s["rect"]), name: s["name"] as? String, label: s["label"] as? String, isRequired: s["required"] as? Bool, isReadOnly: s["readOnly"] as? Bool, hasBorder: s["border"] as? Bool,
-                            isMultiline: s["multiline"] as? Bool, maxLength: s["maxLen"].map { $0 as? Int ?? 0 }, fontSize: s["fontSize"] as? Double, options: s["options"] as? [String], value: s["value"] as? String), pages[b?.page ?? 0])
+                            isMultiline: s["multiline"] as? Bool, maxLength: s["maxLen"].map { $0 as? Int ?? 0 }, fontSize: s["fontSize"] as? Double, options: s["options"] as? [String], value: s["value"] as? String, rules: (s["rules"] as? JSON).map(FormRulesTests.rules)), pages[b?.page ?? 0])
                     } else if let n = step["copy"] as? Int {
                         made = try editor.copy(now[n].id, page: now[n].page, rect: box(step["rect"])!, pages[now[n].page])
                     } else if let n = step["remove"] as? Int { try editor.remove(now[n].id) }
                 } catch let e as FormBuilderError {
-                    let codes: [FormBuilderError: String] = [.emptyName: "name-empty", .nameTaken: "name-taken", .emptyValue: "value-empty", .valueTaken: "value-taken", .noOptions: "no-options", .signed: "signed", .notFound: "not-found"]
+                    let codes: [FormBuilderError: String] = [.emptyName: "name-empty", .nameTaken: "name-taken", .emptyValue: "value-empty", .valueTaken: "value-taken", .noOptions: "no-options", .signed: "signed", .notFound: "not-found", .limits: "min-max", .calculationLoop: "calc-loop"]
                     XCTAssertEqual(codes[e], step["error"] as? String, at)
                     continue
                 }
                 XCTAssertNil(step["error"], at)
                 data = try XCTUnwrap(editor.data())
                 try check(data, step["fields"], at)
+                XCTAssertEqual(try scripts(data).order, step["order"] as? [String], at)
                 if let made { XCTAssertEqual(try boxes(data).firstIndex { $0.id == made }, step["at"] as? Int, at) }
                 XCTAssertNotNil(PDFDocument(data: data), at)
             }

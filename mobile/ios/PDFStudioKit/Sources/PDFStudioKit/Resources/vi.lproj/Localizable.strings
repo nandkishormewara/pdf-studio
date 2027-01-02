@@ -5,6 +5,7 @@
 "1 mark" = "1 chú thích";
 "A change could not be shared and was undone: {msg}" = "Không thể chia sẻ một thay đổi nên thay đổi đó đã được hoàn tác: {msg}";
 "A document needs at least one page." = "Tài liệu cần có ít nhất một trang.";
+"A field can't be calculated from its own result." = "Không thể tính một trường từ chính kết quả của nó.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "Trường cần có tên. Dấu chấm chia tên thành các nhóm, nên phải có chữ ở cả hai bên dấu chấm.";
 "A line can't contain a line break." = "Một dòng không thể chứa dấu ngắt dòng.";
 "A password-protected PDF can't be signed." = "Không thể ký PDF được bảo vệ bằng mật khẩu.";
@@ -14,6 +15,7 @@
 "Add a comment" = "Thêm nhận xét";
 "Add blank page after" = "Thêm trang trống phía sau";
 "Add pages" = "Thêm trang";
+"Add the text fields to calculate with first." = "Trước tiên, hãy thêm các trường văn bản dùng để tính.";
 "Add to the middle of the page" = "Thêm vào giữa trang";
 "Added" = "Đã thêm";
 "After" = "Sau";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "PDF khác vào cuối…";
 "Another button of this group already has this value." = "Một nút khác trong nhóm này đã có giá trị này.";
 "Another field or group already has this name." = "Một trường hoặc nhóm khác đã có tên này.";
+"Any text" = "Văn bản bất kỳ";
 "Apply redactions" = "Áp dụng che đen";
 "Apply {n} redaction(s)?" = "Áp dụng {n} vùng che đen?";
 "Apply {n} redaction(s)…" = "Áp dụng {n} vùng che đen…";
 "Area" = "Diện tích";
 "Arrow" = "Mũi tên";
+"Average" = "Trung bình";
 "Before" = "Trước";
 "Before: {text}" = "Trước: {text}";
 "Black" = "Đen";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "Hai trang chồng lên nhau";
 "Bottom right of page {n}" = "Góc dưới bên phải của trang {n}";
 "Build a form" = "Tạo biểu mẫu";
+"Calculation" = "Phép tính";
 "Calibrate" = "Hiệu chỉnh";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "Không thể kết nối với máy chủ PDF Studio tại {url}. Máy chủ có đang chạy không?";
 "Cancel" = "Hủy";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "Không thể đọc tài liệu.";
 "Couldn't write the document." = "Không thể ghi tài liệu.";
 "Create" = "Tạo";
+"Date" = "Ngày";
+"Date format" = "Định dạng ngày";
+"Decimal places" = "Số chữ số thập phân";
 "Delete" = "Xóa";
 "Delete field" = "Xóa trường";
 "Delete line" = "Xóa dòng";
@@ -103,6 +111,7 @@
 "Field" = "Trường";
 "Field \"{name}\"" = "Trường “{name}”";
 "Field settings" = "Cài đặt trường";
+"Fields to calculate with" = "Các trường dùng để tính";
 "Finish" = "Hoàn tất";
 "Fits the box" = "Vừa với ô";
 "Font" = "Phông chữ";
@@ -121,6 +130,8 @@
 "Invisible" = "Không hiển thị";
 "Italic" = "Nghiêng";
 "Keep" = "Giữ nguyên";
+"Largest number allowed" = "Số lớn nhất được phép";
+"Largest value" = "Giá trị lớn nhất";
 "Later changes" = "Thay đổi về sau";
 "Leave" = "Rời khỏi";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "Độ dài trên trang = độ dài thực tế, ví dụ 1 in = 10 ft.";
@@ -138,14 +149,17 @@
 "Move up" = "Di chuyển lên";
 "Name" = "Tên";
 "Next change" = "Thay đổi tiếp theo";
+"Next field" = "Trường tiếp theo";
 "Next page" = "Trang sau";
 "No annotations" = "Không có chú thích";
+"No calculation" = "Không tính";
 "No changes in the text" = "Văn bản không có thay đổi";
 "No limit" = "Không giới hạn";
 "No results for \"{text}\"" = "Không có kết quả cho “{text}”";
 "No status" = "Không có trạng thái";
 "Not a PDF Studio server: {url}" = "Không phải máy chủ PDF Studio: {url}";
 "Note" = "Ghi chú";
+"Number" = "Số";
 "OK" = "OK";
 "Only one button of a group can be chosen." = "Chỉ có thể chọn một nút trong mỗi nhóm.";
 "Only this line" = "Chỉ dòng này";
@@ -175,6 +189,7 @@
 "Precision" = "Độ chính xác";
 "Previous change" = "Thay đổi trước";
 "Previous page" = "Trang trước";
+"Product" = "Tích";
 "Purple" = "Tím";
 "Radio button" = "Nút radio";
 "Read aloud by screen readers." = "Được trình đọc màn hình đọc thành tiếng.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "Chia sẻ PDF đã làm phẳng";
 "Shared document" = "Tài liệu được chia sẻ";
 "Shared, nobody else is here" = "Đang chia sẻ, không có ai khác ở đây";
+"Show field" = "Hiện trường";
 "Show my drawn signature" = "Hiện chữ ký tôi đã vẽ";
 "Shows who has it open" = "Hiện những người đang mở tài liệu";
 "Sign" = "Ký";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "Không thể ký số";
 "Signing…" = "Đang ký…";
 "Size" = "Kích thước";
+"Smallest number allowed" = "Số nhỏ nhất được phép";
+"Smallest value" = "Giá trị nhỏ nhất";
 "Something went wrong" = "Đã xảy ra lỗi";
 "Stamp" = "Con dấu";
 "Start a new group" = "Bắt đầu nhóm mới";
 "Status" = "Trạng thái";
 "Strikeout" = "Gạch ngang";
+"Sum" = "Tổng";
 "Swap before and after" = "Hoán đổi trước và sau";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "Chạm vào trường để chọn. Sau đó kéo trường để di chuyển, hoặc kéo góc để đổi kích thước.";
 "Tap a paragraph or line to change its text." = "Chạm vào một đoạn hoặc một dòng để sửa văn bản.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "Không thể mở tài liệu được chia sẻ dưới dạng PDF.";
 "The signature stays valid in the editable copy" = "Chữ ký vẫn hợp lệ trong bản có thể chỉnh sửa";
 "The signatures couldn't be checked" = "Không thể kiểm tra các chữ ký";
+"The smallest number allowed is larger than the largest one." = "Số nhỏ nhất được phép lớn hơn số lớn nhất.";
 "The text was made narrower to fit." = "Văn bản đã được thu hẹp cho vừa chỗ.";
 "There are no redaction marks to apply." = "Không có dấu che đen nào để áp dụng.";
 "There is no page {n}." = "Không có trang {n}.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "Tài liệu này đã được ký số. Thay đổi văn bản sẽ làm chữ ký mất hiệu lực. Bạn có muốn tiếp tục không?";
 "This document is no longer shared. What is on your screen stays until you close it." = "Tài liệu này không còn được chia sẻ. Nội dung trên màn hình của bạn vẫn còn cho đến khi bạn đóng.";
 "This field can't be changed." = "Không thể thay đổi trường này.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "Trường này có tập lệnh riêng. PDF Studio giữ lại nhưng không chạy tập lệnh đó.";
 "This field is signed, so it can't be changed." = "Trường này đã được ký nên không thể thay đổi.";
 "This file can't be opened as a PDF." = "Không thể mở tệp này dưới dạng PDF.";
 "This link doesn't say which server the document is on." = "Liên kết này không cho biết tài liệu nằm trên máy chủ nào.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "Hợp lệ, nhưng chứng chỉ của người ký không đáng tin cậy";
 "Valid; the document was changed after this signature" = "Hợp lệ; tài liệu đã được thay đổi sau chữ ký này";
 "Value of this button" = "Giá trị của nút này";
+"What can be entered" = "Nội dung có thể nhập";
 "When it is locked, only form filling stays allowed." = "Khi tài liệu bị khóa, chỉ còn được phép điền biểu mẫu.";
 "Yellow" = "Vàng";
 "You can look at this shared document. Changing it needs an editing link." = "Bạn có thể xem tài liệu được chia sẻ này. Để thay đổi, bạn cần có liên kết chỉnh sửa.";
@@ -318,12 +340,19 @@
 "the system font" = "hệ thống";
 "view only" = "chỉ xem";
 "{added} words added, {removed} removed" = "Đã thêm {added} từ, đã xóa {removed} từ";
+"{field}: enter a date as {format}." = "{field}: nhập ngày theo dạng {format}.";
+"{field}: enter a number." = "{field}: nhập một số.";
+"{field}: enter {n} or less." = "{field}: nhập {n} trở xuống.";
+"{field}: enter {n} or more." = "{field}: nhập {n} trở lên.";
+"{field}: this field is required." = "{field}: trường này là bắt buộc.";
 "{first} and {second}" = "{first} và {second}";
 "{mark} by {author}" = "{mark} bởi {author}";
 "{name} (you)" = "{name} (bạn)";
 "{name} and {n} others" = "{name} và {n} người khác";
 "{name}, page {n}" = "{name}, trang {n}";
 "{n} changes" = "{n} thay đổi";
+"{n} field(s) are empty or not right yet. Save anyway?" = "{n} trường còn trống hoặc chưa đúng. Vẫn lưu?";
+"{n} field(s) to complete or correct" = "{n} trường cần điền hoặc sửa";
 "{n} marks" = "{n} chú thích";
 "{n} results" = "{n} kết quả";
 "{n} selected" = "Đã chọn {n}";

@@ -5,6 +5,7 @@
 "1 mark" = "1 аннотация";
 "A change could not be shared and was undone: {msg}" = "Не удалось передать изменение другим участникам, оно отменено: {msg}";
 "A document needs at least one page." = "В документе должна быть хотя бы одна страница.";
+"A field can't be calculated from its own result." = "Поле нельзя вычислить из его собственного результата.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "Полю нужно имя. Точки делят имя на группы, поэтому текст должен быть с обеих сторон точки.";
 "A line can't contain a line break." = "Строка не может содержать разрыв строки.";
 "A password-protected PDF can't be signed." = "PDF, защищённый паролем, нельзя подписать.";
@@ -14,6 +15,7 @@
 "Add a comment" = "Добавить комментарий";
 "Add blank page after" = "Добавить пустую страницу после этой";
 "Add pages" = "Добавить страницы";
+"Add the text fields to calculate with first." = "Сначала добавьте текстовые поля для вычисления.";
 "Add to the middle of the page" = "Добавить в середину страницы";
 "Added" = "Добавлено";
 "After" = "После";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "Другой PDF в конец…";
 "Another button of this group already has this value." = "У другого переключателя этой группы уже есть такое значение.";
 "Another field or group already has this name." = "Другое поле или группа уже имеет такое имя.";
+"Any text" = "Любой текст";
 "Apply redactions" = "Применить вымарывание";
 "Apply {n} redaction(s)?" = "Применить вымарывание ({n})?";
 "Apply {n} redaction(s)…" = "Применить вымарывание ({n})…";
 "Area" = "Площадь";
 "Arrow" = "Стрелка";
+"Average" = "Среднее";
 "Before" = "До";
 "Before: {text}" = "До: {text}";
 "Black" = "Чёрный";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "Обе страницы одна поверх другой";
 "Bottom right of page {n}" = "Справа внизу на странице {n}";
 "Build a form" = "Создать форму";
+"Calculation" = "Вычисление";
 "Calibrate" = "Калибровать";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "Не удалось связаться с сервером PDF Studio по адресу {url}. Он запущен?";
 "Cancel" = "Отмена";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "Не удалось прочитать документ.";
 "Couldn't write the document." = "Не удалось записать документ.";
 "Create" = "Создать";
+"Date" = "Дата";
+"Date format" = "Формат даты";
+"Decimal places" = "Знаков после запятой";
 "Delete" = "Удалить";
 "Delete field" = "Удалить поле";
 "Delete line" = "Удалить строку";
@@ -103,6 +111,7 @@
 "Field" = "Поле";
 "Field \"{name}\"" = "Поле «{name}»";
 "Field settings" = "Настройки поля";
+"Fields to calculate with" = "Поля для вычисления";
 "Finish" = "Завершить";
 "Fits the box" = "По размеру поля";
 "Font" = "Шрифт";
@@ -121,6 +130,8 @@
 "Invisible" = "Невидимая";
 "Italic" = "Курсив";
 "Keep" = "Не менять";
+"Largest number allowed" = "Наибольшее допустимое число";
+"Largest value" = "Наибольшее значение";
 "Later changes" = "Последующие изменения";
 "Leave" = "Выйти";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "Длина на странице = реальная длина, например 1 in = 10 ft.";
@@ -138,14 +149,17 @@
 "Move up" = "Переместить вверх";
 "Name" = "Имя";
 "Next change" = "Следующее изменение";
+"Next field" = "Следующее поле";
 "Next page" = "Следующая страница";
 "No annotations" = "Нет аннотаций";
+"No calculation" = "Без вычисления";
 "No changes in the text" = "В тексте нет изменений";
 "No limit" = "Без ограничений";
 "No results for \"{text}\"" = "Нет результатов для «{text}»";
 "No status" = "Без статуса";
 "Not a PDF Studio server: {url}" = "Это не сервер PDF Studio: {url}";
 "Note" = "Заметка";
+"Number" = "Число";
 "OK" = "ОК";
 "Only one button of a group can be chosen." = "В группе можно выбрать только один переключатель.";
 "Only this line" = "Только эта строка";
@@ -175,6 +189,7 @@
 "Precision" = "Точность";
 "Previous change" = "Предыдущее изменение";
 "Previous page" = "Предыдущая страница";
+"Product" = "Произведение";
 "Purple" = "Фиолетовый";
 "Radio button" = "Переключатель";
 "Read aloud by screen readers." = "Зачитывается программами экранного доступа.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "Поделиться PDF со сведёнными аннотациями";
 "Shared document" = "Общий документ";
 "Shared, nobody else is here" = "Общий доступ открыт, кроме вас здесь никого нет";
+"Show field" = "Показать поле";
 "Show my drawn signature" = "Показать мою нарисованную подпись";
 "Shows who has it open" = "Показывает, кто открыл документ";
 "Sign" = "Подписать";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "Подписание недоступно";
 "Signing…" = "Подписание…";
 "Size" = "Размер";
+"Smallest number allowed" = "Наименьшее допустимое число";
+"Smallest value" = "Наименьшее значение";
 "Something went wrong" = "Что-то пошло не так";
 "Stamp" = "Штамп";
 "Start a new group" = "Начать новую группу";
 "Status" = "Статус";
 "Strikeout" = "Зачёркивание";
+"Sum" = "Сумма";
 "Swap before and after" = "Поменять местами «до» и «после»";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "Коснитесь поля, чтобы выбрать его. Затем перетащите поле, чтобы переместить, или потяните за угол, чтобы изменить размер.";
 "Tap a paragraph or line to change its text." = "Коснитесь абзаца или строки, чтобы изменить текст.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "Общий документ нельзя открыть как PDF.";
 "The signature stays valid in the editable copy" = "В редактируемой копии подпись остаётся действительной";
 "The signatures couldn't be checked" = "Не удалось проверить подписи";
+"The smallest number allowed is larger than the largest one." = "Наименьшее допустимое число больше наибольшего.";
 "The text was made narrower to fit." = "Текст сужен, чтобы он поместился.";
 "There are no redaction marks to apply." = "Нет меток вымарывания, которые можно применить.";
 "There is no page {n}." = "Страницы {n} нет.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "Этот документ подписан цифровой подписью. Изменение текста сделает подпись недействительной. Продолжить?";
 "This document is no longer shared. What is on your screen stays until you close it." = "Общий доступ к этому документу закрыт. То, что у вас на экране, останется, пока вы его не закроете.";
 "This field can't be changed." = "Это поле нельзя изменить.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "У этого поля есть собственный скрипт. PDF Studio сохраняет его, но не выполняет.";
 "This field is signed, so it can't be changed." = "Это поле подписано, поэтому его нельзя изменить.";
 "This file can't be opened as a PDF." = "Этот файл нельзя открыть как PDF.";
 "This link doesn't say which server the document is on." = "В этой ссылке не указано, на каком сервере находится документ.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "Действительная, но сертификат подписавшего не является доверенным";
 "Valid; the document was changed after this signature" = "Действительная, но документ был изменён после этой подписи";
 "Value of this button" = "Значение этого переключателя";
+"What can be entered" = "Что можно ввести";
 "When it is locked, only form filling stays allowed." = "После блокировки разрешено только заполнение форм.";
 "Yellow" = "Жёлтый";
 "You can look at this shared document. Changing it needs an editing link." = "Вы можете просматривать этот общий документ. Чтобы изменять его, нужна ссылка для редактирования.";
@@ -318,12 +340,19 @@
 "the system font" = "системный шрифт";
 "view only" = "только просмотр";
 "{added} words added, {removed} removed" = "Слов добавлено: {added}, удалено: {removed}";
+"{field}: enter a date as {format}." = "{field}: введите дату в формате {format}.";
+"{field}: enter a number." = "{field}: введите число.";
+"{field}: enter {n} or less." = "{field}: введите {n} или меньше.";
+"{field}: enter {n} or more." = "{field}: введите {n} или больше.";
+"{field}: this field is required." = "{field}: это поле обязательное.";
 "{first} and {second}" = "{first} и {second}";
 "{mark} by {author}" = "{mark}, автор: {author}";
 "{name} (you)" = "{name} (вы)";
 "{name} and {n} others" = "{name} и ещё {n}";
 "{name}, page {n}" = "{name}, страница {n}";
 "{n} changes" = "Изменений: {n}";
+"{n} field(s) are empty or not right yet. Save anyway?" = "Пустых или неверно заполненных полей: {n}. Всё равно сохранить?";
+"{n} field(s) to complete or correct" = "Осталось заполнить или исправить полей: {n}";
 "{n} marks" = "Аннотации: {n}";
 "{n} results" = "Результатов: {n}";
 "{n} selected" = "Выбрано: {n}";

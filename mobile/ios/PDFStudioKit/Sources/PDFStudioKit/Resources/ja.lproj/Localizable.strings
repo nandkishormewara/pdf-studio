@@ -5,6 +5,7 @@
 "1 mark" = "注釈 1 件";
 "A change could not be shared and was undone: {msg}" = "変更を共有できなかったため、元に戻しました: {msg}";
 "A document needs at least one page." = "文書には少なくとも 1 ページが必要です。";
+"A field can't be calculated from its own result." = "フィールドを自身の結果から計算することはできません。";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "フィールドには名前が必要です。ピリオドは名前をグループに分けるため、その両側に文字が必要です。";
 "A line can't contain a line break." = "1 行の中に改行を含めることはできません。";
 "A password-protected PDF can't be signed." = "パスワードで保護された PDF には署名できません。";
@@ -14,6 +15,7 @@
 "Add a comment" = "コメントを追加";
 "Add blank page after" = "後に空白ページを追加";
 "Add pages" = "ページを追加";
+"Add the text fields to calculate with first." = "先に、計算に使うテキストフィールドを追加してください。";
 "Add to the middle of the page" = "ページの中央に追加";
 "Added" = "追加";
 "After" = "変更後";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "末尾に別の PDF を追加…";
 "Another button of this group already has this value." = "このグループの別のボタンがすでにこの値を使用しています。";
 "Another field or group already has this name." = "別のフィールドまたはグループがすでにこの名前を使用しています。";
+"Any text" = "任意のテキスト";
 "Apply redactions" = "墨消しを適用";
 "Apply {n} redaction(s)?" = "{n} 件の墨消しを適用しますか?";
 "Apply {n} redaction(s)…" = "{n} 件の墨消しを適用…";
 "Area" = "面積";
 "Arrow" = "矢印";
+"Average" = "平均";
 "Before" = "変更前";
 "Before: {text}" = "変更前: {text}";
 "Black" = "黒";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "2 つのページを重ねて表示";
 "Bottom right of page {n}" = "ページ {n} の右下";
 "Build a form" = "フォームを作成";
+"Calculation" = "計算";
 "Calibrate" = "縮尺を調整";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "PDF Studio サーバー ({url}) に接続できません。サーバーが動作しているか確認してください。";
 "Cancel" = "キャンセル";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "文書を読み取れませんでした。";
 "Couldn't write the document." = "文書を書き込めませんでした。";
 "Create" = "作成";
+"Date" = "日付";
+"Date format" = "日付の形式";
+"Decimal places" = "小数点以下の桁数";
 "Delete" = "削除";
 "Delete field" = "フィールドを削除";
 "Delete line" = "行を削除";
@@ -103,6 +111,7 @@
 "Field" = "フィールド";
 "Field \"{name}\"" = "フィールド「{name}」";
 "Field settings" = "フィールドの設定";
+"Fields to calculate with" = "計算に使うフィールド";
 "Finish" = "終了";
 "Fits the box" = "枠に合わせる";
 "Font" = "フォント";
@@ -121,6 +130,8 @@
 "Invisible" = "非表示";
 "Italic" = "斜体";
 "Keep" = "変更しない";
+"Largest number allowed" = "入力できる最大の数値";
+"Largest value" = "最大値";
 "Later changes" = "署名後の変更";
 "Leave" = "退出";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "ページ上の長さ = 実際の長さ (例: 1 in = 10 ft)。";
@@ -138,14 +149,17 @@
 "Move up" = "上へ移動";
 "Name" = "名前";
 "Next change" = "次の変更";
+"Next field" = "次のフィールド";
 "Next page" = "次のページ";
 "No annotations" = "注釈はありません";
+"No calculation" = "計算しない";
 "No changes in the text" = "テキストに変更はありません";
 "No limit" = "制限なし";
 "No results for \"{text}\"" = "「{text}」は見つかりませんでした";
 "No status" = "ステータスなし";
 "Not a PDF Studio server: {url}" = "PDF Studio サーバーではありません: {url}";
 "Note" = "付箋";
+"Number" = "数値";
 "OK" = "OK";
 "Only one button of a group can be chosen." = "グループ内で選択できるボタンは 1 つだけです。";
 "Only this line" = "この行のみ";
@@ -175,6 +189,7 @@
 "Precision" = "精度";
 "Previous change" = "前の変更";
 "Previous page" = "前のページ";
+"Product" = "積";
 "Purple" = "紫";
 "Radio button" = "ラジオボタン";
 "Read aloud by screen readers." = "スクリーンリーダーで読み上げられます。";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "フラット化した PDF を共有";
 "Shared document" = "共有文書";
 "Shared, nobody else is here" = "共有中。他に開いている人はいません";
+"Show field" = "フィールドを表示";
 "Show my drawn signature" = "手書き署名を表示";
 "Shows who has it open" = "文書を開いている人を表示します";
 "Sign" = "署名";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "署名は使用できません";
 "Signing…" = "署名しています…";
 "Size" = "サイズ";
+"Smallest number allowed" = "入力できる最小の数値";
+"Smallest value" = "最小値";
 "Something went wrong" = "問題が発生しました";
 "Stamp" = "スタンプ";
 "Start a new group" = "新しいグループを開始";
 "Status" = "ステータス";
 "Strikeout" = "取り消し線";
+"Sum" = "合計";
 "Swap before and after" = "変更前と変更後を入れ替え";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "フィールドをタップして選択します。その後、ドラッグで移動、角のドラッグで大きさを変更できます。";
 "Tap a paragraph or line to change its text." = "段落または行をタップしてテキストを変更します。";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "共有文書を PDF として開けません。";
 "The signature stays valid in the editable copy" = "編集可能なコピーでは署名は有効なままです";
 "The signatures couldn't be checked" = "署名を確認できませんでした";
+"The smallest number allowed is larger than the largest one." = "最小の数値が最大の数値より大きくなっています。";
 "The text was made narrower to fit." = "収まるようにテキストの幅を狭くしました。";
 "There are no redaction marks to apply." = "適用する墨消しマークがありません。";
 "There is no page {n}." = "ページ {n} はありません。";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "この文書はデジタル署名されています。テキストを変更すると署名が無効になります。続行しますか?";
 "This document is no longer shared. What is on your screen stays until you close it." = "この文書は共有されなくなりました。画面に表示されている内容は、閉じるまで残ります。";
 "This field can't be changed." = "このフィールドは変更できません。";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "このフィールドには独自のスクリプトがあります。PDF Studio はスクリプトを残しますが、実行しません。";
 "This field is signed, so it can't be changed." = "このフィールドは署名済みのため、変更できません。";
 "This file can't be opened as a PDF." = "このファイルは PDF として開けません。";
 "This link doesn't say which server the document is on." = "このリンクには、文書があるサーバーの情報が含まれていません。";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "有効ですが、署名者の証明書は信頼されていません";
 "Valid; the document was changed after this signature" = "有効です。この署名の後に文書が変更されています";
 "Value of this button" = "このボタンの値";
+"What can be entered" = "入力できる内容";
 "When it is locked, only form filling stays allowed." = "ロックすると、フォームへの入力のみ許可されます。";
 "Yellow" = "黄";
 "You can look at this shared document. Changing it needs an editing link." = "この共有文書は閲覧できます。変更するには編集用リンクが必要です。";
@@ -318,12 +340,19 @@
 "the system font" = "システムフォント";
 "view only" = "閲覧のみ";
 "{added} words added, {removed} removed" = "{added} 語を追加、{removed} 語を削除";
+"{field}: enter a date as {format}." = "{field}: 日付を {format} の形式で入力してください。";
+"{field}: enter a number." = "{field}: 数値を入力してください。";
+"{field}: enter {n} or less." = "{field}: {n} 以下の数値を入力してください。";
+"{field}: enter {n} or more." = "{field}: {n} 以上の数値を入力してください。";
+"{field}: this field is required." = "{field}: このフィールドは必須です。";
 "{first} and {second}" = "{first} と {second}";
 "{mark} by {author}" = "{mark} (作成者: {author})";
 "{name} (you)" = "{name} (自分)";
 "{name} and {n} others" = "{name} と他 {n} 人";
 "{name}, page {n}" = "{name}、ページ {n}";
 "{n} changes" = "{n} 件の変更";
+"{n} field(s) are empty or not right yet. Save anyway?" = "{n} 個のフィールドが空か、まだ正しくありません。このまま保存しますか?";
+"{n} field(s) to complete or correct" = "入力または修正が必要なフィールド: {n} 個";
 "{n} marks" = "注釈 {n} 件";
 "{n} results" = "{n} 件";
 "{n} selected" = "{n} 件を選択中";

@@ -94,6 +94,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.focus.FocusRequester
@@ -134,6 +135,8 @@ import com.pdfstudio.sdk.FormDrawing
 import com.pdfstudio.sdk.FormFieldBox
 import com.pdfstudio.sdk.FormFieldChange
 import com.pdfstudio.sdk.FormFieldKind
+import com.pdfstudio.sdk.RuledForm
+import com.pdfstudio.sdk.ruled
 import com.pdfstudio.sdk.lines
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
@@ -392,6 +395,10 @@ private class ViewerUi {
     /** The file's form fields; empty when it has none (or forms are off). */
     var formFields by mutableStateOf<List<FormField>>(emptyList())
     var formOpen by mutableStateOf(false)
+    /** The field the form opens at, because something is wrong with it. */
+    var formStart by mutableStateOf<String?>(null)
+    /** Something was filled in here. Until then nothing is said about a form that isn't complete. */
+    var formStarted by mutableStateOf(false)
     /** The edited copy (form filled, pages turned, moved or deleted) shown and saved instead of the loaded file. */
     var filled by mutableStateOf<File?>(null)
     /** The pages of [filled] after page edits; null while they are the loaded document's. */
@@ -475,7 +482,7 @@ private fun ViewerScreen(
             navigationIcon = { TextButton(onClick = onBack) { Text("‹ ${tr("Back")}") } },
             actions = {
                 if (doc != null && !asked.readOnly && PdfPermission.ANNOTATE !in doc.permissions) TextButton(onClick = { askOwner = true }) { Text(tr("Edit"), maxLines = 1) }
-                if (doc != null && ui.formFields.any { !it.readOnly } && ui.sharing?.isViewOnly != true) TextButton(onClick = { ui.formOpen = true }) { Text(tr("Form"), maxLines = 1) }
+                if (doc != null && ui.formFields.any { !it.readOnly } && ui.sharing?.isViewOnly != true) TextButton(onClick = { ui.formStart = null; ui.formOpen = true }) { Text(tr("Form"), maxLines = 1) }
                 if (doc != null && config.searchEnabled) TextButton(onClick = { ui.searchOpen = true }) { Text(tr("Search"), maxLines = 1) }
                 if (doc != null && config.thumbnailsEnabled) TextButton(onClick = { ui.thumbsOpen = true }) { Text(tr("Pages"), maxLines = 1) }
             },
@@ -1120,12 +1127,36 @@ private fun DocumentPages(
 
         if (scaleOpen) ScaleDialog(scaleSetting, onDismiss = { scaleOpen = false }) { scaleSetting = it; scaleOpen = false }
 
+        val problems = remember(ui.formFields, ui.formStarted) { if (ui.formStarted) RuledForm(ui.formFields.map { it.ruled() }).problems else emptyList() }
+        var unfinished by remember { mutableStateOf(false) }
+        fun save() {
+            scope.launch {
+                val valid = onSave(doc, file, annotations.toList(), ui.geometries != null)
+                saved = true
+                if (doc.signatures.signed) note = if (valid) tr("Saved. The signature is still valid.") else tr("Saved. This copy no longer has a valid signature.")
+            }
+        }
+        fun showProblem() { ui.formStart = problems.firstOrNull()?.name; ui.formOpen = true }
+        if (unfinished) AlertDialog(
+            onDismissRequest = { unfinished = false },
+            text = { Text(tr("{n} field(s) are empty or not right yet. Save anyway?", "n" to problems.size)) },
+            confirmButton = { Button(onClick = { unfinished = false; save() }) { Text(tr("Save")) } },
+            dismissButton = {
+                TextButton(onClick = { unfinished = false }) { Text(tr("Cancel")) }
+                TextButton(onClick = { unfinished = false; showProblem() }) { Text(tr("Show field")) }
+            },
+        )
+
         if (!config.readOnly) {
             Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), tonalElevation = 3.dp, shadowElevation = 6.dp) {
                 Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
                     if (ui.sharing?.isViewOnly == true) Text(
                         if (ui.sharing?.role == ShareRole.VIEW) tr("You can look at this shared document. Changing it needs an editing link.") else tr("Getting the marks…"),
                         Modifier.padding(8.dp), style = MaterialTheme.typography.bodyMedium)
+                    if (problems.isNotEmpty() && tool == Tool.VIEW && ui.sharing?.isViewOnly != true) Row(Modifier.fillMaxWidth().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("{n} field(s) to complete or correct", "n" to problems.size), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { showProblem() }) { Text(tr("Show field"), maxLines = 1) }
+                    }
                     if (canMark && tool == Tool.BUILD_FORM) FormFieldBar(form, onSettings = { openField(it) },
                         onDuplicate = { f -> changeForm { from, out -> PdfStudio.copyFormField(from, out, f, FormDrawing.placeForCopy(f.rect, geometries[f.page])) } },
                         onDelete = { f -> changeForm { from, out -> PdfStudio.removeFormField(from, out, f); null } })
@@ -1171,13 +1202,7 @@ private fun DocumentPages(
                                 shared?.changed()
                             }
                         }) { Text(tr("Undo"), maxLines = 1) }
-                        Button(onClick = {
-                            scope.launch {
-                                val valid = onSave(doc, file, annotations.toList(), ui.geometries != null)
-                                saved = true
-                                if (doc.signatures.signed) note = if (valid) tr("Saved. The signature is still valid.") else tr("Saved. This copy no longer has a valid signature.")
-                            }
-                        }) { Text(if (saved) tr("Saved") else tr("Save"), maxLines = 1) }
+                        Button(onClick = { if (problems.isEmpty()) save() else unfinished = true }) { Text(if (saved) tr("Saved") else tr("Save"), maxLines = 1) }
                     }
                 }
             }
@@ -1232,17 +1257,19 @@ private fun DocumentPages(
         }
         fieldSettings?.let { f ->
             key(f) {
-                FieldDialog(f, pageBusy, fieldProblem, onDismiss = { if (!pageBusy) fieldSettings = null }, onChange = { fieldProblem = null }) { change ->
+                FieldDialog(f, form.fields, pageBusy, fieldProblem, onDismiss = { if (!pageBusy) fieldSettings = null }, onChange = { fieldProblem = null }) { change ->
                     changeForm(inSettings = true) { from, out -> PdfStudio.changeFormField(from, out, f, change) }
                 }
             }
         }
 
         if (ui.formOpen) {
-            ModalBottomSheet(onDismissRequest = { ui.formOpen = false }) {
+            ModalBottomSheet(onDismissRequest = { ui.formOpen = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
                 // as they were when the sheet opened: someone else's entries must not wipe what is being typed
                 val fields = remember { ui.formFields }
-                FormSheet(fields, onCancel = { ui.formOpen = false }) { values ->
+                FormSheet(fields, ui.formStart, onCancel = { ui.formOpen = false }) { values ->
+                    if (values.isEmpty()) { ui.formOpen = false; return@FormSheet }
+                    ui.formStarted = true
                     if (ui.isShared) scope.launch {
                         val several = withContext(Dispatchers.IO) { runCatching { FormFields.multiSelect(doc.file) }.getOrDefault(emptySet()) }
                         shared?.fill(values.mapValues { (name, v) ->
@@ -1467,49 +1494,6 @@ private fun TextDialog(edit: TextEdit, saving: Boolean, problem: String?, onDism
         confirmButton = { Button(enabled = !saving && changed && draft.sizeValid, onClick = { save() }) { Text(tr("Save text")) } },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(tr("Cancel")) } },
     )
-}
-
-/** Every fillable field with an editor for its kind; Apply fills them all at once. */
-@Composable
-private fun FormSheet(fields: List<FormField>, onCancel: () -> Unit, onApply: (Map<String, String>) -> Unit) {
-    val values = remember(fields) { mutableStateMapOf<String, String>().apply { fields.forEach { put(it.name, it.value) } } }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-        Text(tr("Form"), style = MaterialTheme.typography.titleLarge)
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp).padding(vertical = 8.dp)) {
-            items(fields.size) { i ->
-                val f = fields[i]
-                val label = f.name.substringAfterLast('.') + if (f.required) " *" else ""
-                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    when (f.kind) {
-                        FormFieldKind.TEXT -> OutlinedTextField(
-                            value = values[f.name].orEmpty(), enabled = !f.readOnly, label = { Text(label) },
-                            onValueChange = { v -> values[f.name] = f.maxLength?.let { v.take(it) } ?: v },
-                            singleLine = !f.multiline, modifier = Modifier.fillMaxWidth(),
-                        )
-                        FormFieldKind.CHECKBOX -> Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = values[f.name] == "true", enabled = !f.readOnly, onCheckedChange = { values[f.name] = it.toString() })
-                            Text(label)
-                        }
-                        FormFieldKind.RADIO, FormFieldKind.DROPDOWN, FormFieldKind.LIST -> {
-                            Text(label, style = MaterialTheme.typography.labelLarge)
-                            Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp)) {
-                                f.options.forEachIndexed { j, opt ->
-                                    FilterChip(selected = values[f.name] == opt, enabled = !f.readOnly,
-                                        onClick = { values[f.name] = if (values[f.name] == opt && f.kind != FormFieldKind.DROPDOWN) "" else opt },
-                                        label = { Text(f.optionLabels.getOrElse(j) { opt }) }, modifier = Modifier.padding(end = 6.dp))
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = onCancel) { Text(tr("Cancel")) }
-            Button(onClick = { onApply(fields.filter { !it.readOnly && values[it.name] != it.value }.associate { it.name to values[it.name].orEmpty() }) }) { Text(tr("Apply")) }
-        }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

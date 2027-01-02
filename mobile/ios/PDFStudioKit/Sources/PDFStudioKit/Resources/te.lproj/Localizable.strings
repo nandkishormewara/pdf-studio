@@ -5,6 +5,7 @@
 "1 mark" = "1 ఉల్లేఖన";
 "A change could not be shared and was undone: {msg}" = "ఒక మార్పును షేర్ చేయడం సాధ్యపడలేదు, అది రద్దు చేయబడింది: {msg}";
 "A document needs at least one page." = "డాక్యుమెంట్‌లో కనీసం ఒక పేజీ ఉండాలి.";
+"A field can't be calculated from its own result." = "ఒక ఫీల్డ్‌ను దాని సొంత ఫలితం నుండి లెక్కించడం సాధ్యం కాదు.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "ఫీల్డ్‌కు పేరు అవసరం. చుక్కలు పేరును గ్రూప్‌లుగా విభజిస్తాయి, కాబట్టి చుక్కకు రెండు వైపులా టెక్స్ట్ ఉండాలి.";
 "A line can't contain a line break." = "ఒక పంక్తిలో లైన్ బ్రేక్ ఉండకూడదు.";
 "A password-protected PDF can't be signed." = "పాస్‌వర్డ్‌తో రక్షించబడిన PDFపై సంతకం చేయడం సాధ్యం కాదు.";
@@ -14,6 +15,7 @@
 "Add a comment" = "కామెంట్‌ను జోడించు";
 "Add blank page after" = "దీని తర్వాత ఖాళీ పేజీని జోడించు";
 "Add pages" = "పేజీలను జోడించు";
+"Add the text fields to calculate with first." = "ముందుగా లెక్కింపుకు వాడే టెక్స్ట్ ఫీల్డ్‌లను జోడించండి.";
 "Add to the middle of the page" = "పేజీ మధ్యలో జోడించండి";
 "Added" = "జోడించబడింది";
 "After" = "తర్వాత";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "చివరన మరో PDF…";
 "Another button of this group already has this value." = "ఈ గ్రూప్‌లోని మరో బటన్‌కు ఇప్పటికే ఈ విలువ ఉంది.";
 "Another field or group already has this name." = "మరో ఫీల్డ్ లేదా గ్రూప్‌కు ఇప్పటికే ఈ పేరు ఉంది.";
+"Any text" = "ఏదైనా టెక్స్ట్";
 "Apply redactions" = "శాశ్వత తొలగింపును వర్తింపజేయి";
 "Apply {n} redaction(s)?" = "శాశ్వత తొలగింపును వర్తింపజేయాలా ({n})?";
 "Apply {n} redaction(s)…" = "శాశ్వత తొలగింపును వర్తింపజేయి ({n})…";
 "Area" = "వైశాల్యం";
 "Arrow" = "బాణం";
+"Average" = "సగటు";
 "Before" = "ముందు";
 "Before: {text}" = "ముందు: {text}";
 "Black" = "నలుపు";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "రెండు పేజీలు ఒకదానిపై ఒకటి";
 "Bottom right of page {n}" = "పేజీ {n} దిగువ కుడి మూల";
 "Build a form" = "ఫారమ్‌ను రూపొందించు";
+"Calculation" = "లెక్కింపు";
 "Calibrate" = "క్యాలిబ్రేట్ చేయి";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "{url} వద్ద PDF Studio సర్వర్‌ను చేరుకోవడం సాధ్యపడలేదు. అది రన్ అవుతోందా?";
 "Cancel" = "రద్దు చేయి";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "డాక్యుమెంట్‌ను చదవడం సాధ్యపడలేదు.";
 "Couldn't write the document." = "డాక్యుమెంట్‌ను రాయడం సాధ్యపడలేదు.";
 "Create" = "రూపొందించు";
+"Date" = "తేదీ";
+"Date format" = "తేదీ ఫార్మాట్";
+"Decimal places" = "దశాంశ స్థానాలు";
 "Delete" = "తొలగించు";
 "Delete field" = "ఫీల్డ్‌ను తొలగించు";
 "Delete line" = "పంక్తిని తొలగించు";
@@ -103,6 +111,7 @@
 "Field" = "ఫీల్డ్";
 "Field \"{name}\"" = "ఫీల్డ్ “{name}”";
 "Field settings" = "ఫీల్డ్ సెట్టింగ్‌లు";
+"Fields to calculate with" = "లెక్కింపుకు వాడే ఫీల్డ్‌లు";
 "Finish" = "పూర్తి చేయి";
 "Fits the box" = "బాక్స్‌కు సరిపోతుంది";
 "Font" = "ఫాంట్";
@@ -121,6 +130,8 @@
 "Invisible" = "కనిపించనిది";
 "Italic" = "ఇటాలిక్";
 "Keep" = "అలాగే ఉంచు";
+"Largest number allowed" = "అనుమతించిన అతి పెద్ద సంఖ్య";
+"Largest value" = "అతి పెద్ద విలువ";
 "Later changes" = "తర్వాతి మార్పులు";
 "Leave" = "నిష్క్రమించు";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "పేజీపై పొడవు = వాస్తవ ప్రపంచంలో పొడవు, ఉదా. 1 in = 10 ft.";
@@ -138,14 +149,17 @@
 "Move up" = "పైకి తరలించు";
 "Name" = "పేరు";
 "Next change" = "తర్వాతి మార్పు";
+"Next field" = "తర్వాతి ఫీల్డ్";
 "Next page" = "తర్వాతి పేజీ";
 "No annotations" = "ఉల్లేఖనలు లేవు";
+"No calculation" = "లెక్కింపు లేదు";
 "No changes in the text" = "టెక్స్ట్‌లో మార్పులు లేవు";
 "No limit" = "పరిమితి లేదు";
 "No results for \"{text}\"" = "“{text}” కోసం ఫలితాలు లేవు";
 "No status" = "స్టేటస్ లేదు";
 "Not a PDF Studio server: {url}" = "ఇది PDF Studio సర్వర్ కాదు: {url}";
 "Note" = "గమనిక";
+"Number" = "సంఖ్య";
 "OK" = "సరే";
 "Only one button of a group can be chosen." = "గ్రూప్‌లో ఒక బటన్‌ను మాత్రమే ఎంచుకోవచ్చు.";
 "Only this line" = "ఈ పంక్తి మాత్రమే";
@@ -175,6 +189,7 @@
 "Precision" = "ఖచ్చితత్వం";
 "Previous change" = "మునుపటి మార్పు";
 "Previous page" = "మునుపటి పేజీ";
+"Product" = "లబ్ధం";
 "Purple" = "ఊదా";
 "Radio button" = "రేడియో బటన్";
 "Read aloud by screen readers." = "స్క్రీన్ రీడర్‌లు దీన్ని బిగ్గరగా చదువుతాయి.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "ఫ్లాటెన్ చేసిన PDFను షేర్ చేయి";
 "Shared document" = "షేర్ చేసిన డాక్యుమెంట్";
 "Shared, nobody else is here" = "షేర్ చేయబడింది, ఇక్కడ ఇంకెవరూ లేరు";
+"Show field" = "ఫీల్డ్‌ను చూపించు";
 "Show my drawn signature" = "నేను గీసిన సంతకాన్ని చూపు";
 "Shows who has it open" = "దీన్ని ఎవరు తెరిచి ఉంచారో చూపుతుంది";
 "Sign" = "సంతకం చేయి";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "సంతకం చేసే సదుపాయం అందుబాటులో లేదు";
 "Signing…" = "సంతకం చేస్తోంది…";
 "Size" = "సైజ్";
+"Smallest number allowed" = "అనుమతించిన అతి చిన్న సంఖ్య";
+"Smallest value" = "అతి చిన్న విలువ";
 "Something went wrong" = "ఏదో తప్పు జరిగింది";
 "Stamp" = "స్టాంప్";
 "Start a new group" = "కొత్త గ్రూప్‌ను ప్రారంభించు";
 "Status" = "స్టేటస్";
 "Strikeout" = "కొట్టివేత";
+"Sum" = "మొత్తం";
 "Swap before and after" = "ముందు, తర్వాత స్థానాలను మార్చు";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "ఫీల్డ్‌ను ఎంచుకోవడానికి దానిపై నొక్కండి. తర్వాత తరలించడానికి దాన్ని లాగండి, లేదా పరిమాణం మార్చడానికి దాని మూలను లాగండి.";
 "Tap a paragraph or line to change its text." = "టెక్స్ట్‌ను మార్చడానికి పేరా లేదా పంక్తిపై ట్యాప్ చేయండి.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "షేర్ చేసిన డాక్యుమెంట్‌ను PDFగా తెరవడం సాధ్యం కాదు.";
 "The signature stays valid in the editable copy" = "ఎడిట్ చేయగల కాపీలో సంతకం చెల్లుబాటులోనే ఉంటుంది";
 "The signatures couldn't be checked" = "సంతకాలను చెక్ చేయడం సాధ్యపడలేదు";
+"The smallest number allowed is larger than the largest one." = "అనుమతించిన అతి చిన్న సంఖ్య, అతి పెద్ద సంఖ్య కంటే పెద్దది.";
 "The text was made narrower to fit." = "సరిపోయేలా టెక్స్ట్ ఇరుకుగా చేయబడింది.";
 "There are no redaction marks to apply." = "వర్తింపజేయడానికి శాశ్వత తొలగింపు గుర్తులు ఏవీ లేవు.";
 "There is no page {n}." = "పేజీ {n} లేదు.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "ఈ డాక్యుమెంట్‌పై డిజిటల్ సంతకం ఉంది. దాని టెక్స్ట్‌ను మారిస్తే సంతకం చెల్లకుండా పోతుంది. కొనసాగించాలా?";
 "This document is no longer shared. What is on your screen stays until you close it." = "ఈ డాక్యుమెంట్ ఇప్పుడు షేర్ చేయబడి లేదు. మీరు మూసివేసే వరకు మీ స్క్రీన్‌పై ఉన్నది అలాగే ఉంటుంది.";
 "This field can't be changed." = "ఈ ఫీల్డ్‌ను మార్చడం సాధ్యం కాదు.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "ఈ ఫీల్డ్‌కు సొంత స్క్రిప్ట్ ఉంది. PDF Studio దాన్ని ఉంచుతుంది, కానీ రన్ చేయదు.";
 "This field is signed, so it can't be changed." = "ఈ ఫీల్డ్‌పై సంతకం చేయబడింది, కాబట్టి దీన్ని మార్చడం సాధ్యం కాదు.";
 "This file can't be opened as a PDF." = "ఈ ఫైల్‌ను PDFగా తెరవడం సాధ్యం కాదు.";
 "This link doesn't say which server the document is on." = "డాక్యుమెంట్ ఏ సర్వర్‌లో ఉందో ఈ లింక్‌లో పేర్కొనలేదు.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "చెల్లుబాటు అవుతుంది, కానీ సంతకం చేసినవారి సర్టిఫికెట్ విశ్వసనీయం కాదు";
 "Valid; the document was changed after this signature" = "చెల్లుబాటు అవుతుంది. ఈ సంతకం తర్వాత డాక్యుమెంట్ మార్చబడింది";
 "Value of this button" = "ఈ బటన్ విలువ";
+"What can be entered" = "ఏమి ఎంటర్ చేయవచ్చు";
 "When it is locked, only form filling stays allowed." = "లాక్ చేస్తే, ఫారమ్ పూరించడానికి మాత్రమే అనుమతి ఉంటుంది.";
 "Yellow" = "పసుపు";
 "You can look at this shared document. Changing it needs an editing link." = "మీరు ఈ షేర్ చేసిన డాక్యుమెంట్‌ను చూడవచ్చు. దాన్ని మార్చడానికి ఎడిటింగ్ లింక్ అవసరం.";
@@ -318,12 +340,19 @@
 "the system font" = "సిస్టమ్";
 "view only" = "చూడటానికి మాత్రమే";
 "{added} words added, {removed} removed" = "జోడించిన పదాలు: {added}, తీసివేసినవి: {removed}";
+"{field}: enter a date as {format}." = "{field}: తేదీని {format} రూపంలో ఎంటర్ చేయండి.";
+"{field}: enter a number." = "{field}: ఒక సంఖ్యను ఎంటర్ చేయండి.";
+"{field}: enter {n} or less." = "{field}: {n} లేదా అంతకంటే తక్కువ ఎంటర్ చేయండి.";
+"{field}: enter {n} or more." = "{field}: {n} లేదా అంతకంటే ఎక్కువ ఎంటర్ చేయండి.";
+"{field}: this field is required." = "{field}: ఈ ఫీల్డ్ తప్పనిసరి.";
 "{first} and {second}" = "{first}, {second}";
 "{mark} by {author}" = "{mark}, రచయిత: {author}";
 "{name} (you)" = "{name} (మీరు)";
 "{name} and {n} others" = "{name}, మరో {n} మంది";
 "{name}, page {n}" = "{name}, పేజీ {n}";
 "{n} changes" = "మార్పులు: {n}";
+"{n} field(s) are empty or not right yet. Save anyway?" = "ఖాళీగా లేదా ఇంకా సరిగ్గా లేని ఫీల్డ్‌లు: {n}. అయినా సేవ్ చేయాలా?";
+"{n} field(s) to complete or correct" = "పూర్తి చేయాల్సిన లేదా సరిచేయాల్సిన ఫీల్డ్‌లు: {n}";
 "{n} marks" = "ఉల్లేఖనలు: {n}";
 "{n} results" = "ఫలితాలు: {n}";
 "{n} selected" = "ఎంచుకున్నవి: {n}";

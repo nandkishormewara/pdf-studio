@@ -16,8 +16,12 @@ final class PDFObjects {
     private var places: [Int: (place: Place, generation: Int)] = [:]
     private var streams: [Int: [Int: PDFNode]] = [:]
 
+    /// to read an encrypted file
+    private let protection: PDFProtection?
+
     /// Nil for a file whose structure is damaged, or uses something not supported here.
-    init?(_ data: Data) {
+    init?(_ data: Data, protection: PDFProtection? = nil) {
+        self.protection = protection
         let b = [UInt8](data)
         bytes = b
         header = Self.find("%PDF-", in: b, from: 0, to: min(1024, b.count)) ?? 0
@@ -70,9 +74,10 @@ final class PDFObjects {
             guard at > 0, header + at < bytes.count else { return nil }
             var p = PDFParser(bytes, at: header + at)
             guard p.node()?.int == n, p.node()?.int != nil, p.node()?.text == "obj", let node = p.node() else { return nil }
-            guard case .dict = node, p.stream() else { return (node, nil) }
+            guard case .dict = node, p.stream() else { return protection?.open(node, nil, n, generation(n)) ?? (node, nil) }
             guard let length = resolve(node["/Length"])?.int, length >= 0, p.at + length <= bytes.count else { return nil }
-            return (node, Array(bytes[p.at..<p.at + length]))
+            let stream = Array(bytes[p.at..<p.at + length])
+            return protection?.open(node, stream, n, generation(n)) ?? (node, stream)
         case .inStream(let holder):
             if streams[holder] == nil {
                 guard case .at = places[holder]?.place, let (dict, data) = object(holder), let data, let content = Self.decode(data, dict),

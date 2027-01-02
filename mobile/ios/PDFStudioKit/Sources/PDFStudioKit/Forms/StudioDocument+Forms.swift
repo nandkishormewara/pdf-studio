@@ -25,8 +25,10 @@ extension StudioDocument {
     /// Changes a field from `formFields`.
     @discardableResult
     public func changeField(_ field: FormFieldBox, _ change: FormFieldChange) async throws -> FormFieldBox {
-        let g = geometry(page: field.page)
-        return try await box(changeForm { try $0.change(field.id, change, g); return field.id })
+        let g = geometry(page: field.page), id = field.id
+        // a calculation that is new or different shows its result at once
+        let isNew = change.rules.map { $0.calculation != nil && $0 != field.rules } ?? false, name = change.name ?? field.name
+        return try await box(changeForm(calculating: isNew ? [name.components(separatedBy: ".").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.joined(separator: ".")] : []) { try $0.change(id, change, g); return id })
     }
 
     /// Adds a field with the same settings at another place, with a name of its own. The copy of a radio button joins the same group.
@@ -54,10 +56,10 @@ extension StudioDocument {
         return found
     }
 
-    private func changeForm<T: Sendable>(_ change: @escaping @Sendable (FormEditor) throws -> T) async throws -> T {
+    private func changeForm<T: Sendable>(calculating: Set<String> = [], _ change: @escaping @Sendable (FormEditor) throws -> T) async throws -> T {
         guard !isShared else { throw SharedDocumentError() }
         guard !isLocked, permissions.modify else { throw FormBuilderError.notAllowed }
-        return try await rewrite(unreadable: FormBuilderError.notEditable, changed: FormBuilderError.changed) { data in
+        return try await rewrite(unreadable: FormBuilderError.notEditable, changed: FormBuilderError.changed, calculating: calculating) { data in
             try await Task.detached {
                 guard let editor = FormEditor(data) else { throw FormBuilderError.notEditable }
                 let result = try change(editor)

@@ -2,7 +2,11 @@ package com.pdfstudio.sdk.pdf
 
 import com.pdfstudio.sdk.FormField
 import com.pdfstudio.sdk.FormFieldKind
+import com.pdfstudio.sdk.FormProblem
+import com.pdfstudio.sdk.FormRules
 import com.pdfstudio.sdk.PdfPermission
+import com.pdfstudio.sdk.RuledForm
+import com.pdfstudio.sdk.ruled
 import com.pdfstudio.sdk.sharing.FormValue
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.cos.COSDictionary
@@ -34,12 +38,12 @@ internal object FormFields {
      * Returns how many fields changed. With [flatten], the filled fields become page content.
      */
     fun fill(source: File, values: Map<String, String>, output: File, flatten: Boolean = false, password: String = ""): Int =
-        fill(source, output, flatten, password) { apply(it, values) }
+        fill(source, output, flatten, password) { doc -> apply(doc, values) }
 
     /** The entries of a shared document; unlike [fill] with texts, a list keeps several choices. */
     fun fillShared(source: File, values: Map<String, FormValue>, output: File, password: String = ""): Int = fill(source, output, false, password) { doc ->
         val form = doc.documentCatalog.acroForm
-        values.mapNotNull { (name, value) ->
+        val filled = values.mapNotNull { (name, value) ->
             form?.getField(name)?.takeIf { f ->
                 !f.isReadOnly && runCatching {
                     when (value) {
@@ -54,7 +58,11 @@ internal object FormFields {
                 }.getOrDefault(false)
             }
         }
+        filled + calculate(doc, filled)
     }
+
+    /** What is missing or wrong in the form, in the order of its fields. */
+    fun problems(file: File, password: String): List<FormProblem> = RuledForm(read(file, password).map { it.ruled() }).problems
 
     /** Names of the lists that take several choices. */
     fun multiSelect(file: File): Set<String> = Documents.load(file).use { doc ->
@@ -79,10 +87,24 @@ internal object FormFields {
             changed
         }
 
-    /** Sets [values]; returns the fields that changed. */
+    /**
+     * Works out the calculated fields that depend on [edited], and those in [force]. Returns the ones that changed.
+     * They are often read-only in the file, which only keeps people from typing in them.
+     */
+    fun calculate(doc: PDDocument, edited: List<PDField>, force: Set<String> = emptySet()): List<PDField> {
+        val acroForm = doc.documentCatalog.acroForm
+        if (acroForm == null || edited.isEmpty() && force.isEmpty()) return emptyList()
+        val all = read(doc)
+        if (all.none { it.calculated }) return emptyList()
+        return RuledForm(all.map { it.ruled() }).calculate(edited.map { it.fullyQualifiedName }.toSet(), force)
+            .mapNotNull { (name, value) -> acroForm.getField(name)?.takeIf { runCatching { set(it, value) }.getOrDefault(false) } }
+    }
+
+    /** Sets [values] and what is calculated from them; returns the fields that changed. */
     fun apply(doc: PDDocument, values: Map<String, String>): List<PDField> {
         val form = doc.documentCatalog.acroForm ?: return emptyList()
-        return values.mapNotNull { (name, value) -> form.getField(name)?.takeIf { !it.isReadOnly && set(it, value) } }
+        val filled = values.mapNotNull { (name, value) -> form.getField(name)?.takeIf { !it.isReadOnly && set(it, value) } }
+        return (filled + calculate(doc, filled)).distinctBy { it.cosObject }
     }
 
     /** What filling in [fields] changed: the field, its widgets and their appearances. */
@@ -99,6 +121,8 @@ internal object FormFields {
                 name = f.fullyQualifiedName, kind = kind, value = value, options = options, optionLabels = labels,
                 readOnly = f.isReadOnly, required = f.isRequired, page = page,
                 multiline = (f as? PDTextField)?.isMultiline == true, maxLength = (f as? PDTextField)?.maxLen?.takeIf { it > 0 },
+                label = f.alternateFieldName ?: f.widgets.firstNotNullOfOrNull { it.cosObject.getString(COSName.TU) }.orEmpty(),
+                rules = if (f is PDTextField) FormRules.read(FormEditor.scripts(listOf(f.cosObject) + f.widgets.map { it.cosObject })).first else null,
             )
         }
         return when (f) {

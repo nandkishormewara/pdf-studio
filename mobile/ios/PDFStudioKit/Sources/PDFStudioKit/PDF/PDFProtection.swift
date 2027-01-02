@@ -250,6 +250,13 @@ struct PDFProtection {
         }
     }
 
+    /// An object of the protected file, readable.
+    func open(_ node: PDFNode, _ stream: [UInt8]?, _ n: Int, _ g: Int) -> (node: PDFNode, stream: [UInt8]?) {
+        // the tables of contents are never encrypted
+        if node["/Type"]?.text == "/XRef" { return (node, stream) }
+        return (change(false, node, n, g), stream.map { change(false, stream: $0, of: node, n, g) })
+    }
+
     private func change(_ encrypt: Bool, stream: [UInt8], of dict: Node, _ n: Int, _ g: Int) -> [UInt8] {
         if !encryptMetadata, dict["/Type"]?.text == "/Metadata" { return stream }
         return run(encrypt, streams, n, g, stream)

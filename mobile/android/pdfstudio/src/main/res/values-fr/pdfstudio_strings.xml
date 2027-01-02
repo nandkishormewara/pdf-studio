@@ -9,12 +9,14 @@
     <string name="pdfstudio_1_point_863f" formatted="false">1 point</string>
     <string name="pdfstudio_2_to_200_7847" formatted="false">2 à 200</string>
     <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">Une modification n\'a pas pu être partagée et a été annulée : {msg}</string>
+    <string name="pdfstudio_a_field_can_t_be_calculated_from_its_own_04e3" formatted="false">Un champ ne peut pas être calculé à partir de son propre résultat.</string>
     <string name="pdfstudio_a_field_needs_a_name_dots_divide_a_name_5366" formatted="false">Un champ doit avoir un nom. Les points divisent le nom en groupes : il faut donc du texte de chaque côté.</string>
     <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">Une ligne ne peut pas contenir de saut de ligne.</string>
     <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">Un PDF protégé par un mot de passe ne peut pas être signé.</string>
     <string name="pdfstudio_a_radio_button_needs_a_value_d023" formatted="false">Un bouton radio doit avoir une valeur.</string>
     <string name="pdfstudio_accepted_a00f" formatted="false">Accepté</string>
     <string name="pdfstudio_add_9fd7" formatted="false">Ajouter</string>
+    <string name="pdfstudio_add_the_text_fields_to_calculate_with_fi_147d" formatted="false">Ajoutez d\'abord les champs de texte à utiliser dans le calcul.</string>
     <string name="pdfstudio_add_to_the_middle_of_the_page_805b" formatted="false">Ajouter au milieu de la page</string>
     <string name="pdfstudio_added_6b02" formatted="false">Ajouté</string>
     <string name="pdfstudio_after_7b68" formatted="false">Après</string>
@@ -22,6 +24,7 @@
     <string name="pdfstudio_after_text_4fde" formatted="false">Après : {text}</string>
     <string name="pdfstudio_another_button_of_this_group_already_has_4d2d" formatted="false">Un autre bouton de ce groupe a déjà cette valeur.</string>
     <string name="pdfstudio_another_field_or_group_already_has_this_887d" formatted="false">Un autre champ ou groupe porte déjà ce nom.</string>
+    <string name="pdfstudio_any_text_328d" formatted="false">Tout texte</string>
     <string name="pdfstudio_apply_31e3" formatted="false">Appliquer</string>
     <string name="pdfstudio_apply_1_redaction_8177" formatted="false">Appliquer 1 biffure ?</string>
     <string name="pdfstudio_apply_1_redaction_c131" formatted="false">Appliquer 1 biffure…</string>
@@ -30,6 +33,7 @@
     <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">Appliquer les biffures ({n})…</string>
     <string name="pdfstudio_area_024d" formatted="false">Aire</string>
     <string name="pdfstudio_arrow_0580" formatted="false">Flèche</string>
+    <string name="pdfstudio_average_b38a" formatted="false">Moyenne</string>
     <string name="pdfstudio_back_7690" formatted="false">Retour</string>
     <string name="pdfstudio_before_9bb7" formatted="false">Avant</string>
     <string name="pdfstudio_before_text_e307" formatted="false">Avant : {text}</string>
@@ -42,6 +46,7 @@
     <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">En bas à droite de la page {n}</string>
     <string name="pdfstudio_box_512f" formatted="false">Rectangle</string>
     <string name="pdfstudio_build_a_form_0cad" formatted="false">Créer un formulaire</string>
+    <string name="pdfstudio_calculation_0251" formatted="false">Calcul</string>
     <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">Impossible d\'ouvrir {uri}</string>
     <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">Impossible de joindre le serveur PDF Studio à l\'adresse {server}. Est-il en marche ?</string>
     <string name="pdfstudio_cancel_1976" formatted="false">Annuler</string>
@@ -66,6 +71,9 @@
     <string name="pdfstudio_continue_31fb" formatted="false">Continuer</string>
     <string name="pdfstudio_copy_e21f" formatted="false">Copier</string>
     <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">Impossible de charger ce document</string>
+    <string name="pdfstudio_date_99c4" formatted="false">Date</string>
+    <string name="pdfstudio_date_format_4312" formatted="false">Format de date</string>
+    <string name="pdfstudio_decimal_places_004a" formatted="false">Décimales</string>
     <string name="pdfstudio_decimals_7467" formatted="false">Décimales</string>
     <string name="pdfstudio_delete_e2d0" formatted="false">Supprimer</string>
     <string name="pdfstudio_delete_field_0a73" formatted="false">Supprimer le champ</string>
@@ -95,6 +103,7 @@
     <string name="pdfstudio_field_f45f" formatted="false">Champ</string>
     <string name="pdfstudio_field_name_f05c" formatted="false">Champ « {name} »</string>
     <string name="pdfstudio_field_settings_2490" formatted="false">Paramètres du champ</string>
+    <string name="pdfstudio_fields_to_calculate_with_18f6" formatted="false">Champs à utiliser dans le calcul</string>
     <string name="pdfstudio_fits_the_box_f456" formatted="false">Selon le cadre</string>
     <string name="pdfstudio_font_64d0" formatted="false">Police</string>
     <string name="pdfstudio_font_name_5e26" formatted="false">Police : {name}</string>
@@ -116,6 +125,8 @@
     <string name="pdfstudio_invisible_4ee4" formatted="false">Invisible</string>
     <string name="pdfstudio_italic_9bf3" formatted="false">Italique</string>
     <string name="pdfstudio_keep_183f" formatted="false">Conserver</string>
+    <string name="pdfstudio_largest_number_allowed_621e" formatted="false">Plus grand nombre autorisé</string>
+    <string name="pdfstudio_largest_value_a1ab" formatted="false">Plus grande valeur</string>
     <string name="pdfstudio_later_changes_2355" formatted="false">Modifications ultérieures</string>
     <string name="pdfstudio_leave_fc6e" formatted="false">Quitter</string>
     <string name="pdfstudio_line_d785" formatted="false">Ligne</string>
@@ -133,6 +144,7 @@
     <string name="pdfstudio_next_page_c08a" formatted="false">Page suivante</string>
     <string name="pdfstudio_next_result_bf56" formatted="false">Résultat suivant</string>
     <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">Aucun serveur PDF Studio n\'est défini.</string>
+    <string name="pdfstudio_no_calculation_5da6" formatted="false">Aucun calcul</string>
     <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">Aucune modification dans le texte</string>
     <string name="pdfstudio_no_comment_f23d" formatted="false">Aucun commentaire</string>
     <string name="pdfstudio_no_limit_f7fc" formatted="false">Aucune limite</string>
@@ -140,6 +152,7 @@
     <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">Ce n\'est pas un serveur PDF Studio : {server}</string>
     <string name="pdfstudio_note_d8da" formatted="false">Note</string>
     <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">Rien n\'est supprimé tant que les biffures ne sont pas appliquées.</string>
+    <string name="pdfstudio_number_bd82" formatted="false">Nombre</string>
     <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Les documents Office doivent être convertis. Configurez ViewerConfig.conversionServer (serveur PDF Studio).</string>
     <string name="pdfstudio_on_the_page_af10" formatted="false">Sur la page</string>
     <string name="pdfstudio_only_one_button_of_a_group_can_be_chosen_34ac" formatted="false">Un seul bouton par groupe peut être choisi.</string>
@@ -165,6 +178,7 @@
     <string name="pdfstudio_previous_change_55b2" formatted="false">Modification précédente</string>
     <string name="pdfstudio_previous_page_1208" formatted="false">Page précédente</string>
     <string name="pdfstudio_previous_result_965b" formatted="false">Résultat précédent</string>
+    <string name="pdfstudio_product_fb9e" formatted="false">Produit</string>
     <string name="pdfstudio_purple_7d46" formatted="false">Violet</string>
     <string name="pdfstudio_radio_button_26e2" formatted="false">Bouton radio</string>
     <string name="pdfstudio_read_aloud_by_screen_readers_9f02" formatted="false">Lu à voix haute par les lecteurs d\'écran.</string>
@@ -205,6 +219,7 @@
     <string name="pdfstudio_shared_document_7a4a" formatted="false">Document partagé</string>
     <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">Partagé, personne d\'autre n\'est ici</string>
     <string name="pdfstudio_show_all_n_languages_452e" formatted="false">Afficher toutes les langues ({n})</string>
+    <string name="pdfstudio_show_field_7c8b" formatted="false">Afficher le champ</string>
     <string name="pdfstudio_sign_0c96" formatted="false">Signer</string>
     <string name="pdfstudio_sign_digitally_5a4c" formatted="false">Signer numériquement</string>
     <string name="pdfstudio_sign_digitally_3210" formatted="false">Signer numériquement…</string>
@@ -218,6 +233,8 @@
     <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">Signé par {signer}. Touchez Enregistrer pour conserver la copie signée.</string>
     <string name="pdfstudio_signing_bdab" formatted="false">Signature en cours…</string>
     <string name="pdfstudio_size_1af8" formatted="false">Taille</string>
+    <string name="pdfstudio_smallest_number_allowed_0ff8" formatted="false">Plus petit nombre autorisé</string>
+    <string name="pdfstudio_smallest_value_3dd5" formatted="false">Plus petite valeur</string>
     <string name="pdfstudio_squiggly_9c52" formatted="false">Ondulé</string>
     <string name="pdfstudio_stamp_2910" formatted="false">Tampon</string>
     <string name="pdfstudio_start_e4bb" formatted="false">Démarrer</string>
@@ -226,6 +243,7 @@
     <string name="pdfstudio_status_920e" formatted="false">Statut</string>
     <string name="pdfstudio_strike_92c8" formatted="false">Barré</string>
     <string name="pdfstudio_strikeout_92e4" formatted="false">Barré</string>
+    <string name="pdfstudio_sum_a21d" formatted="false">Somme</string>
     <string name="pdfstudio_swap_before_and_after_a813" formatted="false">Inverser avant et après</string>
     <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">Touchez Enregistrer pour conserver la copie biffée.</string>
     <string name="pdfstudio_tap_a_field_to_select_it_then_drag_it_to_88a2" formatted="false">Touchez un champ pour le sélectionner. Faites-le ensuite glisser pour le déplacer, ou faites glisser son coin pour changer sa taille.</string>
@@ -270,6 +288,7 @@
     <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">Le serveur n\'a pas renvoyé de PDF.</string>
     <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">Le serveur a renvoyé une page Web au lieu du document (le lien a peut-être expiré).</string>
     <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">Impossible de vérifier les signatures.</string>
+    <string name="pdfstudio_the_smallest_number_allowed_is_larger_th_2339" formatted="false">Le plus petit nombre autorisé est supérieur au plus grand.</string>
     <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">Impossible de reconnaître le texte.</string>
     <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">Impossible de lire le texte de ces PDF. Utilisez plutôt Superposition.</string>
     <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">Le texte a été resserré pour tenir dans l\'espace.</string>
@@ -289,6 +308,7 @@
     <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">Ce document est signé numériquement. La copie biffée n\'a pas de signature valide.</string>
     <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">Ce document n\'est plus partagé. Ce qui est affiché à l\'écran y reste jusqu\'à ce que vous le fermiez.</string>
     <string name="pdfstudio_this_field_can_t_be_changed_4790" formatted="false">Ce champ ne peut pas être modifié.</string>
+    <string name="pdfstudio_this_field_has_a_script_of_its_own_pdf_s_4248" formatted="false">Ce champ contient son propre script. PDF Studio le conserve, mais ne l\'exécute pas.</string>
     <string name="pdfstudio_this_field_is_signed_so_it_can_t_be_chan_fb13" formatted="false">Ce champ est signé et ne peut donc pas être modifié.</string>
     <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">Ce fichier n\'est ni un PDF ni une image prise en charge.</string>
     <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">Ce lien n\'indique pas sur quel serveur se trouve le document.</string>
@@ -309,6 +329,7 @@
     <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">Valide, mais le certificat du signataire n\'est pas approuvé</string>
     <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">Valide ; le document a été modifié après cette signature</string>
     <string name="pdfstudio_value_of_this_button_72e7" formatted="false">Valeur de ce bouton</string>
+    <string name="pdfstudio_what_can_be_entered_586e" formatted="false">Saisie autorisée</string>
     <string name="pdfstudio_white_3495" formatted="false">Blanc</string>
     <string name="pdfstudio_xmp_metadata_bba4" formatted="false">métadonnées XMP</string>
     <string name="pdfstudio_yellow_19dd" formatted="false">Jaune</string>
@@ -324,11 +345,19 @@
     <string name="pdfstudio_the_system_font_92c1" formatted="false">police système</string>
     <string name="pdfstudio_view_only_6b11" formatted="false">consultation seule</string>
     <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">Mots ajoutés : {added}, supprimés : {removed}</string>
+    <string name="pdfstudio_field_calculated_from_other_fields_e802" formatted="false">{field} : calculé à partir d\'autres champs</string>
+    <string name="pdfstudio_field_enter_a_date_as_format_5aeb" formatted="false">{field} : saisissez une date au format {format}.</string>
+    <string name="pdfstudio_field_enter_a_number_29cf" formatted="false">{field} : saisissez un nombre.</string>
+    <string name="pdfstudio_field_enter_n_or_less_a06f" formatted="false">{field} : saisissez {n} ou moins.</string>
+    <string name="pdfstudio_field_enter_n_or_more_eef3" formatted="false">{field} : saisissez {n} ou plus.</string>
+    <string name="pdfstudio_field_this_field_is_required_a0b5" formatted="false">{field} : ce champ est obligatoire.</string>
     <string name="pdfstudio_name_you_f6bb" formatted="false">{name} (vous)</string>
     <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} et {n} autres</string>
     <string name="pdfstudio_name_and_other_5271" formatted="false">{name} et {other}</string>
     <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name} par {author}</string>
     <string name="pdfstudio_n_changes_4967" formatted="false">Modifications : {n}</string>
+    <string name="pdfstudio_n_field_s_are_empty_or_not_right_yet_sav_6460" formatted="false">Champs vides ou pas encore corrects : {n}. Enregistrer quand même ?</string>
+    <string name="pdfstudio_n_field_s_to_complete_or_correct_6c9c" formatted="false">Champs à remplir ou à corriger : {n}</string>
     <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">Annotations et champs de formulaire superposés supprimés : {n}.</string>
     <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">Pages enregistrées dans un nouveau PDF : {n}.</string>
     <string name="pdfstudio_n_points_566f" formatted="false">Points : {n}</string>

@@ -45,9 +45,9 @@ final class PDFFile {
     private var next: Int
     let pages: [Int]
 
-    /// Nil for a file that is encrypted, damaged, or uses something `PDFObjects` can't read.
-    init?(_ data: Data) {
-        guard let source = PDFObjects(data), source.trailer["/Encrypt"] == nil, let pages = source.pages() else { return nil }
+    /// Nil for a file that is encrypted (unless its `protection` is given), damaged, or uses something `PDFObjects` can't read.
+    init?(_ data: Data, protection: PDFProtection? = nil) {
+        guard let source = PDFObjects(data, protection: protection), source.trailer["/Encrypt"] == nil || protection != nil, let pages = source.pages() else { return nil }
         self.source = source
         self.pages = pages
         next = source.size

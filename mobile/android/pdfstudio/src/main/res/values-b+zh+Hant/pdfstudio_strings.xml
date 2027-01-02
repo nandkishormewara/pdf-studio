@@ -9,12 +9,14 @@
     <string name="pdfstudio_1_point_863f" formatted="false">1 個點</string>
     <string name="pdfstudio_2_to_200_7847" formatted="false">2 到 200</string>
     <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">有一項變更無法共用，已復原：{msg}</string>
+    <string name="pdfstudio_a_field_can_t_be_calculated_from_its_own_04e3" formatted="false">表單欄位無法根據自身的結果計算。</string>
     <string name="pdfstudio_a_field_needs_a_name_dots_divide_a_name_5366" formatted="false">表單欄位需要名稱。英文句點 (.) 用於將名稱分組，因此句點兩側都必須有文字。</string>
     <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">一行中不能包含換行符號。</string>
     <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">無法簽署受密碼保護的 PDF。</string>
     <string name="pdfstudio_a_radio_button_needs_a_value_d023" formatted="false">選項按鈕需要一個值。</string>
     <string name="pdfstudio_accepted_a00f" formatted="false">已接受</string>
     <string name="pdfstudio_add_9fd7" formatted="false">新增</string>
+    <string name="pdfstudio_add_the_text_fields_to_calculate_with_fi_147d" formatted="false">請先新增用於計算的文字欄位。</string>
     <string name="pdfstudio_add_to_the_middle_of_the_page_805b" formatted="false">加入頁面中間</string>
     <string name="pdfstudio_added_6b02" formatted="false">已新增</string>
     <string name="pdfstudio_after_7b68" formatted="false">變更後</string>
@@ -22,6 +24,7 @@
     <string name="pdfstudio_after_text_4fde" formatted="false">變更後：{text}</string>
     <string name="pdfstudio_another_button_of_this_group_already_has_4d2d" formatted="false">此群組中的另一個按鈕已使用此值。</string>
     <string name="pdfstudio_another_field_or_group_already_has_this_887d" formatted="false">另一個表單欄位或群組已使用此名稱。</string>
+    <string name="pdfstudio_any_text_328d" formatted="false">任意文字</string>
     <string name="pdfstudio_apply_31e3" formatted="false">套用</string>
     <string name="pdfstudio_apply_1_redaction_8177" formatted="false">要套用 1 處密文嗎？</string>
     <string name="pdfstudio_apply_1_redaction_c131" formatted="false">套用 1 處密文…</string>
@@ -30,6 +33,7 @@
     <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">套用 {n} 處密文…</string>
     <string name="pdfstudio_area_024d" formatted="false">面積</string>
     <string name="pdfstudio_arrow_0580" formatted="false">箭頭</string>
+    <string name="pdfstudio_average_b38a" formatted="false">平均值</string>
     <string name="pdfstudio_back_7690" formatted="false">返回</string>
     <string name="pdfstudio_before_9bb7" formatted="false">變更前</string>
     <string name="pdfstudio_before_text_e307" formatted="false">變更前：{text}</string>
@@ -42,6 +46,7 @@
     <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">第 {n} 頁右下角</string>
     <string name="pdfstudio_box_512f" formatted="false">矩形</string>
     <string name="pdfstudio_build_a_form_0cad" formatted="false">建立表單</string>
+    <string name="pdfstudio_calculation_0251" formatted="false">計算</string>
     <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">無法開啟 {uri}</string>
     <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">無法連線到 PDF Studio 伺服器 {server}。請確認伺服器正在執行。</string>
     <string name="pdfstudio_cancel_1976" formatted="false">取消</string>
@@ -66,6 +71,9 @@
     <string name="pdfstudio_continue_31fb" formatted="false">繼續</string>
     <string name="pdfstudio_copy_e21f" formatted="false">複製</string>
     <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">無法載入此文件</string>
+    <string name="pdfstudio_date_99c4" formatted="false">日期</string>
+    <string name="pdfstudio_date_format_4312" formatted="false">日期格式</string>
+    <string name="pdfstudio_decimal_places_004a" formatted="false">小數位數</string>
     <string name="pdfstudio_decimals_7467" formatted="false">小數位數</string>
     <string name="pdfstudio_delete_e2d0" formatted="false">刪除</string>
     <string name="pdfstudio_delete_field_0a73" formatted="false">刪除表單欄位</string>
@@ -95,6 +103,7 @@
     <string name="pdfstudio_field_f45f" formatted="false">表單欄位</string>
     <string name="pdfstudio_field_name_f05c" formatted="false">欄位「{name}」</string>
     <string name="pdfstudio_field_settings_2490" formatted="false">表單欄位設定</string>
+    <string name="pdfstudio_fields_to_calculate_with_18f6" formatted="false">用於計算的表單欄位</string>
     <string name="pdfstudio_fits_the_box_f456" formatted="false">配合方塊大小</string>
     <string name="pdfstudio_font_64d0" formatted="false">字型</string>
     <string name="pdfstudio_font_name_5e26" formatted="false">字型：{name}</string>
@@ -116,6 +125,8 @@
     <string name="pdfstudio_invisible_4ee4" formatted="false">不可見</string>
     <string name="pdfstudio_italic_9bf3" formatted="false">斜體</string>
     <string name="pdfstudio_keep_183f" formatted="false">保持不變</string>
+    <string name="pdfstudio_largest_number_allowed_621e" formatted="false">允許的最大數字</string>
+    <string name="pdfstudio_largest_value_a1ab" formatted="false">最大值</string>
     <string name="pdfstudio_later_changes_2355" formatted="false">後續變更</string>
     <string name="pdfstudio_leave_fc6e" formatted="false">離開</string>
     <string name="pdfstudio_line_d785" formatted="false">線條</string>
@@ -133,6 +144,7 @@
     <string name="pdfstudio_next_page_c08a" formatted="false">下一頁</string>
     <string name="pdfstudio_next_result_bf56" formatted="false">下一個結果</string>
     <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">尚未設定 PDF Studio 伺服器。</string>
+    <string name="pdfstudio_no_calculation_5da6" formatted="false">不計算</string>
     <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">文字沒有變更</string>
     <string name="pdfstudio_no_comment_f23d" formatted="false">無留言</string>
     <string name="pdfstudio_no_limit_f7fc" formatted="false">無限制</string>
@@ -140,6 +152,7 @@
     <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">不是 PDF Studio 伺服器：{server}</string>
     <string name="pdfstudio_note_d8da" formatted="false">便利貼</string>
     <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">套用密文標記之前，不會移除任何內容。</string>
+    <string name="pdfstudio_number_bd82" formatted="false">數字</string>
     <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Office 文件需要轉換。請設定 ViewerConfig.conversionServer（PDF Studio 伺服器）。</string>
     <string name="pdfstudio_on_the_page_af10" formatted="false">頁面上的長度</string>
     <string name="pdfstudio_only_one_button_of_a_group_can_be_chosen_34ac" formatted="false">一個群組中只能選擇一個按鈕。</string>
@@ -165,6 +178,7 @@
     <string name="pdfstudio_previous_change_55b2" formatted="false">上一處變更</string>
     <string name="pdfstudio_previous_page_1208" formatted="false">上一頁</string>
     <string name="pdfstudio_previous_result_965b" formatted="false">上一個結果</string>
+    <string name="pdfstudio_product_fb9e" formatted="false">乘積</string>
     <string name="pdfstudio_purple_7d46" formatted="false">紫色</string>
     <string name="pdfstudio_radio_button_26e2" formatted="false">選項按鈕</string>
     <string name="pdfstudio_read_aloud_by_screen_readers_9f02" formatted="false">供螢幕閱讀器朗讀。</string>
@@ -205,6 +219,7 @@
     <string name="pdfstudio_shared_document_7a4a" formatted="false">共用文件</string>
     <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">已共用，目前沒有其他人</string>
     <string name="pdfstudio_show_all_n_languages_452e" formatted="false">顯示全部 {n} 種語言</string>
+    <string name="pdfstudio_show_field_7c8b" formatted="false">顯示表單欄位</string>
     <string name="pdfstudio_sign_0c96" formatted="false">簽署</string>
     <string name="pdfstudio_sign_digitally_5a4c" formatted="false">數位簽署</string>
     <string name="pdfstudio_sign_digitally_3210" formatted="false">數位簽署…</string>
@@ -218,6 +233,8 @@
     <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">已由 {signer} 簽署。點一下「儲存」以保留已簽署的複本。</string>
     <string name="pdfstudio_signing_bdab" formatted="false">正在簽署…</string>
     <string name="pdfstudio_size_1af8" formatted="false">大小</string>
+    <string name="pdfstudio_smallest_number_allowed_0ff8" formatted="false">允許的最小數字</string>
+    <string name="pdfstudio_smallest_value_3dd5" formatted="false">最小值</string>
     <string name="pdfstudio_squiggly_9c52" formatted="false">波浪底線</string>
     <string name="pdfstudio_stamp_2910" formatted="false">圖章</string>
     <string name="pdfstudio_start_e4bb" formatted="false">開始</string>
@@ -226,6 +243,7 @@
     <string name="pdfstudio_status_920e" formatted="false">狀態</string>
     <string name="pdfstudio_strike_92c8" formatted="false">刪除線</string>
     <string name="pdfstudio_strikeout_92e4" formatted="false">刪除線</string>
+    <string name="pdfstudio_sum_a21d" formatted="false">加總</string>
     <string name="pdfstudio_swap_before_and_after_a813" formatted="false">交換變更前後</string>
     <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">點一下「儲存」以保留套用密文後的複本。</string>
     <string name="pdfstudio_tap_a_field_to_select_it_then_drag_it_to_88a2" formatted="false">點一下表單欄位即可選取。接著拖曳欄位即可移動，拖曳其角落即可變更大小。</string>
@@ -270,6 +288,7 @@
     <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">伺服器未傳回 PDF。</string>
     <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">伺服器傳回的是網頁而不是文件（連結可能已過期）。</string>
     <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">無法檢查簽章。</string>
+    <string name="pdfstudio_the_smallest_number_allowed_is_larger_th_2339" formatted="false">允許的最小數字大於最大數字。</string>
     <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">無法辨識文字。</string>
     <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">無法讀取這些 PDF 的文字。請改用「重疊」。</string>
     <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">已將文字變窄以符合空間。</string>
@@ -289,6 +308,7 @@
     <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">此文件已進行數位簽署。套用密文後的複本不具有有效簽章。</string>
     <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">此文件已不再共用。畫面上的內容會保留，直到您將其關閉。</string>
     <string name="pdfstudio_this_field_can_t_be_changed_4790" formatted="false">無法變更此表單欄位。</string>
+    <string name="pdfstudio_this_field_has_a_script_of_its_own_pdf_s_4248" formatted="false">此表單欄位有自己的指令碼。PDF Studio 會保留該指令碼，但不會執行。</string>
     <string name="pdfstudio_this_field_is_signed_so_it_can_t_be_chan_fb13" formatted="false">此表單欄位已簽署，因此無法變更。</string>
     <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">此檔案不是 PDF，也不是支援的影像。</string>
     <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">此連結未指明文件位於哪個伺服器。</string>
@@ -309,6 +329,7 @@
     <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">有效，但簽署者的憑證不受信任</string>
     <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">有效；文件在此簽章之後有變更</string>
     <string name="pdfstudio_value_of_this_button_72e7" formatted="false">此按鈕的值</string>
+    <string name="pdfstudio_what_can_be_entered_586e" formatted="false">可輸入的內容</string>
     <string name="pdfstudio_white_3495" formatted="false">白色</string>
     <string name="pdfstudio_xmp_metadata_bba4" formatted="false">XMP 中繼資料</string>
     <string name="pdfstudio_yellow_19dd" formatted="false">黃色</string>
@@ -324,11 +345,19 @@
     <string name="pdfstudio_the_system_font_92c1" formatted="false">系統字型</string>
     <string name="pdfstudio_view_only_6b11" formatted="false">僅供檢視</string>
     <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">新增了 {added} 個單字，移除了 {removed} 個</string>
+    <string name="pdfstudio_field_calculated_from_other_fields_e802" formatted="false">{field}：由其他表單欄位計算得出</string>
+    <string name="pdfstudio_field_enter_a_date_as_format_5aeb" formatted="false">{field}：請依 {format} 格式輸入日期。</string>
+    <string name="pdfstudio_field_enter_a_number_29cf" formatted="false">{field}：請輸入數字。</string>
+    <string name="pdfstudio_field_enter_n_or_less_a06f" formatted="false">{field}：請輸入 {n} 或更小的數字。</string>
+    <string name="pdfstudio_field_enter_n_or_more_eef3" formatted="false">{field}：請輸入 {n} 或更大的數字。</string>
+    <string name="pdfstudio_field_this_field_is_required_a0b5" formatted="false">{field}：此表單欄位為必填。</string>
     <string name="pdfstudio_name_you_f6bb" formatted="false">{name}（您）</string>
     <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} 和其他 {n} 人</string>
     <string name="pdfstudio_name_and_other_5271" formatted="false">{name} 和 {other}</string>
     <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name}，作者：{author}</string>
     <string name="pdfstudio_n_changes_4967" formatted="false">{n} 處變更</string>
+    <string name="pdfstudio_n_field_s_are_empty_or_not_right_yet_sav_6460" formatted="false">有 {n} 個表單欄位為空白或尚未正確。仍要儲存嗎？</string>
+    <string name="pdfstudio_n_field_s_to_complete_or_correct_6c9c" formatted="false">有 {n} 個表單欄位需要填寫或更正</string>
     <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">已移除 {n} 個重疊的註解和表單欄位。</string>
     <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">已將 {n} 頁儲存為新的 PDF。</string>
     <string name="pdfstudio_n_points_566f" formatted="false">{n} 個點</string>
