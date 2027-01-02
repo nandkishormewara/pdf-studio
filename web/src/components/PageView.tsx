@@ -37,6 +37,8 @@ export interface PageContext {
   measure: MeasureScale;
   formValues: FormValues;
   setFormValue: (name: string, value: string | boolean | string[]) => void;
+  showMissing?: boolean;
+  counted?: ReadonlySet<string>;
   onLink: (link: PageLink) => void;
   signedFields: string[];
   /** Layer visibility for rendering (null: the document has no layers) and its hash, which changes when a layer is switched. */
@@ -331,7 +333,7 @@ function PageViewImpl({ ctx, index, size, visible, annotations, hits, activeHit 
       <div ref={textRef} className={`textLayer ${MARKUP_KINDS.has(tool) ? 'markup' : ''}`} />
       {error && <div className="page-error">{t('Couldn\'t render this page:')} {error}</div>}
       {inter && showsControls && (inter.widgets.length > 0 || inter.links.length > 0) && (
-        <FormLayer data={inter} signedFields={ctx.signedFields} scale={scale} values={ctx.formValues} interactive={tool === 'select'} readOnly={store.readOnly} cover={cover}
+        <FormLayer data={inter} signedFields={ctx.signedFields} scale={scale} values={ctx.formValues} interactive={tool === 'select'} readOnly={store.readOnly} cover={cover} showMissing={ctx.showMissing} counted={ctx.counted}
           onChange={ctx.setFormValue} onLink={ctx.onLink} />
       )}
       <div className="hit-layer">

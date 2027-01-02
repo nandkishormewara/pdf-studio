@@ -92,6 +92,7 @@ await editor.current.open(file);                        // another document
 const pdf = await editor.current.getPdf();              // Blob; { flatten: true } draws marks and fields into the page
 const values = await editor.current.getFormValues();    // { Name: 'Asha', Agree: true }
 editor.current.setFormValues({ Name: 'Ravi' });
+const open = await editor.current.getFormProblems();    // [{ name: 'Date', page: 1, problem: 'date' }]; [] when the form is complete
 const xfdf = await editor.current.exportXfdf();         // only the marks and answers
 editor.current.importXfdf(xfdf);
 editor.current.goToPage(3);                             // pages count from 1

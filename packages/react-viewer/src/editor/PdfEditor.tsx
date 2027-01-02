@@ -5,9 +5,17 @@ import { EDITOR_FEATURES } from '../../../../web/src/embed';
 import type { EditorApi, EditorFeature, EditorFile, EmbedOptions } from '../../../../web/src/embed';
 import { EmbeddedI18n, LANGUAGES } from '../../../../web/src/i18n';
 import '../../../../web/src/shaper';
+import type { ProblemKind } from '../../../../web/src/sdk/formRules';
 import type { FormValues } from '../../../../web/src/sdk/types';
 import { fetchBytes, toPdfBytes } from '../loader';
 import { injectEditorStyles } from './styles';
+
+export interface FormProblem {
+  name: string;
+  /** Pages count from 1. */
+  page: number;
+  problem: ProblemKind;
+}
 
 /** Languages the editor's menus are available in, for the `language` prop. */
 export const LANGUAGE_CODES: readonly string[] = LANGUAGES.map((l) => l.code);
@@ -63,6 +71,8 @@ export interface PdfEditorHandle {
   importXfdf: (xfdf: string) => void;
   getFormValues: () => Promise<FormValues>;
   setFormValues: (values: FormValues) => void;
+  /** Required fields that are empty, and entries that aren't what the form asks for. An empty list: the form is complete. */
+  getFormProblems: () => Promise<FormProblem[]>;
   /** Pages count from 1. */
   goToPage: (page: number) => void;
   readonly page: number;
@@ -128,6 +138,7 @@ export function PdfEditor(props: PdfEditorProps) {
       importXfdf: (x) => api().importXfdf(x),
       getFormValues: () => api().formValues(),
       setFormValues: (v) => api().fill(v),
+      getFormProblems: async () => (await api().formProblems()).map((p) => ({ name: p.name, page: p.page + 1, problem: p.kind })),
       goToPage: (n) => api().goToPage(n - 1),
       get page() { return (apiRef.current?.page ?? 0) + 1; },
       get pageCount() { return apiRef.current?.pageCount ?? 0; },

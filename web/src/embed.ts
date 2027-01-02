@@ -2,6 +2,7 @@
  * The editor inside another app's page (the React package's PdfEditor). Without these options App is the whole page:
  * it then uses the address bar, the browser's storage and the page's language and theme.
  */
+import type { FieldProblem } from './sdk/formRules';
 import type { Annotation, FormValues } from './sdk/types';
 
 /** What can be turned off. Everything is on, except `language` and `theme`, which the app around the editor decides. */
@@ -20,6 +21,7 @@ export interface EditorApi {
   exportXfdf(): Promise<string>;
   importXfdf(xfdf: string): void;
   formValues(): Promise<FormValues>;
+  formProblems(): Promise<FieldProblem[]>;
   fill(values: FormValues): void;
   goToPage(index: number): void;
   readonly pageCount: number;

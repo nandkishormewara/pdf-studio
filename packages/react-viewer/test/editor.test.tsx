@@ -5,7 +5,7 @@
 import { StrictMode, act, createRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LANGUAGE_CODES, PdfEditor, setPdfWorkerSrc } from '../src/editor';
 import type { PdfEditorHandle, PdfEditorProps } from '../src/editor';
@@ -93,6 +93,26 @@ describe('PdfEditor', () => {
     expect(ref.current!.isDirty).toBe(false);
     expect(await ref.current!.exportXfdf()).toContain('kept');
     expect(await ref.current!.getFormValues()).toMatchObject({ Name: 'Asha' });
+  });
+
+  it('checks and calculates the form', async () => {
+    const doc = await PDFDocument.create(), page = doc.addPage([300, 600]), f = doc.getForm();
+    const js = (F: string) => doc.context.obj({ S: 'JavaScript', JS: PDFString.of(F) });
+    for (const [i, name] of ['Name', 'Day', 'Qty', 'Price', 'Total'].entries()) f.createTextField(name).addToPage(page, { x: 20, y: 500 - i * 40, width: 100, height: 20 });
+    f.getTextField('Name').enableRequired();
+    f.getTextField('Day').acroField.dict.set(PDFName.of('AA'), doc.context.obj({ F: js('AFDate_FormatEx\\("dd/mm/yyyy"\\);') }));
+    f.getTextField('Total').acroField.dict.set(PDFName.of('AA'), doc.context.obj({ C: js('AFSimple_Calculate\\("PRD", new Array \\("Qty", "Price"\\)\\);'), F: js('AFNumber_Format\\(2, 1, 0, 0, "", true\\);') }));
+    const { ref } = await show({ document: await doc.save(), formValues: { Qty: '3', Price: '1.5' } });
+    await until(() => box.querySelector<HTMLInputElement>('[aria-label="Total"]')?.value === '4.50');
+    expect(ref.current!.isDirty).toBe(false);
+    expect(await ref.current!.getFormProblems()).toEqual([{ name: 'Name', page: 1, problem: 'required' }]);
+    await act(async () => ref.current!.setFormValues({ Day: '31/02/2027', Name: 'Asha', Qty: '4' }));
+    await until(() => box.querySelector<HTMLInputElement>('[aria-label="Total"]')?.value === '6.00');
+    expect(ref.current!.isDirty).toBe(true);
+    expect(await ref.current!.getFormProblems()).toEqual([{ name: 'Day', page: 1, problem: 'date' }]);
+    expect(box.querySelector('[aria-label="Day"]')!.getAttribute('aria-invalid')).toBe('true');
+    const { pdf } = await (async () => ({ pdf: await ref.current!.getPdf() }))();
+    expect((await PDFDocument.load(await pdf.arrayBuffer())).getForm().getTextField('Total').getText()).toBe('6.00');
   });
 
   it('counts marks added in onLoad as changes, and saves them', async () => {

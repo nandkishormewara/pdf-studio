@@ -91,6 +91,7 @@ pdf-studio/
             ├── export.ts          exportPdf(), JSON helpers, download()
             ├── forms.ts           readPageInteractive(), collectFormData(), applyFormValues()
             ├── formBuilder.ts     addField(), changeField(), copyField(), removeField(); names and lines up new fields
+            ├── formRules.ts       What an entry must be, what is missing or wrong, calculated fields
             ├── fieldText.ts       Draws form values Helvetica can't write (Hindi, Arabic…) into their fields
             ├── pages.ts           rotate/delete/move/insert/extract page operations
             ├── xfdf.ts            toXfdf(), fromXfdf()
@@ -218,8 +219,27 @@ let { bytes, id } = await addField(doc.bytes, { page: 0, rect: { x: 180, y: 90, 
 ({ bytes } = await changeField(bytes, id, { name: 'applicant.name', required: true, maxLen: 80 }));
 // radio buttons: a second one joins the first with { type: 'radio', group: 'Mode', value: 'Classroom' }
 // id is the field's `FormWidget.id` from readPageInteractive(); each call returns a new version of the file
-// throws FormBuilderError with code 'name-empty' | 'name-taken' | 'value-empty' | 'value-taken' | 'no-options' | 'signed' | 'not-found'
+// throws FormBuilderError with code 'name-empty' | 'name-taken' | 'value-empty' | 'value-taken' | 'no-options' | 'signed' | 'not-found' | 'calc-loop' | 'min-max'
 ```
+
+A text field can have rules (`formRules.ts`):
+
+```ts
+import { calculate, findProblems } from './sdk/formRules';
+import { readForm } from './sdk/forms';
+
+// all rules of the field; what is left out is removed
+({ bytes } = await changeField(bytes, total, { rules: { format: { kind: 'number', decimals: 2 }, calc: { op: 'SUM', fields: ['Amount 1', 'Amount 2'] } } }));
+({ bytes } = await changeField(bytes, day, { rules: { format: { kind: 'date', pattern: 'dd/mm/yyyy' } } }));
+
+const fields = await readForm(doc.pdf, doc.viewports);
+const values = calculate(fields, { 'Amount 1': '12.50' });   // also holds what depends on it
+const problems = findProblems(fields, values);               // [{ name, page, kind: 'required' | 'number' | 'date' | 'min' | 'max' }]
+```
+
+The rules are saved as the calls Acrobat writes (`AFNumber_Format`, `AFDate_FormatEx`, `AFRange_Validate`, `AFSimple_Calculate`) in the field's
+`/AA`, and calculated fields are listed in the form's `/CO` in the order they need. They are read by matching the text of
+these calls. No script from a PDF is ever run. A field with any other script gets `ownScript`, and the script stays in the file.
 
 The iOS SDK (`Forms/FormEditor.swift`) and the Android SDK (`pdf/FormEditor.kt`) write the same fields. Change all three
 together, add a case to `packages/react-viewer/test/form-builder-fixtures.test.ts`, and refresh `mobile/shared/form-builder.json`, which every suite runs:

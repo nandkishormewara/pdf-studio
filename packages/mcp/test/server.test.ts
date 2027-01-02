@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, StandardFonts, degrees } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, StandardFonts, degrees } from 'pdf-lib';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -124,6 +124,31 @@ describe('forms', () => {
     const text = await fails('fill_form', { path: 'form.pdf', values: { nme: 'x', code: '12345', fixed: 'x', agree: 'yes', city: 'Paris' } });
     for (const s of ['nme: there is no', 'code: at most 4', 'fixed: the form', 'agree: give true', 'city: choose from "Berlin", "Delhi"']) expect(text).toContain(s);
     expect((await readdir(docs)).length).toBe(before);
+  });
+  it('follows the rules of the form, and calculates', async () => {
+    const doc = await PDFDocument.create(), page = doc.addPage([400, 500]), form = doc.getForm();
+    const js = (code: string) => doc.context.obj({ S: 'JavaScript', JS: PDFHexString.fromText(code) });
+    const add = (name: string, y: number, scripts?: Record<string, string>) => {
+      const f = form.createTextField(name);
+      f.addToPage(page, { x: 40, y, width: 100, height: 20 });
+      if (scripts) f.acroField.dict.set(PDFName.of('AA'), doc.context.obj(Object.fromEntries(Object.entries(scripts).map(([k, v]) => [k, js(v)]))));
+      return f;
+    };
+    add('who', 460).enableRequired();
+    add('day', 430, { F: 'AFDate_FormatEx("dd/mm/yyyy");' });
+    add('qty', 400, { F: 'AFNumber_Format(0, 1, 0, 0, "", true);', V: 'AFRange_Validate(true, 1, true, 10);' });
+    add('price', 370);
+    add('total', 340, { C: 'AFSimple_Calculate("PRD", new Array ("qty", "price"));', F: 'AFNumber_Format(2, 1, 0, 0, "", true);' });
+    await writeFile(join(docs, 'order.pdf'), await doc.save());
+    const fields = await ok('read_form', { path: 'order.pdf' });
+    for (const s of ['"entry":"a date as dd/mm/yyyy"', '"smallest":1,"largest":10', '"calculatedFrom":["qty","price"]']) expect(fields).toContain(s);
+    const text = await fails('fill_form', { path: 'order.pdf', values: { day: '31/2/2027', qty: '11', price: 'ten', total: '5' } });
+    for (const s of ['day: give a date as dd/mm/yyyy', 'qty: give 10 or less', 'price: give a number', 'total: this field is calculated from qty, price']) expect(text).toContain(s);
+    const done = await ok('fill_form', { path: 'order.pdf', values: { day: '1/2/2027', qty: '2', price: '1,250.5' } });
+    expect(done).toContain('total = 2501.00');
+    expect(done).toContain('still empty: who');
+    const out = (await load(saved(done))).getForm();
+    expect(['day', 'price', 'total'].map((n) => out.getTextField(n).getText())).toEqual(['01/02/2027', '1250.5', '2501.00']);
   });
   it('flattens', async () => {
     const out = saved(await ok('fill_form', { path: 'form.pdf', values: { name: 'Ann' }, flatten: true }));
