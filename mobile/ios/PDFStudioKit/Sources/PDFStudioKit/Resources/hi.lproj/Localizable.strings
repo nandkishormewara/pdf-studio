@@ -5,6 +5,7 @@
 "1 mark" = "1 एनोटेशन";
 "A change could not be shared and was undone: {msg}" = "एक बदलाव साझा नहीं हो सका और वापस ले लिया गया: {msg}";
 "A document needs at least one page." = "दस्तावेज़ में कम से कम एक पेज होना ज़रूरी है।";
+"A field can't be calculated from its own result." = "किसी फ़ील्ड की गणना उसके अपने नतीजे से नहीं हो सकती।";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "फ़ील्ड का नाम ज़रूरी है। बिंदु नाम को समूहों में बाँटते हैं, इसलिए उनके दोनों ओर टेक्स्ट होना चाहिए।";
 "A line can't contain a line break." = "एक पंक्ति में लाइन ब्रेक नहीं हो सकता।";
 "A password-protected PDF can't be signed." = "पासवर्ड से सुरक्षित PDF पर हस्ताक्षर नहीं किए जा सकते।";
@@ -14,6 +15,7 @@
 "Add a comment" = "टिप्पणी जोड़ें";
 "Add blank page after" = "इसके बाद खाली पेज जोड़ें";
 "Add pages" = "पेज जोड़ें";
+"Add the text fields to calculate with first." = "पहले वे टेक्स्ट फ़ील्ड जोड़ें जिनसे गणना करनी है।";
 "Add to the middle of the page" = "पेज के बीच में जोड़ें";
 "Added" = "जोड़ा गया";
 "After" = "बाद में";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "अंत में दूसरी PDF…";
 "Another button of this group already has this value." = "इस समूह के किसी दूसरे बटन का मान पहले से यही है।";
 "Another field or group already has this name." = "किसी दूसरे फ़ील्ड या समूह का नाम पहले से यही है।";
+"Any text" = "कोई भी टेक्स्ट";
 "Apply redactions" = "रिडैक्शन लागू करें";
 "Apply {n} redaction(s)?" = "{n} रिडैक्शन लागू करें?";
 "Apply {n} redaction(s)…" = "{n} रिडैक्शन लागू करें…";
 "Area" = "क्षेत्रफल";
 "Arrow" = "तीर";
+"Average" = "औसत";
 "Before" = "पहले";
 "Before: {text}" = "पहले: {text}";
 "Black" = "काला";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "दोनों पेज एक-दूसरे के ऊपर";
 "Bottom right of page {n}" = "पेज {n} के निचले दाएँ कोने में";
 "Build a form" = "फ़ॉर्म बनाएँ";
+"Calculation" = "गणना";
 "Calibrate" = "कैलिब्रेट करें";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "{url} पर PDF Studio सर्वर तक नहीं पहुँचा जा सका। क्या वह चल रहा है?";
 "Cancel" = "रद्द करें";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "दस्तावेज़ पढ़ा नहीं जा सका।";
 "Couldn't write the document." = "दस्तावेज़ लिखा नहीं जा सका।";
 "Create" = "बनाएँ";
+"Date" = "तारीख";
+"Date format" = "तारीख का फ़ॉर्मैट";
+"Decimal places" = "दशमलव स्थान";
 "Delete" = "हटाएँ";
 "Delete field" = "फ़ील्ड हटाएँ";
 "Delete line" = "पंक्ति हटाएँ";
@@ -103,6 +111,7 @@
 "Field" = "फ़ील्ड";
 "Field \"{name}\"" = "फ़ील्ड \"{name}\"";
 "Field settings" = "फ़ील्ड सेटिंग";
+"Fields to calculate with" = "गणना के लिए फ़ील्ड";
 "Finish" = "पूरा करें";
 "Fits the box" = "बॉक्स के अनुसार";
 "Font" = "फ़ॉन्ट";
@@ -121,6 +130,8 @@
 "Invisible" = "अदृश्य";
 "Italic" = "इटैलिक";
 "Keep" = "न बदलें";
+"Largest number allowed" = "सबसे बड़ी मान्य संख्या";
+"Largest value" = "सबसे बड़ा मान";
 "Later changes" = "बाद के बदलाव";
 "Leave" = "बाहर निकलें";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "पेज पर लंबाई = वास्तविक लंबाई, जैसे 1 in = 10 ft.";
@@ -138,14 +149,17 @@
 "Move up" = "ऊपर ले जाएँ";
 "Name" = "नाम";
 "Next change" = "अगला बदलाव";
+"Next field" = "अगला फ़ील्ड";
 "Next page" = "अगला पेज";
 "No annotations" = "कोई एनोटेशन नहीं";
+"No calculation" = "कोई गणना नहीं";
 "No changes in the text" = "टेक्स्ट में कोई बदलाव नहीं";
 "No limit" = "कोई सीमा नहीं";
 "No results for \"{text}\"" = "\"{text}\" के लिए कोई परिणाम नहीं";
 "No status" = "कोई स्थिति नहीं";
 "Not a PDF Studio server: {url}" = "यह PDF Studio सर्वर नहीं है: {url}";
 "Note" = "नोट";
+"Number" = "संख्या";
 "OK" = "ठीक है";
 "Only one button of a group can be chosen." = "समूह का केवल एक बटन चुना जा सकता है।";
 "Only this line" = "केवल यह पंक्ति";
@@ -175,6 +189,7 @@
 "Precision" = "सटीकता";
 "Previous change" = "पिछला बदलाव";
 "Previous page" = "पिछला पेज";
+"Product" = "गुणनफल";
 "Purple" = "बैंगनी";
 "Radio button" = "रेडियो बटन";
 "Read aloud by screen readers." = "स्क्रीन रीडर इसे पढ़कर सुनाते हैं।";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "फ़्लैटन की गई PDF साझा करें";
 "Shared document" = "साझा दस्तावेज़";
 "Shared, nobody else is here" = "साझा है, यहाँ और कोई नहीं है";
+"Show field" = "फ़ील्ड दिखाएँ";
 "Show my drawn signature" = "मेरा हस्तलिखित हस्ताक्षर दिखाएँ";
 "Shows who has it open" = "दिखाता है कि यह किसके पास खुला है";
 "Sign" = "हस्ताक्षर करें";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "हस्ताक्षर की सुविधा उपलब्ध नहीं है";
 "Signing…" = "हस्ताक्षर हो रहा है…";
 "Size" = "आकार";
+"Smallest number allowed" = "सबसे छोटी मान्य संख्या";
+"Smallest value" = "सबसे छोटा मान";
 "Something went wrong" = "कुछ गड़बड़ हो गई";
 "Stamp" = "मुहर";
 "Start a new group" = "नया समूह शुरू करें";
 "Status" = "स्थिति";
 "Strikeout" = "स्ट्राइकआउट";
+"Sum" = "योग";
 "Swap before and after" = "\"पहले\" और \"बाद में\" को आपस में बदलें";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "फ़ील्ड चुनने के लिए उस पर टैप करें। फिर जगह बदलने के लिए उसे खींचें, या आकार बदलने के लिए उसका कोना खींचें।";
 "Tap a paragraph or line to change its text." = "टेक्स्ट बदलने के लिए किसी पैराग्राफ़ या पंक्ति पर टैप करें।";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "साझा दस्तावेज़ PDF के रूप में नहीं खोला जा सकता।";
 "The signature stays valid in the editable copy" = "संपादन योग्य कॉपी में हस्ताक्षर मान्य रहता है";
 "The signatures couldn't be checked" = "हस्ताक्षर जाँचे नहीं जा सके";
+"The smallest number allowed is larger than the largest one." = "सबसे छोटी मान्य संख्या सबसे बड़ी संख्या से ज़्यादा है।";
 "The text was made narrower to fit." = "जगह में आने के लिए टेक्स्ट को संकरा किया गया।";
 "There are no redaction marks to apply." = "लागू करने के लिए कोई रिडैक्शन चिह्न नहीं है।";
 "There is no page {n}." = "पेज {n} मौजूद नहीं है।";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "इस दस्तावेज़ पर डिजिटल हस्ताक्षर है। इसका टेक्स्ट बदलने से हस्ताक्षर अमान्य हो जाएगा। जारी रखें?";
 "This document is no longer shared. What is on your screen stays until you close it." = "यह दस्तावेज़ अब साझा नहीं है। आपकी स्क्रीन पर जो है वह बंद करने तक बना रहेगा।";
 "This field can't be changed." = "यह फ़ील्ड नहीं बदला जा सकता।";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "इस फ़ील्ड की अपनी स्क्रिप्ट है। PDF Studio उसे रखता है, लेकिन चलाता नहीं।";
 "This field is signed, so it can't be changed." = "इस फ़ील्ड पर हस्ताक्षर हो चुका है, इसलिए इसे नहीं बदला जा सकता।";
 "This file can't be opened as a PDF." = "यह फ़ाइल PDF के रूप में नहीं खोली जा सकती।";
 "This link doesn't say which server the document is on." = "इस लिंक में यह नहीं बताया गया है कि दस्तावेज़ किस सर्वर पर है।";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "मान्य, लेकिन हस्ताक्षरकर्ता का प्रमाणपत्र विश्वसनीय नहीं है";
 "Valid; the document was changed after this signature" = "मान्य; इस हस्ताक्षर के बाद दस्तावेज़ बदला गया";
 "Value of this button" = "इस बटन का मान";
+"What can be entered" = "क्या लिखा जा सकता है";
 "When it is locked, only form filling stays allowed." = "लॉक होने पर केवल फ़ॉर्म भरने की अनुमति रहती है।";
 "Yellow" = "पीला";
 "You can look at this shared document. Changing it needs an editing link." = "आप यह साझा दस्तावेज़ देख सकते हैं। इसे बदलने के लिए संपादन लिंक चाहिए।";
@@ -318,12 +340,19 @@
 "the system font" = "सिस्टम फ़ॉन्ट";
 "view only" = "केवल देख सकते हैं";
 "{added} words added, {removed} removed" = "{added} शब्द जोड़े गए, {removed} हटाए गए";
+"{field}: enter a date as {format}." = "{field}: तारीख {format} के रूप में लिखें।";
+"{field}: enter a number." = "{field}: संख्या लिखें।";
+"{field}: enter {n} or less." = "{field}: {n} या उससे कम लिखें।";
+"{field}: enter {n} or more." = "{field}: {n} या उससे ज़्यादा लिखें।";
+"{field}: this field is required." = "{field}: यह फ़ील्ड ज़रूरी है।";
 "{first} and {second}" = "{first} और {second}";
 "{mark} by {author}" = "{mark}, {author} द्वारा";
 "{name} (you)" = "{name} (आप)";
 "{name} and {n} others" = "{name} और {n} अन्य";
 "{name}, page {n}" = "{name}, पेज {n}";
 "{n} changes" = "{n} बदलाव";
+"{n} field(s) are empty or not right yet. Save anyway?" = "{n} फ़ील्ड खाली हैं या अभी सही नहीं हैं। फिर भी सेव करें?";
+"{n} field(s) to complete or correct" = "{n} फ़ील्ड भरने या सुधारने हैं";
 "{n} marks" = "{n} एनोटेशन";
 "{n} results" = "{n} परिणाम";
 "{n} selected" = "{n} चुने गए";

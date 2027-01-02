@@ -33,12 +33,57 @@ final class FormEditor {
     /// Something had to be put right to read the form.
     private(set) var isRepaired = false
 
-    /// `data`, written by PDFKit, with what it left out of the form: boxes, and what groups of buttons had in `original`.
-    static func repaired(_ data: Data, original: Data?) -> Data {
+    /// `data`, written by PDFKit, with what it left out of the form: boxes, what groups of buttons had in `original`, and
+    /// the scripts of its fields, which also carry their rules.
+    static func repaired(_ data: Data, original: Data?, scripts: Scripts? = nil) -> Data {
         guard let e = FormEditor(data) else { return data }
-        let isRestored = e.restoreButtons(from: original)
-        guard e.isRepaired || isRestored else { return data }
+        let isRestored = e.restoreButtons(from: original), hasScripts = scripts.map(e.restore) ?? false
+        guard e.isRepaired || isRestored || hasScripts else { return data }
         return e.data() ?? data
+    }
+
+    /// The scripts of a form by the names of its fields, and the order in which readers calculate.
+    struct Scripts: Sendable {
+        fileprivate var names: Set<String> = [], fields: [String: RuleScripts] = [:], order: [String] = []
+
+        /// Those of a file whose pages were added: a field that is here already keeps its own.
+        mutating func add(_ other: Scripts) {
+            let new = other.names.subtracting(names)
+            fields.merge(other.fields.filter { new.contains($0.key) }) { a, _ in a }
+            order += other.order.filter(new.contains)
+            names.formUnion(new)
+        }
+    }
+
+    static func scripts(_ data: Data) -> Scripts {
+        guard let e = FormEditor(data) else { return Scripts() }
+        var out = Scripts(), byNumber: [Int: String] = [:]
+        for f in e.fields() {
+            byNumber[f.n] = f.name
+            out.names.insert(f.name)
+            let own = e.scripts(f, scriptKeys + (f.isOneObject ? pointerKeys : []))
+            if !own.isEmpty { out.fields[f.name] = own }
+        }
+        if let form = e.form { out.order = e.references(e.node(form)["/CO"]).compactMap { byNumber[$0] } }
+        return out
+    }
+
+    /// PDFKit leaves out all scripts once pages were moved, added or removed.
+    private func restore(_ was: Scripts) -> Bool {
+        guard !was.fields.isEmpty, let form else { return false }
+        var changed = false
+        let all = fields()
+        for f in all {
+            guard let own = was.fields[f.name], scripts(f).isEmpty else { continue }
+            write(own, over: [:], f)
+            changed = true
+        }
+        let order = was.order.flatMap { name in all.filter { $0.name == name }.map(\.n) }
+        if !order.isEmpty, references(node(form)["/CO"]).isEmpty || changed {
+            setItems(form, "/CO", order.map(file.reference))
+            changed = true
+        }
+        return changed
     }
 
     /// PDFKit of iOS 26 / macOS 26 saves a group of buttons without the list of their values (/Opt), and with the
@@ -189,20 +234,22 @@ final class FormEditor {
     func boxes(_ geometries: [PageGeometry]) -> [FormFieldBox] {
         var owners: [Int: (Field, Int)] = [:]
         for f in fields() { for (i, b) in f.boxes.enumerated() { owners[b] = (f, i) } }
-        var values: [Int: [String]] = [:]
+        var values: [Int: [String]] = [:], rules: [Int: (rules: FormRules?, isUnknown: Bool)] = [:]
         return zip(file.pages, geometries).enumerated().flatMap { index, page in
             references(node(page.0)["/Annots"]).compactMap { n -> FormFieldBox? in
                 let d = node(n)
                 guard let (f, i) = owners[n], let type = type(f.n), !f.name.isEmpty, (file.resolve(d["/F"])?.int ?? 0) & 2 == 0, let r = rect(n) else { return nil }
                 let bits = flags(f.n), options = type == .dropdown || type == .list ? self.options(f.n) : []
                 if type == .radio, values[f.n] == nil { values[f.n] = radioValues(f) }
+                if type == .text, rules[f.n] == nil { rules[f.n] = FormRules.read(scripts(f)) }
                 let mk = file.resolve(d["/MK"]), length = inherited(f.n, "/MaxLen")?.int ?? 0
                 return FormFieldBox(
                     id: n, page: index, rect: page.1.toPage(r), type: type, name: f.name,
                     label: (file.resolve(d["/TU"]) ?? inherited(f.n, "/TU"))?.string ?? "", isRequired: bits & Flag.required != 0, isReadOnly: bits & Flag.readOnly != 0,
                     hasBorder: !items(mk?["/BC"]).isEmpty && borderWidth(d) != 0, isMultiline: type == .text && bits & Flag.multiline != 0, isComb: type == .text && bits & Flag.comb != 0,
                     maxLength: type == .text && length > 0 ? length : nil, fontSize: [.text, .dropdown, .list].contains(type) ? Self.size(appearance(n, f.n)) : 0,
-                    options: options.map(\.label), optionValues: options.map(\.value), value: values[f.n]?[i] ?? "", isSigned: type == .signature && file.resolve(node(f.n)["/V"]) != nil)
+                    options: options.map(\.label), optionValues: options.map(\.value), value: values[f.n]?[i] ?? "", isSigned: type == .signature && file.resolve(node(f.n)["/V"]) != nil,
+                    rules: rules[f.n]?.rules, hasOwnScript: rules[f.n]?.isUnknown ?? false)
             }
         }
     }
@@ -430,6 +477,7 @@ final class FormEditor {
             }
         }
         if type == .dropdown || type == .list, let options = c.options { try write(options: options, f.n); again = true }
+        if type == .text, let rules = c.rules { try set(rules, f) }
         if let size = c.fontSize, type != .signature {
             let now = appearance(box, f.n), wanted = "\(Self.number(max(0, size))) Tf"
             helvetica()
@@ -459,6 +507,7 @@ final class FormEditor {
         if let i = names.firstIndex(of: f.name) { names.remove(at: i) }
         if isTaken(name, names) { throw FormBuilderError.nameTaken }
         place(f.n, parts)
+        follow(f.name, name)
     }
 
     /// Puts a field in the groups its new name says.
@@ -515,6 +564,11 @@ final class FormEditor {
         if type == .text { c.isMultiline = bits & Flag.multiline != 0; c.maxLength = inherited(f.n, "/MaxLen")?.int ?? 0 }
         if [.text, .dropdown, .list].contains(type) { c.fontSize = Self.size(appearance(box, f.n)) }
         try change(made, c, nil)
+        let own = type == .text ? scripts(f) : [:]
+        if !own.isEmpty {
+            write(own, over: [:], try find(made).field)
+            writeOrder()
+        }
         return made
     }
 
@@ -533,9 +587,98 @@ final class FormEditor {
             write(radio: Field(n: f.n, name: f.name, boxes: f.boxes.filter { $0 != box }), values)
         } else {
             detach(f.n)
-            guard let form, let order = file.resolve(node(form)["/CO"])?.items else { return }
-            setItems(form, "/CO", order.filter { $0.reference != f.n })
+            if let form, let order = file.resolve(node(form)["/CO"])?.items { setItems(form, "/CO", order.filter { $0.reference != f.n }) }
+            follow(f.name, nil)
         }
+    }
+
+    // MARK: - Rules
+
+    private static let scriptKeys = ["K", "F", "V", "C"]
+    /// What happens when the pointer enters a box or it is chosen. Not a rule, but not to be lost either.
+    private static let pointerKeys = ["E", "X", "D", "U", "Fo", "Bl"]
+
+    /// Kept on the field or, in some files, on its box.
+    private func scripts(_ f: Field, _ keys: [String] = FormEditor.scriptKeys) -> RuleScripts {
+        var out: RuleScripts = [:]
+        for n in [f.n] + f.boxes.filter({ $0 != f.n }) {
+            guard let aa = file.resolve(node(n)["/AA"]) else { continue }
+            for key in keys where out[key] == nil {
+                guard let js = file.resolve(aa["/" + key])?["/JS"] else { continue }
+                let code = js.reference.flatMap { file.content($0) }.map { PDFNode.string($0).string } ?? file.resolve(js)?.string
+                if let code, !code.isEmpty { out[key] = code }
+            }
+        }
+        return out
+    }
+
+    private func set(_ rules: FormRules, _ f: Field) throws {
+        if let low = rules.minimum, let high = rules.maximum, low > high { throw FormBuilderError.limits }
+        let old = scripts(f)
+        if let calculation = rules.calculation {
+            var all = calculated().map { (name: $0.field.name, fields: $0.calculation.fields) }
+            if let i = all.firstIndex(where: { $0.name == f.name }) { all[i].fields = calculation.fields } else { all.append((f.name, calculation.fields)) }
+            // one that was there before is not this change's fault
+            if RuledForm.order(all).loops.contains(f.name) { throw FormBuilderError.calculationLoop }
+        }
+        write(rules.scripts(replacing: old), over: old, f)
+        writeOrder()
+    }
+
+    private func write(_ next: RuleScripts, over old: RuleScripts, _ f: Field) {
+        let all = [f.n] + f.boxes.filter { $0 != f.n }
+        // the scripts can be in an object of their own
+        func edit(_ n: Int, _ change: (inout PDFNode) -> Void) {
+            if let aa = node(n)["/AA"]?.reference, file.object(aa) != nil { self.edit(aa, change); return }
+            var aa = file.resolve(node(n)["/AA"]) ?? .dict([])
+            change(&aa)
+            self.edit(n) { $0.set("/AA", aa) }
+        }
+        for key in Self.scriptKeys + Self.pointerKeys where old[key] != next[key] {
+            for n in all where file.resolve(node(n)["/AA"]) != nil { edit(n) { $0.remove("/" + key) } }
+            if let code = next[key] { edit(f.n) { $0.set("/" + key, .dict([("/S", .raw("/JavaScript")), ("/JS", Self.string(code))])) } }
+        }
+        for n in all { if let aa = file.resolve(node(n)["/AA"]), aa.entries.isEmpty { self.edit(n) { $0.remove("/AA") } } }
+    }
+
+    private func calculated() -> [(field: Field, scripts: RuleScripts, rules: FormRules, calculation: FormRules.Calculation)] {
+        fields().compactMap { f in
+            guard type(f.n) == .text else { return nil }
+            let own = scripts(f)
+            guard own["C"] != nil, let rules = FormRules.read(own).rules, let calculation = rules.calculation else { return nil }
+            return (f, own, rules, calculation)
+        }
+    }
+
+    /// The order in which readers calculate: each field after the ones it needs. Fields with scripts of their own keep their place.
+    private func writeOrder() {
+        guard let form else { return }
+        let all = fields(), numbers = Dictionary(all.map { ($0.name, $0.n) }, uniquingKeysWith: { a, _ in a })
+        let (order, loops) = RuledForm.order(calculated().map { ($0.field.name, $0.calculation.fields) })
+        let ours = (order + loops).compactMap { numbers[$0] }
+        let known = Set(all.map(\.n)), scripted = Set(all.filter { scripts($0)["C"] != nil }.map(\.n))
+        let kept = references(node(form)["/CO"]).filter { scripted.contains($0) || !known.contains($0) }
+        var next = ours.makeIterator()
+        let sorted = (kept + ours.filter { !kept.contains($0) }).map { ours.contains($0) ? next.next()! : $0 }
+        if sorted.isEmpty { edit(form) { $0.remove("/CO") } } else { setItems(form, "/CO", sorted.map(file.reference)) }
+    }
+
+    /// Calculations name the fields they use: they follow a new name, and forget a field that is gone.
+    private func follow(_ was: String, _ now: String?) {
+        let names = fields().map(\.name)
+        for c in calculated() where c.calculation.fields.contains(where: { $0 == was || was.hasPrefix($0 + ".") }) {
+            var seen = Set<String>()
+            let new = c.calculation.fields.flatMap { f -> [String] in
+                if f == was { return now.map { [$0] } ?? [] }
+                // a group that the field has left still counts while something is in it
+                if !was.hasPrefix(f + ".") || now?.hasPrefix(f + ".") == true { return [f] }
+                return (names.contains { $0.hasPrefix(f + ".") } ? [f] : []) + (now.map { [$0] } ?? [])
+            }.filter { seen.insert($0).inserted }
+            var rules = c.rules
+            rules.calculation = new.isEmpty ? nil : .init(c.calculation.operation, of: new)
+            write(rules.scripts(replacing: c.scripts), over: c.scripts, c.field)
+        }
+        writeOrder()
     }
 
     // MARK: - Drawing

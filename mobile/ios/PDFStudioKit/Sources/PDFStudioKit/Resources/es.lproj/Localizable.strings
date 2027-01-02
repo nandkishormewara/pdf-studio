@@ -5,6 +5,7 @@
 "1 mark" = "1 anotación";
 "A change could not be shared and was undone: {msg}" = "No se pudo compartir un cambio y se deshizo: {msg}";
 "A document needs at least one page." = "Un documento necesita al menos una página.";
+"A field can't be calculated from its own result." = "Un campo no se puede calcular a partir de su propio resultado.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "El campo necesita un nombre. Los puntos dividen el nombre en grupos, así que debe haber texto a ambos lados.";
 "A line can't contain a line break." = "Una línea no puede contener un salto de línea.";
 "A password-protected PDF can't be signed." = "Un PDF protegido con contraseña no se puede firmar.";
@@ -14,6 +15,7 @@
 "Add a comment" = "Añadir un comentario";
 "Add blank page after" = "Añadir página en blanco después";
 "Add pages" = "Añadir páginas";
+"Add the text fields to calculate with first." = "Añada primero los campos de texto con los que se va a calcular.";
 "Add to the middle of the page" = "Añadir en el centro de la página";
 "Added" = "Añadido";
 "After" = "Después";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "Otro PDF al final…";
 "Another button of this group already has this value." = "Otro botón de este grupo ya tiene este valor.";
 "Another field or group already has this name." = "Otro campo o grupo ya tiene este nombre.";
+"Any text" = "Cualquier texto";
 "Apply redactions" = "Aplicar censuras";
 "Apply {n} redaction(s)?" = "¿Aplicar censuras ({n})?";
 "Apply {n} redaction(s)…" = "Aplicar censuras ({n})…";
 "Area" = "Área";
 "Arrow" = "Flecha";
+"Average" = "Promedio";
 "Before" = "Antes";
 "Before: {text}" = "Antes: {text}";
 "Black" = "Negro";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "Las dos páginas una encima de la otra";
 "Bottom right of page {n}" = "Abajo a la derecha de la página {n}";
 "Build a form" = "Crear un formulario";
+"Calculation" = "Cálculo";
 "Calibrate" = "Calibrar";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "No se puede acceder al servidor de PDF Studio en {url}. ¿Está en marcha?";
 "Cancel" = "Cancelar";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "No se pudo leer el documento.";
 "Couldn't write the document." = "No se pudo escribir el documento.";
 "Create" = "Crear";
+"Date" = "Fecha";
+"Date format" = "Formato de fecha";
+"Decimal places" = "Decimales";
 "Delete" = "Eliminar";
 "Delete field" = "Eliminar campo";
 "Delete line" = "Eliminar línea";
@@ -103,6 +111,7 @@
 "Field" = "Campo";
 "Field \"{name}\"" = "Campo “{name}”";
 "Field settings" = "Configuración del campo";
+"Fields to calculate with" = "Campos para el cálculo";
 "Finish" = "Terminar";
 "Fits the box" = "Según el cuadro";
 "Font" = "Fuente";
@@ -121,6 +130,8 @@
 "Invisible" = "Invisible";
 "Italic" = "Cursiva";
 "Keep" = "Mantener";
+"Largest number allowed" = "Número máximo permitido";
+"Largest value" = "Valor más grande";
 "Later changes" = "Cambios posteriores";
 "Leave" = "Salir";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "Longitud en la página = longitud real, p. ej. 1 in = 10 ft.";
@@ -138,14 +149,17 @@
 "Move up" = "Subir";
 "Name" = "Nombre";
 "Next change" = "Cambio siguiente";
+"Next field" = "Campo siguiente";
 "Next page" = "Página siguiente";
 "No annotations" = "No hay anotaciones";
+"No calculation" = "Sin cálculo";
 "No changes in the text" = "No hay cambios en el texto";
 "No limit" = "Sin límite";
 "No results for \"{text}\"" = "No hay resultados para “{text}”";
 "No status" = "Sin estado";
 "Not a PDF Studio server: {url}" = "No es un servidor de PDF Studio: {url}";
 "Note" = "Nota";
+"Number" = "Número";
 "OK" = "Aceptar";
 "Only one button of a group can be chosen." = "Solo se puede elegir un botón de cada grupo.";
 "Only this line" = "Solo esta línea";
@@ -175,6 +189,7 @@
 "Precision" = "Precisión";
 "Previous change" = "Cambio anterior";
 "Previous page" = "Página anterior";
+"Product" = "Producto";
 "Purple" = "Morado";
 "Radio button" = "Botón de opción";
 "Read aloud by screen readers." = "Los lectores de pantalla lo leen en voz alta.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "Compartir PDF acoplado";
 "Shared document" = "Documento compartido";
 "Shared, nobody else is here" = "Compartido, no hay nadie más aquí";
+"Show field" = "Mostrar campo";
 "Show my drawn signature" = "Mostrar mi firma dibujada";
 "Shows who has it open" = "Muestra quién lo tiene abierto";
 "Sign" = "Firmar";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "La firma no está disponible";
 "Signing…" = "Firmando…";
 "Size" = "Tamaño";
+"Smallest number allowed" = "Número mínimo permitido";
+"Smallest value" = "Valor más pequeño";
 "Something went wrong" = "Se ha producido un problema";
 "Stamp" = "Sello";
 "Start a new group" = "Empezar un grupo nuevo";
 "Status" = "Estado";
 "Strikeout" = "Tachado";
+"Sum" = "Suma";
 "Swap before and after" = "Intercambiar antes y después";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "Toque un campo para seleccionarlo. Después arrástrelo para moverlo o arrastre su esquina para cambiar el tamaño.";
 "Tap a paragraph or line to change its text." = "Toque un párrafo o una línea para cambiar su texto.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "El documento compartido no se puede abrir como PDF.";
 "The signature stays valid in the editable copy" = "La firma sigue siendo válida en la copia editable";
 "The signatures couldn't be checked" = "No se pudieron verificar las firmas";
+"The smallest number allowed is larger than the largest one." = "El número mínimo permitido es mayor que el máximo.";
 "The text was made narrower to fit." = "El texto se estrechó para que cupiera.";
 "There are no redaction marks to apply." = "No hay marcas de censura que aplicar.";
 "There is no page {n}." = "No existe la página {n}.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "Este documento está firmado digitalmente. Si cambia su texto, la firma dejará de ser válida. ¿Continuar?";
 "This document is no longer shared. What is on your screen stays until you close it." = "Este documento ya no se comparte. Lo que tiene en pantalla permanece hasta que lo cierre.";
 "This field can't be changed." = "Este campo no se puede cambiar.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "Este campo tiene un script propio. PDF Studio lo conserva, pero no lo ejecuta.";
 "This field is signed, so it can't be changed." = "Este campo está firmado, por lo que no se puede cambiar.";
 "This file can't be opened as a PDF." = "Este archivo no se puede abrir como PDF.";
 "This link doesn't say which server the document is on." = "Este enlace no indica en qué servidor está el documento.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "Válida, pero el certificado del firmante no es de confianza";
 "Valid; the document was changed after this signature" = "Válida; el documento se cambió después de esta firma";
 "Value of this button" = "Valor de este botón";
+"What can be entered" = "Qué se puede introducir";
 "When it is locked, only form filling stays allowed." = "Cuando está bloqueado, solo se permite rellenar el formulario.";
 "Yellow" = "Amarillo";
 "You can look at this shared document. Changing it needs an editing link." = "Puede ver este documento compartido. Para cambiarlo necesita un enlace de edición.";
@@ -318,12 +340,19 @@
 "the system font" = "la fuente del sistema";
 "view only" = "solo ver";
 "{added} words added, {removed} removed" = "Palabras añadidas: {added}, eliminadas: {removed}";
+"{field}: enter a date as {format}." = "{field}: introduzca una fecha con el formato {format}.";
+"{field}: enter a number." = "{field}: introduzca un número.";
+"{field}: enter {n} or less." = "{field}: introduzca {n} o menos.";
+"{field}: enter {n} or more." = "{field}: introduzca {n} o más.";
+"{field}: this field is required." = "{field}: este campo es obligatorio.";
 "{first} and {second}" = "{first} y {second}";
 "{mark} by {author}" = "{mark} por {author}";
 "{name} (you)" = "{name} (usted)";
 "{name} and {n} others" = "{name} y {n} más";
 "{name}, page {n}" = "{name}, página {n}";
 "{n} changes" = "Cambios: {n}";
+"{n} field(s) are empty or not right yet. Save anyway?" = "Campos vacíos o que aún no son correctos: {n}. ¿Guardar de todos modos?";
+"{n} field(s) to complete or correct" = "Campos por completar o corregir: {n}";
 "{n} marks" = "Anotaciones: {n}";
 "{n} results" = "Resultados: {n}";
 "{n} selected" = "Selección: {n}";

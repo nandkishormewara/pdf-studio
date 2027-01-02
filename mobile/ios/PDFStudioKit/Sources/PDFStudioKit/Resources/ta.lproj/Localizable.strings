@@ -5,6 +5,7 @@
 "1 mark" = "1 சிறுகுறிப்பு";
 "A change could not be shared and was undone: {msg}" = "ஒரு மாற்றத்தைப் பகிர முடியவில்லை, அது செயல்தவிர்க்கப்பட்டது: {msg}";
 "A document needs at least one page." = "ஆவணத்தில் குறைந்தது ஒரு பக்கம் இருக்க வேண்டும்.";
+"A field can't be calculated from its own result." = "ஒரு புலத்தை அதன் சொந்த முடிவிலிருந்து கணக்கிட முடியாது.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "புலத்திற்குப் பெயர் தேவை. புள்ளிகள் பெயரைக் குழுக்களாகப் பிரிக்கின்றன, எனவே புள்ளியின் இருபுறமும் உரை இருக்க வேண்டும்.";
 "A line can't contain a line break." = "ஒரு வரியில் வரி முறிப்பு இருக்க முடியாது.";
 "A password-protected PDF can't be signed." = "கடவுச்சொல்லால் பாதுகாக்கப்பட்ட PDFஇல் கையொப்பமிட முடியாது.";
@@ -14,6 +15,7 @@
 "Add a comment" = "கருத்தைச் சேர்";
 "Add blank page after" = "இதற்குப் பின் வெற்றுப் பக்கத்தைச் சேர்";
 "Add pages" = "பக்கங்களைச் சேர்";
+"Add the text fields to calculate with first." = "முதலில் கணக்கீட்டுக்கான உரைப் புலங்களைச் சேர்க்கவும்.";
 "Add to the middle of the page" = "பக்கத்தின் நடுவில் சேர்";
 "Added" = "சேர்க்கப்பட்டது";
 "After" = "பின்";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "இறுதியில் வேறொரு PDF…";
 "Another button of this group already has this value." = "இந்தக் குழுவின் வேறொரு பட்டனுக்கு ஏற்கெனவே இந்த மதிப்பு உள்ளது.";
 "Another field or group already has this name." = "வேறொரு புலம் அல்லது குழுவுக்கு ஏற்கெனவே இந்தப் பெயர் உள்ளது.";
+"Any text" = "எந்த உரையும்";
 "Apply redactions" = "நிரந்தர நீக்கத்தைச் செயல்படுத்து";
 "Apply {n} redaction(s)?" = "நிரந்தர நீக்கத்தைச் செயல்படுத்தவா ({n})?";
 "Apply {n} redaction(s)…" = "நிரந்தர நீக்கத்தைச் செயல்படுத்து ({n})…";
 "Area" = "பரப்பளவு";
 "Arrow" = "அம்புக்குறி";
+"Average" = "சராசரி";
 "Before" = "முன்";
 "Before: {text}" = "முன்: {text}";
 "Black" = "கருப்பு";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "இரு பக்கங்களும் ஒன்றன் மேல் ஒன்றாக";
 "Bottom right of page {n}" = "பக்கம் {n}-இன் கீழ் வலது மூலை";
 "Build a form" = "படிவத்தை உருவாக்கு";
+"Calculation" = "கணக்கீடு";
 "Calibrate" = "அளவுத்திருத்தம் செய்";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "{url} முகவரியில் உள்ள PDF Studio சர்வரைத் தொடர்புகொள்ள முடியவில்லை. அது இயங்குகிறதா?";
 "Cancel" = "ரத்துசெய்";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "ஆவணத்தைப் படிக்க முடியவில்லை.";
 "Couldn't write the document." = "ஆவணத்தை எழுத முடியவில்லை.";
 "Create" = "உருவாக்கு";
+"Date" = "தேதி";
+"Date format" = "தேதி வடிவம்";
+"Decimal places" = "தசம இடங்கள்";
 "Delete" = "நீக்கு";
 "Delete field" = "புலத்தை நீக்கு";
 "Delete line" = "வரியை நீக்கு";
@@ -103,6 +111,7 @@
 "Field" = "புலம்";
 "Field \"{name}\"" = "புலம் “{name}”";
 "Field settings" = "புல அமைப்புகள்";
+"Fields to calculate with" = "கணக்கீட்டுக்கான புலங்கள்";
 "Finish" = "முடி";
 "Fits the box" = "பெட்டிக்குப் பொருந்தும்";
 "Font" = "எழுத்துரு";
@@ -121,6 +130,8 @@
 "Invisible" = "கண்ணுக்குத் தெரியாதது";
 "Italic" = "சாய்வு";
 "Keep" = "அப்படியே வை";
+"Largest number allowed" = "அனுமதிக்கப்படும் மிகப்பெரிய எண்";
+"Largest value" = "மிகப்பெரிய மதிப்பு";
 "Later changes" = "பிந்தைய மாற்றங்கள்";
 "Leave" = "வெளியேறு";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "பக்கத்தில் உள்ள நீளம் = நிஜ உலகில் உள்ள நீளம், எ.கா. 1 in = 10 ft.";
@@ -138,14 +149,17 @@
 "Move up" = "மேலே நகர்த்து";
 "Name" = "பெயர்";
 "Next change" = "அடுத்த மாற்றம்";
+"Next field" = "அடுத்த புலம்";
 "Next page" = "அடுத்த பக்கம்";
 "No annotations" = "சிறுகுறிப்புகள் இல்லை";
+"No calculation" = "கணக்கீடு இல்லை";
 "No changes in the text" = "உரையில் மாற்றங்கள் இல்லை";
 "No limit" = "வரம்பு இல்லை";
 "No results for \"{text}\"" = "“{text}” என்பதற்கு முடிவுகள் இல்லை";
 "No status" = "நிலை இல்லை";
 "Not a PDF Studio server: {url}" = "இது PDF Studio சர்வர் அல்ல: {url}";
 "Note" = "குறிப்பு";
+"Number" = "எண்";
 "OK" = "சரி";
 "Only one button of a group can be chosen." = "ஒரு குழுவில் ஒரு பட்டனை மட்டுமே தேர்வுசெய்ய முடியும்.";
 "Only this line" = "இந்த வரி மட்டும்";
@@ -175,6 +189,7 @@
 "Precision" = "துல்லியம்";
 "Previous change" = "முந்தைய மாற்றம்";
 "Previous page" = "முந்தைய பக்கம்";
+"Product" = "பெருக்கற்பலன்";
 "Purple" = "ஊதா";
 "Radio button" = "ரேடியோ பட்டன்";
 "Read aloud by screen readers." = "ஸ்கிரீன் ரீடர்கள் இதை உரக்கப் படிக்கும்.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "ஃபிளாட்டன் செய்த PDFஐப் பகிர்";
 "Shared document" = "பகிரப்பட்ட ஆவணம்";
 "Shared, nobody else is here" = "பகிரப்பட்டது, இங்கே வேறு யாரும் இல்லை";
+"Show field" = "புலத்தைக் காட்டு";
 "Show my drawn signature" = "நான் வரைந்த கையொப்பத்தைக் காட்டு";
 "Shows who has it open" = "இதை யார் திறந்துள்ளனர் என்பதைக் காட்டும்";
 "Sign" = "கையொப்பமிடு";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "கையொப்பமிடும் வசதி இல்லை";
 "Signing…" = "கையொப்பமிடப்படுகிறது…";
 "Size" = "அளவு";
+"Smallest number allowed" = "அனுமதிக்கப்படும் மிகச்சிறிய எண்";
+"Smallest value" = "மிகச்சிறிய மதிப்பு";
 "Something went wrong" = "ஏதோ தவறாகிவிட்டது";
 "Stamp" = "முத்திரை";
 "Start a new group" = "புதிய குழுவைத் தொடங்கு";
 "Status" = "நிலை";
 "Strikeout" = "குறுக்குக்கோடு";
+"Sum" = "கூட்டுத்தொகை";
 "Swap before and after" = "முன், பின் ஆகியவற்றை இடமாற்று";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "புலத்தைத் தேர்ந்தெடுக்க அதைத் தட்டவும். பிறகு நகர்த்த அதை இழுக்கவும், அளவை மாற்ற அதன் மூலையை இழுக்கவும்.";
 "Tap a paragraph or line to change its text." = "உரையை மாற்ற, ஒரு பத்தியை அல்லது வரியைத் தட்டவும்.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "பகிரப்பட்ட ஆவணத்தை PDF ஆகத் திறக்க முடியாது.";
 "The signature stays valid in the editable copy" = "திருத்தக்கூடிய நகலில் கையொப்பம் செல்லுபடியாகவே இருக்கும்";
 "The signatures couldn't be checked" = "கையொப்பங்களைச் சரிபார்க்க முடியவில்லை";
+"The smallest number allowed is larger than the largest one." = "அனுமதிக்கப்படும் மிகச்சிறிய எண் மிகப்பெரிய எண்ணைவிடப் பெரியது.";
 "The text was made narrower to fit." = "பொருந்துவதற்காக உரை குறுகலாக்கப்பட்டது.";
 "There are no redaction marks to apply." = "செயல்படுத்த நிரந்தர நீக்கக் குறிகள் எதுவும் இல்லை.";
 "There is no page {n}." = "பக்கம் {n} இல்லை.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "இந்த ஆவணத்தில் டிஜிட்டல் கையொப்பம் உள்ளது. உரையை மாற்றினால் கையொப்பம் செல்லாததாகிவிடும். தொடரவா?";
 "This document is no longer shared. What is on your screen stays until you close it." = "இந்த ஆவணம் இப்போது பகிரப்படவில்லை. நீங்கள் மூடும் வரை உங்கள் திரையில் உள்ளது அப்படியே இருக்கும்.";
 "This field can't be changed." = "இந்தப் புலத்தை மாற்ற முடியாது.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "இந்தப் புலத்திற்குச் சொந்த ஸ்கிரிப்ட் உள்ளது. PDF Studio அதை வைத்திருக்கும், ஆனால் இயக்காது.";
 "This field is signed, so it can't be changed." = "இந்தப் புலத்தில் கையொப்பமிடப்பட்டுள்ளது, எனவே இதை மாற்ற முடியாது.";
 "This file can't be opened as a PDF." = "இந்தக் கோப்பை PDF ஆகத் திறக்க முடியாது.";
 "This link doesn't say which server the document is on." = "ஆவணம் எந்தச் சர்வரில் உள்ளது என்று இந்த இணைப்பில் குறிப்பிடப்படவில்லை.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "செல்லுபடியாகும், ஆனால் கையொப்பமிட்டவரின் சான்றிதழ் நம்பகமானதல்ல";
 "Valid; the document was changed after this signature" = "செல்லுபடியாகும். இந்தக் கையொப்பத்திற்குப் பின் ஆவணம் மாற்றப்பட்டுள்ளது";
 "Value of this button" = "இந்தப் பட்டனின் மதிப்பு";
+"What can be entered" = "எதை உள்ளிடலாம்";
 "When it is locked, only form filling stays allowed." = "பூட்டினால், படிவம் நிரப்ப மட்டுமே அனுமதி இருக்கும்.";
 "Yellow" = "மஞ்சள்";
 "You can look at this shared document. Changing it needs an editing link." = "இந்தப் பகிரப்பட்ட ஆவணத்தை நீங்கள் பார்க்கலாம். மாற்றுவதற்கு, திருத்துவதற்கான இணைப்பு தேவை.";
@@ -318,12 +340,19 @@
 "the system font" = "சிஸ்டம்";
 "view only" = "பார்க்க மட்டும்";
 "{added} words added, {removed} removed" = "சேர்க்கப்பட்ட சொற்கள்: {added}, அகற்றப்பட்டவை: {removed}";
+"{field}: enter a date as {format}." = "{field}: தேதியை {format} வடிவில் உள்ளிடவும்.";
+"{field}: enter a number." = "{field}: ஓர் எண்ணை உள்ளிடவும்.";
+"{field}: enter {n} or less." = "{field}: {n} அல்லது அதற்குக் குறைவாக உள்ளிடவும்.";
+"{field}: enter {n} or more." = "{field}: {n} அல்லது அதற்கு மேல் உள்ளிடவும்.";
+"{field}: this field is required." = "{field}: இந்தப் புலம் கட்டாயம்.";
 "{first} and {second}" = "{first} மற்றும் {second}";
 "{mark} by {author}" = "{mark}, ஆசிரியர்: {author}";
 "{name} (you)" = "{name} (நீங்கள்)";
 "{name} and {n} others" = "{name} மற்றும் மேலும் {n} பேர்";
 "{name}, page {n}" = "{name}, பக்கம் {n}";
 "{n} changes" = "மாற்றங்கள்: {n}";
+"{n} field(s) are empty or not right yet. Save anyway?" = "காலியாக அல்லது இன்னும் சரியாக இல்லாத புலங்கள்: {n}. இருந்தாலும் சேமிக்கவா?";
+"{n} field(s) to complete or correct" = "நிரப்ப அல்லது திருத்த வேண்டிய புலங்கள்: {n}";
 "{n} marks" = "சிறுகுறிப்புகள்: {n}";
 "{n} results" = "முடிவுகள்: {n}";
 "{n} selected" = "தேர்ந்தெடுத்தவை: {n}";

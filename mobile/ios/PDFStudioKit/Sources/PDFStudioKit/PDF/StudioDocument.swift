@@ -29,6 +29,19 @@ public final class StudioDocument: ObservableObject {
     private(set) var session: SharedSession?
     private var form: SharedForm?
     private var formTimer: Timer?
+    /// What is missing or wrong in the form, in the order of the document: required fields that are empty, and entries
+    /// that don't follow the rules of their field. Kept up to date while the form is filled in.
+    @Published public private(set) var formProblems: [FormProblem] = []
+    /// Something was entered since the document was opened.
+    @Published public private(set) var isFormStarted = false
+    private var filledForm: FilledForm?
+    private var ruleTimer: Timer?
+    private var readingRules: Task<Void, Never>?
+    private let ruleBoxes = NSMapTable<PDFAnnotation, FilledForm.Box>.weakToStrongObjects()
+    /// Calculated fields: the form fills them in, not the user. Only read-only on screen.
+    private var totals: [PDFAnnotation] = []
+    /// The box that is being typed in, from the view.
+    var typingIn: (() -> PDFAnnotation?)?
     private var remoteVersion = 0
     var wake: NSObjectProtocol?
 
@@ -104,6 +117,7 @@ public final class StudioDocument: ObservableObject {
             importExisting(names: AnnotationNames(data: data))
             opened = annotations
             if revision != nil { openedPages = pageStates; openedFields = fieldStates }
+            followForm()
             return
         }
         isProtected = true
@@ -116,6 +130,7 @@ public final class StudioDocument: ObservableObject {
 
     deinit {
         formTimer?.invalidate()
+        ruleTimer?.invalidate()
         if let wake { NotificationCenter.default.removeObserver(wake) }
         // the last changes are still sent
         if let session { Task { @MainActor in session.leave() } }
@@ -138,6 +153,7 @@ public final class StudioDocument: ObservableObject {
             permissions = found.permissions
             for w in heldFields { w.isReadOnly = false }
             heldFields = []
+            followForm()
             return true
         }
         guard !pdf.isLocked || pdf.unlock(withPassword: password) else { return false }
@@ -157,6 +173,7 @@ public final class StudioDocument: ObservableObject {
         importExisting(names: AnnotationNames(data: data, password: password))
         opened = annotations
         isLocked = false
+        followForm()
         return true
     }
 
@@ -238,8 +255,10 @@ public final class StudioDocument: ObservableObject {
     }
 
     private func restore(_ s: Snapshot) {
+        followEntries()
         if s.pdf !== pdf { switchTo(s.pdf, isNew: false) }
         if s.pages != pageStates { setPages(s.pages) }
+        followForm()
         apply(s.annotations)
     }
 
@@ -320,7 +339,8 @@ public final class StudioDocument: ObservableObject {
     }
 
     /// Goes on with the document that `change` makes of this one's bytes, as one undoable step.
-    func rewrite<T>(unreadable: Error, changed: Error, _ change: (Data) async throws -> (Data, T)) async throws -> T {
+    /// `calculating`: fields whose calculation is new, to be worked out at once.
+    func rewrite<T>(unreadable: Error, changed: Error, calculating: Set<String> = [], _ change: (Data) async throws -> (Data, T)) async throws -> T {
         let key = textKey
         guard let data = editableData else { throw unreadable }
         let (out, result) = try await change(data)
@@ -328,6 +348,7 @@ public final class StudioDocument: ObservableObject {
         guard key == textKey else { throw changed }
         guard let next = PDFDocument(data: out), next.pageCount == pdf.pageCount else { throw unreadable }
         let marks = annotations
+        followEntries()
         checkpoint()
         match(next, boxes.0, boxes.1)
         switchTo(next, isNew: true)
@@ -335,6 +356,7 @@ public final class StudioDocument: ObservableObject {
         keepExact(out)
         buttonSource.setObject(out as NSData, forKey: next)
         holdFields()
+        followForm(calculating: calculating)
         apply(marks)
         return result
     }
@@ -374,10 +396,10 @@ public final class StudioDocument: ObservableObject {
     private func pageData() -> Data? {
         let marks = annotations.compactMap { a in live[a.id].flatMap { m in m.page.map { ($0, m) } } }
         for (page, mark) in marks { page.removeAnnotation(mark) }
-        for w in heldFields { w.isReadOnly = false }
+        for w in heldFields + totals { w.isReadOnly = false }
         defer {
             for (page, mark) in marks { page.addAnnotation(mark) }
-            for w in heldFields { w.isReadOnly = true }
+            for w in heldFields + totals { w.isReadOnly = true }
         }
         return pdf.dataRepresentation()
     }
@@ -463,6 +485,7 @@ public final class StudioDocument: ObservableObject {
         guard target != current else { return }
         checkpoint()
         setPages(target)
+        followForm()
         apply(result.annotations)
     }
 
@@ -490,6 +513,7 @@ public final class StudioDocument: ObservableObject {
         let marks = other.annotations
         for (_, annot) in other.live { annot.page?.removeAnnotation(annot) }
         sources.append(other.pdf)
+        if !other.widgets.isEmpty { addedScripts.append(other.scripts(other.openedData)) }
         // the same file can be inserted twice: its marks then need ids of their own
         let used = Set(annotations.map(\.id))
         insert((0..<other.pageCount).compactMap { other.pdf.page(at: $0)?.copy() as? PDFPage }, marks: marks.map { a in
@@ -507,6 +531,7 @@ public final class StudioDocument: ObservableObject {
         let added = marks.map { a in var a = a; a.page += index; return a }
         checkpoint()
         setPages(target)
+        followForm()
         apply(shifted + added)
     }
 
@@ -580,11 +605,14 @@ public final class StudioDocument: ObservableObject {
         session = nil
         form = nil
         releaseFields()
+        followForm()
     }
 
     /// With a viewing link, nobody can type into the form.
     func holdSharedFields() {
+        releaseTotals()
         if sharing?.isViewOnly == true { hold(widgets.filter { !$0.isReadOnly }) } else { releaseFields() }
+        followForm()
     }
 
     private func releaseFields() {
@@ -594,6 +622,7 @@ public final class StudioDocument: ObservableObject {
     }
 
     func pushForm() {
+        followEntries()
         if form?.readChanges() == true { pushShared() }
     }
 
@@ -613,10 +642,102 @@ public final class StudioDocument: ObservableObject {
         future = keepFuture.map(step)
         remoteVersion = b.version
         for w in form?.apply(b.fields) ?? [] { if let page = w.page { changedFields.send(page) } }
+        // the totals of what both sides entered at the same time
+        followEntries(isOwn: false)
         apply(lists[now])
     }
 
-    /// Pages whose form fields someone else filled in, for the view to draw again.
+    // MARK: - The rules of the form (see Forms/FilledForm.swift)
+
+    /// Reads the rules of the form where they aren't known yet, and follows what is filled in from here on.
+    private func followForm(calculating: Set<String> = []) {
+        filledForm = nil
+        releaseTotals()
+        let all = (0..<pdf.pageCount).flatMap { i in (pdf.page(at: i)?.annotations ?? []).filter { $0.type == "Widget" }.map { (widget: $0, page: i) } }
+        guard !isLocked, permissions.fillForms, sharing?.isViewOnly != true, !all.isEmpty else { stopFollowing(); return }
+        if all.allSatisfy({ ruleBoxes.object(forKey: $0.widget) != nil }) { start(all, nil, calculating); return }
+        let values = Dictionary(all.map { (ObjectIdentifier($0.widget), FilledForm.state($0.widget)) }, uniquingKeysWith: { a, _ in a })
+        let key = contentKey
+        readingRules = Task { [weak self] in
+            guard let self, key == self.contentKey, let data = self.editableData else { return }
+            let pages = (0..<self.pageCount).map { self.geometry(page: $0) }
+            let (boxes, listed) = await Task.detached { (FormEditor(data)?.boxes(pages) ?? [], FormEditor.widgets(data)) }.value
+            // whoever changed the document since reads its form again
+            guard key == self.contentKey, !Task.isCancelled else { return }
+            self.remember(all, boxes, listed)
+            self.start(all, values, calculating)
+        }
+    }
+
+    private func releaseTotals() {
+        for w in totals { w.isReadOnly = false }
+        totals = []
+    }
+
+    private func remember(_ all: [(widget: PDFAnnotation, page: Int)], _ boxes: [FormFieldBox], _ listed: [[Int]]) {
+        let byID = Dictionary(boxes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }), byName = Dictionary(boxes.map { ($0.name, $0) }, uniquingKeysWith: { a, _ in a })
+        for (page, widgets) in Dictionary(grouping: all, by: \.page) {
+            let numbers = listed.indices.contains(page) && listed[page].count == widgets.count ? listed[page] : nil
+            for (i, (w, _)) in widgets.enumerated() {
+                let box = numbers.map { byID[$0[i]] } ?? w.fieldName.flatMap { byName[$0] }
+                ruleBoxes.setObject(.init(box.map {
+                    RuledField(name: $0.name, type: $0.type, value: "", rules: $0.rules, isRequired: $0.isRequired, isReadOnly: $0.isReadOnly, label: $0.label)
+                }), forKey: w)
+            }
+        }
+    }
+
+    private func start(_ all: [(widget: PDFAnnotation, page: Int)], _ values: [ObjectIdentifier: String]?, _ calculating: Set<String>) {
+        guard let form = FilledForm(all.map { ($0.widget, $0.page, ruleBoxes.object(forKey: $0.widget)) }, start: values) else { stopFollowing(); return }
+        filledForm = form
+        totals = form.totals.filter { !$0.isReadOnly }
+        for w in totals { w.isReadOnly = true }
+        followEntries(calculating: calculating)
+        formProblems = form.problems
+        guard ruleTimer == nil else { return }
+        let timer = Timer(timeInterval: 0.4, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.followEntries() } }
+        RunLoop.main.add(timer, forMode: .common)
+        ruleTimer = timer
+    }
+
+    private func stopFollowing() {
+        ruleTimer?.invalidate()
+        ruleTimer = nil
+        if !formProblems.isEmpty { formProblems = [] }
+    }
+
+    /// Takes in what was entered: writes it the field's own way, and calculates.
+    private func followEntries(isOwn: Bool = true, calculating: Set<String> = []) {
+        guard let filledForm else { return }
+        let (written, isEntered) = filledForm.follow(typing: typingIn?(), isOwn: isOwn, force: calculating)
+        for page in Set(written.compactMap(\.page)) { changedFields.send(page) }
+        if isEntered, isOwn, !isFormStarted { isFormStarted = true }
+        let problems = filledForm.problems
+        if problems != formProblems { formProblems = problems }
+    }
+
+    /// Brings the form up to date and returns what is missing or wrong in it, also right after the document was opened.
+    /// An empty form that has required fields has problems: ask only when the form is meant to be complete.
+    public func checkForm() async -> [FormProblem] {
+        await readingRules?.value
+        followEntries()
+        return formProblems
+    }
+
+    /// What a box asks of its entry, and whether that is a number: also when a calculation uses it.
+    func entry(in w: PDFAnnotation) -> (rules: FormRules?, isNumber: Bool)? {
+        guard let filledForm, let field = ruleBoxes.object(forKey: w)?.field else { return nil }
+        if case .number? = field.rules?.format { return (field.rules, true) }
+        return (field.rules, field.type == .text && filledForm.isCounted(field.name))
+    }
+
+    /// Where a field of the form is: its first box.
+    func place(of problem: FormProblem) -> (page: Int, box: CGRect)? {
+        guard let w = filledForm?.boxes(of: problem.name).first, let page = w.page.flatMap(pdf.position) else { return nil }
+        return (page, w.bounds)
+    }
+
+    /// Pages whose form fields were filled in by someone else or calculated, for the view to draw again.
     let changedFields = PassthroughSubject<PDFPage, Never>()
 
     private func materialize(_ a: Annotation) {
@@ -689,7 +810,9 @@ public final class StudioDocument: ObservableObject {
             if let i { fromFile.remove(next[i].id); next[i] = a } else { next.append(a) }
         }
         if undoable { commit(next) } else { apply(next) }
+        followEntries()
         fillFormFields(result.fields)
+        followEntries(isOwn: false)
         return result
     }
 
@@ -720,6 +843,7 @@ public final class StudioDocument: ObservableObject {
     /// copy keeps its passwords and permissions. Nil while locked, or when the owner doesn't allow the change
     /// (flattening needs `permissions.modify`, changed marks need `permissions.annotate`).
     public func pdfData(_ mode: SaveMode = .editable) -> Data? {
+        followEntries()
         guard !isLocked, mode == .editable ? permissions.annotate || annotations == opened : permissions.modify else { return nil }
         if !permissions.annotate, !permissions.fillForms { return protectedData } // nothing can have changed
         guard let data = openData(mode, redactionMarks: mode == .editable) else { return nil }
@@ -751,7 +875,7 @@ public final class StudioDocument: ObservableObject {
     private func correctingForm(in saved: Data) -> Data {
         guard !widgets.isEmpty else { return saved }
         let original = buttonSource.object(forKey: pdf).map { $0 as Data } ?? openedData
-        let saved = FormEditor.repaired(saved, original: original)
+        let saved = FormEditor.repaired(saved, original: original, scripts: scripts(original))
         var hasButtons = false
         let ticked = (0..<pdf.pageCount).map { i in
             (pdf.page(at: i)?.annotations ?? []).filter { $0.type == "Widget" }.map { w in
@@ -763,6 +887,17 @@ public final class StudioDocument: ObservableObject {
         return hasButtons ? PDFRevision.correctingButtons(in: saved, ticked: ticked, original: original) : saved
     }
 
+    private final class Scripts { let value: FormEditor.Scripts; init(_ value: FormEditor.Scripts) { self.value = value } }
+    /// The scripts in the forms of each version of the document, read once.
+    private let formScripts = NSMapTable<PDFDocument, Scripts>.weakToStrongObjects()
+    private var addedScripts: [FormEditor.Scripts] = []
+
+    private func scripts(_ original: Data?) -> FormEditor.Scripts {
+        let own = formScripts.object(forKey: pdf) ?? Scripts(original.map(FormEditor.scripts) ?? .init())
+        formScripts.setObject(own, forKey: pdf)
+        return addedScripts.reduce(into: own.value) { $0.add($1) }
+    }
+
     /// `plain` protected like the file that was opened.
     private func protected(_ plain: Data) -> Data? {
         guard isProtected else { return plain }
@@ -771,8 +906,8 @@ public final class StudioDocument: ObservableObject {
 
     /// The document's bytes without password protection, whatever the file had.
     private func openData(_ mode: SaveMode, redactionMarks: Bool) -> Data? {
-        for w in heldFields { w.isReadOnly = false }
-        defer { for w in heldFields { w.isReadOnly = true } }
+        for w in heldFields + totals { w.isReadOnly = false }
+        defer { for w in heldFields + totals { w.isReadOnly = true } }
         for a in annotations {
             if let annot = live[a.id] { AnnotationBridge.attachJSON(a, to: annot) }
         }

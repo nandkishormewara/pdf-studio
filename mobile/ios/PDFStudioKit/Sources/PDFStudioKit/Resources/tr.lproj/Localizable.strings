@@ -5,6 +5,7 @@
 "1 mark" = "1 ek açıklama";
 "A change could not be shared and was undone: {msg}" = "Bir değişiklik paylaşılamadı ve geri alındı: {msg}";
 "A document needs at least one page." = "Bir belgede en az bir sayfa olmalıdır.";
+"A field can't be calculated from its own result." = "Bir alan kendi sonucundan hesaplanamaz.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "Alanın bir adı olmalıdır. Noktalar adı gruplara ayırır, bu yüzden noktanın iki yanında da metin bulunmalıdır.";
 "A line can't contain a line break." = "Bir satır, satır sonu içeremez.";
 "A password-protected PDF can't be signed." = "Parola korumalı bir PDF imzalanamaz.";
@@ -14,6 +15,7 @@
 "Add a comment" = "Yorum ekle";
 "Add blank page after" = "Sonrasına boş sayfa ekle";
 "Add pages" = "Sayfa ekle";
+"Add the text fields to calculate with first." = "Önce hesaplamada kullanılacak metin alanlarını ekleyin.";
 "Add to the middle of the page" = "Sayfanın ortasına ekle";
 "Added" = "Eklendi";
 "After" = "Sonra";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "Sona başka bir PDF…";
 "Another button of this group already has this value." = "Bu gruptaki başka bir düğme zaten bu değere sahip.";
 "Another field or group already has this name." = "Başka bir alan veya grup zaten bu ada sahip.";
+"Any text" = "Herhangi bir metin";
 "Apply redactions" = "Karartmaları uygula";
 "Apply {n} redaction(s)?" = "{n} karartma uygulansın mı?";
 "Apply {n} redaction(s)…" = "Karartmaları uygula ({n})…";
 "Area" = "Alan ölçümü";
 "Arrow" = "Ok";
+"Average" = "Ortalama";
 "Before" = "Önce";
 "Before: {text}" = "Önce: {text}";
 "Black" = "Siyah";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "İki sayfa üst üste";
 "Bottom right of page {n}" = "Sağ altta, sayfa {n}";
 "Build a form" = "Form oluştur";
+"Calculation" = "Hesaplama";
 "Calibrate" = "Kalibre et";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "{url} adresindeki PDF Studio sunucusuna ulaşılamıyor. Sunucu çalışıyor mu?";
 "Cancel" = "İptal";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "Belge okunamadı.";
 "Couldn't write the document." = "Belge yazılamadı.";
 "Create" = "Oluştur";
+"Date" = "Tarih";
+"Date format" = "Tarih biçimi";
+"Decimal places" = "Ondalık basamak";
 "Delete" = "Sil";
 "Delete field" = "Alanı sil";
 "Delete line" = "Satırı sil";
@@ -103,6 +111,7 @@
 "Field" = "Alan";
 "Field \"{name}\"" = "“{name}” alanı";
 "Field settings" = "Alan ayarları";
+"Fields to calculate with" = "Hesaplamada kullanılacak alanlar";
 "Finish" = "Bitir";
 "Fits the box" = "Kutuya sığar";
 "Font" = "Yazı tipi";
@@ -121,6 +130,8 @@
 "Invisible" = "Görünmez";
 "Italic" = "İtalik";
 "Keep" = "Koru";
+"Largest number allowed" = "İzin verilen en büyük sayı";
+"Largest value" = "En büyük değer";
 "Later changes" = "Sonraki değişiklikler";
 "Leave" = "Ayrıl";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "Sayfadaki uzunluk = gerçek dünyadaki uzunluk, örn. 1 in = 10 ft.";
@@ -138,14 +149,17 @@
 "Move up" = "Yukarı taşı";
 "Name" = "Ad";
 "Next change" = "Sonraki değişiklik";
+"Next field" = "Sonraki alan";
 "Next page" = "Sonraki sayfa";
 "No annotations" = "Ek açıklama yok";
+"No calculation" = "Hesaplama yok";
 "No changes in the text" = "Metinde değişiklik yok";
 "No limit" = "Sınır yok";
 "No results for \"{text}\"" = "“{text}” için sonuç yok";
 "No status" = "Durum yok";
 "Not a PDF Studio server: {url}" = "Bu bir PDF Studio sunucusu değil: {url}";
 "Note" = "Not";
+"Number" = "Sayı";
 "OK" = "Tamam";
 "Only one button of a group can be chosen." = "Bir gruptaki düğmelerden yalnızca biri seçilebilir.";
 "Only this line" = "Yalnızca bu satır";
@@ -175,6 +189,7 @@
 "Precision" = "Hassasiyet";
 "Previous change" = "Önceki değişiklik";
 "Previous page" = "Önceki sayfa";
+"Product" = "Çarpım";
 "Purple" = "Mor";
 "Radio button" = "Radyo düğmesi";
 "Read aloud by screen readers." = "Ekran okuyucular tarafından seslendirilir.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "Düzleştirilmiş PDF'yi paylaş";
 "Shared document" = "Paylaşılan belge";
 "Shared, nobody else is here" = "Paylaşılıyor, burada başka kimse yok";
+"Show field" = "Alanı göster";
 "Show my drawn signature" = "Çizdiğim imzayı göster";
 "Shows who has it open" = "Belgeyi kimlerin açtığını gösterir";
 "Sign" = "İmzala";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "İmzalama kullanılamıyor";
 "Signing…" = "İmzalanıyor…";
 "Size" = "Boyut";
+"Smallest number allowed" = "İzin verilen en küçük sayı";
+"Smallest value" = "En küçük değer";
 "Something went wrong" = "Bir sorun oluştu";
 "Stamp" = "Damga";
 "Start a new group" = "Yeni grup başlat";
 "Status" = "Durum";
 "Strikeout" = "Üstü çizili";
+"Sum" = "Toplam";
 "Swap before and after" = "Önce ile sonranın yerini değiştir";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "Seçmek için bir alana dokunun. Sonra taşımak için alanı sürükleyin veya boyutunu değiştirmek için köşesini sürükleyin.";
 "Tap a paragraph or line to change its text." = "Metnini değiştirmek için bir paragrafa veya satıra dokunun.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "Paylaşılan belge PDF olarak açılamıyor.";
 "The signature stays valid in the editable copy" = "İmza, düzenlenebilir kopyada geçerli kalır";
 "The signatures couldn't be checked" = "İmzalar denetlenemedi";
+"The smallest number allowed is larger than the largest one." = "İzin verilen en küçük sayı en büyük sayıdan büyük.";
 "The text was made narrower to fit." = "Metin, sığması için daraltıldı.";
 "There are no redaction marks to apply." = "Uygulanacak karartma işareti yok.";
 "There is no page {n}." = "Sayfa {n} yok.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "Bu belge dijital olarak imzalanmış. Metnini değiştirmek imzayı geçersiz kılar. Devam edilsin mi?";
 "This document is no longer shared. What is on your screen stays until you close it." = "Bu belge artık paylaşılmıyor. Ekranınızdaki içerik siz kapatana kadar kalır.";
 "This field can't be changed." = "Bu alan değiştirilemez.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "Bu alanın kendi betiği var. PDF Studio betiği korur ama çalıştırmaz.";
 "This field is signed, so it can't be changed." = "Bu alan imzalı olduğu için değiştirilemez.";
 "This file can't be opened as a PDF." = "Bu dosya PDF olarak açılamıyor.";
 "This link doesn't say which server the document is on." = "Bu bağlantı, belgenin hangi sunucuda olduğunu belirtmiyor.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "Geçerli, ancak imzalayanın sertifikası güvenilir değil";
 "Valid; the document was changed after this signature" = "Geçerli, ancak belge bu imzadan sonra değiştirildi";
 "Value of this button" = "Bu düğmenin değeri";
+"What can be entered" = "Girilebilecek içerik";
 "When it is locked, only form filling stays allowed." = "Belge kilitlendiğinde yalnızca form doldurmaya izin verilir.";
 "Yellow" = "Sarı";
 "You can look at this shared document. Changing it needs an editing link." = "Bu paylaşılan belgeyi görüntüleyebilirsiniz. Değiştirmek için düzenleme bağlantısı gerekir.";
@@ -318,12 +340,19 @@
 "the system font" = "sistem yazı tipi";
 "view only" = "yalnızca görüntüleme";
 "{added} words added, {removed} removed" = "{added} sözcük eklendi, {removed} sözcük kaldırıldı";
+"{field}: enter a date as {format}." = "{field}: tarihi {format} biçiminde girin.";
+"{field}: enter a number." = "{field}: bir sayı girin.";
+"{field}: enter {n} or less." = "{field}: {n} veya daha küçük bir sayı girin.";
+"{field}: enter {n} or more." = "{field}: {n} veya daha büyük bir sayı girin.";
+"{field}: this field is required." = "{field}: bu alan zorunludur.";
 "{first} and {second}" = "{first} ve {second}";
 "{mark} by {author}" = "{mark}, yazan: {author}";
 "{name} (you)" = "{name} (siz)";
 "{name} and {n} others" = "{name} ve {n} kişi daha";
 "{name}, page {n}" = "{name}, sayfa {n}";
 "{n} changes" = "{n} değişiklik";
+"{n} field(s) are empty or not right yet. Save anyway?" = "{n} alan boş veya henüz doğru değil. Yine de kaydedilsin mi?";
+"{n} field(s) to complete or correct" = "Doldurulacak veya düzeltilecek alan sayısı: {n}";
 "{n} marks" = "{n} ek açıklama";
 "{n} results" = "{n} sonuç";
 "{n} selected" = "{n} seçili";

@@ -168,4 +168,11 @@ data class FormField(
     val page: Int = 0,
     val multiline: Boolean = false,
     val maxLength: Int? = null,
-)
+    /** what screen readers and tooltips say */
+    val label: String = "",
+    /** what an entry has to be, or how the value is calculated */
+    val rules: FormRules? = null,
+) {
+    /** The form works the value out from other fields, so people don't fill it in. */
+    val calculated: Boolean get() = kind == FormFieldKind.TEXT && rules?.calculation != null
+}

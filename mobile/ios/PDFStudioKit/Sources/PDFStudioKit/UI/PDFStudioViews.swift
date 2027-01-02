@@ -201,6 +201,9 @@ struct EditorContent: View {
     @State private var fieldSettings: FormFieldBox?
     @State private var signedForm: SignedFormChange?
     @State private var showPeople = false
+    /// The field whose problem is shown, and what to do although the form isn't complete.
+    @State private var shownProblem: String?
+    @State private var unfinished: StudioDocument.SaveMode?
 
     /// Everyone has the same file open, so the file itself can't change while it is shared.
     private var isShared: Bool { document.sharing?.isActive == true }
@@ -248,6 +251,7 @@ struct EditorContent: View {
             }
             if tool == .buildForm, busy == nil, notice == nil { FormGroupHint(builder: controller.formBuilder) }
             if redacting { redactionHint }
+            if tool == .select, !redacting, busy == nil, notice == nil, document.isFormStarted, !document.formProblems.isEmpty { formPill }
             if let busy {
                 ProgressView(busy).padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.top, 80)
             } else if let notice {
@@ -260,6 +264,25 @@ struct EditorContent: View {
     /// Messages over the page come and go by themselves, so VoiceOver has to be told.
     private func announce(_ text: String?) {
         if let text { UIAccessibility.post(notification: .announcement, argument: text) }
+    }
+
+    private var formPill: some View {
+        let problems = document.formProblems, shown = problems.firstIndex { $0.name == shownProblem }
+        return HStack(spacing: 10) {
+            Text(shown.map { problems[$0].message } ?? tr("{n} field(s) to complete or correct", ["n": problems.count])).font(.footnote)
+            Button(shown != nil && problems.count > 1 ? tr("Next field") : tr("Show field")) { showProblem(shown.map { $0 + 1 } ?? 0) }.font(.footnote.bold())
+        }
+        .padding(.horizontal, 12).padding(.vertical, 6).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16)).padding(.top, 8).padding(.horizontal, 12)
+        .onChange(of: problems) { _, now in if !now.contains(where: { $0.name == shownProblem }) { shownProblem = nil; controller.view?.show(nil) } }
+    }
+
+    private func showProblem(_ i: Int) {
+        let problems = document.formProblems
+        guard !problems.isEmpty else { return }
+        let p = problems[i % problems.count]
+        shownProblem = p.name
+        controller.view?.show(p)
+        announce(p.message)
     }
 
     private var redacting: Bool {
@@ -355,6 +378,12 @@ struct EditorContent: View {
 
     private func withForms(_ view: some View) -> some View {
         view
+        .alert(tr("{n} field(s) are empty or not right yet. Save anyway?", ["n": document.formProblems.count]),
+               isPresented: Binding(get: { unfinished != nil }, set: { if !$0 { unfinished = nil } }), presenting: unfinished) { mode in
+            Button(tr("Continue")) { write(mode) }
+            Button(tr("Show field")) { tool = .select; showProblem(0) }
+            Button(tr("Cancel"), role: .cancel) {}
+        }
         .sheet(item: $fieldSettings) { FormFieldSheet(builder: controller.formBuilder, field: $0) }
         .alert(tr("Change signed document?"), isPresented: Binding(get: { signedForm != nil }, set: { if !$0 { signedForm = nil } }), presenting: signedForm) { change in
             Button(tr("Continue")) { change.goOn() }
@@ -661,6 +690,15 @@ struct EditorContent: View {
     }
 
     private func export(_ mode: StudioDocument.SaveMode) {
+        controller.view?.endEditing(true)
+        Task {
+            // a form that was only looked at is saved as it is
+            let problems = await document.checkForm()
+            if document.isFormStarted, !problems.isEmpty { unfinished = mode } else { write(mode) }
+        }
+    }
+
+    private func write(_ mode: StudioDocument.SaveMode) {
         guard let data = document.pdfData(mode) else { failure = tr("This document couldn't be saved."); return }
         exportData(data, suffix: mode == .editable ? "annotated" : "flattened")
     }

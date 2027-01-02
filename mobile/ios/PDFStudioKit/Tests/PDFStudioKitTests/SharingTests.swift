@@ -420,6 +420,34 @@ private func mark(_ id: String, _ change: (inout Annotation) -> Void = { _ in })
         XCTAssertFalse(field(v, "name")[0].isReadOnly)
     }
 
+    func testTotalsInASharedForm() async throws {
+        let clock = FakeClock(), room = Room(clock), pdf = try FormFillingTests.invoice()
+        let a = User(room, pdf: pdf), b = User(room, pdf: pdf), v = User(room, role: "view", pdf: pdf)
+        clock.pass()
+        for u in [a, b, v] { _ = await u.doc.checkForm() }
+        func field(_ u: User, _ name: String) -> PDFAnnotation { u.doc.pdf.page(at: 0)!.annotations.first { $0.fieldName == name }! }
+        field(a, "quantity 1").widgetStringValue = "2"; field(a, "price 1").widgetStringValue = "5"
+        a.doc.pushForm(); clock.pass()
+        XCTAssertEqual(room.items["f:total"]?.value as? String, "10.00")
+        XCTAssertEqual(field(b, "total").widgetStringValue, "10.00")
+        XCTAssertFalse(b.doc.isFormStarted)
+        XCTAssertEqual(field(v, "total").widgetStringValue, "10.00")
+        XCTAssertTrue(field(v, "total").isReadOnly)
+        // both at the same time: each total has only one of the entries at first
+        field(a, "quantity 1").widgetStringValue = "3"; field(b, "price 1").widgetStringValue = "7"
+        a.doc.pushForm(); b.doc.pushForm(); clock.pass()
+        for _ in 0..<2 { a.doc.pushForm(); b.doc.pushForm(); clock.pass() }
+        XCTAssertEqual([a, b, v].map { field($0, "total").widgetStringValue }, ["21.00", "21.00", "21.00"])
+        let seq = room.seq
+        a.doc.pushForm(); b.doc.pushForm(); clock.pass()
+        XCTAssertEqual(room.seq, seq)
+        // what somebody else is still typing is left as it is
+        _ = room.write("", [["key": "f:price 1", "value": "7.5"]]); room.tell(); clock.pass()
+        a.doc.pushForm(); clock.pass()
+        XCTAssertEqual(field(a, "price 1").widgetStringValue, "7.5")
+        XCTAssertEqual(field(a, "total").widgetStringValue, "22.50")
+    }
+
     func testLinks() {
         let id = String(repeating: "r", count: 22), key = String(repeating: "k", count: 32)
         let l = SharedDocumentLink(" https://pdf.example.com/app/#share=\(id).\(key)\n")

@@ -8,16 +8,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -62,6 +65,7 @@ import com.pdfstudio.sdk.FormDrawing
 import com.pdfstudio.sdk.FormFieldBox
 import com.pdfstudio.sdk.FormFieldChange
 import com.pdfstudio.sdk.FormFieldType
+import com.pdfstudio.sdk.FormRules
 import com.pdfstudio.sdk.NewFormField
 import com.pdfstudio.sdk.PageGeometry
 import com.pdfstudio.sdk.Pt
@@ -302,15 +306,60 @@ internal fun FormFieldBar(form: FormBuilding, onSettings: (FormFieldBox) -> Unit
     }
 }
 
+/** The rules in the settings of a text field. [minimum] and [maximum] are empty for no limit. */
+internal data class RuleDraft(
+    val entry: Entry = Entry.TEXT, val decimals: String = "2", private val usesComma: Boolean = false, val pattern: String = FormRules.DATE_PATTERNS[0],
+    val minimum: String = "", val maximum: String = "", /** also without [sources], which can't be saved yet */ val operation: FormRules.Operation? = null, val sources: List<String> = emptyList(),
+) {
+    enum class Entry { TEXT, NUMBER, DATE }
+
+    constructor(r: FormRules?) : this(
+        when (r?.format) { is FormRules.Format.Number -> Entry.NUMBER; is FormRules.Format.Date -> Entry.DATE; null -> Entry.TEXT },
+        ((r?.format as? FormRules.Format.Number)?.decimals ?: 2).toString(), r?.usesComma == true, (r?.format as? FormRules.Format.Date)?.pattern ?: FormRules.DATE_PATTERNS[0],
+        r?.minimum?.let(FormRules::plain).orEmpty(), r?.maximum?.let(FormRules::plain).orEmpty(), r?.calculation?.operation, r?.calculation?.fields.orEmpty(),
+    )
+
+    /** A date or any text has no limits and isn't calculated. */
+    fun with(new: Entry) = if (new == Entry.NUMBER) copy(entry = new) else copy(entry = new, minimum = "", maximum = "", operation = null, sources = emptyList())
+
+    fun with(new: FormRules.Operation?) =
+        if (new == null) copy(operation = null, sources = emptyList()) else if (entry == Entry.NUMBER) copy(operation = new) else copy(operation = new, entry = Entry.NUMBER, decimals = "2", usesComma = false)
+
+    /** Also by the name of its group. */
+    fun uses(name: String) = sources.any { it == name || name.startsWith("$it.") }
+
+    fun with(name: String, on: Boolean, all: List<String>) = copy(sources = all.filter { if (it == name) on else uses(it) })
+
+    /** The fields [f] can be calculated from: the other text fields and dropdowns that don't hold dates, and those used already. */
+    fun possibleSources(f: FormFieldBox, all: List<FormFieldBox>): List<String> = all.filter {
+        it.name != f.name && (uses(it.name) || (it.type == FormFieldType.TEXT || it.type == FormFieldType.DROPDOWN) && it.rules?.format !is FormRules.Format.Date)
+    }.map { it.name }.distinct()
+
+    val rules get() = FormRules(
+        when (entry) {
+            Entry.TEXT -> null
+            Entry.NUMBER -> FormRules.Format.Number((decimals.toIntOrNull() ?: 0).coerceIn(0, FormRules.MAX_DECIMALS), usesComma)
+            Entry.DATE -> FormRules.Format.Date(pattern)
+        },
+        limit(minimum), limit(maximum), operation?.takeIf { sources.isNotEmpty() }?.let { FormRules.Calculation(it, sources) },
+    )
+
+    companion object {
+        /** "1,5" is 1.5 on many phones, and "1,250" stays 1250. */
+        private fun limit(s: String): Double? = FormRules.number(s) ?: FormRules.number(s, usesComma = true)
+        fun wrong(limit: String) = limit.isNotBlank() && limit(limit) == null
+    }
+}
+
 /** What is typed and chosen in the settings of a field. */
 internal data class FieldDraft(
     val name: String, val label: String, val value: String, /** one per line */ val options: String,
     val required: Boolean, val readOnly: Boolean, val border: Boolean, val multiline: Boolean,
-    /** empty: no limit */ val maxLength: String, /** empty: fits the box */ val fontSize: String,
+    /** empty: no limit */ val maxLength: String, /** empty: fits the box */ val fontSize: String, val rules: RuleDraft = RuleDraft(),
 ) {
     constructor(f: FormFieldBox) : this(
         f.name, f.label, f.value, f.options.joinToString("\n"), f.required, f.readOnly, f.border, f.multiline, f.maxLength?.toString().orEmpty(),
-        if (f.fontSize > 0) (Math.round(f.fontSize * 10) / 10.0).toString().removeSuffix(".0") else "",
+        if (f.fontSize > 0) (Math.round(f.fontSize * 10) / 10.0).toString().removeSuffix(".0") else "", RuleDraft(f.rules),
     )
 
     /** Only what differs from [f]. */
@@ -324,13 +373,14 @@ internal data class FieldDraft(
             required = new(required, old.required), readOnly = new(readOnly, old.readOnly), border = new(border, old.border), multiline = new(multiline, old.multiline),
             maxLength = new(maxLength, old.maxLength)?.let { number(it).coerceIn(0.0, 100_000.0).toInt() },
             fontSize = new(fontSize, old.fontSize)?.let { s -> number(s).let { if (it > 0) it.coerceIn(4.0, 72.0) else 0.0 } },
+            rules = if (f.type == FormFieldType.TEXT) new(rules.rules, old.rules.rules) else null,
         )
     }
 }
 
 /** The settings of one field, saved together. */
 @Composable
-internal fun FieldDialog(f: FormFieldBox, saving: Boolean, problem: String?, onDismiss: () -> Unit, onChange: () -> Unit, onDone: (FormFieldChange) -> Unit) {
+internal fun FieldDialog(f: FormFieldBox, all: List<FormFieldBox>, saving: Boolean, problem: String?, onDismiss: () -> Unit, onChange: () -> Unit, onDone: (FormFieldChange) -> Unit) {
     val tr = translator()
     var draft by remember { mutableStateOf(FieldDraft(f)) }
     fun set(d: FieldDraft) { draft = d; onChange() }
@@ -338,13 +388,47 @@ internal fun FieldDialog(f: FormFieldBox, saving: Boolean, problem: String?, onD
     val radio = f.type == FormFieldType.RADIO; val text = f.type == FormFieldType.TEXT; val choice = f.type == FormFieldType.DROPDOWN || f.type == FormFieldType.LIST
 
     @Composable
-    fun field(label: String, value: String, help: String? = null, number: KeyboardType = KeyboardType.Text, lines: Int = 1, set: (String) -> Unit) =
-        OutlinedTextField(value, set, Modifier.fillMaxWidth().padding(top = 8.dp), enabled = !saving, singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else 8, label = { Text(label) },
+    fun field(label: String, value: String, help: String? = null, number: KeyboardType = KeyboardType.Text, lines: Int = 1, wrong: Boolean = false, set: (String) -> Unit) =
+        OutlinedTextField(value, set, Modifier.fillMaxWidth().padding(top = 8.dp), enabled = !saving, singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else 8, label = { Text(label) }, isError = wrong,
             supportingText = help?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = number))
 
     @Composable
     fun switch(label: String, on: Boolean, set: (Boolean) -> Unit) =
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp).semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(label, Modifier.weight(1f)); Switch(on, set, enabled = !saving) }
+        Row(Modifier.fillMaxWidth().toggleable(on, enabled = !saving, role = Role.Switch, onValueChange = set).padding(top = 4.dp).heightIn(min = 48.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(label, Modifier.weight(1f)); Switch(on, null, enabled = !saving) }
+
+    @Composable
+    fun <T> choice(label: String, options: List<Pair<T, String>>, now: T, set: (T) -> Unit) = Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { for ((value, text) in options) FilterChip(selected = value == now, enabled = !saving, onClick = { set(value) }, label = { Text(text) }) }
+    }
+
+    @Composable
+    fun rules() {
+        val r = draft.rules
+        fun set(new: RuleDraft) = set(draft.copy(rules = new))
+        choice(tr("What can be entered"), listOf(RuleDraft.Entry.TEXT to tr("Any text"), RuleDraft.Entry.NUMBER to tr("Number"), RuleDraft.Entry.DATE to tr("Date")), r.entry) { set(r.with(it)) }
+        if (r.entry == RuleDraft.Entry.NUMBER) {
+            field(tr("Decimal places"), r.decimals, number = KeyboardType.Number) { set(r.copy(decimals = it)) }
+            if (r.operation == null || r.minimum.isNotEmpty() || r.maximum.isNotEmpty()) for ((label, value, put) in listOf<Triple<String, String, (String) -> RuleDraft>>(
+                Triple(tr("Smallest number allowed"), r.minimum) { r.copy(minimum = it) }, Triple(tr("Largest number allowed"), r.maximum) { r.copy(maximum = it) },
+            )) {
+                val wrong = RuleDraft.wrong(value)
+                field(label, value, if (value.isBlank()) tr("No limit") else if (wrong) tr("{field}: enter a number.", "field" to label) else null, KeyboardType.Decimal, wrong = wrong) { set(put(it)) }
+            }
+        }
+        if (r.entry == RuleDraft.Entry.DATE) choice(tr("Date format"), (FormRules.DATE_PATTERNS + RuleDraft(f.rules).pattern).distinct().map { it to it }, r.pattern) { set(r.copy(pattern = it)) }
+        else {
+            choice(tr("Calculation"), listOf(null to tr("No calculation"), FormRules.Operation.SUM to tr("Sum"), FormRules.Operation.PRODUCT to tr("Product"), FormRules.Operation.AVERAGE to tr("Average"),
+                FormRules.Operation.MINIMUM to tr("Smallest value"), FormRules.Operation.MAXIMUM to tr("Largest value")), r.operation) { set(r.with(it)) }
+            if (r.operation != null) {
+                val names = r.possibleSources(f, all)
+                Text(tr("Fields to calculate with"), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.labelLarge)
+                if (names.isEmpty()) Text(tr("Add the text fields to calculate with first."), style = MaterialTheme.typography.bodySmall)
+                for (name in names) switch(name, r.uses(name)) { set(r.with(name, it, names)) }
+            }
+        }
+        if (f.hasOwnScript) Text(tr("This field has a script of its own. PDF Studio keeps it, but doesn't run it."), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -360,6 +444,7 @@ internal fun FieldDialog(f: FormFieldBox, saving: Boolean, problem: String?, onD
                     if (radio) field(tr("Value of this button"), draft.value) { set(draft.copy(value = it)) }
                     field(tr("Description"), draft.label, tr("Read aloud by screen readers.")) { set(draft.copy(label = it)) }
                     if (choice) field(tr("Options, one per line"), draft.options, lines = 3) { set(draft.copy(options = it)) }
+                    if (text && !draft.multiline) rules()
                     switch(tr("Required"), draft.required) { set(draft.copy(required = it)) }
                     switch(tr("Read only"), draft.readOnly) { set(draft.copy(readOnly = it)) }
                     switch(tr("Border"), draft.border) { set(draft.copy(border = it)) }
@@ -369,7 +454,7 @@ internal fun FieldDialog(f: FormFieldBox, saving: Boolean, problem: String?, onD
                 }
             }
         },
-        confirmButton = { Button(enabled = !saving && change != FormFieldChange(), onClick = { onDone(change) }) { Text(tr("Save")) } },
+        confirmButton = { Button(enabled = !saving && change != FormFieldChange() && !RuleDraft.wrong(draft.rules.minimum) && !RuleDraft.wrong(draft.rules.maximum), onClick = { onDone(change) }) { Text(tr("Save")) } },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }

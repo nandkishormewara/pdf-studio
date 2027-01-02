@@ -9,12 +9,14 @@
     <string name="pdfstudio_1_point_863f" formatted="false">1 புள்ளி</string>
     <string name="pdfstudio_2_to_200_7847" formatted="false">2 முதல் 200 வரை</string>
     <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">ஒரு மாற்றத்தைப் பகிர முடியவில்லை, அது செயல்தவிர்க்கப்பட்டது: {msg}</string>
+    <string name="pdfstudio_a_field_can_t_be_calculated_from_its_own_04e3" formatted="false">ஒரு புலத்தை அதன் சொந்த முடிவிலிருந்து கணக்கிட முடியாது.</string>
     <string name="pdfstudio_a_field_needs_a_name_dots_divide_a_name_5366" formatted="false">புலத்திற்குப் பெயர் தேவை. புள்ளிகள் பெயரைக் குழுக்களாகப் பிரிக்கின்றன, எனவே புள்ளியின் இருபுறமும் உரை இருக்க வேண்டும்.</string>
     <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">ஒரு வரியில் வரி முறிப்பு இருக்க முடியாது.</string>
     <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">கடவுச்சொல்லால் பாதுகாக்கப்பட்ட PDFஇல் கையொப்பமிட முடியாது.</string>
     <string name="pdfstudio_a_radio_button_needs_a_value_d023" formatted="false">ரேடியோ பட்டனுக்கு ஒரு மதிப்பு தேவை.</string>
     <string name="pdfstudio_accepted_a00f" formatted="false">ஏற்கப்பட்டது</string>
     <string name="pdfstudio_add_9fd7" formatted="false">சேர்</string>
+    <string name="pdfstudio_add_the_text_fields_to_calculate_with_fi_147d" formatted="false">முதலில் கணக்கீட்டுக்கான உரைப் புலங்களைச் சேர்க்கவும்.</string>
     <string name="pdfstudio_add_to_the_middle_of_the_page_805b" formatted="false">பக்கத்தின் நடுவில் சேர்</string>
     <string name="pdfstudio_added_6b02" formatted="false">சேர்க்கப்பட்டது</string>
     <string name="pdfstudio_after_7b68" formatted="false">பின்</string>
@@ -22,6 +24,7 @@
     <string name="pdfstudio_after_text_4fde" formatted="false">பின்: {text}</string>
     <string name="pdfstudio_another_button_of_this_group_already_has_4d2d" formatted="false">இந்தக் குழுவின் வேறொரு பட்டனுக்கு ஏற்கெனவே இந்த மதிப்பு உள்ளது.</string>
     <string name="pdfstudio_another_field_or_group_already_has_this_887d" formatted="false">வேறொரு புலம் அல்லது குழுவுக்கு ஏற்கெனவே இந்தப் பெயர் உள்ளது.</string>
+    <string name="pdfstudio_any_text_328d" formatted="false">எந்த உரையும்</string>
     <string name="pdfstudio_apply_31e3" formatted="false">செயல்படுத்து</string>
     <string name="pdfstudio_apply_1_redaction_8177" formatted="false">1 நிரந்தர நீக்கத்தைச் செயல்படுத்தவா?</string>
     <string name="pdfstudio_apply_1_redaction_c131" formatted="false">1 நிரந்தர நீக்கத்தைச் செயல்படுத்து…</string>
@@ -30,6 +33,7 @@
     <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">நிரந்தர நீக்கத்தைச் செயல்படுத்து ({n})…</string>
     <string name="pdfstudio_area_024d" formatted="false">பரப்பளவு</string>
     <string name="pdfstudio_arrow_0580" formatted="false">அம்புக்குறி</string>
+    <string name="pdfstudio_average_b38a" formatted="false">சராசரி</string>
     <string name="pdfstudio_back_7690" formatted="false">பின்செல்</string>
     <string name="pdfstudio_before_9bb7" formatted="false">முன்</string>
     <string name="pdfstudio_before_text_e307" formatted="false">முன்: {text}</string>
@@ -42,6 +46,7 @@
     <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">பக்கம் {n}-இன் கீழ் வலது மூலை</string>
     <string name="pdfstudio_box_512f" formatted="false">செவ்வகம்</string>
     <string name="pdfstudio_build_a_form_0cad" formatted="false">படிவத்தை உருவாக்கு</string>
+    <string name="pdfstudio_calculation_0251" formatted="false">கணக்கீடு</string>
     <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">{uri}-ஐத் திறக்க முடியவில்லை</string>
     <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">{server} முகவரியில் உள்ள PDF Studio சர்வரைத் தொடர்புகொள்ள முடியவில்லை. அது இயங்குகிறதா?</string>
     <string name="pdfstudio_cancel_1976" formatted="false">ரத்துசெய்</string>
@@ -66,6 +71,9 @@
     <string name="pdfstudio_continue_31fb" formatted="false">தொடர்</string>
     <string name="pdfstudio_copy_e21f" formatted="false">நகலெடு</string>
     <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">இந்த ஆவணத்தை ஏற்ற முடியவில்லை</string>
+    <string name="pdfstudio_date_99c4" formatted="false">தேதி</string>
+    <string name="pdfstudio_date_format_4312" formatted="false">தேதி வடிவம்</string>
+    <string name="pdfstudio_decimal_places_004a" formatted="false">தசம இடங்கள்</string>
     <string name="pdfstudio_decimals_7467" formatted="false">தசம இடங்கள்</string>
     <string name="pdfstudio_delete_e2d0" formatted="false">நீக்கு</string>
     <string name="pdfstudio_delete_field_0a73" formatted="false">புலத்தை நீக்கு</string>
@@ -95,6 +103,7 @@
     <string name="pdfstudio_field_f45f" formatted="false">புலம்</string>
     <string name="pdfstudio_field_name_f05c" formatted="false">புலம் “{name}”</string>
     <string name="pdfstudio_field_settings_2490" formatted="false">புல அமைப்புகள்</string>
+    <string name="pdfstudio_fields_to_calculate_with_18f6" formatted="false">கணக்கீட்டுக்கான புலங்கள்</string>
     <string name="pdfstudio_fits_the_box_f456" formatted="false">பெட்டிக்குப் பொருந்தும்</string>
     <string name="pdfstudio_font_64d0" formatted="false">எழுத்துரு</string>
     <string name="pdfstudio_font_name_5e26" formatted="false">எழுத்துரு: {name}</string>
@@ -116,6 +125,8 @@
     <string name="pdfstudio_invisible_4ee4" formatted="false">கண்ணுக்குத் தெரியாதது</string>
     <string name="pdfstudio_italic_9bf3" formatted="false">சாய்வு</string>
     <string name="pdfstudio_keep_183f" formatted="false">அப்படியே வை</string>
+    <string name="pdfstudio_largest_number_allowed_621e" formatted="false">அனுமதிக்கப்படும் மிகப்பெரிய எண்</string>
+    <string name="pdfstudio_largest_value_a1ab" formatted="false">மிகப்பெரிய மதிப்பு</string>
     <string name="pdfstudio_later_changes_2355" formatted="false">பிந்தைய மாற்றங்கள்</string>
     <string name="pdfstudio_leave_fc6e" formatted="false">வெளியேறு</string>
     <string name="pdfstudio_line_d785" formatted="false">கோடு</string>
@@ -133,6 +144,7 @@
     <string name="pdfstudio_next_page_c08a" formatted="false">அடுத்த பக்கம்</string>
     <string name="pdfstudio_next_result_bf56" formatted="false">அடுத்த முடிவு</string>
     <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">PDF Studio சர்வர் எதுவும் அமைக்கப்படவில்லை.</string>
+    <string name="pdfstudio_no_calculation_5da6" formatted="false">கணக்கீடு இல்லை</string>
     <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">உரையில் மாற்றங்கள் இல்லை</string>
     <string name="pdfstudio_no_comment_f23d" formatted="false">கருத்து இல்லை</string>
     <string name="pdfstudio_no_limit_f7fc" formatted="false">வரம்பு இல்லை</string>
@@ -140,6 +152,7 @@
     <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">இது PDF Studio சர்வர் அல்ல: {server}</string>
     <string name="pdfstudio_note_d8da" formatted="false">குறிப்பு</string>
     <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">குறிகளைச் செயல்படுத்தும் வரை எதுவும் அகற்றப்படாது.</string>
+    <string name="pdfstudio_number_bd82" formatted="false">எண்</string>
     <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Office ஆவணங்களை மாற்ற வேண்டும். ViewerConfig.conversionServer (PDF Studio சர்வர்) அமைப்பை உள்ளமைக்கவும்.</string>
     <string name="pdfstudio_on_the_page_af10" formatted="false">பக்கத்தில்</string>
     <string name="pdfstudio_only_one_button_of_a_group_can_be_chosen_34ac" formatted="false">ஒரு குழுவில் ஒரு பட்டனை மட்டுமே தேர்வுசெய்ய முடியும்.</string>
@@ -165,6 +178,7 @@
     <string name="pdfstudio_previous_change_55b2" formatted="false">முந்தைய மாற்றம்</string>
     <string name="pdfstudio_previous_page_1208" formatted="false">முந்தைய பக்கம்</string>
     <string name="pdfstudio_previous_result_965b" formatted="false">முந்தைய முடிவு</string>
+    <string name="pdfstudio_product_fb9e" formatted="false">பெருக்கற்பலன்</string>
     <string name="pdfstudio_purple_7d46" formatted="false">ஊதா</string>
     <string name="pdfstudio_radio_button_26e2" formatted="false">ரேடியோ பட்டன்</string>
     <string name="pdfstudio_read_aloud_by_screen_readers_9f02" formatted="false">ஸ்கிரீன் ரீடர்கள் இதை உரக்கப் படிக்கும்.</string>
@@ -205,6 +219,7 @@
     <string name="pdfstudio_shared_document_7a4a" formatted="false">பகிரப்பட்ட ஆவணம்</string>
     <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">பகிரப்பட்டது, இங்கே வேறு யாரும் இல்லை</string>
     <string name="pdfstudio_show_all_n_languages_452e" formatted="false">எல்லா மொழிகளையும் காட்டு ({n})</string>
+    <string name="pdfstudio_show_field_7c8b" formatted="false">புலத்தைக் காட்டு</string>
     <string name="pdfstudio_sign_0c96" formatted="false">கையொப்பமிடு</string>
     <string name="pdfstudio_sign_digitally_5a4c" formatted="false">டிஜிட்டல் கையொப்பமிடு</string>
     <string name="pdfstudio_sign_digitally_3210" formatted="false">டிஜிட்டல் கையொப்பமிடு…</string>
@@ -218,6 +233,8 @@
     <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">கையொப்பமிட்டவர்: {signer}. கையொப்பமிட்ட நகலை வைத்திருக்க, சேமி என்பதைத் தட்டவும்.</string>
     <string name="pdfstudio_signing_bdab" formatted="false">கையொப்பமிடப்படுகிறது…</string>
     <string name="pdfstudio_size_1af8" formatted="false">அளவு</string>
+    <string name="pdfstudio_smallest_number_allowed_0ff8" formatted="false">அனுமதிக்கப்படும் மிகச்சிறிய எண்</string>
+    <string name="pdfstudio_smallest_value_3dd5" formatted="false">மிகச்சிறிய மதிப்பு</string>
     <string name="pdfstudio_squiggly_9c52" formatted="false">நெளிகோடு</string>
     <string name="pdfstudio_stamp_2910" formatted="false">முத்திரை</string>
     <string name="pdfstudio_start_e4bb" formatted="false">தொடங்கு</string>
@@ -226,6 +243,7 @@
     <string name="pdfstudio_status_920e" formatted="false">நிலை</string>
     <string name="pdfstudio_strike_92c8" formatted="false">குறுக்குக்கோடு</string>
     <string name="pdfstudio_strikeout_92e4" formatted="false">குறுக்குக்கோடு</string>
+    <string name="pdfstudio_sum_a21d" formatted="false">கூட்டுத்தொகை</string>
     <string name="pdfstudio_swap_before_and_after_a813" formatted="false">முன், பின் ஆகியவற்றை இடமாற்று</string>
     <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">நிரந்தர நீக்கம் செய்த நகலை வைத்திருக்க, சேமி என்பதைத் தட்டவும்.</string>
     <string name="pdfstudio_tap_a_field_to_select_it_then_drag_it_to_88a2" formatted="false">புலத்தைத் தேர்ந்தெடுக்க அதைத் தட்டவும். பிறகு நகர்த்த அதை இழுக்கவும், அளவை மாற்ற அதன் மூலையை இழுக்கவும்.</string>
@@ -270,6 +288,7 @@
     <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">சர்வர் PDF எதையும் அனுப்பவில்லை.</string>
     <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">சர்வர் ஆவணத்திற்குப் பதிலாக ஒரு வலைப்பக்கத்தை அனுப்பியது (இணைப்பு காலாவதியாகியிருக்கலாம்).</string>
     <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">கையொப்பங்களைச் சரிபார்க்க முடியவில்லை.</string>
+    <string name="pdfstudio_the_smallest_number_allowed_is_larger_th_2339" formatted="false">அனுமதிக்கப்படும் மிகச்சிறிய எண் மிகப்பெரிய எண்ணைவிடப் பெரியது.</string>
     <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">உரையை அடையாளம் காண முடியவில்லை.</string>
     <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">இந்த PDFகளின் உரையைப் படிக்க முடியவில்லை. அதற்குப் பதிலாக மேலடுக்கைப் பயன்படுத்தவும்.</string>
     <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">பொருந்துவதற்காக உரை குறுகலாக்கப்பட்டது.</string>
@@ -289,6 +308,7 @@
     <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">இந்த ஆவணத்தில் டிஜிட்டல் கையொப்பம் உள்ளது. நிரந்தர நீக்கம் செய்த நகலில் செல்லுபடியாகும் கையொப்பம் இருக்காது.</string>
     <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">இந்த ஆவணம் இப்போது பகிரப்படவில்லை. நீங்கள் மூடும் வரை உங்கள் திரையில் உள்ளது அப்படியே இருக்கும்.</string>
     <string name="pdfstudio_this_field_can_t_be_changed_4790" formatted="false">இந்தப் புலத்தை மாற்ற முடியாது.</string>
+    <string name="pdfstudio_this_field_has_a_script_of_its_own_pdf_s_4248" formatted="false">இந்தப் புலத்திற்குச் சொந்த ஸ்கிரிப்ட் உள்ளது. PDF Studio அதை வைத்திருக்கும், ஆனால் இயக்காது.</string>
     <string name="pdfstudio_this_field_is_signed_so_it_can_t_be_chan_fb13" formatted="false">இந்தப் புலத்தில் கையொப்பமிடப்பட்டுள்ளது, எனவே இதை மாற்ற முடியாது.</string>
     <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">இந்தக் கோப்பு PDF அல்லது ஆதரிக்கப்படும் படம் அல்ல.</string>
     <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">ஆவணம் எந்தச் சர்வரில் உள்ளது என்று இந்த இணைப்பில் குறிப்பிடப்படவில்லை.</string>
@@ -309,6 +329,7 @@
     <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">செல்லுபடியாகும், ஆனால் கையொப்பமிட்டவரின் சான்றிதழ் நம்பகமானதல்ல</string>
     <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">செல்லுபடியாகும். இந்தக் கையொப்பத்திற்குப் பின் ஆவணம் மாற்றப்பட்டுள்ளது</string>
     <string name="pdfstudio_value_of_this_button_72e7" formatted="false">இந்தப் பட்டனின் மதிப்பு</string>
+    <string name="pdfstudio_what_can_be_entered_586e" formatted="false">எதை உள்ளிடலாம்</string>
     <string name="pdfstudio_white_3495" formatted="false">வெள்ளை</string>
     <string name="pdfstudio_xmp_metadata_bba4" formatted="false">XMP மெட்டாடேட்டா</string>
     <string name="pdfstudio_yellow_19dd" formatted="false">மஞ்சள்</string>
@@ -324,11 +345,19 @@
     <string name="pdfstudio_the_system_font_92c1" formatted="false">சிஸ்டம்</string>
     <string name="pdfstudio_view_only_6b11" formatted="false">பார்க்க மட்டும்</string>
     <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">சேர்க்கப்பட்ட சொற்கள்: {added}, அகற்றப்பட்டவை: {removed}</string>
+    <string name="pdfstudio_field_calculated_from_other_fields_e802" formatted="false">{field}: மற்ற புலங்களிலிருந்து கணக்கிடப்பட்டது</string>
+    <string name="pdfstudio_field_enter_a_date_as_format_5aeb" formatted="false">{field}: தேதியை {format} வடிவில் உள்ளிடவும்.</string>
+    <string name="pdfstudio_field_enter_a_number_29cf" formatted="false">{field}: ஓர் எண்ணை உள்ளிடவும்.</string>
+    <string name="pdfstudio_field_enter_n_or_less_a06f" formatted="false">{field}: {n} அல்லது அதற்குக் குறைவாக உள்ளிடவும்.</string>
+    <string name="pdfstudio_field_enter_n_or_more_eef3" formatted="false">{field}: {n} அல்லது அதற்கு மேல் உள்ளிடவும்.</string>
+    <string name="pdfstudio_field_this_field_is_required_a0b5" formatted="false">{field}: இந்தப் புலம் கட்டாயம்.</string>
     <string name="pdfstudio_name_you_f6bb" formatted="false">{name} (நீங்கள்)</string>
     <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} மற்றும் மேலும் {n} பேர்</string>
     <string name="pdfstudio_name_and_other_5271" formatted="false">{name} மற்றும் {other}</string>
     <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name}, ஆசிரியர்: {author}</string>
     <string name="pdfstudio_n_changes_4967" formatted="false">மாற்றங்கள்: {n}</string>
+    <string name="pdfstudio_n_field_s_are_empty_or_not_right_yet_sav_6460" formatted="false">காலியாக அல்லது இன்னும் சரியாக இல்லாத புலங்கள்: {n}. இருந்தாலும் சேமிக்கவா?</string>
+    <string name="pdfstudio_n_field_s_to_complete_or_correct_6c9c" formatted="false">நிரப்ப அல்லது திருத்த வேண்டிய புலங்கள்: {n}</string>
     <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">அகற்றப்பட்ட மேற்பொருந்திய சிறுகுறிப்புகளும் படிவப் புலங்களும்: {n}.</string>
     <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">புதிய PDF ஆகச் சேமிக்கப்பட்ட பக்கங்கள்: {n}.</string>
     <string name="pdfstudio_n_points_566f" formatted="false">புள்ளிகள்: {n}</string>

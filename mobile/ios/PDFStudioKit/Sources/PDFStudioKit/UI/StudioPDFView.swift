@@ -124,6 +124,9 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     private var formBag = Set<AnyCancellable>()
     private let fieldLayer = CAShapeLayer()
     private var fieldDrag: FieldDrag?
+    /// Around the field whose problem is shown.
+    private let problemLayer = CAShapeLayer()
+    private var problem: FormProblem?
     /// What can be tapped: a paragraph with its lines, or one line.
     private struct EditableText {
         let block: EditableBlock?, lines: [EditableLine]
@@ -179,6 +182,14 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
         fieldLayer.strokeColor = UIColor.systemBlue.cgColor
         fieldLayer.fillColor = UIColor.systemBlue.withAlphaComponent(0.2).cgColor
         overlay.layer.addSublayer(fieldLayer)
+        problemLayer.lineWidth = 2
+        problemLayer.strokeColor = UIColor.systemRed.cgColor
+        problemLayer.fillColor = UIColor.clear.cgColor
+        overlay.layer.addSublayer(problemLayer)
+        for name in [UITextField.textDidBeginEditingNotification, UITextView.textDidBeginEditingNotification] {
+            // PDFKit puts the field in its place only after it has become active
+            NotificationCenter.default.publisher(for: name).receive(on: DispatchQueue.main).sink { [weak self] in self?.startedTyping($0.object as? UIView) }.store(in: &typing)
+        }
         followFormBuilder()
         draftLayer.fillColor = UIColor.clear.cgColor
         draftLayer.lineCap = .round
@@ -234,6 +245,55 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     private weak var movePan: UIPanGestureRecognizer?
+    private var typing = Set<AnyCancellable>()
+
+    // MARK: - Filling in a form
+
+    /// The box that is being typed in: PDFKit puts a text field over it.
+    private func box(under field: UIView?) -> PDFAnnotation? {
+        guard let field, field.isDescendant(of: pdfView) else { return nil }
+        let middle = field.convert(CGPoint(x: field.bounds.midX, y: field.bounds.midY), to: pdfView)
+        guard let page = pdfView.page(for: middle, nearest: true) else { return nil }
+        let point = pdfView.convert(middle, to: page)
+        return page.annotations.last { $0.type == "Widget" && $0.widgetFieldType != .button && $0.bounds.contains(point) }
+    }
+
+    private func typingField(in view: UIView) -> UIView? {
+        if view.isFirstResponder, view is UITextField || view is UITextView { return view }
+        for v in view.subviews { if let found = typingField(in: v) { return found } }
+        return nil
+    }
+
+    private func startedTyping(_ field: UIView?) {
+        guard let w = box(under: field), let (rules, isNumber) = document?.entry(in: w) else { return }
+        if let field = field as? UITextField {
+            if case .date(let pattern)? = rules?.format { field.placeholder = pattern }
+            if isNumber, field.keyboardType != .numbersAndPunctuation { field.keyboardType = .numbersAndPunctuation; field.reloadInputViews() }
+        } else if let field = field as? UITextView, isNumber, field.keyboardType != .numbersAndPunctuation {
+            field.keyboardType = .numbersAndPunctuation
+            field.reloadInputViews()
+        }
+    }
+
+    /// Goes to the field and outlines it. nil takes the outline away.
+    func show(_ problem: FormProblem?) {
+        self.problem = problem
+        if let problem, let (index, box) = document?.place(of: problem), let page = document?.pdf.page(at: index) {
+            pdfView.go(to: box.insetBy(dx: -20, dy: -60), on: page)
+        }
+        updateOverlays()
+    }
+
+    private func drawProblem() {
+        guard let problem, let (index, box) = document?.place(of: problem), let doc = document, let r = viewRect(doc.geometry(page: index).toPage(box), page: index) else {
+            if problemLayer.path != nil { problemLayer.path = nil }
+            return
+        }
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        problemLayer.frame = overlay.bounds
+        problemLayer.path = UIBezierPath(roundedRect: overlay.convert(r, from: self).insetBy(dx: -2, dy: -2), cornerRadius: 3).cgPath
+        CATransaction.commit()
+    }
 
     public override func layoutSubviews() {
         super.layoutSubviews()
@@ -256,7 +316,10 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
 
     public func setDocument(_ doc: StudioDocument?) {
         guard doc !== document else { return }
+        document?.typingIn = nil
         document = doc
+        problem = nil
+        doc?.typingIn = { [weak self] in self.flatMap { $0.box(under: $0.typingField(in: $0.pdfView)) } }
         measureDraft = nil
         forgetText()
         // PDFView shows its own password field for a locked document, which would go past `unlock`
@@ -486,6 +549,7 @@ public final class StudioPDFView: UIView, UIGestureRecognizerDelegate {
     }
 
     private func updateOverlays() {
+        drawProblem()
         updateDraftPreview()
         updateEditableText()
         guard !isReadOnly, let doc = document, let id = doc.selectedID, let a = doc.annotation(id: id),
