@@ -5,6 +5,7 @@
 "1 mark" = "주석 1개";
 "A change could not be shared and was undone: {msg}" = "변경 내용을 공유할 수 없어 실행 취소했습니다: {msg}";
 "A document needs at least one page." = "문서에는 페이지가 하나 이상 있어야 합니다.";
+"A field can't be calculated from its own result." = "필드를 자신의 결과로 계산할 수 없습니다.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "필드에는 이름이 필요합니다. 마침표는 이름을 그룹으로 나누므로 양쪽에 텍스트가 있어야 합니다.";
 "A line can't contain a line break." = "한 줄에는 줄 바꿈을 넣을 수 없습니다.";
 "A password-protected PDF can't be signed." = "암호로 보호된 PDF는 서명할 수 없습니다.";
@@ -14,6 +15,7 @@
 "Add a comment" = "댓글 추가";
 "Add blank page after" = "뒤에 빈 페이지 추가";
 "Add pages" = "페이지 추가";
+"Add the text fields to calculate with first." = "계산에 사용할 텍스트 필드를 먼저 추가하세요.";
 "Add to the middle of the page" = "페이지 가운데에 추가";
 "Added" = "추가됨";
 "After" = "변경 후";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "끝에 다른 PDF 추가…";
 "Another button of this group already has this value." = "이 그룹의 다른 단추가 이미 이 값을 사용하고 있습니다.";
 "Another field or group already has this name." = "다른 필드 또는 그룹이 이미 이 이름을 사용하고 있습니다.";
+"Any text" = "모든 텍스트";
 "Apply redactions" = "가리기 적용";
 "Apply {n} redaction(s)?" = "가리기 {n}개를 적용하시겠습니까?";
 "Apply {n} redaction(s)…" = "가리기 {n}개 적용…";
 "Area" = "면적";
 "Arrow" = "화살표";
+"Average" = "평균";
 "Before" = "변경 전";
 "Before: {text}" = "변경 전: {text}";
 "Black" = "검정";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "두 페이지를 겹쳐서 표시";
 "Bottom right of page {n}" = "{n}페이지 오른쪽 아래";
 "Build a form" = "양식 만들기";
+"Calculation" = "계산";
 "Calibrate" = "보정";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "PDF Studio 서버({url})에 연결할 수 없습니다. 서버가 실행 중인지 확인하세요.";
 "Cancel" = "취소";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "문서를 읽을 수 없습니다.";
 "Couldn't write the document." = "문서를 쓸 수 없습니다.";
 "Create" = "만들기";
+"Date" = "날짜";
+"Date format" = "날짜 형식";
+"Decimal places" = "소수 자릿수";
 "Delete" = "삭제";
 "Delete field" = "필드 삭제";
 "Delete line" = "줄 삭제";
@@ -103,6 +111,7 @@
 "Field" = "필드";
 "Field \"{name}\"" = "필드 \"{name}\"";
 "Field settings" = "필드 설정";
+"Fields to calculate with" = "계산에 사용할 필드";
 "Finish" = "완료";
 "Fits the box" = "상자에 맞춤";
 "Font" = "글꼴";
@@ -121,6 +130,8 @@
 "Invisible" = "표시 안 함";
 "Italic" = "기울임꼴";
 "Keep" = "그대로 유지";
+"Largest number allowed" = "허용되는 가장 큰 수";
+"Largest value" = "최댓값";
 "Later changes" = "이후 변경 내용";
 "Leave" = "나가기";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "페이지상 길이 = 실제 길이(예: 1 in = 10 ft).";
@@ -138,14 +149,17 @@
 "Move up" = "위로 이동";
 "Name" = "이름";
 "Next change" = "다음 변경 내용";
+"Next field" = "다음 필드";
 "Next page" = "다음 페이지";
 "No annotations" = "주석 없음";
+"No calculation" = "계산 안 함";
 "No changes in the text" = "텍스트에 변경 내용 없음";
 "No limit" = "제한 없음";
 "No results for \"{text}\"" = "\"{text}\"에 대한 결과 없음";
 "No status" = "상태 없음";
 "Not a PDF Studio server: {url}" = "PDF Studio 서버가 아닙니다: {url}";
 "Note" = "스티커 메모";
+"Number" = "숫자";
 "OK" = "확인";
 "Only one button of a group can be chosen." = "그룹에서 단추를 하나만 선택할 수 있습니다.";
 "Only this line" = "이 줄만";
@@ -175,6 +189,7 @@
 "Precision" = "정밀도";
 "Previous change" = "이전 변경 내용";
 "Previous page" = "이전 페이지";
+"Product" = "곱";
 "Purple" = "보라";
 "Radio button" = "라디오 단추";
 "Read aloud by screen readers." = "화면 읽기 프로그램이 소리 내어 읽습니다.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "평면화한 PDF 공유";
 "Shared document" = "공유 문서";
 "Shared, nobody else is here" = "공유됨, 다른 사람 없음";
+"Show field" = "필드 표시";
 "Show my drawn signature" = "내 손글씨 서명 표시";
 "Shows who has it open" = "문서를 연 사람을 표시합니다";
 "Sign" = "서명";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "서명을 사용할 수 없음";
 "Signing…" = "서명 중…";
 "Size" = "크기";
+"Smallest number allowed" = "허용되는 가장 작은 수";
+"Smallest value" = "최솟값";
 "Something went wrong" = "문제가 발생했습니다";
 "Stamp" = "스탬프";
 "Start a new group" = "새 그룹 시작";
 "Status" = "상태";
 "Strikeout" = "취소선";
+"Sum" = "합계";
 "Swap before and after" = "변경 전과 변경 후 바꾸기";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "필드를 탭하여 선택하세요. 그런 다음 드래그하여 이동하거나 모서리를 드래그하여 크기를 변경할 수 있습니다.";
 "Tap a paragraph or line to change its text." = "단락이나 줄을 탭하여 텍스트를 변경하세요.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "공유 문서를 PDF로 열 수 없습니다.";
 "The signature stays valid in the editable copy" = "편집 가능한 사본에서는 서명이 계속 유효합니다";
 "The signatures couldn't be checked" = "서명을 확인할 수 없습니다";
+"The smallest number allowed is larger than the largest one." = "허용되는 가장 작은 수가 가장 큰 수보다 큽니다.";
 "The text was made narrower to fit." = "공간에 맞게 텍스트 폭을 좁혔습니다.";
 "There are no redaction marks to apply." = "적용할 가리기 표시가 없습니다.";
 "There is no page {n}." = "{n}페이지가 없습니다.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "이 문서는 디지털 서명되었습니다. 텍스트를 변경하면 서명이 무효화됩니다. 계속하시겠습니까?";
 "This document is no longer shared. What is on your screen stays until you close it." = "이 문서는 더 이상 공유되지 않습니다. 화면에 있는 내용은 닫을 때까지 유지됩니다.";
 "This field can't be changed." = "이 필드는 변경할 수 없습니다.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "이 필드에는 자체 스크립트가 있습니다. PDF Studio는 스크립트를 그대로 두지만 실행하지 않습니다.";
 "This field is signed, so it can't be changed." = "이 필드는 서명되어 변경할 수 없습니다.";
 "This file can't be opened as a PDF." = "이 파일은 PDF로 열 수 없습니다.";
 "This link doesn't say which server the document is on." = "이 링크에는 문서가 있는 서버 정보가 없습니다.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "유효하지만 서명자의 인증서를 신뢰할 수 없음";
 "Valid; the document was changed after this signature" = "유효함. 이 서명 후 문서가 변경됨";
 "Value of this button" = "이 단추의 값";
+"What can be entered" = "입력할 수 있는 내용";
 "When it is locked, only form filling stays allowed." = "잠그면 양식 작성만 허용됩니다.";
 "Yellow" = "노랑";
 "You can look at this shared document. Changing it needs an editing link." = "이 공유 문서를 볼 수 있습니다. 변경하려면 편집용 링크가 필요합니다.";
@@ -318,12 +340,19 @@
 "the system font" = "시스템 글꼴";
 "view only" = "보기 전용";
 "{added} words added, {removed} removed" = "단어 {added}개 추가됨, {removed}개 제거됨";
+"{field}: enter a date as {format}." = "{field}: 날짜를 {format} 형식으로 입력하세요.";
+"{field}: enter a number." = "{field}: 숫자를 입력하세요.";
+"{field}: enter {n} or less." = "{field}: {n} 이하를 입력하세요.";
+"{field}: enter {n} or more." = "{field}: {n} 이상을 입력하세요.";
+"{field}: this field is required." = "{field}: 필수 필드입니다.";
 "{first} and {second}" = "{first}, {second}";
 "{mark} by {author}" = "{mark}, 작성자: {author}";
 "{name} (you)" = "{name}(나)";
 "{name} and {n} others" = "{name} 외 {n}명";
 "{name}, page {n}" = "{name}, {n}페이지";
 "{n} changes" = "변경 내용 {n}개";
+"{n} field(s) are empty or not right yet. Save anyway?" = "필드 {n}개가 비어 있거나 아직 올바르지 않습니다. 그래도 저장할까요?";
+"{n} field(s) to complete or correct" = "입력하거나 고쳐야 할 필드 {n}개";
 "{n} marks" = "주석 {n}개";
 "{n} results" = "결과 {n}개";
 "{n} selected" = "{n}개 선택됨";

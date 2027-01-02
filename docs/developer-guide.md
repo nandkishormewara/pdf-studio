@@ -242,10 +242,11 @@ The rules are saved as the calls Acrobat writes (`AFNumber_Format`, `AFDate_Form
 these calls. No script from a PDF is ever run. A field with any other script gets `ownScript`, and the script stays in the file.
 
 The iOS SDK (`Forms/FormEditor.swift`) and the Android SDK (`pdf/FormEditor.kt`) write the same fields. Change all three
-together, add a case to `packages/react-viewer/test/form-builder-fixtures.test.ts`, and refresh `mobile/shared/form-builder.json`, which every suite runs:
+together, add a case to `packages/react-viewer/test/form-builder-fixtures.test.ts`, and refresh `mobile/shared/form-builder.json`, which every suite runs.
+For the rules (`FormRules.swift`, `FormRules.kt`) the cases are in `form-rules-fixtures.test.ts` and `mobile/shared/form-rules.json`:
 
 ```bash
-cd packages/react-viewer && UPDATE_FIXTURES=1 npx vitest run test/form-builder-fixtures.test.ts
+cd packages/react-viewer && UPDATE_FIXTURES=1 npx vitest run test/form-builder-fixtures.test.ts test/form-rules-fixtures.test.ts
 ```
 
 ### Compare

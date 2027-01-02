@@ -5,6 +5,7 @@
 "1 mark" = "1 تشریح";
 "A change could not be shared and was undone: {msg}" = "ایک تبدیلی شیئر نہیں ہو سکی اور کالعدم کر دی گئی: {msg}";
 "A document needs at least one page." = "دستاویز میں کم از کم ایک صفحہ ہونا ضروری ہے۔";
+"A field can't be calculated from its own result." = "کسی فیلڈ کا حساب اس کے اپنے نتیجے سے نہیں ہو سکتا۔";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "فیلڈ کا نام ضروری ہے۔ نقطے نام کو گروپوں میں تقسیم کرتے ہیں، اس لیے ان کے دونوں طرف متن ہونا چاہیے۔";
 "A line can't contain a line break." = "ایک سطر میں لائن بریک نہیں ہو سکتا۔";
 "A password-protected PDF can't be signed." = "پاس ورڈ سے محفوظ PDF پر دستخط نہیں کیے جا سکتے۔";
@@ -14,6 +15,7 @@
 "Add a comment" = "تبصرہ شامل کریں";
 "Add blank page after" = "اس کے بعد خالی صفحہ شامل کریں";
 "Add pages" = "صفحات شامل کریں";
+"Add the text fields to calculate with first." = "پہلے وہ متن کی فیلڈز شامل کریں جن سے حساب کرنا ہے۔";
 "Add to the middle of the page" = "صفحے کے درمیان میں شامل کریں";
 "Added" = "شامل کیا گیا";
 "After" = "تبدیلی کے بعد";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "آخر میں کوئی اور PDF…";
 "Another button of this group already has this value." = "اس گروپ کے کسی اور بٹن کی قدر پہلے سے یہی ہے۔";
 "Another field or group already has this name." = "کسی اور فیلڈ یا گروپ کا نام پہلے سے یہی ہے۔";
+"Any text" = "کوئی بھی متن";
 "Apply redactions" = "ریڈیکشن لاگو کریں";
 "Apply {n} redaction(s)?" = "{n} ریڈیکشن لاگو کریں؟";
 "Apply {n} redaction(s)…" = "{n} ریڈیکشن لاگو کریں…";
 "Area" = "رقبہ";
 "Arrow" = "تیر";
+"Average" = "اوسط";
 "Before" = "تبدیلی سے پہلے";
 "Before: {text}" = "تبدیلی سے پہلے: {text}";
 "Black" = "سیاہ";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "دونوں صفحات ایک دوسرے کے اوپر";
 "Bottom right of page {n}" = "صفحہ {n} کے نیچے دائیں کونے میں";
 "Build a form" = "فارم بنائیں";
+"Calculation" = "حساب";
 "Calibrate" = "کیلیبریٹ کریں";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "{url} پر PDF Studio سرور تک رسائی نہیں ہو سکی۔ کیا وہ چل رہا ہے؟";
 "Cancel" = "منسوخ کریں";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "دستاویز پڑھی نہیں جا سکی۔";
 "Couldn't write the document." = "دستاویز لکھی نہیں جا سکی۔";
 "Create" = "بنائیں";
+"Date" = "تاریخ";
+"Date format" = "تاریخ کا فارمیٹ";
+"Decimal places" = "اعشاریہ کے مقامات";
 "Delete" = "حذف کریں";
 "Delete field" = "فیلڈ حذف کریں";
 "Delete line" = "سطر حذف کریں";
@@ -103,6 +111,7 @@
 "Field" = "فیلڈ";
 "Field \"{name}\"" = "فیلڈ ”{name}“";
 "Field settings" = "فیلڈ کی ترتیبات";
+"Fields to calculate with" = "حساب کے لیے فیلڈز";
 "Finish" = "مکمل کریں";
 "Fits the box" = "باکس کے مطابق";
 "Font" = "فونٹ";
@@ -121,6 +130,8 @@
 "Invisible" = "پوشیدہ";
 "Italic" = "اٹالک";
 "Keep" = "برقرار رکھیں";
+"Largest number allowed" = "سب سے بڑا قابل قبول عدد";
+"Largest value" = "سب سے بڑی قدر";
 "Later changes" = "بعد کی تبدیلیاں";
 "Leave" = "باہر نکلیں";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "صفحے پر لمبائی = حقیقی لمبائی، مثلاً ‎1 in = 10 ft‎۔";
@@ -138,14 +149,17 @@
 "Move up" = "اوپر لے جائیں";
 "Name" = "نام";
 "Next change" = "اگلی تبدیلی";
+"Next field" = "اگلی فیلڈ";
 "Next page" = "اگلا صفحہ";
 "No annotations" = "کوئی تشریح نہیں";
+"No calculation" = "کوئی حساب نہیں";
 "No changes in the text" = "متن میں کوئی تبدیلی نہیں";
 "No limit" = "کوئی حد نہیں";
 "No results for \"{text}\"" = "”{text}“ کے لیے کوئی نتیجہ نہیں ملا";
 "No status" = "کوئی اسٹیٹس نہیں";
 "Not a PDF Studio server: {url}" = "یہ PDF Studio سرور نہیں ہے: {url}";
 "Note" = "نوٹ";
+"Number" = "عدد";
 "OK" = "ٹھیک ہے";
 "Only one button of a group can be chosen." = "گروپ کا صرف ایک بٹن منتخب کیا جا سکتا ہے۔";
 "Only this line" = "صرف یہ سطر";
@@ -175,6 +189,7 @@
 "Precision" = "درستگی";
 "Previous change" = "پچھلی تبدیلی";
 "Previous page" = "پچھلا صفحہ";
+"Product" = "حاصل ضرب";
 "Purple" = "جامنی";
 "Radio button" = "ریڈیو بٹن";
 "Read aloud by screen readers." = "اسکرین ریڈر اسے پڑھ کر سناتے ہیں۔";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "فلیٹ PDF شیئر کریں";
 "Shared document" = "شیئر کردہ دستاویز";
 "Shared, nobody else is here" = "شیئر ہے، یہاں کوئی اور نہیں";
+"Show field" = "فیلڈ دکھائیں";
 "Show my drawn signature" = "میرے ہاتھ سے بنائے ہوئے دستخط دکھائیں";
 "Shows who has it open" = "دکھاتا ہے کہ دستاویز کس کس کے پاس کھلی ہے";
 "Sign" = "دستخط کریں";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "دستخط کی سہولت دستیاب نہیں";
 "Signing…" = "دستخط ہو رہے ہیں…";
 "Size" = "سائز";
+"Smallest number allowed" = "سب سے چھوٹا قابل قبول عدد";
+"Smallest value" = "سب سے چھوٹی قدر";
 "Something went wrong" = "کچھ غلط ہو گیا";
 "Stamp" = "مہر";
 "Start a new group" = "نیا گروپ شروع کریں";
 "Status" = "اسٹیٹس";
 "Strikeout" = "اسٹرائیک آؤٹ";
+"Sum" = "مجموعہ";
 "Swap before and after" = "پہلے اور بعد والی PDF آپس میں بدلیں";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "فیلڈ منتخب کرنے کے لیے اس پر تھپتھپائیں۔ پھر جگہ بدلنے کے لیے اسے گھسیٹیں، یا سائز بدلنے کے لیے اس کا کونا گھسیٹیں۔";
 "Tap a paragraph or line to change its text." = "متن تبدیل کرنے کے لیے کسی پیراگراف یا سطر پر ٹیپ کریں۔";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "شیئر کردہ دستاویز PDF کے طور پر نہیں کھل سکتی۔";
 "The signature stays valid in the editable copy" = "قابلِ ترمیم کاپی میں دستخط درست رہتے ہیں";
 "The signatures couldn't be checked" = "دستخط چیک نہیں کیے جا سکے";
+"The smallest number allowed is larger than the largest one." = "سب سے چھوٹا قابل قبول عدد سب سے بڑے عدد سے زیادہ ہے۔";
 "The text was made narrower to fit." = "جگہ میں سمانے کے لیے متن کو تنگ کیا گیا۔";
 "There are no redaction marks to apply." = "لاگو کرنے کے لیے ریڈیکشن کا کوئی نشان نہیں ہے۔";
 "There is no page {n}." = "صفحہ {n} موجود نہیں ہے۔";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "اس دستاویز پر ڈیجیٹل دستخط ہیں۔ اس کا متن تبدیل کرنے سے دستخط غیر درست ہو جاتے ہیں۔ جاری رکھیں؟";
 "This document is no longer shared. What is on your screen stays until you close it." = "یہ دستاویز اب شیئر نہیں ہے۔ جو کچھ آپ کی اسکرین پر ہے وہ بند کرنے تک برقرار رہے گا۔";
 "This field can't be changed." = "یہ فیلڈ تبدیل نہیں کی جا سکتی۔";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "اس فیلڈ کا اپنا اسکرپٹ ہے۔ PDF Studio اسے برقرار رکھتا ہے، لیکن چلاتا نہیں۔";
 "This field is signed, so it can't be changed." = "اس فیلڈ پر دستخط ہو چکے ہیں، اس لیے اسے تبدیل نہیں کیا جا سکتا۔";
 "This file can't be opened as a PDF." = "یہ فائل PDF کے طور پر نہیں کھل سکتی۔";
 "This link doesn't say which server the document is on." = "یہ لنک نہیں بتاتا کہ دستاویز کس سرور پر ہے۔";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "درست، لیکن دستخط کنندہ کا سرٹیفکیٹ قابلِ اعتماد نہیں";
 "Valid; the document was changed after this signature" = "درست؛ اس دستخط کے بعد دستاویز تبدیل کی گئی";
 "Value of this button" = "اس بٹن کی قدر";
+"What can be entered" = "کیا درج کیا جا سکتا ہے";
 "When it is locked, only form filling stays allowed." = "مقفل ہونے پر صرف فارم پُر کرنے کی اجازت رہتی ہے۔";
 "Yellow" = "پیلا";
 "You can look at this shared document. Changing it needs an editing link." = "آپ یہ شیئر کردہ دستاویز دیکھ سکتے ہیں۔ اسے تبدیل کرنے کے لیے ترمیم کا لنک درکار ہے۔";
@@ -318,12 +340,19 @@
 "the system font" = "سسٹم فونٹ";
 "view only" = "صرف دیکھنا";
 "{added} words added, {removed} removed" = "{added} الفاظ شامل کیے گئے، {removed} ہٹائے گئے";
+"{field}: enter a date as {format}." = "{field}: تاریخ {format} کی شکل میں درج کریں۔";
+"{field}: enter a number." = "{field}: ایک عدد درج کریں۔";
+"{field}: enter {n} or less." = "{field}: {n} یا اس سے کم درج کریں۔";
+"{field}: enter {n} or more." = "{field}: {n} یا اس سے زیادہ درج کریں۔";
+"{field}: this field is required." = "{field}: یہ فیلڈ لازمی ہے۔";
 "{first} and {second}" = "{first} اور {second}";
 "{mark} by {author}" = "{mark} از {author}";
 "{name} (you)" = "{name} (آپ)";
 "{name} and {n} others" = "{name} اور {n} دیگر";
 "{name}, page {n}" = "{name}، صفحہ {n}";
 "{n} changes" = "{n} تبدیلیاں";
+"{n} field(s) are empty or not right yet. Save anyway?" = "{n} فیلڈز خالی ہیں یا ابھی درست نہیں۔ پھر بھی محفوظ کریں؟";
+"{n} field(s) to complete or correct" = "{n} فیلڈز مکمل یا درست کرنی ہیں";
 "{n} marks" = "{n} تشریحات";
 "{n} results" = "{n} نتائج";
 "{n} selected" = "{n} منتخب";

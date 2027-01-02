@@ -5,6 +5,7 @@
 "1 mark" = "تعليق توضيحي واحد";
 "A change could not be shared and was undone: {msg}" = "تعذّرت مشاركة أحد التغييرات وتم التراجع عنه: {msg}";
 "A document needs at least one page." = "يجب أن يحتوي المستند على صفحة واحدة على الأقل.";
+"A field can't be calculated from its own result." = "لا يمكن حساب الحقل من نتيجته نفسها.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "يحتاج الحقل إلى اسم. تقسم النقاط الاسم إلى مجموعات، لذا يجب أن يوجد نص على جانبيها.";
 "A line can't contain a line break." = "لا يمكن أن يحتوي السطر على فاصل أسطر.";
 "A password-protected PDF can't be signed." = "لا يمكن توقيع ملف PDF محمي بكلمة مرور.";
@@ -14,6 +15,7 @@
 "Add a comment" = "أضف تعليقًا";
 "Add blank page after" = "إضافة صفحة فارغة بعدها";
 "Add pages" = "إضافة صفحات";
+"Add the text fields to calculate with first." = "أضف أولًا حقول النص المطلوبة للحساب.";
 "Add to the middle of the page" = "إضافة إلى وسط الصفحة";
 "Added" = "مضاف";
 "After" = "بعد";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "ملف PDF آخر في النهاية…";
 "Another button of this group already has this value." = "يوجد زر آخر في هذه المجموعة له هذه القيمة.";
 "Another field or group already has this name." = "يوجد حقل آخر أو مجموعة أخرى بهذا الاسم.";
+"Any text" = "أي نص";
 "Apply redactions" = "تطبيق الحجب";
 "Apply {n} redaction(s)?" = "هل تريد تطبيق علامات الحجب ({n})؟";
 "Apply {n} redaction(s)…" = "تطبيق {n} من علامات الحجب…";
 "Area" = "المساحة";
 "Arrow" = "سهم";
+"Average" = "المتوسط";
 "Before" = "قبل";
 "Before: {text}" = "قبل: {text}";
 "Black" = "أسود";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "الصفحتان فوق بعضهما";
 "Bottom right of page {n}" = "أسفل يمين الصفحة {n}";
 "Build a form" = "إنشاء نموذج";
+"Calculation" = "الحساب";
 "Calibrate" = "معايرة";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "تعذّر الوصول إلى خادم PDF Studio على {url}. هل هو قيد التشغيل؟";
 "Cancel" = "إلغاء";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "تعذّرت قراءة المستند.";
 "Couldn't write the document." = "تعذّرت كتابة المستند.";
 "Create" = "إنشاء";
+"Date" = "تاريخ";
+"Date format" = "تنسيق التاريخ";
+"Decimal places" = "المنازل العشرية";
 "Delete" = "حذف";
 "Delete field" = "حذف الحقل";
 "Delete line" = "حذف السطر";
@@ -103,6 +111,7 @@
 "Field" = "الحقل";
 "Field \"{name}\"" = "الحقل \"{name}\"";
 "Field settings" = "إعدادات الحقل";
+"Fields to calculate with" = "الحقول المستخدمة في الحساب";
 "Finish" = "إنهاء";
 "Fits the box" = "يلائم المربع";
 "Font" = "الخط";
@@ -121,6 +130,8 @@
 "Invisible" = "غير مرئي";
 "Italic" = "مائل";
 "Keep" = "بلا تغيير";
+"Largest number allowed" = "أكبر رقم مسموح به";
+"Largest value" = "أكبر قيمة";
 "Later changes" = "تغييرات لاحقة";
 "Leave" = "مغادرة";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "الطول على الصفحة = الطول في الواقع، مثل ‎1 in = 10 ft‎.";
@@ -138,14 +149,17 @@
 "Move up" = "نقل لأعلى";
 "Name" = "الاسم";
 "Next change" = "التغيير التالي";
+"Next field" = "الحقل التالي";
 "Next page" = "الصفحة التالية";
 "No annotations" = "لا توجد تعليقات توضيحية";
+"No calculation" = "بدون حساب";
 "No changes in the text" = "لا تغييرات في النص";
 "No limit" = "بلا حد";
 "No results for \"{text}\"" = "لا نتائج لـ \"{text}\"";
 "No status" = "بلا حالة";
 "Not a PDF Studio server: {url}" = "ليس خادم PDF Studio: {url}";
 "Note" = "ملاحظة";
+"Number" = "رقم";
 "OK" = "موافق";
 "Only one button of a group can be chosen." = "يمكن اختيار زر واحد فقط من المجموعة.";
 "Only this line" = "هذا السطر فقط";
@@ -175,6 +189,7 @@
 "Precision" = "الدقة";
 "Previous change" = "التغيير السابق";
 "Previous page" = "الصفحة السابقة";
+"Product" = "حاصل الضرب";
 "Purple" = "بنفسجي";
 "Radio button" = "زر اختيار";
 "Read aloud by screen readers." = "تقرؤه برامج قراءة الشاشة.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "مشاركة نسخة PDF مسطّحة";
 "Shared document" = "مستند مشترك";
 "Shared, nobody else is here" = "مشترك، لا يوجد أحد آخر هنا";
+"Show field" = "إظهار الحقل";
 "Show my drawn signature" = "إظهار توقيعي المرسوم";
 "Shows who has it open" = "يعرض من يفتح المستند الآن";
 "Sign" = "توقيع";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "التوقيع غير متاح";
 "Signing…" = "جارٍ التوقيع…";
 "Size" = "الحجم";
+"Smallest number allowed" = "أصغر رقم مسموح به";
+"Smallest value" = "أصغر قيمة";
 "Something went wrong" = "حدث خطأ ما";
 "Stamp" = "ختم";
 "Start a new group" = "بدء مجموعة جديدة";
 "Status" = "الحالة";
 "Strikeout" = "شطب";
+"Sum" = "المجموع";
 "Swap before and after" = "عكس ترتيب قبل وبعد";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "اضغط على حقل لتحديده. ثم اسحبه لنقله، أو اسحب زاويته لتغيير حجمه.";
 "Tap a paragraph or line to change its text." = "انقر على فقرة أو سطر لتغيير نصه.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "لا يمكن فتح المستند المشترك كملف PDF.";
 "The signature stays valid in the editable copy" = "يبقى التوقيع صالحًا في النسخة القابلة للتعديل";
 "The signatures couldn't be checked" = "تعذّر التحقق من التوقيعات";
+"The smallest number allowed is larger than the largest one." = "أصغر رقم مسموح به أكبر من أكبر رقم مسموح به.";
 "The text was made narrower to fit." = "جُعل النص أضيق ليلائم المساحة.";
 "There are no redaction marks to apply." = "لا توجد علامات حجب لتطبيقها.";
 "There is no page {n}." = "لا توجد صفحة {n}.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "هذا المستند موقّع رقميًا. تغيير نصه يجعل التوقيع غير صالح. هل تريد المتابعة؟";
 "This document is no longer shared. What is on your screen stays until you close it." = "لم يعد هذا المستند مشتركًا. يبقى ما على شاشتك حتى تغلقه.";
 "This field can't be changed." = "لا يمكن تغيير هذا الحقل.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "يحتوي هذا الحقل على برنامج نصي خاص به. يحتفظ به PDF Studio لكنه لا يشغّله.";
 "This field is signed, so it can't be changed." = "هذا الحقل موقّع، لذا لا يمكن تغييره.";
 "This file can't be opened as a PDF." = "لا يمكن فتح هذا الملف كملف PDF.";
 "This link doesn't say which server the document is on." = "لا يحدد هذا الرابط الخادم الموجود عليه المستند.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "صالح، لكن شهادة الموقّع غير موثوقة";
 "Valid; the document was changed after this signature" = "صالح؛ تم تغيير المستند بعد هذا التوقيع";
 "Value of this button" = "قيمة هذا الزر";
+"What can be entered" = "ما يمكن إدخاله";
 "When it is locked, only form filling stays allowed." = "عند قفله، لا يُسمح إلا بتعبئة النماذج.";
 "Yellow" = "أصفر";
 "You can look at this shared document. Changing it needs an editing link." = "يمكنك مشاهدة هذا المستند المشترك. يتطلب تغييره رابط تحرير.";
@@ -318,12 +340,19 @@
 "the system font" = "النظام";
 "view only" = "مشاهدة فقط";
 "{added} words added, {removed} removed" = "الكلمات المضافة: {added}، المحذوفة: {removed}";
+"{field}: enter a date as {format}." = "{field}: أدخل تاريخًا بالتنسيق {format}.";
+"{field}: enter a number." = "{field}: أدخل رقمًا.";
+"{field}: enter {n} or less." = "{field}: أدخل {n} أو أقل.";
+"{field}: enter {n} or more." = "{field}: أدخل {n} أو أكثر.";
+"{field}: this field is required." = "{field}: هذا الحقل مطلوب.";
 "{first} and {second}" = "{first} و{second}";
 "{mark} by {author}" = "{mark} بواسطة {author}";
 "{name} (you)" = "{name} (أنت)";
 "{name} and {n} others" = "{name} وآخرون ({n})";
 "{name}, page {n}" = "{name}، الصفحة {n}";
 "{n} changes" = "التغييرات: {n}";
+"{n} field(s) are empty or not right yet. Save anyway?" = "حقول فارغة أو غير صحيحة بعد: {n}. هل تريد الحفظ على أي حال؟";
+"{n} field(s) to complete or correct" = "حقول تحتاج إلى إكمال أو تصحيح ({n})";
 "{n} marks" = "التعليقات التوضيحية: {n}";
 "{n} results" = "النتائج: {n}";
 "{n} selected" = "المحدد: {n}";

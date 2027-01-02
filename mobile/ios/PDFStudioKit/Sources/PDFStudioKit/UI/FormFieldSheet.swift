@@ -83,6 +83,14 @@ struct FormGroupHint: View {
     }
 }
 
+private extension FormRules.Operation {
+    var title: String {
+        switch self {
+        case .sum: tr("Sum"); case .product: tr("Product"); case .average: tr("Average"); case .minimum: tr("Smallest value"); case .maximum: tr("Largest value")
+        }
+    }
+}
+
 /// The settings of one field, saved together.
 struct FormFieldSheet: View {
     let builder: FormBuilder
@@ -105,6 +113,7 @@ struct FormFieldSheet: View {
                 if let problem { Section { Text(problem).foregroundStyle(.red) } }
                 names
                 if type == .dropdown || type == .list { options }
+                if type == .text, !draft.isMultiline { entries; if draft.entry != .date { calculation } }
                 switches
                 if type == .text || type == .dropdown || type == .list { sizes }
             }
@@ -146,6 +155,49 @@ struct FormFieldSheet: View {
         }
     }
 
+    private var entries: some View {
+        Section {
+            Picker(tr("What can be entered"), selection: Binding(get: { draft.entry }, set: { draft.setEntry($0) })) {
+                Text(tr("Any text")).tag(FormFieldDraft.Entry.text)
+                Text(tr("Number")).tag(FormFieldDraft.Entry.number)
+                Text(tr("Date")).tag(FormFieldDraft.Entry.date)
+            }
+            if draft.entry == .number {
+                Picker(tr("Decimal places"), selection: $draft.decimals) { ForEach(0...FormRules.maxDecimals, id: \.self) { Text("\($0)") } }
+                if draft.operation == nil || !draft.minimum.isEmpty || !draft.maximum.isEmpty {
+                    row(tr("Smallest number allowed"), $draft.minimum, empty: tr("No limit")).keyboardType(.numbersAndPunctuation)
+                    row(tr("Largest number allowed"), $draft.maximum, empty: tr("No limit")).keyboardType(.numbersAndPunctuation)
+                }
+            }
+            if draft.entry == .date {
+                Picker(tr("Date format"), selection: $draft.pattern) {
+                    let own = FormFieldDraft(draft.field).pattern
+                    ForEach(FormRules.datePatterns + (FormRules.datePatterns.contains(own) ? [] : [own]), id: \.self) { Text($0).leftToRight() }
+                }
+            }
+        } footer: {
+            if draft.field.hasOwnScript { Text(tr("This field has a script of its own. PDF Studio keeps it, but doesn't run it.")) }
+        }
+    }
+
+    @ViewBuilder private var calculation: some View {
+        Section {
+            Picker(tr("Calculation"), selection: Binding(get: { draft.operation }, set: { draft.setOperation($0) })) {
+                Text(tr("No calculation")).tag(FormRules.Operation?.none)
+                ForEach(FormRules.Operation.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+            }
+        }
+        if draft.operation != nil {
+            let names = draft.possibleSources(builder.fields)
+            Section(tr("Fields to calculate with")) {
+                if names.isEmpty { Text(tr("Add the text fields to calculate with first.")).font(.footnote).foregroundStyle(.secondary) }
+                ForEach(names, id: \.self) { name in
+                    Toggle(name, isOn: Binding(get: { draft.isSource(name) }, set: { draft.setSource(name, $0, of: names) }))
+                }
+            }
+        }
+    }
+
     private var sizes: some View {
         Section {
             if type == .text { row(tr("Longest text (characters)"), $draft.maxLength, empty: tr("No limit")).keyboardType(.numberPad) }
@@ -160,6 +212,11 @@ struct FormFieldSheet: View {
 
     private func save() {
         guard !saving else { return }
+        if let wrong = draft.wrongLimit {
+            problem = tr("{field}: enter a number.", ["field": wrong == draft.minimum ? tr("Smallest number allowed") : tr("Largest number allowed")])
+            UIAccessibility.post(notification: .announcement, argument: problem)
+            return
+        }
         saving = true
         problem = nil
         Task {

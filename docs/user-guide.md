@@ -401,6 +401,8 @@ It has the same 23 languages as the web app and uses the app's language, as far 
   it. Drag it to move it, or drag the dot at its corner to change its size. The bar above the tools has **Field settings**,
   **Duplicate** and **Delete field**, and for radio buttons **Start a new group**. Tap the chosen kind again to scroll the
   page and select fields without drawing. The rest works as in [the web app](#building-a-form).
+- **Forms**: tap a field and type. Totals follow what you enter. Once you have begun, a line says how many fields are still empty
+  or wrong: **Show field** goes to the first, **Next field** to the one after. You can share an unfinished form; the app asks first.
 - Distance, perimeter and area can be measured, with a scale setting and calibration.
 - **Outline…** (share menu, when the document has one): tap an entry to jump to it.
 - **Compare with another PDF…** (share menu): lists the changed text and marks it in both, or lays the pages on top of each other.
@@ -444,7 +446,9 @@ language, unless the app sets another.
 - **Sign digitally…** and **Check signatures…** (in **Pages**, when the app uses a PDF Studio server): the same as
   [on the web](#digital-signatures). After signing you work on the signed copy: tap **Save** to keep it.
 - **Form** (shown when the file has form fields): fill text boxes, tick boxes and pick options, then **Apply**; the
-  values appear on the page and are saved with the copy.
+  values appear on the page and are saved with the copy. Totals follow while you type, and the reason is shown under an entry that
+  doesn't fit. After that, a line above the tools says how many fields are still empty or wrong, and **Show field** opens the form
+  at the first one. You can save an unfinished form; the app asks first.
 - **Shared documents** (when the app opens sharing links): a bar above the page shows who else is there. Tap it to see
   everyone, go to the page someone is on, or **Leave**. Your marks appear for the others as you make them, form entries
   when you tap **Apply**, and **Undo** takes back only your own marks. **Connecting…** means the connection is down: keep

@@ -38,6 +38,10 @@ data class FormFieldBox(
     val value: String = "",
     /** a signature field that has been signed; it can't be changed */
     val signed: Boolean = false,
+    /** text: what an entry has to be, or how the value is calculated */
+    val rules: FormRules? = null,
+    /** text: the field has a script that is none of the standard ones. It stays in the file, but is never run. */
+    val hasOwnScript: Boolean = false,
 )
 
 /** A field to add with [PdfStudio.addFormField]. */
@@ -77,6 +81,8 @@ data class FormFieldChange(
     val options: List<String>? = null,
     /** radio: the value of this button */
     val value: String? = null,
+    /** text: `FormRules()` takes the rules away */
+    val rules: FormRules? = null,
 )
 
 /** A form field can't be added or changed like this. */
@@ -87,12 +93,17 @@ class FormBuilderException(val reason: Reason) : Exception(
         Reason.EMPTY_VALUE -> trKey("A radio button needs a value.")
         Reason.VALUE_TAKEN -> trKey("Another button of this group already has this value.")
         Reason.NO_OPTIONS -> trKey("Enter at least one option.")
+        Reason.LIMITS -> trKey("The smallest number allowed is larger than the largest one.")
+        Reason.CALCULATION_LOOP -> trKey("A field can't be calculated from its own result.")
         Reason.SIGNED -> trKey("This field is signed, so it can't be changed.")
         Reason.NOT_FOUND -> trKey("This field can't be changed.")
         Reason.CHANGED -> trKey("The document has changed. Try again.")
     },
 ) {
-    enum class Reason { EMPTY_NAME, NAME_TAKEN, EMPTY_VALUE, VALUE_TAKEN, NO_OPTIONS, /** the signature field has been signed */ SIGNED, NOT_FOUND, /** the document is not what the field was read from */ CHANGED }
+    enum class Reason {
+        EMPTY_NAME, NAME_TAKEN, EMPTY_VALUE, VALUE_TAKEN, NO_OPTIONS, /** the signature field has been signed */ SIGNED, NOT_FOUND, /** the document is not what the field was read from */ CHANGED,
+        /** the smallest number allowed is larger than the largest */ LIMITS, /** the field is part of its own calculation */ CALCULATION_LOOP,
+    }
 }
 
 /** Help with drawing fields. Same rules as `web/src/sdk/formBuilder.ts`, checked by mobile/shared/form-builder.json. */

@@ -5,6 +5,7 @@
 "1 mark" = "1 個註解";
 "A change could not be shared and was undone: {msg}" = "有一項變更無法共用，已復原：{msg}";
 "A document needs at least one page." = "文件至少需要一頁。";
+"A field can't be calculated from its own result." = "表單欄位無法根據自身的結果計算。";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "表單欄位需要名稱。英文句點 (.) 用於將名稱分組，因此句點兩側都必須有文字。";
 "A line can't contain a line break." = "一行中不能包含換行符號。";
 "A password-protected PDF can't be signed." = "無法簽署受密碼保護的 PDF。";
@@ -14,6 +15,7 @@
 "Add a comment" = "新增留言";
 "Add blank page after" = "在後面新增空白頁";
 "Add pages" = "新增頁面";
+"Add the text fields to calculate with first." = "請先新增用於計算的文字欄位。";
 "Add to the middle of the page" = "加入頁面中間";
 "Added" = "已新增";
 "After" = "變更後";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "在結尾加入另一個 PDF…";
 "Another button of this group already has this value." = "此群組中的另一個按鈕已使用此值。";
 "Another field or group already has this name." = "另一個表單欄位或群組已使用此名稱。";
+"Any text" = "任意文字";
 "Apply redactions" = "套用密文";
 "Apply {n} redaction(s)?" = "要套用 {n} 處密文嗎？";
 "Apply {n} redaction(s)…" = "套用 {n} 處密文…";
 "Area" = "面積";
 "Arrow" = "箭頭";
+"Average" = "平均值";
 "Before" = "變更前";
 "Before: {text}" = "變更前：{text}";
 "Black" = "黑色";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "兩個頁面重疊顯示";
 "Bottom right of page {n}" = "第 {n} 頁右下角";
 "Build a form" = "建立表單";
+"Calculation" = "計算";
 "Calibrate" = "校正";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "無法連線到 PDF Studio 伺服器 {url}。請確認伺服器正在執行。";
 "Cancel" = "取消";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "無法讀取文件。";
 "Couldn't write the document." = "無法寫入文件。";
 "Create" = "建立";
+"Date" = "日期";
+"Date format" = "日期格式";
+"Decimal places" = "小數位數";
 "Delete" = "刪除";
 "Delete field" = "刪除表單欄位";
 "Delete line" = "刪除行";
@@ -103,6 +111,7 @@
 "Field" = "表單欄位";
 "Field \"{name}\"" = "欄位「{name}」";
 "Field settings" = "表單欄位設定";
+"Fields to calculate with" = "用於計算的表單欄位";
 "Finish" = "完成";
 "Fits the box" = "配合方塊大小";
 "Font" = "字型";
@@ -121,6 +130,8 @@
 "Invisible" = "不可見";
 "Italic" = "斜體";
 "Keep" = "保持不變";
+"Largest number allowed" = "允許的最大數字";
+"Largest value" = "最大值";
 "Later changes" = "後續變更";
 "Leave" = "離開";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "頁面上的長度 = 實際長度，例如 1 in = 10 ft。";
@@ -138,14 +149,17 @@
 "Move up" = "上移";
 "Name" = "名稱";
 "Next change" = "下一處變更";
+"Next field" = "下一個表單欄位";
 "Next page" = "下一頁";
 "No annotations" = "沒有註解";
+"No calculation" = "不計算";
 "No changes in the text" = "文字沒有變更";
 "No limit" = "無限制";
 "No results for \"{text}\"" = "找不到「{text}」";
 "No status" = "無狀態";
 "Not a PDF Studio server: {url}" = "不是 PDF Studio 伺服器：{url}";
 "Note" = "便利貼";
+"Number" = "數字";
 "OK" = "確定";
 "Only one button of a group can be chosen." = "一個群組中只能選擇一個按鈕。";
 "Only this line" = "僅此行";
@@ -175,6 +189,7 @@
 "Precision" = "精確度";
 "Previous change" = "上一處變更";
 "Previous page" = "上一頁";
+"Product" = "乘積";
 "Purple" = "紫色";
 "Radio button" = "選項按鈕";
 "Read aloud by screen readers." = "供螢幕閱讀器朗讀。";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "共用平面化的 PDF";
 "Shared document" = "共用文件";
 "Shared, nobody else is here" = "已共用，目前沒有其他人";
+"Show field" = "顯示表單欄位";
 "Show my drawn signature" = "顯示我的手寫簽名";
 "Shows who has it open" = "顯示誰開啟了此文件";
 "Sign" = "簽署";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "無法使用簽署功能";
 "Signing…" = "正在簽署…";
 "Size" = "大小";
+"Smallest number allowed" = "允許的最小數字";
+"Smallest value" = "最小值";
 "Something went wrong" = "發生問題";
 "Stamp" = "圖章";
 "Start a new group" = "開始新群組";
 "Status" = "狀態";
 "Strikeout" = "刪除線";
+"Sum" = "加總";
 "Swap before and after" = "交換變更前後";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "點一下表單欄位即可選取。接著拖曳欄位即可移動，拖曳其角落即可變更大小。";
 "Tap a paragraph or line to change its text." = "點一下段落或行以變更其文字。";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "無法將共用文件以 PDF 開啟。";
 "The signature stays valid in the editable copy" = "簽章在可編輯的複本中仍然有效";
 "The signatures couldn't be checked" = "無法檢查簽章";
+"The smallest number allowed is larger than the largest one." = "允許的最小數字大於最大數字。";
 "The text was made narrower to fit." = "已將文字變窄以符合空間。";
 "There are no redaction marks to apply." = "沒有可套用的密文標記。";
 "There is no page {n}." = "沒有第 {n} 頁。";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "此文件已進行數位簽署。變更其文字會使簽章失效。要繼續嗎？";
 "This document is no longer shared. What is on your screen stays until you close it." = "此文件已不再共用。畫面上的內容會保留，直到您將其關閉。";
 "This field can't be changed." = "無法變更此表單欄位。";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "此表單欄位有自己的指令碼。PDF Studio 會保留該指令碼，但不會執行。";
 "This field is signed, so it can't be changed." = "此表單欄位已簽署，因此無法變更。";
 "This file can't be opened as a PDF." = "無法將此檔案以 PDF 開啟。";
 "This link doesn't say which server the document is on." = "此連結未指明文件位於哪個伺服器。";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "有效，但簽署者的憑證不受信任";
 "Valid; the document was changed after this signature" = "有效；文件在此簽章之後有變更";
 "Value of this button" = "此按鈕的值";
+"What can be entered" = "可輸入的內容";
 "When it is locked, only form filling stays allowed." = "鎖定後，僅允許填寫表單。";
 "Yellow" = "黃色";
 "You can look at this shared document. Changing it needs an editing link." = "您可以檢視此共用文件。若要變更，需要編輯連結。";
@@ -318,12 +340,19 @@
 "the system font" = "系統字型";
 "view only" = "僅供檢視";
 "{added} words added, {removed} removed" = "新增了 {added} 個單字，移除了 {removed} 個";
+"{field}: enter a date as {format}." = "{field}：請依 {format} 格式輸入日期。";
+"{field}: enter a number." = "{field}：請輸入數字。";
+"{field}: enter {n} or less." = "{field}：請輸入 {n} 或更小的數字。";
+"{field}: enter {n} or more." = "{field}：請輸入 {n} 或更大的數字。";
+"{field}: this field is required." = "{field}：此表單欄位為必填。";
 "{first} and {second}" = "{first} 和 {second}";
 "{mark} by {author}" = "{mark}，作者：{author}";
 "{name} (you)" = "{name}（您）";
 "{name} and {n} others" = "{name} 和其他 {n} 人";
 "{name}, page {n}" = "{name}，第 {n} 頁";
 "{n} changes" = "{n} 處變更";
+"{n} field(s) are empty or not right yet. Save anyway?" = "有 {n} 個表單欄位為空白或尚未正確。仍要儲存嗎？";
+"{n} field(s) to complete or correct" = "有 {n} 個表單欄位需要填寫或更正";
 "{n} marks" = "{n} 個註解";
 "{n} results" = "{n} 個結果";
 "{n} selected" = "已選取 {n} 個";

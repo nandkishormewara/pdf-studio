@@ -277,11 +277,17 @@ object PdfStudio {
 
     /**
      * Writes a copy of `source` with form `values` (field name → value) filled in; see [FormField] for the value of each
-     * kind. Read-only and unknown fields are skipped. Returns how many fields changed. With `flatten`, the filled fields
-     * become page content and can no longer be edited.
+     * kind. Read-only and unknown fields are skipped. Calculated fields follow the entries they depend on. Returns how many
+     * fields changed, with those. With `flatten`, the filled fields become page content and can no longer be edited.
      */
     fun fillForm(source: File, values: Map<String, String>, output: File, flatten: Boolean = false, password: String = ""): Int =
         com.pdfstudio.sdk.pdf.FormFields.fill(source, values, output, flatten, password)
+
+    /**
+     * What is missing or wrong in the form, in the order of its fields: required fields that are empty, and entries that
+     * don't follow the [FormRules] of their field. [fillForm] writes such entries all the same.
+     */
+    fun checkForm(file: File, password: String = ""): List<FormProblem> = com.pdfstudio.sdk.pdf.FormFields.problems(file, password)
 
     /** Every box of the PDF's form fields, page by page, with its settings. The field functions below take one of these. */
     fun readFormBoxes(file: File, password: String = ""): List<FormFieldBox> = Documents.load(file, password).use { com.pdfstudio.sdk.pdf.FormEditor(it).boxes() }
@@ -303,7 +309,9 @@ object PdfStudio {
      * @throws FormBuilderException when the change isn't possible, for example because the name is taken.
      */
     fun changeFormField(source: File, output: File, box: FormFieldBox, change: FormFieldChange, password: String = ""): FormFieldBox =
-        editForm(source, output, password, box) { it.change(box.id, change); box.id }!!
+        editForm(source, output, password, box, { doc, now -> // a new calculation shows its result at once
+            if (change.rules?.calculation != null && change.rules != box.rules) com.pdfstudio.sdk.pdf.FormFields.calculate(doc, emptyList(), setOf(now.name))
+        }) { it.change(box.id, change); box.id }!!
 
     /** Writes a copy of `source` with an empty copy of the field of [box] at [rect]. A radio button's copy joins its group. */
     fun copyFormField(source: File, output: File, box: FormFieldBox, rect: Box, page: Int = box.page, password: String = ""): FormFieldBox =
@@ -314,14 +322,16 @@ object PdfStudio {
         editForm(source, output, password, box) { it.remove(box.id); null }
     }
 
-    private fun editForm(source: File, output: File, password: String, box: FormFieldBox? = null, edit: (com.pdfstudio.sdk.pdf.FormEditor) -> String?): FormFieldBox? =
+    private fun editForm(source: File, output: File, password: String, box: FormFieldBox? = null,
+                         after: (com.tom_roush.pdfbox.pdmodel.PDDocument, FormFieldBox) -> Unit = { _, _ -> }, edit: (com.pdfstudio.sdk.pdf.FormEditor) -> String?): FormFieldBox? =
         Documents.load(source, password).use { doc ->
             Documents.require(doc, PdfPermission.MODIFY)
             val editor = com.pdfstudio.sdk.pdf.FormEditor(doc)
             if (box != null && editor.boxes().none { it.id == box.id && it.name == box.name && it.type == box.type }) throw FormBuilderException(FormBuilderException.Reason.CHANGED)
-            val id = edit(editor)
+            val made = edit(editor)?.let { id -> editor.boxes().first { it.id == id } }
+            made?.let { after(doc, it) }
             Documents.save(doc, output)
-            id?.let { made -> editor.boxes().first { it.id == made } }
+            made
         }
 
     /**

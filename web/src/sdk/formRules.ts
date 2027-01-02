@@ -92,6 +92,14 @@ export function readRules(s: RuleScripts): { rules?: FieldRules; unknown: boolea
 
 const quote = (s: string) => JSON.stringify(s);
 
+/** In digits only. String() writes very small and very large numbers as 5e-7, which neither fields nor scripts take. */
+function plain(v: number): string {
+  const m = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(String(v));
+  if (!m) return String(v);
+  const digits = m[2] + (m[3] ?? ''), at = Number(m[4]);
+  return m[1] + (at < 0 ? `0.${'0'.repeat(-at - 1)}${digits}` : digits.padEnd(at + 1, '0'));
+}
+
 /**
  * The scripts for `next`. Parts that stay the same keep the script they have, which may say more than is understood here
  * (a currency sign, for example). undefined: the field has no such script.
@@ -118,7 +126,7 @@ export function writeRules(next: FieldRules, old: RuleScripts = {}): RuleScripts
   }
   if (!same([next.min, next.max], [was.min, was.max])) {
     if (next.min === undefined && next.max === undefined) delete out.V;
-    else out.V = `AFRange_Validate(${next.min !== undefined}, ${next.min ?? 0}, ${next.max !== undefined}, ${next.max ?? 0});`;
+    else out.V = `AFRange_Validate(${next.min !== undefined}, ${plain(next.min ?? 0)}, ${next.max !== undefined}, ${plain(next.max ?? 0)});`;
   }
   if (!same(next.calc, was.calc)) {
     if (next.calc?.fields.length) out.C = `AFSimple_Calculate("${next.calc.op}", new Array (${next.calc.fields.map(quote).join(', ')}));`;
@@ -197,7 +205,7 @@ export function tidy(rules: FieldRules | undefined, typed: string, counted = fal
   if (!typed.trim()) return typed;
   if (!f) {
     const v = counted && !/^-?\d+(\.\d+)?$/.test(typed) ? parseNumber(typed) : null;
-    return v === null ? typed : String(v);
+    return v === null ? typed : plain(v);
   }
   if (f.kind === 'date') return writeDate(typed, f.pattern) ?? typed;
   const v = parseNumber(typed, f.comma);
@@ -307,7 +315,7 @@ export function calculate(fields: RuledField[], values: FormValues, force?: Read
     if (!force?.has(name) && !names.some((n) => touched.has(n))) continue;
     const v = result(f.rules!.calc!.op, names.map((n) => all.get(n)!), out);
     const format = f.rules?.format?.kind === 'number' ? f.rules.format : undefined;
-    const text = v === null || v === 'wrong' ? '' : format ? writeNumber(v, format) : String(Number(v.toPrecision(12)));
+    const text = v === null || v === 'wrong' ? '' : format ? writeNumber(v, format) : plain(Number(v.toPrecision(12)));
     touched.add(name);
     if (valueOf(f, out) !== text) out = { ...out, [name]: text };
   }

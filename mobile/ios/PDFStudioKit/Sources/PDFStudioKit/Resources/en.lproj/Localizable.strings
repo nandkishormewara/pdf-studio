@@ -5,6 +5,7 @@
 "1 mark" = "1 mark";
 "A change could not be shared and was undone: {msg}" = "A change could not be shared and was undone: {msg}";
 "A document needs at least one page." = "A document needs at least one page.";
+"A field can't be calculated from its own result." = "A field can't be calculated from its own result.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "A field needs a name. Dots divide a name into groups, so there must be text on both sides.";
 "A line can't contain a line break." = "A line can't contain a line break.";
 "A password-protected PDF can't be signed." = "A password-protected PDF can't be signed.";
@@ -14,6 +15,7 @@
 "Add a comment" = "Add a comment";
 "Add blank page after" = "Add blank page after";
 "Add pages" = "Add pages";
+"Add the text fields to calculate with first." = "Add the text fields to calculate with first.";
 "Add to the middle of the page" = "Add to the middle of the page";
 "Added" = "Added";
 "After" = "After";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "Another PDF at the end…";
 "Another button of this group already has this value." = "Another button of this group already has this value.";
 "Another field or group already has this name." = "Another field or group already has this name.";
+"Any text" = "Any text";
 "Apply redactions" = "Apply redactions";
 "Apply {n} redaction(s)?" = "Apply {n} redaction(s)?";
 "Apply {n} redaction(s)…" = "Apply {n} redaction(s)…";
 "Area" = "Area";
 "Arrow" = "Arrow";
+"Average" = "Average";
 "Before" = "Before";
 "Before: {text}" = "Before: {text}";
 "Black" = "Black";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "Both pages on top of each other";
 "Bottom right of page {n}" = "Bottom right of page {n}";
 "Build a form" = "Build a form";
+"Calculation" = "Calculation";
 "Calibrate" = "Calibrate";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "Can't reach the PDF Studio server at {url}. Is it running?";
 "Cancel" = "Cancel";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "Couldn't read the document.";
 "Couldn't write the document." = "Couldn't write the document.";
 "Create" = "Create";
+"Date" = "Date";
+"Date format" = "Date format";
+"Decimal places" = "Decimal places";
 "Delete" = "Delete";
 "Delete field" = "Delete field";
 "Delete line" = "Delete line";
@@ -103,6 +111,7 @@
 "Field" = "Field";
 "Field \"{name}\"" = "Field \"{name}\"";
 "Field settings" = "Field settings";
+"Fields to calculate with" = "Fields to calculate with";
 "Finish" = "Finish";
 "Fits the box" = "Fits the box";
 "Font" = "Font";
@@ -121,6 +130,8 @@
 "Invisible" = "Invisible";
 "Italic" = "Italic";
 "Keep" = "Keep";
+"Largest number allowed" = "Largest number allowed";
+"Largest value" = "Largest value";
 "Later changes" = "Later changes";
 "Leave" = "Leave";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "Length on the page = length in the real world, e.g. 1 in = 10 ft.";
@@ -138,14 +149,17 @@
 "Move up" = "Move up";
 "Name" = "Name";
 "Next change" = "Next change";
+"Next field" = "Next field";
 "Next page" = "Next page";
 "No annotations" = "No annotations";
+"No calculation" = "No calculation";
 "No changes in the text" = "No changes in the text";
 "No limit" = "No limit";
 "No results for \"{text}\"" = "No results for \"{text}\"";
 "No status" = "No status";
 "Not a PDF Studio server: {url}" = "Not a PDF Studio server: {url}";
 "Note" = "Note";
+"Number" = "Number";
 "OK" = "OK";
 "Only one button of a group can be chosen." = "Only one button of a group can be chosen.";
 "Only this line" = "Only this line";
@@ -175,6 +189,7 @@
 "Precision" = "Precision";
 "Previous change" = "Previous change";
 "Previous page" = "Previous page";
+"Product" = "Product";
 "Purple" = "Purple";
 "Radio button" = "Radio button";
 "Read aloud by screen readers." = "Read aloud by screen readers.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "Share flattened PDF";
 "Shared document" = "Shared document";
 "Shared, nobody else is here" = "Shared, nobody else is here";
+"Show field" = "Show field";
 "Show my drawn signature" = "Show my drawn signature";
 "Shows who has it open" = "Shows who has it open";
 "Sign" = "Sign";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "Signing isn't available";
 "Signing…" = "Signing…";
 "Size" = "Size";
+"Smallest number allowed" = "Smallest number allowed";
+"Smallest value" = "Smallest value";
 "Something went wrong" = "Something went wrong";
 "Stamp" = "Stamp";
 "Start a new group" = "Start a new group";
 "Status" = "Status";
 "Strikeout" = "Strikeout";
+"Sum" = "Sum";
 "Swap before and after" = "Swap before and after";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "Tap a field to select it. Then drag it to move it, or drag its corner to change its size.";
 "Tap a paragraph or line to change its text." = "Tap a paragraph or line to change its text.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "The shared document can't be opened as a PDF.";
 "The signature stays valid in the editable copy" = "The signature stays valid in the editable copy";
 "The signatures couldn't be checked" = "The signatures couldn't be checked";
+"The smallest number allowed is larger than the largest one." = "The smallest number allowed is larger than the largest one.";
 "The text was made narrower to fit." = "The text was made narrower to fit.";
 "There are no redaction marks to apply." = "There are no redaction marks to apply.";
 "There is no page {n}." = "There is no page {n}.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "This document is digitally signed. Changing its text makes the signature invalid. Continue?";
 "This document is no longer shared. What is on your screen stays until you close it." = "This document is no longer shared. What is on your screen stays until you close it.";
 "This field can't be changed." = "This field can't be changed.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "This field has a script of its own. PDF Studio keeps it, but doesn't run it.";
 "This field is signed, so it can't be changed." = "This field is signed, so it can't be changed.";
 "This file can't be opened as a PDF." = "This file can't be opened as a PDF.";
 "This link doesn't say which server the document is on." = "This link doesn't say which server the document is on.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "Valid, but the signer's certificate is not trusted";
 "Valid; the document was changed after this signature" = "Valid; the document was changed after this signature";
 "Value of this button" = "Value of this button";
+"What can be entered" = "What can be entered";
 "When it is locked, only form filling stays allowed." = "When it is locked, only form filling stays allowed.";
 "Yellow" = "Yellow";
 "You can look at this shared document. Changing it needs an editing link." = "You can look at this shared document. Changing it needs an editing link.";
@@ -318,12 +340,19 @@
 "the system font" = "the system font";
 "view only" = "view only";
 "{added} words added, {removed} removed" = "{added} words added, {removed} removed";
+"{field}: enter a date as {format}." = "{field}: enter a date as {format}.";
+"{field}: enter a number." = "{field}: enter a number.";
+"{field}: enter {n} or less." = "{field}: enter {n} or less.";
+"{field}: enter {n} or more." = "{field}: enter {n} or more.";
+"{field}: this field is required." = "{field}: this field is required.";
 "{first} and {second}" = "{first} and {second}";
 "{mark} by {author}" = "{mark} by {author}";
 "{name} (you)" = "{name} (you)";
 "{name} and {n} others" = "{name} and {n} others";
 "{name}, page {n}" = "{name}, page {n}";
 "{n} changes" = "{n} changes";
+"{n} field(s) are empty or not right yet. Save anyway?" = "{n} field(s) are empty or not right yet. Save anyway?";
+"{n} field(s) to complete or correct" = "{n} field(s) to complete or correct";
 "{n} marks" = "{n} marks";
 "{n} results" = "{n} results";
 "{n} selected" = "{n} selected";

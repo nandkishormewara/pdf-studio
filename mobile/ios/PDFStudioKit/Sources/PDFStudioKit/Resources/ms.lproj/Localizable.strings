@@ -5,6 +5,7 @@
 "1 mark" = "1 anotasi";
 "A change could not be shared and was undone: {msg}" = "Satu perubahan tidak dapat dikongsi dan telah dibatalkan: {msg}";
 "A document needs at least one page." = "Dokumen mesti mempunyai sekurang-kurangnya satu halaman.";
+"A field can't be calculated from its own result." = "Medan tidak boleh dikira daripada hasilnya sendiri.";
 "A field needs a name. Dots divide a name into groups, so there must be text on both sides." = "Medan memerlukan nama. Titik membahagikan nama kepada kumpulan, jadi mesti ada teks di kedua-dua belah.";
 "A line can't contain a line break." = "Satu baris tidak boleh mengandungi pemisah baris.";
 "A password-protected PDF can't be signed." = "PDF yang dilindungi kata laluan tidak boleh ditandatangani.";
@@ -14,6 +15,7 @@
 "Add a comment" = "Tambah ulasan";
 "Add blank page after" = "Tambah halaman kosong selepasnya";
 "Add pages" = "Tambah halaman";
+"Add the text fields to calculate with first." = "Tambah medan teks untuk pengiraan dahulu.";
 "Add to the middle of the page" = "Tambah di tengah halaman";
 "Added" = "Ditambah";
 "After" = "Selepas";
@@ -23,11 +25,13 @@
 "Another PDF at the end…" = "PDF lain di hujung…";
 "Another button of this group already has this value." = "Butang lain dalam kumpulan ini sudah mempunyai nilai ini.";
 "Another field or group already has this name." = "Medan atau kumpulan lain sudah mempunyai nama ini.";
+"Any text" = "Sebarang teks";
 "Apply redactions" = "Gunakan penghitaman";
 "Apply {n} redaction(s)?" = "Gunakan {n} penghitaman?";
 "Apply {n} redaction(s)…" = "Gunakan {n} penghitaman…";
 "Area" = "Luas";
 "Arrow" = "Anak panah";
+"Average" = "Purata";
 "Before" = "Sebelum";
 "Before: {text}" = "Sebelum: {text}";
 "Black" = "Hitam";
@@ -38,6 +42,7 @@
 "Both pages on top of each other" = "Kedua-dua halaman bertindih";
 "Bottom right of page {n}" = "Kanan bawah halaman {n}";
 "Build a form" = "Bina borang";
+"Calculation" = "Pengiraan";
 "Calibrate" = "Tentukur";
 "Can't reach the PDF Studio server at {url}. Is it running?" = "Pelayan PDF Studio di {url} tidak dapat dicapai. Adakah pelayan sedang berjalan?";
 "Cancel" = "Batal";
@@ -69,6 +74,9 @@
 "Couldn't read the document." = "Tidak dapat membaca dokumen.";
 "Couldn't write the document." = "Tidak dapat menulis dokumen.";
 "Create" = "Cipta";
+"Date" = "Tarikh";
+"Date format" = "Format tarikh";
+"Decimal places" = "Tempat perpuluhan";
 "Delete" = "Padam";
 "Delete field" = "Padam medan";
 "Delete line" = "Padam baris";
@@ -103,6 +111,7 @@
 "Field" = "Medan";
 "Field \"{name}\"" = "Medan \"{name}\"";
 "Field settings" = "Tetapan medan";
+"Fields to calculate with" = "Medan untuk pengiraan";
 "Finish" = "Selesai";
 "Fits the box" = "Muat dalam kotak";
 "Font" = "Fon";
@@ -121,6 +130,8 @@
 "Invisible" = "Tidak kelihatan";
 "Italic" = "Condong";
 "Keep" = "Kekalkan";
+"Largest number allowed" = "Nombor terbesar yang dibenarkan";
+"Largest value" = "Nilai terbesar";
 "Later changes" = "Perubahan selepas itu";
 "Leave" = "Keluar";
 "Length on the page = length in the real world, e.g. 1 in = 10 ft." = "Panjang pada halaman = panjang sebenar, cth. 1 in = 10 ft.";
@@ -138,14 +149,17 @@
 "Move up" = "Alih ke atas";
 "Name" = "Nama";
 "Next change" = "Perubahan seterusnya";
+"Next field" = "Medan seterusnya";
 "Next page" = "Halaman seterusnya";
 "No annotations" = "Tiada anotasi";
+"No calculation" = "Tiada pengiraan";
 "No changes in the text" = "Tiada perubahan pada teks";
 "No limit" = "Tiada had";
 "No results for \"{text}\"" = "Tiada hasil untuk \"{text}\"";
 "No status" = "Tiada status";
 "Not a PDF Studio server: {url}" = "Bukan pelayan PDF Studio: {url}";
 "Note" = "Nota";
+"Number" = "Nombor";
 "OK" = "OK";
 "Only one button of a group can be chosen." = "Hanya satu butang dalam kumpulan boleh dipilih.";
 "Only this line" = "Baris ini sahaja";
@@ -175,6 +189,7 @@
 "Precision" = "Ketepatan";
 "Previous change" = "Perubahan sebelumnya";
 "Previous page" = "Halaman sebelumnya";
+"Product" = "Hasil darab";
 "Purple" = "Ungu";
 "Radio button" = "Butang radio";
 "Read aloud by screen readers." = "Dibaca oleh pembaca skrin.";
@@ -217,6 +232,7 @@
 "Share flattened PDF" = "Kongsi PDF yang diratakan";
 "Shared document" = "Dokumen dikongsi";
 "Shared, nobody else is here" = "Dikongsi, tiada orang lain di sini";
+"Show field" = "Tunjukkan medan";
 "Show my drawn signature" = "Tunjukkan tandatangan yang saya lukis";
 "Shows who has it open" = "Menunjukkan siapa yang sedang membukanya";
 "Sign" = "Tandatangani";
@@ -234,11 +250,14 @@
 "Signing isn't available" = "Tandatangan digital tidak tersedia";
 "Signing…" = "Menandatangani…";
 "Size" = "Saiz";
+"Smallest number allowed" = "Nombor terkecil yang dibenarkan";
+"Smallest value" = "Nilai terkecil";
 "Something went wrong" = "Ada sesuatu yang tidak kena";
 "Stamp" = "Cap";
 "Start a new group" = "Mulakan kumpulan baharu";
 "Status" = "Status";
 "Strikeout" = "Garis lorek";
+"Sum" = "Jumlah";
 "Swap before and after" = "Saling tukar sebelum dan selepas";
 "Tap a field to select it. Then drag it to move it, or drag its corner to change its size." = "Ketik medan untuk memilihnya. Kemudian seret untuk mengalihkannya, atau seret bucunya untuk mengubah saiznya.";
 "Tap a paragraph or line to change its text." = "Ketik perenggan atau baris untuk menukar teksnya.";
@@ -271,6 +290,7 @@
 "The shared document can't be opened as a PDF." = "Dokumen yang dikongsi tidak dapat dibuka sebagai PDF.";
 "The signature stays valid in the editable copy" = "Tandatangan kekal sah dalam salinan yang boleh diedit";
 "The signatures couldn't be checked" = "Tandatangan tidak dapat disemak";
+"The smallest number allowed is larger than the largest one." = "Nombor terkecil yang dibenarkan lebih besar daripada nombor terbesar.";
 "The text was made narrower to fit." = "Teks dikecilkan lebarnya supaya muat.";
 "There are no redaction marks to apply." = "Tiada tanda penghitaman untuk digunakan.";
 "There is no page {n}." = "Halaman {n} tidak wujud.";
@@ -287,6 +307,7 @@
 "This document is digitally signed. Changing its text makes the signature invalid. Continue?" = "Dokumen ini ditandatangani secara digital. Mengubah teksnya menjadikan tandatangan tidak sah. Teruskan?";
 "This document is no longer shared. What is on your screen stays until you close it." = "Dokumen ini tidak lagi dikongsi. Apa yang ada pada skrin anda kekal sehingga anda menutupnya.";
 "This field can't be changed." = "Medan ini tidak boleh diubah.";
+"This field has a script of its own. PDF Studio keeps it, but doesn't run it." = "Medan ini mempunyai skripnya sendiri. PDF Studio menyimpannya, tetapi tidak menjalankannya.";
 "This field is signed, so it can't be changed." = "Medan ini telah ditandatangani, jadi ia tidak boleh diubah.";
 "This file can't be opened as a PDF." = "Fail ini tidak dapat dibuka sebagai PDF.";
 "This link doesn't say which server the document is on." = "Pautan ini tidak menyatakan pelayan tempat dokumen berada.";
@@ -308,6 +329,7 @@
 "Valid, but the signer's certificate is not trusted" = "Sah, tetapi sijil penandatangan tidak dipercayai";
 "Valid; the document was changed after this signature" = "Sah; dokumen diubah selepas tandatangan ini";
 "Value of this button" = "Nilai butang ini";
+"What can be entered" = "Perkara yang boleh dimasukkan";
 "When it is locked, only form filling stays allowed." = "Apabila dikunci, hanya pengisian borang dibenarkan.";
 "Yellow" = "Kuning";
 "You can look at this shared document. Changing it needs an editing link." = "Anda boleh melihat dokumen dikongsi ini. Pautan pengeditan diperlukan untuk mengubahnya.";
@@ -318,12 +340,19 @@
 "the system font" = "fon sistem";
 "view only" = "lihat sahaja";
 "{added} words added, {removed} removed" = "{added} perkataan ditambah, {removed} dibuang";
+"{field}: enter a date as {format}." = "{field}: masukkan tarikh dalam format {format}.";
+"{field}: enter a number." = "{field}: masukkan nombor.";
+"{field}: enter {n} or less." = "{field}: masukkan {n} atau kurang.";
+"{field}: enter {n} or more." = "{field}: masukkan {n} atau lebih.";
+"{field}: this field is required." = "{field}: medan ini wajib diisi.";
 "{first} and {second}" = "{first} dan {second}";
 "{mark} by {author}" = "{mark} oleh {author}";
 "{name} (you)" = "{name} (anda)";
 "{name} and {n} others" = "{name} dan {n} yang lain";
 "{name}, page {n}" = "{name}, halaman {n}";
 "{n} changes" = "{n} perubahan";
+"{n} field(s) are empty or not right yet. Save anyway?" = "{n} medan masih kosong atau belum betul. Simpan juga?";
+"{n} field(s) to complete or correct" = "{n} medan perlu dilengkapkan atau dibetulkan";
 "{n} marks" = "{n} anotasi";
 "{n} results" = "{n} hasil";
 "{n} selected" = "{n} dipilih";

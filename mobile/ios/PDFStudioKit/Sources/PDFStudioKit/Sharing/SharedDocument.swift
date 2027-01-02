@@ -138,7 +138,7 @@ extension StudioDocument {
         return touched
     }
 
-    private static func read(_ w: [PDFAnnotation]) -> FormValue? {
+    static func read(_ w: [PDFAnnotation]) -> FormValue? {
         guard let first = w.first else { return nil }
         guard first.widgetFieldType == .button else { return .text(first.widgetStringValue ?? "") }
         if first.widgetControlType == .checkBoxControl { return .checked(first.buttonWidgetState == .onState) }
@@ -153,7 +153,7 @@ extension StudioDocument {
         return state
     }
 
-    private static func write(_ value: FormValue, to widgets: [PDFAnnotation]) {
+    static func write(_ value: FormValue, to widgets: [PDFAnnotation]) {
         let text = switch value {
         case .text(let s): s
         case .checked(let b): b ? "true" : ""

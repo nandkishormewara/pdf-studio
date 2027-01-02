@@ -151,6 +151,16 @@ struct FormFieldDraft {
     var maxLength: String
     /// empty: fits the box
     var fontSize: String
+    enum Entry: CaseIterable { case text, number, date }
+    /// what can be entered
+    private(set) var entry = Entry.text
+    var decimals = 2, pattern = FormRules.datePatterns[0]
+    private var usesComma = false
+    /// empty: no limit
+    var minimum = "", maximum = ""
+    /// also without `sources`, which can't be saved yet
+    private(set) var operation: FormRules.Operation?
+    private(set) var sources: [String] = []
 
     init(_ f: FormFieldBox) {
         field = f
@@ -158,6 +168,56 @@ struct FormFieldDraft {
         isRequired = f.isRequired; isReadOnly = f.isReadOnly; hasBorder = f.hasBorder; isMultiline = f.isMultiline
         maxLength = f.maxLength.map(String.init) ?? ""
         fontSize = f.fontSize > 0 ? f.fontSize.formatted(.number.precision(.fractionLength(0...1)).grouping(.never)) : ""
+        switch f.rules?.format {
+        case .number(let places, let comma): entry = .number; decimals = places; usesComma = comma
+        case .date(let p): entry = .date; pattern = p
+        case nil: break
+        }
+        minimum = f.rules?.minimum.map(FormRules.plain) ?? ""
+        maximum = f.rules?.maximum.map(FormRules.plain) ?? ""
+        operation = f.rules?.calculation?.operation
+        sources = f.rules?.calculation?.fields ?? []
+    }
+
+    /// A date or any text has no limits and isn't calculated.
+    mutating func setEntry(_ new: Entry) {
+        entry = new
+        if new != .number { minimum = ""; maximum = ""; operation = nil; sources = [] }
+    }
+
+    mutating func setOperation(_ new: FormRules.Operation?) {
+        operation = new
+        if new == nil { sources = [] } else if entry != .number { entry = .number; decimals = 2; usesComma = false }
+    }
+
+    /// The fields that can be calculated with: the other text fields and dropdowns that don't hold dates, and those used already.
+    func possibleSources(_ fields: [FormFieldBox]) -> [String] {
+        var seen: Set<String> = [field.name]
+        return fields.filter { f in
+            if isSource(f.name) { return seen.insert(f.name).inserted }
+            if case .date? = f.rules?.format { return false }
+            return (f.type == .text || f.type == .dropdown) && seen.insert(f.name).inserted
+        }.map(\.name)
+    }
+
+    /// Also by the name of its group.
+    func isSource(_ name: String) -> Bool { sources.contains { $0 == name || name.hasPrefix($0 + ".") } }
+
+    mutating func setSource(_ name: String, _ isOn: Bool, of all: [String]) { sources = all.filter { $0 == name ? isOn : isSource($0) } }
+
+    /// "1,5" is 1.5 on many phones, and "1,250" stays 1250.
+    private static func limit(_ s: String) -> Double? { FormRules.number(s) ?? FormRules.number(s, usesComma: true) }
+
+    /// The limit that isn't a number, if any.
+    var wrongLimit: String? { [minimum, maximum].first { !$0.allSatisfy(\.isWhitespace) && Self.limit($0) == nil } }
+
+    private var rules: FormRules {
+        let format: FormRules.Format? = switch entry {
+        case .text: nil
+        case .number: .number(decimals: decimals, usesComma: usesComma)
+        case .date: .date(pattern: pattern)
+        }
+        return FormRules(format: format, minimum: Self.limit(minimum), maximum: Self.limit(maximum), calculation: sources.isEmpty ? nil : operation.map { .init($0, of: sources) })
     }
 
     private static func number(_ s: String) -> Double {
@@ -178,6 +238,7 @@ struct FormFieldDraft {
         if hasBorder != old.hasBorder { c.hasBorder = hasBorder }
         if isMultiline != old.isMultiline { c.isMultiline = isMultiline }
         if maxLength != old.maxLength { c.maxLength = Int(min(100_000, max(0, Self.number(maxLength)))) }
+        if field.type == .text, rules != old.rules { c.rules = rules }
         if fontSize != old.fontSize { let s = Self.number(fontSize); c.fontSize = s > 0 ? min(72, max(4, s)) : 0 }
         return c
     }

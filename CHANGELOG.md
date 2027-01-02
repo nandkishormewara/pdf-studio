@@ -13,11 +13,22 @@ All notable changes are listed here. The project follows [semantic versioning](h
   recognises these scripts by their text and never runs code from a PDF. Other scripts stay in the file.
 - Calculations follow a field that gets a new name, and forget one that is deleted.
 - Screen readers say the description of a field. Before, they said its name.
+- Rules that another program saved on only one box of a repeated field hold for all its boxes, and very small numbers are
+  calculated correctly.
 - React package: `getFormProblems()` of `PdfEditor` lists what is missing or wrong.
 
 ### PDF tools for AI assistants
 - `read_form` tells what a field asks for. `fill_form` refuses entries that don't fit, works out the calculated fields and
   lists required fields that are still empty.
+
+### iOS and Android SDKs
+- **Forms that check and calculate**, with the same rules as the web app. Totals follow while a form is filled in, wrong entries
+  are marked, and a line leads to the fields that are empty or wrong. Saving or sharing an unfinished form asks first.
+- **Field settings** of a text field have the new *What can be entered* and *Calculation*.
+- From code: `rules` of a field and of `FormFieldChange`. `checkForm()` lists what is missing or wrong, and `fillForm` on Android
+  works out the calculated fields.
+- Android: the **Form** list opens in full and stays above the keyboard. Before, the keyboard hid the lower fields and **Apply**.
+- iOS: moving, adding or deleting pages no longer removes the number formats and calculations of a form.
 
 ## 1.10.1 (2027-01-01)
 

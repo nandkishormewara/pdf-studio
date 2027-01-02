@@ -104,7 +104,7 @@ export async function readPageInteractive(pdf: PDFDocumentProxy, page: PDFPagePr
         break;
     }
   }
-  return { widgets, links };
+  return { widgets: shareRules(widgets), links };
 }
 
 /** Every field of the document. Pages without one are not looked at. */
@@ -113,7 +113,16 @@ export async function readForm(pdf: PDFDocumentProxy, viewports: PageViewport[])
   const pages = new Set([...objects.values()].flat().flatMap((o) => (typeof o.page === 'number' && o.page >= 0 ? [o.page] : [])));
   const out: PageInteractive['widgets'] = [];
   for (const i of [...pages].sort((a, b) => a - b)) out.push(...(await readPageInteractive(pdf, await pdf.getPage(i + 1), i, viewports[i])).widgets);
-  return out;
+  return shareRules(out);
+}
+
+/** Some files keep the rules of a field on just one of its boxes. They hold for all of them. */
+function shareRules(widgets: PageInteractive['widgets']): PageInteractive['widgets'] {
+  const named = new Map(widgets.flatMap((w) => (w.rules || w.ownScript ? [[w.name, w] as const] : [])));
+  return widgets.map((w) => {
+    const from = w.type === 'text' && !w.rules && !w.ownScript ? named.get(w.name) : undefined;
+    return from ? { ...w, ...(from.rules ? { rules: from.rules } : {}), ...(from.ownScript ? { ownScript: true } : {}) } : w;
+  });
 }
 
 /** All field values (edited value if present, otherwise the document's). */

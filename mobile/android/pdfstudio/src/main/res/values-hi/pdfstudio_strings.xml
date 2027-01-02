@@ -9,12 +9,14 @@
     <string name="pdfstudio_1_point_863f" formatted="false">1 बिंदु</string>
     <string name="pdfstudio_2_to_200_7847" formatted="false">2 से 200</string>
     <string name="pdfstudio_a_change_could_not_be_shared_and_was_und_7a12" formatted="false">एक बदलाव साझा नहीं हो सका और वापस ले लिया गया: {msg}</string>
+    <string name="pdfstudio_a_field_can_t_be_calculated_from_its_own_04e3" formatted="false">किसी फ़ील्ड की गणना उसके अपने नतीजे से नहीं हो सकती।</string>
     <string name="pdfstudio_a_field_needs_a_name_dots_divide_a_name_5366" formatted="false">फ़ील्ड का नाम ज़रूरी है। बिंदु नाम को समूहों में बाँटते हैं, इसलिए उनके दोनों ओर टेक्स्ट होना चाहिए।</string>
     <string name="pdfstudio_a_line_can_t_contain_a_line_break_4a8c" formatted="false">एक पंक्ति में लाइन ब्रेक नहीं हो सकता।</string>
     <string name="pdfstudio_a_password_protected_pdf_can_t_be_signed_966d" formatted="false">पासवर्ड से सुरक्षित PDF पर हस्ताक्षर नहीं किए जा सकते।</string>
     <string name="pdfstudio_a_radio_button_needs_a_value_d023" formatted="false">रेडियो बटन का मान ज़रूरी है।</string>
     <string name="pdfstudio_accepted_a00f" formatted="false">स्वीकृत</string>
     <string name="pdfstudio_add_9fd7" formatted="false">जोड़ें</string>
+    <string name="pdfstudio_add_the_text_fields_to_calculate_with_fi_147d" formatted="false">पहले वे टेक्स्ट फ़ील्ड जोड़ें जिनसे गणना करनी है।</string>
     <string name="pdfstudio_add_to_the_middle_of_the_page_805b" formatted="false">पेज के बीच में जोड़ें</string>
     <string name="pdfstudio_added_6b02" formatted="false">जोड़ा गया</string>
     <string name="pdfstudio_after_7b68" formatted="false">बाद में</string>
@@ -22,6 +24,7 @@
     <string name="pdfstudio_after_text_4fde" formatted="false">बाद में: {text}</string>
     <string name="pdfstudio_another_button_of_this_group_already_has_4d2d" formatted="false">इस समूह के किसी दूसरे बटन का मान पहले से यही है।</string>
     <string name="pdfstudio_another_field_or_group_already_has_this_887d" formatted="false">किसी दूसरे फ़ील्ड या समूह का नाम पहले से यही है।</string>
+    <string name="pdfstudio_any_text_328d" formatted="false">कोई भी टेक्स्ट</string>
     <string name="pdfstudio_apply_31e3" formatted="false">लागू करें</string>
     <string name="pdfstudio_apply_1_redaction_8177" formatted="false">1 रिडैक्शन लागू करें?</string>
     <string name="pdfstudio_apply_1_redaction_c131" formatted="false">1 रिडैक्शन लागू करें…</string>
@@ -30,6 +33,7 @@
     <string name="pdfstudio_apply_n_redactions_f0aa" formatted="false">{n} रिडैक्शन लागू करें…</string>
     <string name="pdfstudio_area_024d" formatted="false">क्षेत्रफल</string>
     <string name="pdfstudio_arrow_0580" formatted="false">तीर</string>
+    <string name="pdfstudio_average_b38a" formatted="false">औसत</string>
     <string name="pdfstudio_back_7690" formatted="false">वापस</string>
     <string name="pdfstudio_before_9bb7" formatted="false">पहले</string>
     <string name="pdfstudio_before_text_e307" formatted="false">पहले: {text}</string>
@@ -42,6 +46,7 @@
     <string name="pdfstudio_bottom_right_of_page_n_fb6b" formatted="false">पेज {n} के निचले दाएँ कोने में</string>
     <string name="pdfstudio_box_512f" formatted="false">आयत</string>
     <string name="pdfstudio_build_a_form_0cad" formatted="false">फ़ॉर्म बनाएँ</string>
+    <string name="pdfstudio_calculation_0251" formatted="false">गणना</string>
     <string name="pdfstudio_can_t_open_uri_a6d5" formatted="false">{uri} नहीं खुल सका</string>
     <string name="pdfstudio_can_t_reach_the_pdf_studio_server_at_ser_e08b" formatted="false">{server} पर PDF Studio सर्वर तक नहीं पहुँचा जा सका। क्या वह चल रहा है?</string>
     <string name="pdfstudio_cancel_1976" formatted="false">रद्द करें</string>
@@ -66,6 +71,9 @@
     <string name="pdfstudio_continue_31fb" formatted="false">जारी रखें</string>
     <string name="pdfstudio_copy_e21f" formatted="false">कॉपी करें</string>
     <string name="pdfstudio_couldn_t_load_this_document_98d3" formatted="false">यह दस्तावेज़ लोड नहीं हो सका</string>
+    <string name="pdfstudio_date_99c4" formatted="false">तारीख</string>
+    <string name="pdfstudio_date_format_4312" formatted="false">तारीख का फ़ॉर्मैट</string>
+    <string name="pdfstudio_decimal_places_004a" formatted="false">दशमलव स्थान</string>
     <string name="pdfstudio_decimals_7467" formatted="false">दशमलव अंक</string>
     <string name="pdfstudio_delete_e2d0" formatted="false">हटाएँ</string>
     <string name="pdfstudio_delete_field_0a73" formatted="false">फ़ील्ड हटाएँ</string>
@@ -95,6 +103,7 @@
     <string name="pdfstudio_field_f45f" formatted="false">फ़ील्ड</string>
     <string name="pdfstudio_field_name_f05c" formatted="false">फ़ील्ड \"{name}\"</string>
     <string name="pdfstudio_field_settings_2490" formatted="false">फ़ील्ड सेटिंग</string>
+    <string name="pdfstudio_fields_to_calculate_with_18f6" formatted="false">गणना के लिए फ़ील्ड</string>
     <string name="pdfstudio_fits_the_box_f456" formatted="false">बॉक्स के अनुसार</string>
     <string name="pdfstudio_font_64d0" formatted="false">फ़ॉन्ट</string>
     <string name="pdfstudio_font_name_5e26" formatted="false">फ़ॉन्ट: {name}</string>
@@ -116,6 +125,8 @@
     <string name="pdfstudio_invisible_4ee4" formatted="false">अदृश्य</string>
     <string name="pdfstudio_italic_9bf3" formatted="false">इटैलिक</string>
     <string name="pdfstudio_keep_183f" formatted="false">न बदलें</string>
+    <string name="pdfstudio_largest_number_allowed_621e" formatted="false">सबसे बड़ी मान्य संख्या</string>
+    <string name="pdfstudio_largest_value_a1ab" formatted="false">सबसे बड़ा मान</string>
     <string name="pdfstudio_later_changes_2355" formatted="false">बाद के बदलाव</string>
     <string name="pdfstudio_leave_fc6e" formatted="false">बाहर निकलें</string>
     <string name="pdfstudio_line_d785" formatted="false">रेखा</string>
@@ -133,6 +144,7 @@
     <string name="pdfstudio_next_page_c08a" formatted="false">अगला पेज</string>
     <string name="pdfstudio_next_result_bf56" formatted="false">अगला परिणाम</string>
     <string name="pdfstudio_no_pdf_studio_server_is_set_e57e" formatted="false">कोई PDF Studio सर्वर सेट नहीं है।</string>
+    <string name="pdfstudio_no_calculation_5da6" formatted="false">कोई गणना नहीं</string>
     <string name="pdfstudio_no_changes_in_the_text_6d33" formatted="false">टेक्स्ट में कोई बदलाव नहीं</string>
     <string name="pdfstudio_no_comment_f23d" formatted="false">कोई टिप्पणी नहीं</string>
     <string name="pdfstudio_no_limit_f7fc" formatted="false">कोई सीमा नहीं</string>
@@ -140,6 +152,7 @@
     <string name="pdfstudio_not_a_pdf_studio_server_server_80db" formatted="false">यह PDF Studio सर्वर नहीं है: {server}</string>
     <string name="pdfstudio_note_d8da" formatted="false">नोट</string>
     <string name="pdfstudio_nothing_is_removed_until_the_marks_are_a_77db" formatted="false">रिडैक्शन लागू करने तक कुछ नहीं हटता।</string>
+    <string name="pdfstudio_number_bd82" formatted="false">संख्या</string>
     <string name="pdfstudio_office_documents_need_conversion_configu_c740" formatted="false">Office दस्तावेज़ों को कन्वर्ट करना ज़रूरी है। ViewerConfig.conversionServer (PDF Studio सर्वर) सेट करें।</string>
     <string name="pdfstudio_on_the_page_af10" formatted="false">पेज पर</string>
     <string name="pdfstudio_only_one_button_of_a_group_can_be_chosen_34ac" formatted="false">समूह का केवल एक बटन चुना जा सकता है।</string>
@@ -165,6 +178,7 @@
     <string name="pdfstudio_previous_change_55b2" formatted="false">पिछला बदलाव</string>
     <string name="pdfstudio_previous_page_1208" formatted="false">पिछला पेज</string>
     <string name="pdfstudio_previous_result_965b" formatted="false">पिछला परिणाम</string>
+    <string name="pdfstudio_product_fb9e" formatted="false">गुणनफल</string>
     <string name="pdfstudio_purple_7d46" formatted="false">बैंगनी</string>
     <string name="pdfstudio_radio_button_26e2" formatted="false">रेडियो बटन</string>
     <string name="pdfstudio_read_aloud_by_screen_readers_9f02" formatted="false">स्क्रीन रीडर इसे पढ़कर सुनाते हैं।</string>
@@ -205,6 +219,7 @@
     <string name="pdfstudio_shared_document_7a4a" formatted="false">साझा दस्तावेज़</string>
     <string name="pdfstudio_shared_nobody_else_is_here_1d83" formatted="false">साझा है, यहाँ और कोई नहीं है</string>
     <string name="pdfstudio_show_all_n_languages_452e" formatted="false">सभी {n} भाषाएँ दिखाएँ</string>
+    <string name="pdfstudio_show_field_7c8b" formatted="false">फ़ील्ड दिखाएँ</string>
     <string name="pdfstudio_sign_0c96" formatted="false">हस्ताक्षर करें</string>
     <string name="pdfstudio_sign_digitally_5a4c" formatted="false">डिजिटल हस्ताक्षर करें</string>
     <string name="pdfstudio_sign_digitally_3210" formatted="false">डिजिटल हस्ताक्षर करें…</string>
@@ -218,6 +233,8 @@
     <string name="pdfstudio_signed_by_signer_tap_save_to_keep_the_si_9722" formatted="false">{signer} ने हस्ताक्षर किया। हस्ताक्षर वाली कॉपी रखने के लिए \"सहेजें\" पर टैप करें।</string>
     <string name="pdfstudio_signing_bdab" formatted="false">हस्ताक्षर हो रहा है…</string>
     <string name="pdfstudio_size_1af8" formatted="false">आकार</string>
+    <string name="pdfstudio_smallest_number_allowed_0ff8" formatted="false">सबसे छोटी मान्य संख्या</string>
+    <string name="pdfstudio_smallest_value_3dd5" formatted="false">सबसे छोटा मान</string>
     <string name="pdfstudio_squiggly_9c52" formatted="false">लहरदार रेखा</string>
     <string name="pdfstudio_stamp_2910" formatted="false">मुहर</string>
     <string name="pdfstudio_start_e4bb" formatted="false">शुरू करें</string>
@@ -226,6 +243,7 @@
     <string name="pdfstudio_status_920e" formatted="false">स्थिति</string>
     <string name="pdfstudio_strike_92c8" formatted="false">स्ट्राइकआउट</string>
     <string name="pdfstudio_strikeout_92e4" formatted="false">स्ट्राइकआउट</string>
+    <string name="pdfstudio_sum_a21d" formatted="false">योग</string>
     <string name="pdfstudio_swap_before_and_after_a813" formatted="false">\"पहले\" और \"बाद में\" को आपस में बदलें</string>
     <string name="pdfstudio_tap_save_to_keep_the_redacted_copy_631e" formatted="false">रिडैक्ट की गई कॉपी रखने के लिए \"सहेजें\" पर टैप करें।</string>
     <string name="pdfstudio_tap_a_field_to_select_it_then_drag_it_to_88a2" formatted="false">फ़ील्ड चुनने के लिए उस पर टैप करें। फिर जगह बदलने के लिए उसे खींचें, या आकार बदलने के लिए उसका कोना खींचें।</string>
@@ -270,6 +288,7 @@
     <string name="pdfstudio_the_server_did_not_return_a_pdf_4a9d" formatted="false">सर्वर से PDF नहीं मिली।</string>
     <string name="pdfstudio_the_server_returned_a_web_page_instead_o_c1da" formatted="false">सर्वर से दस्तावेज़ की जगह वेब पेज मिला (हो सकता है कि लिंक की अवधि समाप्त हो गई हो)।</string>
     <string name="pdfstudio_the_signatures_could_not_be_checked_de28" formatted="false">हस्ताक्षर जाँचे नहीं जा सके।</string>
+    <string name="pdfstudio_the_smallest_number_allowed_is_larger_th_2339" formatted="false">सबसे छोटी मान्य संख्या सबसे बड़ी संख्या से ज़्यादा है।</string>
     <string name="pdfstudio_the_text_could_not_be_recognised_c75b" formatted="false">टेक्स्ट पहचाना नहीं जा सका।</string>
     <string name="pdfstudio_the_text_of_these_pdfs_could_not_be_read_83fb" formatted="false">इन PDF का टेक्स्ट पढ़ा नहीं जा सका। इसकी जगह ओवरले इस्तेमाल करें।</string>
     <string name="pdfstudio_the_text_was_made_narrower_to_fit_f128" formatted="false">जगह में आने के लिए टेक्स्ट को संकरा किया गया।</string>
@@ -289,6 +308,7 @@
     <string name="pdfstudio_this_document_is_digitally_signed_the_re_02d7" formatted="false">इस दस्तावेज़ पर डिजिटल हस्ताक्षर है। रिडैक्ट की गई कॉपी में मान्य हस्ताक्षर नहीं होगा।</string>
     <string name="pdfstudio_this_document_is_no_longer_shared_what_i_0ac4" formatted="false">यह दस्तावेज़ अब साझा नहीं है। आपकी स्क्रीन पर जो है वह बंद करने तक बना रहेगा।</string>
     <string name="pdfstudio_this_field_can_t_be_changed_4790" formatted="false">यह फ़ील्ड नहीं बदला जा सकता।</string>
+    <string name="pdfstudio_this_field_has_a_script_of_its_own_pdf_s_4248" formatted="false">इस फ़ील्ड की अपनी स्क्रिप्ट है। PDF Studio उसे रखता है, लेकिन चलाता नहीं।</string>
     <string name="pdfstudio_this_field_is_signed_so_it_can_t_be_chan_fb13" formatted="false">इस फ़ील्ड पर हस्ताक्षर हो चुका है, इसलिए इसे नहीं बदला जा सकता।</string>
     <string name="pdfstudio_this_file_isn_t_a_pdf_or_a_supported_ima_c72b" formatted="false">यह फ़ाइल न तो PDF है और न ही समर्थित इमेज।</string>
     <string name="pdfstudio_this_link_doesn_t_say_which_server_the_d_c6d2" formatted="false">इस लिंक में यह नहीं बताया गया है कि दस्तावेज़ किस सर्वर पर है।</string>
@@ -309,6 +329,7 @@
     <string name="pdfstudio_valid_but_the_signer_s_certificate_is_no_0b26" formatted="false">मान्य, लेकिन हस्ताक्षरकर्ता का प्रमाणपत्र विश्वसनीय नहीं है</string>
     <string name="pdfstudio_valid_the_document_was_changed_after_thi_231a" formatted="false">मान्य; इस हस्ताक्षर के बाद दस्तावेज़ बदला गया</string>
     <string name="pdfstudio_value_of_this_button_72e7" formatted="false">इस बटन का मान</string>
+    <string name="pdfstudio_what_can_be_entered_586e" formatted="false">क्या लिखा जा सकता है</string>
     <string name="pdfstudio_white_3495" formatted="false">सफ़ेद</string>
     <string name="pdfstudio_xmp_metadata_bba4" formatted="false">XMP मेटाडेटा</string>
     <string name="pdfstudio_yellow_19dd" formatted="false">पीला</string>
@@ -324,11 +345,19 @@
     <string name="pdfstudio_the_system_font_92c1" formatted="false">सिस्टम फ़ॉन्ट</string>
     <string name="pdfstudio_view_only_6b11" formatted="false">केवल देख सकते हैं</string>
     <string name="pdfstudio_added_words_added_removed_removed_5b59" formatted="false">{added} शब्द जोड़े गए, {removed} हटाए गए</string>
+    <string name="pdfstudio_field_calculated_from_other_fields_e802" formatted="false">{field}: दूसरे फ़ील्ड से निकाला गया</string>
+    <string name="pdfstudio_field_enter_a_date_as_format_5aeb" formatted="false">{field}: तारीख {format} के रूप में लिखें।</string>
+    <string name="pdfstudio_field_enter_a_number_29cf" formatted="false">{field}: संख्या लिखें।</string>
+    <string name="pdfstudio_field_enter_n_or_less_a06f" formatted="false">{field}: {n} या उससे कम लिखें।</string>
+    <string name="pdfstudio_field_enter_n_or_more_eef3" formatted="false">{field}: {n} या उससे ज़्यादा लिखें।</string>
+    <string name="pdfstudio_field_this_field_is_required_a0b5" formatted="false">{field}: यह फ़ील्ड ज़रूरी है।</string>
     <string name="pdfstudio_name_you_f6bb" formatted="false">{name} (आप)</string>
     <string name="pdfstudio_name_and_n_others_a350" formatted="false">{name} और {n} अन्य</string>
     <string name="pdfstudio_name_and_other_5271" formatted="false">{name} और {other}</string>
     <string name="pdfstudio_name_by_author_0d5e" formatted="false">{name}, {author} द्वारा</string>
     <string name="pdfstudio_n_changes_4967" formatted="false">{n} बदलाव</string>
+    <string name="pdfstudio_n_field_s_are_empty_or_not_right_yet_sav_6460" formatted="false">{n} फ़ील्ड खाली हैं या अभी सही नहीं हैं। फिर भी सेव करें?</string>
+    <string name="pdfstudio_n_field_s_to_complete_or_correct_6c9c" formatted="false">{n} फ़ील्ड भरने या सुधारने हैं</string>
     <string name="pdfstudio_n_overlapping_marks_and_form_fields_remo_19e4" formatted="false">ओवरलैप करने वाले {n} एनोटेशन और फ़ॉर्म फ़ील्ड हटाए गए।</string>
     <string name="pdfstudio_n_pages_saved_as_a_new_pdf_3b6a" formatted="false">{n} पेज नई PDF के रूप में सहेजे गए।</string>
     <string name="pdfstudio_n_points_566f" formatted="false">{n} बिंदु</string>

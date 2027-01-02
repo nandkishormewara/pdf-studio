@@ -35,6 +35,10 @@ public struct FormFieldBox: Identifiable, Equatable, Sendable {
     public var value: String
     /// a signature field that has been signed; it can't be changed
     public var isSigned: Bool
+    /// text: what can be entered, or how the value is calculated
+    public var rules: FormRules?
+    /// text: the field has a script that is none of the standard ones. It stays in the file, but is never run.
+    public var hasOwnScript = false
 }
 
 public struct NewFormField: Sendable {
@@ -78,16 +82,22 @@ public struct FormFieldChange: Equatable, Sendable {
     public var options: [String]?
     /// radio: the value of this button
     public var value: String?
+    /// text: `FormRules()` takes the rules away
+    public var rules: FormRules?
 
     public init(rect: Box? = nil, name: String? = nil, label: String? = nil, isRequired: Bool? = nil, isReadOnly: Bool? = nil, hasBorder: Bool? = nil,
-                isMultiline: Bool? = nil, maxLength: Int? = nil, fontSize: Double? = nil, options: [String]? = nil, value: String? = nil) {
+                isMultiline: Bool? = nil, maxLength: Int? = nil, fontSize: Double? = nil, options: [String]? = nil, value: String? = nil, rules: FormRules? = nil) {
         self.rect = rect; self.name = name; self.label = label; self.isRequired = isRequired; self.isReadOnly = isReadOnly; self.hasBorder = hasBorder
-        self.isMultiline = isMultiline; self.maxLength = maxLength; self.fontSize = fontSize; self.options = options; self.value = value
+        self.isMultiline = isMultiline; self.maxLength = maxLength; self.fontSize = fontSize; self.options = options; self.value = value; self.rules = rules
     }
 }
 
 public enum FormBuilderError: Error, Equatable, LocalizedError {
     case emptyName, nameTaken, emptyValue, valueTaken, noOptions
+    /// the smallest number allowed is larger than the largest one
+    case limits
+    /// a field would be calculated from its own result
+    case calculationLoop
     /// the signature field has been signed
     case signed
     case notFound
@@ -105,6 +115,8 @@ public enum FormBuilderError: Error, Equatable, LocalizedError {
         case .emptyValue: tr("A radio button needs a value.")
         case .valueTaken: tr("Another button of this group already has this value.")
         case .noOptions: tr("Enter at least one option.")
+        case .limits: tr("The smallest number allowed is larger than the largest one.")
+        case .calculationLoop: tr("A field can't be calculated from its own result.")
         case .signed: tr("This field is signed, so it can't be changed.")
         case .notFound, .notEditable: tr("This field can't be changed.")
         case .changed: tr("The document has changed. Try again.")
